@@ -1,0 +1,715 @@
+'use client';
+
+import React, { useState, useMemo } from 'react';
+import {
+  Building2,
+  Calendar,
+  Plus,
+  LogIn,
+  LogOut,
+  Users,
+  Layers,
+  Filter,
+  ShieldCheck,
+  CheckCircle2,
+  Clock,
+  Sparkles,
+  KeyRound,
+  DollarSign,
+  RotateCcw,
+  Copy,
+  Check,
+  ArrowRight,
+} from 'lucide-react';
+import { useHotelStore, useHydratedHotelStore } from '@/store';
+import type {
+  Room,
+  Reservation,
+  Stay,
+  HousekeepingStatus,
+  RoomOccupancyStatus,
+  PaymentMethod,
+} from '@/store/types';
+import {
+  ReceptionKPIs,
+  RoomGrid,
+  ReservationsTable,
+  WalkInModal,
+  CheckInModal,
+  CheckOutModal,
+  computeReceptionKPIs,
+  DEFAULT_OPERATIONAL_DATE,
+} from '@/components/reception';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Input } from '@/components/ui/Input';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/Table';
+import { formatCurrency, formatDateTime } from '@/lib/formatters';
+import { calculateFolioSummary } from '@/lib/ledgerCalculations';
+
+export default function ReceptionPage() {
+  // Store subscriptions
+  const store = useHotelStore();
+  const hydrated = useHydratedHotelStore((state) => !!state.currentUser);
+
+  // Operational Date
+  const [operationalDate, setOperationalDate] = useState<string>(DEFAULT_OPERATIONAL_DATE);
+
+  // Active Main Tab: 'rooms' | 'reservations' | 'stays'
+  const [activeMainTab, setActiveMainTab] = useState<'rooms' | 'reservations' | 'stays'>('rooms');
+
+  // Modals state
+  const [isWalkInOpen, setIsWalkInOpen] = useState(false);
+  const [isCheckInOpen, setIsCheckInOpen] = useState(false);
+  const [isCheckOutOpen, setIsCheckOutOpen] = useState(false);
+
+  // Contextual targets for modals
+  const [contextualRoom, setContextualRoom] = useState<Room | null>(null);
+  const [contextualReservation, setContextualReservation] = useState<Reservation | null>(null);
+  const [contextualStay, setContextualStay] = useState<Stay | null>(null);
+
+  // Status Toast / Notification Banner (Zero CLS floating toast)
+  const [feedbackMessage, setFeedbackMessage] = useState<{
+    type: 'success' | 'info' | 'error';
+    text: string;
+  } | null>(null);
+
+  const [copiedStayCode, setCopiedStayCode] = useState<string | null>(null);
+
+  const showFeedback = (text: string, type: 'success' | 'info' | 'error' = 'success') => {
+    setFeedbackMessage({ text, type });
+    setTimeout(() => {
+      setFeedbackMessage(null);
+    }, 4500);
+  };
+
+  const handleCopyAccessCode = (code: string) => {
+    navigator.clipboard?.writeText(code);
+    setCopiedStayCode(code);
+    setTimeout(() => setCopiedStayCode(null), 2000);
+  };
+
+  // Compute live reception KPIs
+  const kpiStats = useMemo(() => {
+    if (!hydrated) {
+      return {
+        totalRooms: 24,
+        availableRooms: 12,
+        occupiedRooms: 6,
+        reservedRooms: 4,
+        roomsNeedingCleaning: 3,
+        expectedArrivalsToday: 2,
+        expectedDeparturesToday: 3,
+        occupancyRate: 25,
+        todayAccommodationRevenue: 2450,
+      };
+    }
+    return computeReceptionKPIs(
+      store.rooms,
+      store.reservations,
+      store.activeStays,
+      store.folios,
+      operationalDate
+    );
+  }, [hydrated, store.rooms, store.reservations, store.activeStays, store.folios, operationalDate]);
+
+  // Handlers for Room State Machine Updates
+  const handleUpdateHousekeeping = (roomId: string, status: HousekeepingStatus) => {
+    store.updateHousekeepingStatus(roomId, status);
+    const room = store.rooms.find((r) => r.id === roomId || r.roomNumber === roomId);
+    showFeedback(`Room ${room?.roomNumber || roomId} housekeeping status set to ${status}.`);
+  };
+
+  const handleUpdateOccupancy = (roomId: string, status: RoomOccupancyStatus) => {
+    store.updateRoomStatus(roomId, status);
+    const room = store.rooms.find((r) => r.id === roomId || r.roomNumber === roomId);
+    showFeedback(`Room ${room?.roomNumber || roomId} occupancy set to ${status}.`);
+  };
+
+  // Handlers for Walk-In Booking
+  const handleStartWalkIn = (room?: Room) => {
+    setContextualRoom(room || null);
+    setIsWalkInOpen(true);
+  };
+
+  const handleConfirmWalkIn = (
+    data: Omit<Reservation, 'id' | 'createdAt'>,
+    checkInImmediately: boolean
+  ) => {
+    // 1. Create Reservation in store
+    const createdRes = store.createReservation(data);
+
+    if (checkInImmediately) {
+      // 2. Immediate Check-In
+      const checkInResult = store.checkInGuest(createdRes.id, data.roomId);
+      showFeedback(
+        `Walk-In guest ${data.guestName} checked in to Room ${data.roomNumber}. Access code: ${checkInResult.accessCode}`
+      );
+      return {
+        reservation: createdRes,
+        stay: checkInResult.stay,
+        accessCode: checkInResult.accessCode,
+      };
+    } else {
+      showFeedback(`Walk-In reservation ${createdRes.reference} confirmed for ${data.guestName}.`);
+      return { reservation: createdRes };
+    }
+  };
+
+  // Handlers for Check-In Workflow
+  const handleStartCheckIn = (resOrRoom?: Reservation | Room) => {
+    if (resOrRoom && 'guestName' in resOrRoom) {
+      setContextualReservation(resOrRoom as Reservation);
+      setContextualRoom(null);
+    } else if (resOrRoom && 'roomNumber' in resOrRoom) {
+      setContextualRoom(resOrRoom as Room);
+      setContextualReservation(null);
+    } else {
+      setContextualReservation(null);
+      setContextualRoom(null);
+    }
+    setIsCheckInOpen(true);
+  };
+
+  const handleConfirmCheckIn = (reservationId: string, assignedRoomId: string) => {
+    const result = store.checkInGuest(reservationId, assignedRoomId);
+    showFeedback(
+      `Guest ${result.stay.guestName} successfully checked in to Room ${result.stay.roomNumber}. Key code: ${result.accessCode}`
+    );
+    return result;
+  };
+
+  // Handlers for Check-Out Workflow
+  const handleStartCheckOut = (stay?: Stay) => {
+    setContextualStay(stay || null);
+    setIsCheckOutOpen(true);
+  };
+
+  const handleConfirmCheckOut = (stayId: string, finalPaymentMethod: PaymentMethod) => {
+    const result = store.checkOutGuest(stayId, finalPaymentMethod);
+    const stay = store.activeStays.find((s) => s.id === stayId);
+    showFeedback(
+      `Completed check-out for ${stay?.guestName || 'guest'} (Room ${stay?.roomNumber || ''}). Final receipt: ${result.receiptId}`
+    );
+    return result;
+  };
+
+  // Reservation Actions (Cancel, Reassign, Record Deposit, Edit)
+  const handleUpdateReservation = (resId: string, updates: Partial<Reservation>) => {
+    useHotelStore.setState((state) => ({
+      reservations: state.reservations.map((r) => (r.id === resId ? { ...r, ...updates } : r)),
+    }));
+    showFeedback(`Reservation ${resId} updated successfully.`);
+  };
+
+  const handleCancelReservation = (resId: string) => {
+    const res = store.reservations.find((r) => r.id === resId);
+    if (!res) return;
+
+    useHotelStore.setState((state) => ({
+      reservations: state.reservations.map((r) =>
+        r.id === resId ? { ...r, status: 'cancelled', paymentStatus: r.depositPaid > 0 ? 'refunded' : r.paymentStatus } : r
+      ),
+      rooms: state.rooms.map((rm) =>
+        rm.id === res.roomId && rm.occupancyStatus === 'RESERVED'
+          ? { ...rm, occupancyStatus: 'AVAILABLE' }
+          : rm
+      ),
+    }));
+
+    store.recordAudit({
+      userId: store.currentUser.id,
+      userName: store.currentUser.name,
+      role: store.currentUser.role,
+      action: 'RESERVATION_CANCELLED',
+      department: 'front_desk',
+      details: `Reservation ${res.reference} for ${res.guestName} was cancelled. Room ${res.roomNumber} released.`,
+      targetId: resId,
+    });
+
+    showFeedback(`Reservation ${res.reference} has been cancelled.`);
+  };
+
+  const handleReassignRoom = (resId: string, newRoomId: string, newRoomNumber: string) => {
+    const res = store.reservations.find((r) => r.id === resId);
+    if (!res) return;
+
+    useHotelStore.setState((state) => ({
+      reservations: state.reservations.map((r) =>
+        r.id === resId ? { ...r, roomId: newRoomId, roomNumber: newRoomNumber } : r
+      ),
+    }));
+
+    store.recordAudit({
+      userId: store.currentUser.id,
+      userName: store.currentUser.name,
+      role: store.currentUser.role,
+      action: 'ROOM_REASSIGNED',
+      department: 'front_desk',
+      details: `Reassigned reservation ${res.reference} from Room ${res.roomNumber} to Room ${newRoomNumber}`,
+      targetId: resId,
+    });
+
+    showFeedback(`Reservation ${res.reference} reassigned to Room ${newRoomNumber}.`);
+  };
+
+  const handleRecordDeposit = (resId: string, amount: number, method: PaymentMethod) => {
+    const res = store.reservations.find((r) => r.id === resId);
+    if (!res) return;
+
+    const newDeposit = res.depositPaid + amount;
+    const newStatus = newDeposit >= res.totalAmount ? 'paid' : 'partially_paid';
+
+    useHotelStore.setState((state) => ({
+      reservations: state.reservations.map((r) =>
+        r.id === resId ? { ...r, depositPaid: newDeposit, paymentStatus: newStatus } : r
+      ),
+    }));
+
+    store.recordAudit({
+      userId: store.currentUser.id,
+      userName: store.currentUser.name,
+      role: store.currentUser.role,
+      action: 'DEPOSIT_RECORDED',
+      department: 'front_desk',
+      details: `Recorded deposit of ${formatCurrency(amount)} via ${method} for ${res.guestName} (${res.reference})`,
+      targetId: resId,
+    });
+
+    showFeedback(`Deposit of ${formatCurrency(amount)} recorded for ${res.guestName}.`);
+  };
+
+  // Active checked-in stays
+  const activeStaysList = useMemo(() => {
+    return store.activeStays.filter((s) => s.status === 'active');
+  }, [store.activeStays]);
+
+  // Tab 3 Folio Metrics
+  const staysSummaryMetrics = useMemo(() => {
+    let totalOutstanding = 0;
+    let departuresToday = 0;
+
+    for (const stay of activeStaysList) {
+      const folio = store.folios[stay.id];
+      if (folio) {
+        const sum = calculateFolioSummary(folio);
+        totalOutstanding += sum.outstandingBalance;
+      }
+      if (stay.expectedCheckOutDate === operationalDate) {
+        departuresToday += 1;
+      }
+    }
+
+    return {
+      activeGuests: activeStaysList.length,
+      totalOutstanding,
+      departuresToday,
+    };
+  }, [activeStaysList, store.folios, operationalDate]);
+
+  return (
+    <div className="min-h-screen bg-ivory-100 flex flex-col">
+      {/* 1. Header: Fixed Sticky Collision (Removed sticky top-16 z-20 to scroll cleanly beneath sticky staff nav) */}
+      <div className="bg-white border-b border-ivory-300 shadow-sm py-5 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            {/* Title & Brand Badge */}
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-navy-950 text-[#D4AF37] border border-[#D4AF37]/30 flex items-center justify-center shadow-xs">
+                <Building2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h1 className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-charcoal-900">
+                  Front Desk Reception &amp; Room Operations
+                </h1>
+                <p className="text-xs text-charcoal-500">
+                  The Grand Paramount &bull; Live Inventory, Dual State Machine &amp; Folio Settlement
+                </p>
+              </div>
+            </div>
+
+            {/* Sleek Action Ribbon */}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              {/* Clean Operational Date Pill with Gold Border */}
+              <div className="flex items-center gap-2 bg-ivory-100/90 px-3 py-1.5 rounded-full border border-[#D4AF37]/50 text-xs shadow-2xs">
+                <Calendar className="w-3.5 h-3.5 text-[#9E7D22]" />
+                <span className="text-[11px] text-charcoal-600 font-medium">Ops Date:</span>
+                <input
+                  type="date"
+                  value={operationalDate}
+                  onChange={(e) => setOperationalDate(e.target.value)}
+                  className="bg-transparent border-none text-xs font-semibold text-charcoal-900 focus:outline-none cursor-pointer"
+                />
+              </div>
+
+              {/* Gold Walk-In CTA */}
+              <button
+                type="button"
+                onClick={() => handleStartWalkIn()}
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B38F24] hover:from-[#DFB76C] hover:to-[#D4AF37] text-charcoal-950 text-xs font-bold shadow-xs transition-all cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Walk-In Booking</span>
+              </button>
+
+              {/* Navy Check-In CTA */}
+              <Button
+                variant="navy"
+                size="sm"
+                onClick={() => handleStartCheckIn()}
+                leftIcon={<LogIn className="w-3.5 h-3.5" />}
+                className="h-9 px-4 rounded-xl text-xs font-semibold"
+              >
+                Check-In Guest
+              </Button>
+
+              {/* Luxury Outline Express Check-Out */}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleStartCheckOut()}
+                leftIcon={<LogOut className="w-3.5 h-3.5 text-charcoal-600" />}
+                className="h-9 px-4 rounded-xl text-xs font-semibold border-charcoal-300 text-charcoal-800 hover:bg-ivory-200"
+              >
+                Express Check-Out
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Page Body */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6 w-full">
+        {/* Floating Toast Notification (Zero CLS layout shift) */}
+        {feedbackMessage && (
+          <div className="fixed bottom-6 right-6 z-50 max-w-md p-4 rounded-2xl shadow-luxury-lg border border-[#D4AF37]/50 bg-navy-950 text-white flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-4">
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 className="w-5 h-5 text-[#D4AF37] shrink-0" />
+              <span className="text-xs font-medium text-ivory-100">{feedbackMessage.text}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFeedbackMessage(null)}
+              className="text-ivory-400 hover:text-white text-base leading-none cursor-pointer ml-2 p-1"
+            >
+              &times;
+            </button>
+          </div>
+        )}
+
+        {/* 1. Reception KPIs Dashboard (2-col mobile / 4-col desktop luxury grid) */}
+        <section aria-labelledby="kpis-heading">
+          <h2 id="kpis-heading" className="sr-only">
+            Live Front Desk Key Performance Indicators
+          </h2>
+          <ReceptionKPIs
+            stats={kpiStats}
+            operationalDate={operationalDate}
+            onFilterClick={(type, val) => {
+              if (type === 'occupancy' || type === 'housekeeping') {
+                setActiveMainTab('rooms');
+              } else if (type === 'arrivals' || type === 'departures') {
+                setActiveMainTab('reservations');
+              } else if (type === 'financials') {
+                setActiveMainTab('stays');
+              }
+            }}
+          />
+        </section>
+
+        {/* 2. Clean 3-Segment Navigation Tabs ("The Seed" Luxury Pill Tabs) */}
+        <div className="border-b border-ivory-300 pb-2">
+          <nav className="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar" aria-label="Main Reception Views">
+            {/* Tab 1: Rooms & Floor Operations */}
+            <button
+              type="button"
+              onClick={() => setActiveMainTab('rooms')}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
+                activeMainTab === 'rooms'
+                  ? 'bg-navy-950 text-[#D4AF37] border border-[#D4AF37]/40 shadow-xs font-bold'
+                  : 'bg-white text-charcoal-700 border border-ivory-300 hover:bg-ivory-200 hover:border-ivory-400'
+              }`}
+            >
+              <Layers className="w-4 h-4 text-[#D4AF37]" />
+              <span>Rooms &amp; Floor Operations</span>
+              <span className="ml-1 px-2 py-0.5 rounded-full text-xs bg-[#D4AF37]/20 text-[#D4AF37] font-semibold">
+                {store.rooms.length}
+              </span>
+            </button>
+
+            {/* Tab 2: Reservations & Arrivals */}
+            <button
+              type="button"
+              onClick={() => setActiveMainTab('reservations')}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
+                activeMainTab === 'reservations'
+                  ? 'bg-navy-950 text-[#D4AF37] border border-[#D4AF37]/40 shadow-xs font-bold'
+                  : 'bg-white text-charcoal-700 border border-ivory-300 hover:bg-ivory-200 hover:border-ivory-400'
+              }`}
+            >
+              <Calendar className="w-4 h-4 text-sky-400" />
+              <span>Reservations &amp; Arrivals</span>
+              <span className="ml-1 px-2 py-0.5 rounded-full text-xs bg-ivory-200 text-charcoal-700 font-semibold">
+                {store.reservations.length}
+              </span>
+            </button>
+
+            {/* Tab 3: Active Stays & In-House Folios */}
+            <button
+              type="button"
+              onClick={() => setActiveMainTab('stays')}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
+                activeMainTab === 'stays'
+                  ? 'bg-navy-950 text-[#D4AF37] border border-[#D4AF37]/40 shadow-xs font-bold'
+                  : 'bg-white text-charcoal-700 border border-ivory-300 hover:bg-ivory-200 hover:border-ivory-400'
+              }`}
+            >
+              <Users className="w-4 h-4 text-emerald-400" />
+              <span>Active Stays &amp; In-House Folios</span>
+              <span className="ml-1 px-2 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-800 font-bold">
+                {activeStaysList.length}
+              </span>
+            </button>
+          </nav>
+        </div>
+
+        {/* 3. Tab Workspace Content */}
+        {activeMainTab === 'rooms' && (
+          <RoomGrid
+            rooms={store.rooms}
+            activeStays={store.activeStays}
+            reservations={store.reservations}
+            auditLogs={store.auditLogs}
+            onUpdateHousekeeping={handleUpdateHousekeeping}
+            onUpdateOccupancy={handleUpdateOccupancy}
+            onInitiateCheckIn={handleStartCheckIn}
+            onInitiateCheckOut={handleStartCheckOut}
+            onInitiateWalkIn={handleStartWalkIn}
+          />
+        )}
+
+        {activeMainTab === 'reservations' && (
+          <ReservationsTable
+            reservations={store.reservations}
+            rooms={store.rooms}
+            activeStays={store.activeStays}
+            operationalDate={operationalDate}
+            onUpdateReservation={handleUpdateReservation}
+            onCancelReservation={handleCancelReservation}
+            onRecordDeposit={handleRecordDeposit}
+            onReassignRoom={handleReassignRoom}
+            onInitiateCheckIn={handleStartCheckIn}
+          />
+        )}
+
+        {activeMainTab === 'stays' && (
+          <div className="space-y-6">
+            {/* Elevated Stay Roster Header with Live Metrics */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-ivory-300 shadow-sm flex items-center justify-between">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-500 block">
+                    Active Guests In-House
+                  </span>
+                  <span className="font-serif text-3xl font-bold text-charcoal-900">
+                    {staysSummaryMetrics.activeGuests}
+                  </span>
+                </div>
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center">
+                  <Users className="w-5 h-5" />
+                </div>
+              </div>
+
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-ivory-300 shadow-sm flex items-center justify-between">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-500 block">
+                    Total Outstanding Folio Balance
+                  </span>
+                  <span className="font-serif text-3xl font-bold text-amber-800">
+                    {formatCurrency(staysSummaryMetrics.totalOutstanding)}
+                  </span>
+                </div>
+                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center">
+                  <DollarSign className="w-5 h-5" />
+                </div>
+              </div>
+
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-ivory-300 shadow-sm flex items-center justify-between">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-500 block">
+                    Scheduled Departures Today
+                  </span>
+                  <span className="font-serif text-3xl font-bold text-charcoal-900">
+                    {staysSummaryMetrics.departuresToday}
+                  </span>
+                </div>
+                <div className="w-10 h-10 rounded-xl bg-navy-50 text-navy-800 border border-navy-200 flex items-center justify-center">
+                  <LogOut className="w-5 h-5" />
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Action Top Bar */}
+            <div className="p-4 sm:p-5 rounded-2xl border border-ivory-300 bg-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="font-serif text-lg font-bold text-charcoal-900">
+                  In-House Guest Stays &amp; Digital Access Codes
+                </h3>
+                <p className="text-xs text-charcoal-500">
+                  Live folios tracking accommodation, restaurant dining, and lounge tabs with dynamic key status.
+                </p>
+              </div>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => handleStartCheckOut()}
+                leftIcon={<LogOut className="w-3.5 h-3.5" />}
+                className="self-start sm:self-auto font-semibold"
+              >
+                Checkout Stay
+              </Button>
+            </div>
+
+            {/* In-House Stays Table */}
+            <div className="rounded-2xl border border-ivory-300 bg-white shadow-sm overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Room</TableHead>
+                    <TableHead>Guest Name</TableHead>
+                    <TableHead>Stay Reference</TableHead>
+                    <TableHead>Checked In</TableHead>
+                    <TableHead>Expected Out</TableHead>
+                    <TableHead>Digital Access Key</TableHead>
+                    <TableHead>Outstanding Balance</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {activeStaysList.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={8} className="py-12 text-center text-charcoal-400 text-sm">
+                        No active in-house guests currently checked in.
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    activeStaysList.map((stay) => {
+                      const folio = store.folios[stay.id];
+                      const summary = calculateFolioSummary(folio);
+                      const isDueToday = stay.expectedCheckOutDate === operationalDate;
+
+                      return (
+                        <TableRow key={stay.id} className="hover:bg-gold-50/30 transition-colors">
+                          <TableCell className="font-serif font-bold text-base text-charcoal-900">
+                            Room {stay.roomNumber}
+                          </TableCell>
+                          <TableCell className="font-medium text-charcoal-900">
+                            {stay.guestName}
+                          </TableCell>
+                          <TableCell className="font-mono text-xs text-charcoal-500">
+                            {stay.id}
+                          </TableCell>
+                          <TableCell className="text-xs text-charcoal-600">
+                            {formatDateTime(stay.checkInTime)}
+                          </TableCell>
+                          <TableCell className="text-xs">
+                            <span className={`font-semibold ${isDueToday ? 'text-amber-800' : 'text-charcoal-800'}`}>
+                              {stay.expectedCheckOutDate}
+                            </span>
+                            {isDueToday && (
+                              <span className="block text-[10px] text-amber-700 font-bold">
+                                DEPARTING TODAY
+                              </span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {/* Copyable Access Code Pill */}
+                            <button
+                              type="button"
+                              onClick={() => handleCopyAccessCode(stay.accessCode)}
+                              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-[#9E7D22] bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 px-2.5 py-1 rounded-lg border border-[#D4AF37]/40 transition-colors cursor-pointer"
+                              title="Click to copy access code"
+                            >
+                              <KeyRound className="w-3.5 h-3.5 text-gold-600 shrink-0" />
+                              <span>{stay.accessCode}</span>
+                              {copiedStayCode === stay.accessCode ? (
+                                <Check className="w-3 h-3 text-emerald-600 ml-0.5" />
+                              ) : (
+                                <Copy className="w-3 h-3 text-gold-600 ml-0.5" />
+                              )}
+                            </button>
+                          </TableCell>
+                          <TableCell>
+                            <strong
+                              className={`font-mono text-sm ${
+                                summary.outstandingBalance > 0 ? 'text-amber-800 font-bold' : 'text-emerald-700 font-semibold'
+                              }`}
+                            >
+                              {formatCurrency(summary.outstandingBalance)}
+                            </strong>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              variant="navy"
+                              size="sm"
+                              onClick={() => handleStartCheckOut(stay)}
+                              className="text-xs h-8 px-3 font-semibold"
+                            >
+                              Check-Out &rarr;
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Modals */}
+      <WalkInModal
+        isOpen={isWalkInOpen}
+        onClose={() => setIsWalkInOpen(false)}
+        initialRoom={contextualRoom}
+        rooms={store.rooms}
+        reservations={store.reservations}
+        activeStays={store.activeStays}
+        operationalDate={operationalDate}
+        onConfirmWalkIn={handleConfirmWalkIn}
+        onUpdateHousekeeping={handleUpdateHousekeeping}
+      />
+
+      <CheckInModal
+        isOpen={isCheckInOpen}
+        onClose={() => setIsCheckInOpen(false)}
+        initialReservation={contextualReservation}
+        initialRoom={contextualRoom}
+        reservations={store.reservations}
+        rooms={store.rooms}
+        activeStays={store.activeStays}
+        operationalDate={operationalDate}
+        onConfirmCheckIn={handleConfirmCheckIn}
+        onUpdateHousekeeping={handleUpdateHousekeeping}
+      />
+
+      <CheckOutModal
+        isOpen={isCheckOutOpen}
+        onClose={() => setIsCheckOutOpen(false)}
+        initialStay={contextualStay}
+        activeStays={store.activeStays}
+        folios={store.folios}
+        onConfirmCheckOut={handleConfirmCheckOut}
+      />
+    </div>
+  );
+}
