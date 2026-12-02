@@ -235,8 +235,8 @@ describe('Tier 1: Feature Coverage F15 - F21 (Food, Beverage & Inventory)', () =
     });
 
     it('T1-F17-05: POS order charged to room posts debit transaction to guest stay folio', () => {
-      const res = createTestReservation({ roomNumber: '302', roomId: 'room-302' });
-      const { stay } = checkInTestGuest(res.id, 'room-302');
+      const res = createTestReservation({ roomNumber: '109', roomId: 'room-109' });
+      const { stay } = checkInTestGuest(res.id, 'room-109');
 
       const order = placeRestaurantOrder(stay, [
         { menuItemId: 'rest-001', name: 'Pan-Seared Hokkaido Scallops', quantity: 1, unitPrice: 28 },
@@ -473,8 +473,8 @@ describe('Tier 1: Feature Coverage F15 - F21 (Food, Beverage & Inventory)', () =
 
     it('T1-F20-05: low-stock alert notification is triggered when stock drops <= reorderPoint via recipe deduction', () => {
       const store = getStore();
-      const res = createTestReservation({ roomNumber: '304', roomId: 'room-304' });
-      const { stay } = checkInTestGuest(res.id, 'room-304');
+      const res = createTestReservation({ roomNumber: '204', roomId: 'room-204' });
+      const { stay } = checkInTestGuest(res.id, 'room-204');
 
       const scallopsItem = findInventoryItem('inv-sea-001')!;
       // Set current stock just above reorder point
@@ -496,8 +496,8 @@ describe('Tier 1: Feature Coverage F15 - F21 (Food, Beverage & Inventory)', () =
   describe('Feature 21: Recipe Deduction Engine', () => {
     it('T1-F21-01: deductInventoryForOrder decreases ingredient stock based on menu item recipe', () => {
       const store = getStore();
-      const res = createTestReservation({ roomNumber: '304', roomId: 'room-304' });
-      const { stay } = checkInTestGuest(res.id, 'room-304');
+      const res = createTestReservation({ roomNumber: '204', roomId: 'room-204' });
+      const { stay } = checkInTestGuest(res.id, 'room-204');
 
       const scallopsItem = findInventoryItem('inv-sea-001')!;
       const initialScallopStock = scallopsItem.currentStock;
@@ -515,8 +515,8 @@ describe('Tier 1: Feature Coverage F15 - F21 (Food, Beverage & Inventory)', () =
 
     it('T1-F21-02: recipe deduction updates order.isInventoryDeducted = true', () => {
       const store = getStore();
-      const res = createTestReservation({ roomNumber: '304', roomId: 'room-304' });
-      const { stay } = checkInTestGuest(res.id, 'room-304');
+      const res = createTestReservation({ roomNumber: '204', roomId: 'room-204' });
+      const { stay } = checkInTestGuest(res.id, 'room-204');
 
       const order = placeRestaurantOrder(stay, [
         { menuItemId: 'rest-001', name: 'Pan-Seared Hokkaido Scallops', quantity: 1, unitPrice: 28 },
@@ -531,8 +531,8 @@ describe('Tier 1: Feature Coverage F15 - F21 (Food, Beverage & Inventory)', () =
 
     it('T1-F21-03: recipe deduction logs an inventory movement of type deduction_order', () => {
       const store = getStore();
-      const res = createTestReservation({ roomNumber: '304', roomId: 'room-304' });
-      const { stay } = checkInTestGuest(res.id, 'room-304');
+      const res = createTestReservation({ roomNumber: '204', roomId: 'room-204' });
+      const { stay } = checkInTestGuest(res.id, 'room-204');
 
       const order = placeRestaurantOrder(stay, [
         { menuItemId: 'rest-001', name: 'Pan-Seared Hokkaido Scallops', quantity: 1, unitPrice: 28 },
@@ -544,8 +544,8 @@ describe('Tier 1: Feature Coverage F15 - F21 (Food, Beverage & Inventory)', () =
 
     it('T1-F21-04: strict idempotency: second call to deductInventoryForOrder returns false and does not decrement stock', () => {
       const store = getStore();
-      const res = createTestReservation({ roomNumber: '304', roomId: 'room-304' });
-      const { stay } = checkInTestGuest(res.id, 'room-304');
+      const res = createTestReservation({ roomNumber: '204', roomId: 'room-204' });
+      const { stay } = checkInTestGuest(res.id, 'room-204');
 
       const order = placeRestaurantOrder(stay, [
         { menuItemId: 'rest-001', name: 'Pan-Seared Hokkaido Scallops', quantity: 1, unitPrice: 28 },
@@ -565,8 +565,8 @@ describe('Tier 1: Feature Coverage F15 - F21 (Food, Beverage & Inventory)', () =
     });
 
     it('T1-F21-05: assertRecipeDeductionIdempotent helper validates deduction idempotency cleanly', () => {
-      const res = createTestReservation({ roomNumber: '304', roomId: 'room-304' });
-      const { stay } = checkInTestGuest(res.id, 'room-304');
+      const res = createTestReservation({ roomNumber: '204', roomId: 'room-204' });
+      const { stay } = checkInTestGuest(res.id, 'room-204');
 
       const order = placeRestaurantOrder(stay, [
         { menuItemId: 'rest-001', name: 'Pan-Seared Hokkaido Scallops', quantity: 1, unitPrice: 28 },

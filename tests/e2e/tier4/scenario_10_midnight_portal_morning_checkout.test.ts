@@ -76,19 +76,19 @@ describe('Tier 4 - Scenario 10: Midnight Portal Pay & Morning Checkout', () => {
     advanceOrderStatus(dinnerOrder.id, 'restaurant', 'delivered');
 
     // Calculate total folio charges before midnight
-    // Accommodation: $185, Tax (8%): $14.80, Dining: $70.40
-    // Total charges: 185 + 14.80 + 70.40 = $270.20
+    // Accommodation: ₦68,000, Tax (8%): ₦5,440, Dining: ₦70.40
+    // Total charges: 68,000 + 5,440 + 70.40 = 73,510.40
     const preMidnightSummary = assertFolioBalanceInvariant(stay.id);
-    expect(preMidnightSummary.accommodationCharges).toBe(185);
-    expect(preMidnightSummary.taxes).toBe(14.8);
+    expect(preMidnightSummary.accommodationCharges).toBe(68000);
+    expect(preMidnightSummary.taxes).toBe(5440);
     expect(preMidnightSummary.diningCharges).toBe(70.4);
-    expect(preMidnightSummary.outstandingBalance).toBe(270.2);
+    expect(preMidnightSummary.outstandingBalance).toBe(73510.4);
 
     // 2. Midnight Mobile Guest Portal Interaction:
     // Guest logs in to the mobile self-service guest portal at 00:00
     store.setRole('guest');
 
-    // Guest views folio balance and pays $150.00 via online card simulation
+    // Guest views folio balance and pays ₦150.00 via online card simulation
     const portalPaymentAmount = 150.0;
     const paymentTx = store.postLedgerTransaction(stay.id, {
       stayId: stay.id,
@@ -104,11 +104,11 @@ describe('Tier 4 - Scenario 10: Midnight Portal Pay & Morning Checkout', () => {
 
     expect(paymentTx.id).toBeDefined();
 
-    // Verify folio immediately reflects the $150 credit
+    // Verify folio immediately reflects the ₦150 credit
     const postMidnightSummary = assertFolioBalanceInvariant(stay.id);
     expect(postMidnightSummary.totalPayments).toBe(150.0);
-    // Remaining balance: 270.20 - 150.00 = $120.20
-    const expectedRemaining = 120.2;
+    // Remaining balance: 73,510.40 - 150.00 = 73,360.40
+    const expectedRemaining = 73360.4;
     expect(postMidnightSummary.outstandingBalance).toBe(expectedRemaining);
 
     // 3. Morning Front Desk Checkout Interaction:

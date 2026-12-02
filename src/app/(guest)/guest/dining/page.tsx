@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useHotelStore } from '@/store';
-import type { DiningDestination, OrderItem } from '@/store/types';
+import type { DiningDestination, OrderItem, MenuItem } from '@/store/types';
 import { roundToCents } from '@/lib/ledgerCalculations';
 import {
   UtensilsCrossed,
@@ -42,12 +42,12 @@ export default function GuestDiningPage() {
 
   // Resident guest
   const currentStay =
-    activeStays.find((s) => s.status === 'active' && (s.guestName?.includes('Vance') || s.roomNumber === '304')) ||
+    activeStays.find((s) => s.status === 'active' && (s.guestName?.includes('Vance') || s.roomNumber === '204')) ||
     activeStays.find((s) => s.status === 'active') ||
     activeStays[0];
 
   const guestName = currentStay?.guestName || 'Alexander Vance';
-  const roomNumber = currentStay?.roomNumber || '304';
+  const roomNumber = currentStay?.roomNumber || '204';
   const guestId = currentStay?.guestId || 'guest-001';
 
   // State: category filter & search
@@ -136,6 +136,17 @@ export default function GuestDiningPage() {
     });
   };
 
+  const getItemImage = (item: MenuItem) => {
+    if (item.imageUrl) return item.imageUrl;
+    if (item.category === 'Starters' || item.name.toLowerCase().includes('scallop')) {
+      return '/images/restaurant/scallops.jpg';
+    }
+    if (item.category === 'Mains' || item.name.toLowerCase().includes('wagyu')) {
+      return '/images/restaurant/wagyu.jpg';
+    }
+    return '/images/restaurant/restaurant-main.jpg';
+  };
+
   const handleRemoveFromCart = (itemId: string) => {
     setCart((prev) => {
       const next = { ...prev };
@@ -216,8 +227,8 @@ export default function GuestDiningPage() {
         </p>
       </div>
 
-      {/* Category Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+      {/* Category Tabs (The Seed Pattern) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-none">
         {categories.map((cat) => {
           const isSelected = selectedCategory === cat;
           return (
@@ -225,10 +236,10 @@ export default function GuestDiningPage() {
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+              className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                 isSelected
-                  ? 'bg-gold-500 text-slate-950 font-semibold shadow-sm'
-                  : 'bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-800'
+                  ? 'bg-gradient-to-r from-gold-400 to-gold-500 text-charcoal-950 font-bold shadow-md scale-102'
+                  : 'bg-[#121826] hover:bg-[#1A2337] text-charcoal-700 border border-ivory-300'
               }`}
             >
               {cat}
@@ -237,10 +248,10 @@ export default function GuestDiningPage() {
         })}
       </div>
 
-      {/* Menu Item Cards */}
-      <div className="space-y-3">
+      {/* Menu Item Cards (The Seed Pattern with Photography Thumbnails) */}
+      <div className="space-y-3.5">
         {filteredItems.length === 0 ? (
-          <div className="py-8 text-center text-xs text-slate-500 bg-slate-900/40 rounded-xl border border-slate-800">
+          <div className="py-8 text-center text-xs text-charcoal-500 bg-white/5 rounded-2xl border border-ivory-300">
             No dishes found matching your selection.
           </div>
         ) : (
@@ -251,37 +262,47 @@ export default function GuestDiningPage() {
               <div
                 key={item.id}
                 data-testid={`menu-item-${item.id}`}
-                className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 shadow-md text-slate-100 flex flex-col justify-between gap-3 transition-all"
+                className="p-3.5 rounded-2xl bg-white border border-ivory-300 hover:border-gold-500/40 shadow-lg text-charcoal-900 flex flex-col justify-between gap-3 transition-all duration-200"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-1 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-semibold text-white font-serif">{item.name}</h3>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-gold-400 border border-slate-700">
-                        {item.category}
+                <div className="flex items-start gap-3">
+                  {/* The Seed Thumbnail */}
+                  <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-charcoal-800 shrink-0 border border-ivory-300">
+                    <img
+                      src={getItemImage(item)}
+                      alt={item.name}
+                      className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                      loading="lazy"
+                    />
+                  </div>
+
+                  <div className="space-y-1 flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-sm font-semibold text-white font-serif leading-snug">{item.name}</h3>
+                      <span className="text-sm font-mono font-bold text-gold-400 shrink-0">
+                        ${item.price.toFixed(2)}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                    <span className="text-[9px] uppercase px-2 py-0.5 rounded-full bg-white/5 text-charcoal-700 border border-ivory-300 font-mono inline-block">
+                      {item.category}
+                    </span>
+                    <p className="text-xs text-charcoal-500 line-clamp-2 leading-relaxed">
                       {item.description}
                     </p>
                   </div>
-                  <span className="text-sm font-mono font-bold text-white shrink-0">
-                    ${item.price.toFixed(2)}
-                  </span>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-slate-800/80">
-                  <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-slate-500" />
-                    {item.preparationTimeMinutes} min prep
+                <div className="flex items-center justify-between pt-2 border-t border-ivory-300">
+                  <span className="text-[11px] text-charcoal-500 flex items-center gap-1 font-sans">
+                    <Clock className="w-3.5 h-3.5 text-gold-400" />
+                    {item.preparationTimeMinutes} min preparation
                   </span>
 
                   {inCart ? (
-                    <div className="flex items-center gap-2 bg-slate-950 px-2 py-1 rounded-lg border border-gold-500/40">
+                    <div className="flex items-center gap-2 bg-[#FAF8F5] px-2.5 py-1 rounded-xl border border-gold-500/40 shadow-inner">
                       <button
                         type="button"
                         onClick={() => handleUpdateQuantity(item.id, -1)}
-                        className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800"
+                        className="w-6 h-6 rounded-lg flex items-center justify-center text-charcoal-700 hover:text-white hover:bg-white/10 cursor-pointer active:scale-95"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
@@ -291,7 +312,7 @@ export default function GuestDiningPage() {
                       <button
                         type="button"
                         onClick={() => handleUpdateQuantity(item.id, 1)}
-                        className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800"
+                        className="w-6 h-6 rounded-lg flex items-center justify-center text-charcoal-700 hover:text-white hover:bg-white/10 cursor-pointer active:scale-95"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -301,7 +322,7 @@ export default function GuestDiningPage() {
                       type="button"
                       onClick={() => handleAddToCart(item.id, item.name, item.price)}
                       data-testid={`add-to-cart-${item.id}`}
-                      className="px-3 py-1.5 rounded-lg bg-gold-500/15 hover:bg-gold-500 text-gold-400 hover:text-slate-950 border border-gold-500/30 text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95"
+                      className="px-3.5 py-1.5 rounded-xl bg-gold-500/15 hover:bg-gold-500 text-gold-300 hover:text-charcoal-950 border border-gold-500/35 text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 active:scale-95 cursor-pointer shadow-sm"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Add to Cart
@@ -316,12 +337,12 @@ export default function GuestDiningPage() {
 
       {/* Floating Cart Button (when items present) */}
       {totalItemCount > 0 && !isCartOpen && (
-        <div className="fixed bottom-20 left-0 right-0 max-w-md sm:max-w-lg mx-auto px-4 z-40 pointer-events-auto">
+        <div className="fixed bottom-22 left-0 right-0 max-w-md sm:max-w-lg mx-auto px-4 z-40 pointer-events-auto">
           <button
             type="button"
             data-testid="open-cart-btn"
             onClick={() => setIsCartOpen(true)}
-            className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-600 text-slate-950 font-bold text-sm shadow-xl flex items-center justify-between hover:brightness-105 active:scale-[0.99] transition-all"
+            className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-600 text-slate-950 font-bold text-sm shadow-xl flex items-center justify-between hover:brightness-105 active:scale-[0.99] transition-all cursor-pointer"
           >
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-full bg-slate-950 text-gold-400 flex items-center justify-center text-xs font-mono font-bold">

@@ -149,7 +149,7 @@ export const createInventorySlice: StateCreator<HotelState, [], [], InventorySli
       const updatedInventory = state.inventory.map((inv) => {
         if (inv.id !== itemId) return inv;
         itemName = inv.name;
-        balanceAfter = inv.currentStock + quantity;
+        balanceAfter = Math.max(0, inv.currentStock + quantity);
         return {
           ...inv,
           currentStock: balanceAfter,

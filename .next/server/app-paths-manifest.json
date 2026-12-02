@@ -1,7 +1,0 @@
-{
-  "/(staff)/staff/inventory/page": "app/(staff)/staff/inventory/page.js",
-  "/(staff)/staff/reports/page": "app/(staff)/staff/reports/page.js",
-  "/(guest)/guest/dashboard/page": "app/(guest)/guest/dashboard/page.js",
-  "/(staff)/staff/admin/page": "app/(staff)/staff/admin/page.js",
-  "/(staff)/staff/reception/page": "app/(staff)/staff/reception/page.js"
-}

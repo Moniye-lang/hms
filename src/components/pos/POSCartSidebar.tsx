@@ -76,25 +76,25 @@ export const POSCartSidebar: React.FC<POSCartSidebarProps> = ({
   const grandTotal = Math.max(0, Math.round((taxableAmount + tax) * 100) / 100);
 
   return (
-    <div className="flex flex-col h-full bg-white border border-ivory-300 rounded-xl shadow-xs overflow-hidden">
+    <div className="flex flex-col h-full bg-white border border-ivory-300 rounded-2xl shadow-luxury-sm overflow-hidden text-charcoal-900">
       {/* Ticket Header */}
-      <div className="p-3.5 border-b border-ivory-200 bg-ivory-100/70">
+      <div className="p-3.5 border-b border-ivory-300 bg-[#18181B]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Receipt className="w-4 h-4 text-gold-600" />
+            <Receipt className="w-4 h-4 text-[#DFB76C]" />
             <h3 className="font-serif font-bold text-sm text-charcoal-900 tracking-tight">
               Active Ticket
             </h3>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold text-charcoal-500">
+            <span className="text-[11px] font-semibold text-charcoal-600">
               {cartItems.reduce((acc, i) => acc + i.quantity, 0)} items
             </span>
             {cartItems.length > 0 && (
               <button
                 type="button"
                 onClick={onClearCart}
-                className="text-[11px] text-danger-600 hover:text-danger-800 hover:underline font-medium"
+                className="text-[11px] text-rose-400 hover:text-rose-300 hover:underline font-medium cursor-pointer"
               >
                 Clear
               </button>
@@ -103,14 +103,14 @@ export const POSCartSidebar: React.FC<POSCartSidebarProps> = ({
         </div>
 
         {/* Destination tabs */}
-        <div className="grid grid-cols-3 gap-1 mt-2.5 p-1 bg-ivory-200 rounded-lg text-xs">
+        <div className="grid grid-cols-3 gap-1 mt-2.5 p-1 bg-white/5 rounded-xl text-xs border border-ivory-300">
           <button
             type="button"
             onClick={() => onChangeDestination(department === 'lounge' ? 'lounge_seat' : 'table')}
-            className={`py-1 rounded font-medium transition-all ${
+            className={`py-1 rounded-lg font-medium transition-all ${
               destination === 'table' || destination === 'lounge_seat'
-                ? 'bg-white text-charcoal-900 shadow-xs font-semibold'
-                : 'text-charcoal-600 hover:text-charcoal-900'
+                ? 'bg-[#1A2B4C] text-[#DFB76C] font-semibold shadow-xs'
+                : 'text-charcoal-600 hover:text-white'
             }`}
           >
             {department === 'lounge' ? 'Lounge Seat' : 'Table Dine-in'}
@@ -118,10 +118,10 @@ export const POSCartSidebar: React.FC<POSCartSidebarProps> = ({
           <button
             type="button"
             onClick={() => onChangeDestination('room')}
-            className={`py-1 rounded font-medium transition-all ${
+            className={`py-1 rounded-lg font-medium transition-all ${
               destination === 'room'
-                ? 'bg-white text-charcoal-900 shadow-xs font-semibold'
-                : 'text-charcoal-600 hover:text-charcoal-900'
+                ? 'bg-[#1A2B4C] text-[#DFB76C] font-semibold shadow-xs'
+                : 'text-charcoal-600 hover:text-white'
             }`}
           >
             In-Room
@@ -129,10 +129,10 @@ export const POSCartSidebar: React.FC<POSCartSidebarProps> = ({
           <button
             type="button"
             onClick={() => onChangeDestination('pickup')}
-            className={`py-1 rounded font-medium transition-all ${
+            className={`py-1 rounded-lg font-medium transition-all ${
               destination === 'pickup'
-                ? 'bg-white text-charcoal-900 shadow-xs font-semibold'
-                : 'text-charcoal-600 hover:text-charcoal-900'
+                ? 'bg-[#1A2B4C] text-[#DFB76C] font-semibold shadow-xs'
+                : 'text-charcoal-600 hover:text-white'
             }`}
           >
             Pickup
@@ -187,10 +187,10 @@ export const POSCartSidebar: React.FC<POSCartSidebarProps> = ({
       {/* Cart Line Items */}
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {cartItems.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center py-10 text-charcoal-400">
+          <div className="h-full flex flex-col items-center justify-center text-center py-10 text-charcoal-600">
             <UtensilsCrossed className="w-8 h-8 mb-2 opacity-50" />
             <p className="text-xs font-medium">Ticket is empty</p>
-            <p className="text-[11px] text-charcoal-400 mt-0.5">
+            <p className="text-[11px] text-charcoal-600 mt-0.5">
               Select items from menu to begin order
             </p>
           </div>
@@ -235,7 +235,7 @@ export const POSCartSidebar: React.FC<POSCartSidebarProps> = ({
                   <button
                     type="button"
                     onClick={() => onRemoveItem(item.cartItemId)}
-                    className="ml-2 text-charcoal-400 hover:text-danger-600 transition-colors"
+                    className="ml-2 text-charcoal-600 hover:text-danger-600 transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -283,7 +283,7 @@ export const POSCartSidebar: React.FC<POSCartSidebarProps> = ({
             <span>-{formatCurrency(discountAmount)}</span>
           </div>
         ) : (
-          <div className="flex justify-between items-center text-charcoal-400">
+          <div className="flex justify-between items-center text-charcoal-600">
             <button
               type="button"
               onClick={onOpenDiscountModal}
@@ -303,33 +303,31 @@ export const POSCartSidebar: React.FC<POSCartSidebarProps> = ({
 
         <div className="pt-2 border-t border-ivory-300 flex justify-between font-serif font-bold text-base text-charcoal-900">
           <span>Total:</span>
-          <span className="text-gold-800">{formatCurrency(grandTotal)}</span>
+          <span className="text-[#DFB76C] font-mono text-lg">{formatCurrency(grandTotal)}</span>
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div className="p-3 bg-white border-t border-ivory-200 grid grid-cols-2 gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onOpenPaymentModal}
-          disabled={cartItems.length === 0}
-          className="flex items-center justify-center gap-1.5 text-xs py-2"
-        >
-          <CreditCard className="w-3.5 h-3.5" />
-          <span>Pay at Register</span>
-        </Button>
-
-        <Button
-          variant="gold"
-          size="sm"
+      {/* Action Buttons: Metallic Gold Primary CTA */}
+      <div className="p-3.5 bg-white border-t border-ivory-300 space-y-2">
+        <button
+          type="button"
           onClick={onOpenRoomChargeModal}
           disabled={cartItems.length === 0}
-          className="flex items-center justify-center gap-1.5 text-xs py-2"
+          className="w-full h-11 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#DFB76C] to-[#B38F24] hover:from-[#DFB76C] hover:to-[#D4AF37] text-charcoal-950 font-bold text-xs shadow-luxury transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          <BedDouble className="w-3.5 h-3.5" />
-          <span>Charge to Room</span>
-        </Button>
+          <BedDouble className="w-4 h-4" />
+          <span>Charge to Room Folio</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenPaymentModal}
+          disabled={cartItems.length === 0}
+          className="w-full h-9 rounded-xl border border-ivory-300 hover:bg-white/5 text-charcoal-900 text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <CreditCard className="w-3.5 h-3.5 text-charcoal-600" />
+          <span>Register Payment (Cash/Card)</span>
+        </button>
       </div>
     </div>
   );

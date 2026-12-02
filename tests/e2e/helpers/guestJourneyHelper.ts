@@ -48,8 +48,8 @@ export function step01_verifyGuestProfile(): JourneyContext {
     guestId: 'guest_vance_01',
     guestName: 'Alexander Vance',
     guestEmail: 'alexander.vance@example.com',
-    roomNumber: '304',
-    roomId: 'room-304',
+    roomNumber: '204',
+    roomId: 'room-204',
   };
 }
 

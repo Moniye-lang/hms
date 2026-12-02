@@ -67,17 +67,17 @@ export default function StaffLayout({
   const currentUser = useHotelStore((state) => state.currentUser);
 
   return (
-    <div className="flex flex-col flex-1 min-h-[calc(100vh-4rem)] bg-ivory-100">
+    <div className="flex flex-col flex-1 min-h-[calc(100vh-4rem)] bg-[#FAF8F5] text-charcoal-900">
       {/* Staff Secondary Navigation Bar */}
-      <div className="bg-navy-950 text-white border-b border-navy-800 shadow-sm sticky top-16 z-30">
+      <div className="bg-white/95 backdrop-blur-md text-charcoal-900 border-b border-ivory-300 shadow-sm sticky top-16 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-4 py-2.5 overflow-x-auto no-scrollbar">
             {/* Brand Mark */}
-            <div className="flex items-center gap-2 shrink-0 pr-2 border-r border-navy-800">
-              <div className="w-6 h-6 rounded bg-gradient-to-br from-gold-400 to-gold-600 text-charcoal-950 font-serif font-bold text-xs flex items-center justify-center shadow-sm">
-                P
+            <div className="flex items-center gap-2.5 shrink-0 pr-3 border-r border-ivory-300">
+              <div className="w-7 h-7 rounded-lg overflow-hidden border border-gold-400/50 bg-navy-950 flex items-center justify-center p-0.5 shadow-sm">
+                <img src="/logo.png" alt="P" className="w-full h-full object-contain" />
               </div>
-              <span className="font-serif font-bold text-xs tracking-wider text-gold-400 uppercase hidden sm:inline">
+              <span className="font-bold text-xs tracking-wider text-charcoal-900 uppercase hidden sm:inline">
                 PARAMOUNT PLACE
               </span>
             </div>
@@ -92,11 +92,11 @@ export default function StaffLayout({
                     href={item.href}
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                       isActive
-                        ? 'bg-gold-500/20 text-gold-400 border border-gold-500/40 shadow-sm'
-                        : 'text-ivory-200 hover:text-white hover:bg-navy-900 border border-transparent'
+                        ? 'bg-navy-950 text-ivory-50 font-semibold shadow-sm'
+                        : 'text-charcoal-600 hover:text-charcoal-900 hover:bg-[#F4F1EA]'
                     }`}
                   >
-                    <span className={isActive ? 'text-gold-400' : 'text-ivory-400'}>
+                    <span className={isActive ? 'text-gold-400' : 'text-charcoal-500'}>
                       {item.icon}
                     </span>
                     <span className="whitespace-nowrap">{item.label}</span>
@@ -107,8 +107,8 @@ export default function StaffLayout({
 
             {/* Current Staff Context Indicator */}
             <div className="hidden lg:flex items-center gap-2 shrink-0 text-xs">
-              <span className="text-ivory-400">Operating as:</span>
-              <span className="text-ivory-100 font-semibold">{currentUser.name}</span>
+              <span className="text-charcoal-500">Operating as:</span>
+              <span className="text-charcoal-900 font-semibold">{currentUser.name}</span>
               <Badge variant="gold" size="sm">
                 {getRoleLabel(currentRole)}
               </Badge>

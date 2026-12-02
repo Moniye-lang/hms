@@ -34,7 +34,7 @@ describe('Tier 4 - Scenario 03: Concurrent Booking Race Prevention', () => {
     const store = getStore();
 
     // 1. Initial State: Penthouse Suite 401 is AVAILABLE
-    const penthouse = findRoom('401');
+    const penthouse = findRoom('Apt 3');
     expect(penthouse, 'Penthouse 401 must exist in catalog').toBeDefined();
     store.updateRoomStatus(penthouse!.id, 'AVAILABLE', 'CLEAN');
 
@@ -188,7 +188,7 @@ describe('Tier 4 - Scenario 03: Concurrent Booking Race Prevention', () => {
 
     // 6. When Guest 1 checks in, access code is generated cleanly
     const { stay: guest1Stay, accessCode: guest1Code } = store.checkInGuest(guest1Reservation.id, penthouse!.id);
-    expect(guest1Stay.roomNumber).toBe('401');
+    expect(guest1Stay.roomNumber).toBe('Apt 3');
     assertValidAccessCodeFormat(guest1Code);
     assertCodeLifecycle(guest1Stay.id, 'ACTIVE');
 

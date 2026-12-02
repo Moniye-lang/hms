@@ -91,7 +91,7 @@ export default function RoomDetailsPage() {
   // Multi-photo gallery images based on category
   const galleryImages = [
     room.imageUrl.replace('.jpg', '.svg'),
-    '/images/hero-hotel.svg',
+    '/images/hero-hotel.jpg',
     '/images/amenities/executive-lounge.svg',
   ];
 
@@ -108,11 +108,8 @@ export default function RoomDetailsPage() {
         </Link>
 
         <div className="flex items-center gap-2">
-          <Badge variant={getOccupancyBadgeVariant(room.occupancyStatus)} size="sm">
-            {room.occupancyStatus}
-          </Badge>
-          <Badge variant={getHousekeepingBadgeVariant(room.housekeepingStatus)} size="sm">
-            {room.housekeepingStatus}
+          <Badge variant="gold" size="sm">
+            Featured Residence
           </Badge>
         </div>
       </div>
@@ -131,7 +128,7 @@ export default function RoomDetailsPage() {
               {room.category}
             </h1>
             <p className="text-sm text-charcoal-500 mt-1">
-              The Grand Paramount Hotel &amp; Suites • Manhattan
+              Paramount Place • Ibadan, Oyo State
             </p>
           </div>
 
@@ -212,7 +209,7 @@ export default function RoomDetailsPage() {
               {room.description}
             </p>
             <p className="text-sm text-charcoal-600 leading-relaxed font-light">
-              Decorated with tailored custom millwork, curated original lithographs, and hand-woven silk rugs, this suite offers an impeccably balanced environment for both restorative leisure and executive focus. Floor-to-ceiling soundproof acoustic glass ensures complete tranquility amidst the energy of Manhattan.
+              Tailored with warm timber millwork, curated artwork, and calm ivory finishes, this room offers a quiet sanctuary for both restorative rest and focused work in Oyo State.
             </p>
           </div>
 

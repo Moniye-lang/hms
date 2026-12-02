@@ -13,19 +13,18 @@ import type {
 } from '@/store/types';
 
 /**
- * Formats a numerical value into luxury USD currency representation.
- * Example: 1250 -> "$1,250.00"
+ * Formats a numerical value into Nigerian Naira (₦) currency representation.
+ * Example: 125000 -> "₦125,000.00"
  */
 export function formatCurrency(amount: number): string {
   if (isNaN(amount) || amount === null || amount === undefined) {
-    return '$0.00';
+    return '₦0.00';
   }
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
+  const absFormatted = Math.abs(amount).toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(amount);
+  });
+  return amount < 0 ? `-₦${absFormatted}` : `₦${absFormatted}`;
 }
 
 /**

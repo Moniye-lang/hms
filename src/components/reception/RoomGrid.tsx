@@ -249,7 +249,7 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
   return (
     <div className="space-y-6">
       {/* Luxury Filter & Search Control Center */}
-      <div className="rounded-2xl border border-ivory-300 bg-white p-4 sm:p-5 shadow-sm space-y-4">
+      <div className="rounded-2xl border border-ivory-300 bg-white p-4 sm:p-5 shadow-luxury-sm space-y-4 text-charcoal-900">
         {/* Top Row: Search and Floor/Actions */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
           {/* Search Input with Gold Focus Ring */}
@@ -258,7 +258,8 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
               placeholder="Search Room # or In-House Guest..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              prefixIcon={<Search className="w-4 h-4 text-gold-600" />}
+              prefixIcon={<Search className="w-4 h-4 text-[#DFB76C]" />}
+              className="bg-[#18181B] border-ivory-300 text-white placeholder:text-charcoal-500"
             />
           </div>
 
@@ -267,9 +268,9 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
             <button
               type="button"
               onClick={toggleAllFloors}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-ivory-100 hover:bg-ivory-200 text-charcoal-700 border border-ivory-300 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-charcoal-900 border border-ivory-300 transition-colors cursor-pointer"
             >
-              <Layers className="w-3.5 h-3.5 text-gold-600" />
+              <Layers className="w-3.5 h-3.5 text-[#DFB76C]" />
               <span>{allCollapsed ? 'Expand All Floors' : 'Collapse All Floors'}</span>
             </button>
 
@@ -283,7 +284,7 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                   setSelectedHousekeeping('ALL');
                   setSearchQuery('');
                 }}
-                className="text-xs text-gold-700 hover:text-gold-900 underline font-semibold px-2 py-1 cursor-pointer"
+                className="text-xs text-[#DFB76C] hover:text-[#D4AF37] underline font-semibold px-2 py-1 cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -291,35 +292,10 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
           </div>
         </div>
 
-        {/* Filter Pills Section 1: Floor Filter Pills ("The Seed" Pattern) */}
+        {/* 2-Tier Streamlined Filter Controls */}
+        {/* Tier 1: Category Quick Pills */}
         <div className="space-y-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-500">
-            Floor Selection
-          </span>
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1">
-            {floorOptions.map((opt) => {
-              const isActive = selectedFloor === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setSelectedFloor(opt.value)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
-                    isActive
-                      ? 'bg-[#121212] text-[#D4AF37] border border-[#D4AF37]/50 shadow-sm font-semibold'
-                      : 'bg-ivory-100/80 text-charcoal-700 border border-ivory-300 hover:bg-ivory-200 hover:border-ivory-400'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Filter Pills Section 2: Room Category Pills ("The Seed" Pattern) */}
-        <div className="space-y-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-500">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-600">
             Room Category
           </span>
           <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -332,8 +308,8 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                   onClick={() => setSelectedCategory(opt.value)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
                     isActive
-                      ? 'bg-[#121212] text-[#D4AF37] border border-[#D4AF37]/50 shadow-sm font-semibold'
-                      : 'bg-ivory-100/80 text-charcoal-700 border border-ivory-300 hover:bg-ivory-200 hover:border-ivory-400'
+                      ? 'bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/50 shadow-sm font-semibold'
+                      : 'bg-white text-charcoal-600 border border-ivory-300 hover:bg-[#F4F1EA] hover:text-charcoal-900'
                   }`}
                 >
                   {opt.label}
@@ -343,25 +319,24 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
           </div>
         </div>
 
-        {/* Filter Pills Section 3: Status Pills (Occupancy & Housekeeping) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-ivory-200">
-          {/* Occupancy quick selector */}
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-500">
-              Occupancy Status
+        {/* Tier 2: Floor Selector Pills + Compact Status Dropdowns */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-2 border-t border-ivory-300 items-end">
+          <div className="lg:col-span-6 space-y-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-600">
+              Floor Selection
             </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {occupancyOptions.map((opt) => {
-                const isActive = selectedOccupancy === opt.value;
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1">
+              {floorOptions.map((opt) => {
+                const isActive = selectedFloor === opt.value;
                 return (
                   <button
                     key={opt.value}
                     type="button"
-                    onClick={() => setSelectedOccupancy(opt.value)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
+                    onClick={() => setSelectedFloor(opt.value)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
                       isActive
-                        ? 'bg-navy-900 text-white font-semibold shadow-xs'
-                        : 'bg-ivory-100 text-charcoal-600 border border-ivory-300 hover:bg-ivory-200'
+                        ? 'bg-[#DFB76C] text-[#0A0A0A] font-bold shadow-sm'
+                        : 'bg-white text-charcoal-600 border border-ivory-300 hover:bg-[#F4F1EA] hover:text-charcoal-900'
                     }`}
                   >
                     {opt.label}
@@ -371,40 +346,48 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
             </div>
           </div>
 
-          {/* Housekeeping quick selector */}
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-500">
-              Housekeeping Cleanliness
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {housekeepingOptions.map((opt) => {
-                const isActive = selectedHousekeeping === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setSelectedHousekeeping(opt.value)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
-                      isActive
-                        ? 'bg-[#9E7D22] text-white font-semibold shadow-xs'
-                        : 'bg-ivory-100 text-charcoal-600 border border-ivory-300 hover:bg-ivory-200'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="lg:col-span-3">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-600 block mb-1">
+              Occupancy Status
+            </label>
+            <select
+              value={selectedOccupancy}
+              onChange={(e) => setSelectedOccupancy(e.target.value as any)}
+              className="w-full h-9 px-3 rounded-xl bg-[#18181B] border border-ivory-300 text-xs text-charcoal-900 font-medium focus:outline-none focus:border-[#DFB76C]/60 cursor-pointer"
+            >
+              {occupancyOptions.map((opt) => (
+                <option key={opt.value} value={opt.value} className="bg-[#18181B] text-white">
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="lg:col-span-3">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-600 block mb-1">
+              Housekeeping Status
+            </label>
+            <select
+              value={selectedHousekeeping}
+              onChange={(e) => setSelectedHousekeeping(e.target.value as any)}
+              className="w-full h-9 px-3 rounded-xl bg-[#18181B] border border-ivory-300 text-xs text-charcoal-900 font-medium focus:outline-none focus:border-[#DFB76C]/60 cursor-pointer"
+            >
+              {housekeepingOptions.map((opt) => (
+                <option key={opt.value} value={opt.value} className="bg-[#18181B] text-white">
+                  {opt.label}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
         {/* Filter Results Summary */}
-        <div className="flex items-center justify-between text-xs text-charcoal-500 pt-2 border-t border-ivory-200">
+        <div className="flex items-center justify-between text-xs text-charcoal-600 pt-2 border-t border-ivory-300">
           <div>
             Showing <strong className="text-charcoal-900 font-semibold">{filteredRooms.length}</strong> of{' '}
             {rooms.length} rooms
           </div>
-          <div className="text-charcoal-400">
+          <div className="text-charcoal-600/80">
             Grid view: 4 columns across all viewports
           </div>
         </div>
@@ -420,7 +403,7 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
         return (
           <div
             key={floorNumber}
-            className="rounded-2xl border border-ivory-300 bg-white overflow-hidden shadow-sm transition-all"
+            className="rounded-2xl border border-ivory-300 bg-white overflow-hidden shadow-luxury-sm transition-all"
           >
             {/* Collapsible Floor Header Bar */}
             <div
@@ -433,17 +416,17 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                   toggleFloor(floorNumber);
                 }
               }}
-              className="flex items-center justify-between p-4 sm:p-5 bg-ivory-100/80 hover:bg-ivory-200/80 border-b border-ivory-300 cursor-pointer transition-colors"
+              className="flex items-center justify-between p-4 sm:p-5 bg-[#18181B] hover:bg-white/5 border-b border-ivory-300 cursor-pointer transition-colors text-charcoal-900"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-navy-950 text-[#D4AF37] border border-[#D4AF37]/30 flex items-center justify-center font-serif text-sm font-bold shadow-xs">
+                <div className="w-8 h-8 rounded-xl bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/30 flex items-center justify-center font-serif text-sm font-bold shadow-xs">
                   {floorNumber}
                 </div>
                 <div>
                   <h3 className="font-serif text-lg font-bold tracking-tight text-charcoal-900">
                     Floor {floorNumber}
                   </h3>
-                  <span className="text-xs text-charcoal-500">
+                  <span className="text-xs text-charcoal-600">
                     {floorRooms.length} {floorRooms.length === 1 ? 'room' : 'rooms'} listed
                   </span>
                 </div>
@@ -451,15 +434,15 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
 
               <div className="flex items-center gap-4">
                 <div className="hidden sm:flex items-center gap-3 text-xs">
-                  <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full font-medium">
+                  <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded-full font-medium">
                     Available: {floorRooms.filter((r) => r.occupancyStatus === 'AVAILABLE').length}
                   </span>
-                  <span className="bg-[#D4AF37]/15 text-[#9E7D22] border border-[#D4AF37]/30 px-2.5 py-0.5 rounded-full font-medium">
+                  <span className="bg-[#DFB76C]/10 text-[#DFB76C] border border-[#DFB76C]/20 px-2.5 py-0.5 rounded-full font-medium">
                     Occupied: {floorRooms.filter((r) => r.occupancyStatus === 'OCCUPIED').length}
                   </span>
                 </div>
 
-                <div className="w-8 h-8 rounded-lg bg-white border border-ivory-300 flex items-center justify-center text-charcoal-500 hover:text-charcoal-900">
+                <div className="w-8 h-8 rounded-lg bg-[#F4F1EA] border border-ivory-300 flex items-center justify-center text-charcoal-600 hover:text-charcoal-900">
                   {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
                 </div>
               </div>
@@ -469,7 +452,7 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
             {!isCollapsed && (
               <div className="p-4 sm:p-5">
                 {floorRooms.length === 0 ? (
-                  <div className="p-6 text-center rounded-xl bg-ivory-100/60 border border-dashed border-ivory-300 text-xs text-charcoal-400">
+                  <div className="p-6 text-center rounded-xl bg-white/5 border border-dashed border-ivory-300 text-xs text-charcoal-600">
                     No rooms match current filter criteria on Floor {floorNumber}.
                   </div>
                 ) : (
@@ -507,7 +490,7 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
           {/* Drawer Body */}
           <div className="relative w-full max-w-lg bg-white shadow-2xl z-10 flex flex-col h-full overflow-y-auto border-l border-ivory-300 animate-in slide-in-from-right duration-200">
             {/* Drawer Header */}
-            <div className="p-5 border-b border-ivory-300 bg-[#121212] text-white flex items-center justify-between">
+            <div className="p-5 border-b border-ivory-300 bg-white text-charcoal-900 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/20 border border-[#D4AF37]/40 text-[#D4AF37] flex items-center justify-center font-serif text-lg font-bold">
                   {drawerRoom.roomNumber}
@@ -536,7 +519,7 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
               {/* Quick Status Bar */}
               <div className="p-4 rounded-xl bg-ivory-100 border border-ivory-300 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] uppercase font-semibold text-charcoal-400 block">
+                  <span className="text-[10px] uppercase font-semibold text-charcoal-600 block">
                     Occupancy Status
                   </span>
                   <Badge variant={getOccupancyBadgeVariant(drawerRoom.occupancyStatus)} size="md" dot>
@@ -545,7 +528,7 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                 </div>
 
                 <div>
-                  <span className="text-[10px] uppercase font-semibold text-charcoal-400 block">
+                  <span className="text-[10px] uppercase font-semibold text-charcoal-600 block">
                     Housekeeping
                   </span>
                   <Badge variant={getHousekeepingBadgeVariant(drawerRoom.housekeepingStatus)} size="md">
@@ -554,7 +537,7 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                 </div>
 
                 <div>
-                  <span className="text-[10px] uppercase font-semibold text-charcoal-400 block">
+                  <span className="text-[10px] uppercase font-semibold text-charcoal-600 block">
                     Nightly Rate
                   </span>
                   <span className="font-serif text-base font-bold text-charcoal-900">
@@ -608,11 +591,11 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                 </h4>
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="p-3 rounded-lg border border-ivory-300 bg-ivory-50">
-                    <span className="text-charcoal-400 block text-[10px]">Bed Layout</span>
+                    <span className="text-charcoal-600 block text-[10px]">Bed Layout</span>
                     <span className="font-semibold text-charcoal-900">{drawerRoom.bedConfiguration}</span>
                   </div>
                   <div className="p-3 rounded-lg border border-ivory-300 bg-ivory-50">
-                    <span className="text-charcoal-400 block text-[10px]">Max Guests</span>
+                    <span className="text-charcoal-600 block text-[10px]">Max Guests</span>
                     <span className="font-semibold text-charcoal-900">{drawerRoom.capacity} Persons</span>
                   </div>
                 </div>
@@ -673,7 +656,7 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                   </h4>
                 </div>
                 {drawerRoomAuditLogs.length === 0 ? (
-                  <p className="text-xs text-charcoal-400 italic">No recent log events for this room.</p>
+                  <p className="text-xs text-charcoal-600 italic">No recent log events for this room.</p>
                 ) : (
                   <div className="space-y-2 text-xs">
                     {drawerRoomAuditLogs.map((log) => (
@@ -681,7 +664,7 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                         key={log.id}
                         className="p-2.5 rounded-lg border border-ivory-200 bg-ivory-50/50 space-y-0.5"
                       >
-                        <div className="flex items-center justify-between text-[10px] text-charcoal-400">
+                        <div className="flex items-center justify-between text-[10px] text-charcoal-600">
                           <span className="font-semibold text-charcoal-700">{log.action}</span>
                           <span>{formatDateTime(log.timestamp)}</span>
                         </div>

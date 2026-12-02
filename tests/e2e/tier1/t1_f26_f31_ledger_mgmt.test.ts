@@ -65,7 +65,7 @@ describe('Tier 1: Feature Coverage F26 - F31 (Ledger, RBAC, Reports & Journey)',
 
       expect(folio).toBeDefined();
       expect(folio.stayId).toBe(stay.id);
-      expect(folio.roomNumber).toBe('304');
+      expect(folio.roomNumber).toBe('204');
 
       const depts = new Set(folio.transactions.map((t) => t.department));
       expect(depts.has('accommodation')).toBe(true);
@@ -193,8 +193,8 @@ describe('Tier 1: Feature Coverage F26 - F31 (Ledger, RBAC, Reports & Journey)',
     });
 
     it('T1-F27-05: checkOutGuest settles remaining balance and marks folio settled/closed', () => {
-      const res = createTestReservation({ roomNumber: '205', roomId: 'room-205' });
-      const { stay } = checkInTestGuest(res.id, 'room-205');
+      const res = createTestReservation({ roomNumber: '205', roomId: 'room-108' });
+      const { stay } = checkInTestGuest(res.id, 'room-108');
 
       const { folio } = checkOutTestGuest(stay.id, 'credit_card');
       expect(folio.status).toBe('closed');
@@ -290,7 +290,7 @@ describe('Tier 1: Feature Coverage F26 - F31 (Ledger, RBAC, Reports & Journey)',
     it('T1-F29-03: RevPAR calculation computes total room revenue over total rooms inventory', () => {
       const store = getStore();
       const totalRooms = store.rooms.length;
-      expect(totalRooms).toBe(24);
+      expect(totalRooms).toBe(17);
 
       let roomRev = 0;
       Object.values(store.folios).forEach((f) => {
@@ -403,7 +403,7 @@ describe('Tier 1: Feature Coverage F26 - F31 (Ledger, RBAC, Reports & Journey)',
     it('T1-F31-01: Steps 1-5: guest profile verification through check-in and access code issuance for Alexander Vance', () => {
       const ctx = step01_verifyGuestProfile();
       expect(ctx.guestName).toBe('Alexander Vance');
-      expect(ctx.roomNumber).toBe('304');
+      expect(ctx.roomNumber).toBe('204');
 
       step02_bookRoom304(ctx);
       expect(ctx.reservation).toBeDefined();
@@ -478,7 +478,7 @@ describe('Tier 1: Feature Coverage F26 - F31 (Ledger, RBAC, Reports & Journey)',
       expect(findStay(ctx.stay!.id)?.status).toBe('completed');
       expect(ctx.receiptId).toMatch(/^RCP-/);
 
-      const room304 = findRoom('304');
+      const room304 = findRoom('204');
       expect(room304?.occupancyStatus).toBe('AVAILABLE');
       expect(room304?.housekeepingStatus).toBe('INSPECTED');
       assertFolioSettled(ctx.stay!.id);

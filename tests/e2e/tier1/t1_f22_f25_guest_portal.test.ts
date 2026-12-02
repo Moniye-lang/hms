@@ -46,7 +46,7 @@ describe('Tier 1: Feature Coverage F22 - F25 (Guest Web Portal Experience)', () 
       const stay = findStay('guest-001');
       expect(stay).toBeDefined();
       expect(stay?.guestName).toBe('Alexander Vance');
-      expect(stay?.roomNumber).toBe('304');
+      expect(stay?.roomNumber).toBe('204');
       expect(stay?.status).toBe('active');
     });
 
@@ -99,7 +99,7 @@ describe('Tier 1: Feature Coverage F22 - F25 (Guest Web Portal Experience)', () 
       );
 
       expect(order.destination).toBe('room');
-      expect(order.roomNumber).toBe('304');
+      expect(order.roomNumber).toBe('204');
       expect(order.items.length).toBe(1);
     });
 

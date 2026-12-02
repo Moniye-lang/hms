@@ -68,15 +68,15 @@ describe('Tier 4 - Scenario 07: Mid-Stay Room Upgrade & Date Extension', () => {
     const initialRoom102 = findRoom('102');
     expect(initialRoom102?.occupancyStatus).toBe('OCCUPIED');
 
-    // Initial folio balance: 2 nights * $185 = $370 + 8% tax ($29.60) = $399.60
+    // Initial folio balance: 2 nights * ₦65,000 = ₦130,000 + 8% tax (₦10,400)
     const initialSummary = assertFolioBalanceInvariant(stay.id);
-    expect(initialSummary.accommodationCharges).toBe(370);
-    expect(initialSummary.taxes).toBe(29.6);
+    expect(initialSummary.accommodationCharges).toBe(130000);
+    expect(initialSummary.taxes).toBe(10400);
 
     // 2. Mid-Stay Request:
     // Guest requests upgrade to Grand Luxury Suite 304 ($590/night) for remaining night
     // and extends stay by 1 additional night (checkout moves from 2026-12-03 to 2026-12-04)
-    const suite304 = findRoom('304');
+    const suite304 = findRoom('204');
     expect(suite304).toBeDefined();
     store.updateRoomStatus(suite304!.id, 'AVAILABLE', 'CLEAN');
 
@@ -94,7 +94,7 @@ describe('Tier 4 - Scenario 07: Mid-Stay Room Upgrade & Date Extension', () => {
     store.updateRoomStatus(suite304!.id, 'OCCUPIED', 'CLEAN');
 
     const updatedRoom102 = findRoom('102');
-    const updatedSuite304 = findRoom('304');
+    const updatedSuite304 = findRoom('204');
     expect(updatedRoom102?.occupancyStatus).toBe('AVAILABLE');
     expect(updatedRoom102?.housekeepingStatus).toBe('DIRTY');
     expect(updatedSuite304?.occupancyStatus).toBe('OCCUPIED');
@@ -153,17 +153,17 @@ describe('Tier 4 - Scenario 07: Mid-Stay Room Upgrade & Date Extension', () => {
     });
 
     // 6. Verify Ledger Invariant:
-    // Total accommodation charges: 370 + 405 + 590 = 1365
-    // Total taxes: 29.60 + 79.60 = 109.20
-    // Total balance: 1365 + 109.20 = 1474.20
+    // Total accommodation charges: 130,000 + 100,000 + 165,000 = 395,000
+    // Total taxes: 10,400 + 21,200 = 31,600
+    // Total balance: 395,000 + 31,600 = 426,600
     const upgradedSummary = assertFolioBalanceInvariant(stay.id);
-    expect(upgradedSummary.accommodationCharges).toBe(1365);
-    expect(upgradedSummary.taxes).toBe(109.2);
-    expect(upgradedSummary.outstandingBalance).toBe(1474.2);
+    expect(upgradedSummary.accommodationCharges).toBe(395000);
+    expect(upgradedSummary.taxes).toBe(31600);
+    expect(upgradedSummary.outstandingBalance).toBe(426600);
 
     // 7. Verify Stay record contains new room details & active code
     const liveStay = findStay(stay.id);
-    expect(liveStay?.roomNumber).toBe('304');
+    expect(liveStay?.roomNumber).toBe('204');
     expect(liveStay?.expectedCheckOutDate).toBe('2026-12-04');
     expect(liveStay?.accessCode).toBe(newAccessCode);
     assertCodeLifecycle(stay.id, 'ACTIVE');

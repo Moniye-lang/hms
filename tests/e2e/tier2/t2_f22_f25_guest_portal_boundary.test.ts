@@ -33,8 +33,8 @@ describe('Tier 2: F22-F25 Guest Portal & Mobile Ordering Boundaries (20 Tests)',
 
   beforeEach(() => {
     resetTestStore();
-    const res = createTestReservation({ roomId: 'room-304', roomNumber: '304' });
-    const { stay } = checkInTestGuest(res.id, 'room-304');
+    const res = createTestReservation({ roomId: 'room-204', roomNumber: '204' });
+    const { stay } = checkInTestGuest(res.id, 'room-204');
     activeStay = stay;
   });
 
@@ -94,9 +94,9 @@ describe('Tier 2: F22-F25 Guest Portal & Mobile Ordering Boundaries (20 Tests)',
     it('F22-BVA-05: guest quick actions accurately associate with guest assigned room and category', () => {
       const room = findRoom(activeStay.roomId);
       expect(room).toBeDefined();
-      expect(room?.roomNumber).toBe('304');
+      expect(room?.roomNumber).toBe('204');
       expect(room?.category).toBe('Grand Luxury Suite');
-      expect(activeStay.roomNumber).toBe('304');
+      expect(activeStay.roomNumber).toBe('204');
     });
   });
 
@@ -140,7 +140,7 @@ describe('Tier 2: F22-F25 Guest Portal & Mobile Ordering Boundaries (20 Tests)',
       );
 
       expect(order.destination).toBe('room');
-      expect(order.roomNumber).toBe('304');
+      expect(order.roomNumber).toBe('204');
       expect(order.orderSource).toBe('guest_app');
     });
 

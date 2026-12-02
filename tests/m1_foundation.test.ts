@@ -83,7 +83,7 @@ describe('Milestone 1 Foundation: Unified Financial Ledger Engine', () => {
       stayId: 'stay-test',
       guestId: 'guest-001',
       guestName: 'Alexander Vance',
-      roomNumber: '304',
+      roomNumber: '204',
       createdAt: '2026-11-13T14:22:00Z',
       status: 'open',
       transactions: [
@@ -181,10 +181,10 @@ describe('Milestone 1 Foundation: Unified Financial Ledger Engine', () => {
 });
 
 describe('Milestone 1 Foundation: Formatters & Helpers', () => {
-  it('formatCurrency formats numbers into luxury USD strings', () => {
-    expect(formatCurrency(1250)).toBe('$1,250.00');
-    expect(formatCurrency(0)).toBe('$0.00');
-    expect(formatCurrency(590.5)).toBe('$590.50');
+  it('formatCurrency formats numbers into Naira (₦) strings', () => {
+    expect(formatCurrency(1250)).toBe('₦1,250.00');
+    expect(formatCurrency(0)).toBe('₦0.00');
+    expect(formatCurrency(590.5)).toBe('₦590.50');
   });
 
   it('getRoleLabel returns human-readable titles for all 9 demo roles', () => {
@@ -209,8 +209,8 @@ describe('Milestone 1 Foundation: Formatters & Helpers', () => {
 
 describe('Milestone 1 Foundation: Seed Data Invariants', () => {
   it('seed data strictly meets all quantity requirements', () => {
-    // Rooms: at least 24 across 4 tiers
-    expect(initialRooms.length).toBeGreaterThanOrEqual(24);
+    // Units: 14 rooms + 3 apartments (17 units) across 4 tiers
+    expect(initialRooms.length).toBeGreaterThanOrEqual(17);
     const categories = new Set(initialRooms.map((r) => r.category));
     expect(categories.size).toBe(4);
     expect(categories).toContain('Standard Deluxe');
@@ -219,7 +219,7 @@ describe('Milestone 1 Foundation: Seed Data Invariants', () => {
     expect(categories).toContain('Presidential Penthouse');
 
     // Room 304 occupied by Alexander Vance
-    const room304 = initialRooms.find((r) => r.roomNumber === '304');
+    const room304 = initialRooms.find((r) => r.roomNumber === '204');
     expect(room304).toBeDefined();
     expect(room304?.occupancyStatus).toBe('OCCUPIED');
 
@@ -239,7 +239,7 @@ describe('Milestone 1 Foundation: Seed Data Invariants', () => {
 
     // Active stays: includes Alexander Vance in Room 304 with H7K4P9
     expect(initialStays.length).toBeGreaterThanOrEqual(6);
-    const stayVance = initialStays.find((s) => s.roomNumber === '304');
+    const stayVance = initialStays.find((s) => s.roomNumber === '204');
     expect(stayVance?.guestName).toBe('Alexander Vance');
     expect(stayVance?.accessCode).toBe('H7K4P9');
     expect(stayVance?.accessCodeStatus).toBe('ACTIVE');

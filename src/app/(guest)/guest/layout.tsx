@@ -11,9 +11,7 @@ import {
   Wine,
   Clock,
   Receipt,
-  Users,
-  Sparkles,
-  ChevronRight,
+  ArrowLeft,
 } from 'lucide-react';
 
 export default function GuestLayout({
@@ -27,16 +25,16 @@ export default function GuestLayout({
   const restaurantOrders = useHotelStore((state) => state.restaurantOrders);
   const loungeOrders = useHotelStore((state) => state.loungeOrders);
 
-  // Identify Alexander Vance / resident guest
   const currentStay =
-    activeStays.find((s) => s.status === 'active' && (s.guestName?.includes('Vance') || s.roomNumber === '304')) ||
+    activeStays.find(
+      (s) => s.status === 'active' && (s.guestName?.includes('Vance') || s.roomNumber === '204')
+    ) ||
     activeStays.find((s) => s.status === 'active') ||
     activeStays[0];
 
   const guestName = currentStay?.guestName || 'Alexander Vance';
-  const roomNumber = currentStay?.roomNumber || '304';
+  const roomNumber = currentStay?.roomNumber || '204';
 
-  // Count active (non-delivered, non-cancelled) orders
   const activeOrdersCount = [...restaurantOrders, ...loungeOrders].filter(
     (o) =>
       (o.guestId === currentStay?.guestId || o.roomNumber === roomNumber) &&
@@ -47,84 +45,161 @@ export default function GuestLayout({
 
   const navItems = [
     {
-      label: 'Stay',
+      label: 'Stay Overview',
+      shortLabel: 'Stay',
       href: '/guest/dashboard',
       icon: Compass,
       exact: true,
     },
     {
-      label: 'Dining',
+      label: 'In-Room Dining',
+      shortLabel: 'Dining',
       href: '/guest/dining',
       icon: UtensilsCrossed,
       exact: false,
     },
     {
-      label: 'Lounge',
+      label: 'Lounge & Bar',
+      shortLabel: 'Lounge',
       href: '/guest/lounge',
       icon: Wine,
       exact: false,
     },
     {
-      label: 'Orders',
+      label: 'My Orders',
+      shortLabel: 'Orders',
       href: '/guest/orders',
       icon: Clock,
       exact: false,
       badge: activeOrdersCount > 0 ? activeOrdersCount : undefined,
     },
     {
-      label: 'Bills',
+      label: 'Bills & Folio',
+      shortLabel: 'Bills',
       href: '/guest/bills',
       icon: Receipt,
       exact: false,
     },
   ];
 
+  const initials =
+    guestName
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .slice(0, 2) || 'AV';
+
   return (
-    <div className="min-h-screen bg-navy-950 text-ivory-100 flex flex-col items-center justify-start py-0 sm:py-6 px-0 sm:px-4">
-      {/* Mobile Viewport Container */}
-      <div className="w-full max-w-md min-h-screen sm:min-h-[844px] bg-charcoal-900 sm:border border-charcoal-800 sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden relative pb-24">
-        
-        {/* Top Header */}
-        <header className="sticky top-0 z-30 w-full bg-charcoal-900/95 backdrop-blur-md border-b border-charcoal-800 px-4 py-3 flex items-center justify-between gap-3 shadow-md">
-          {/* Guest Identity & Room Badge */}
+    <div className="min-h-screen bg-[#FAF8F5] text-charcoal-900 flex flex-col lg:flex-row antialiased selection:bg-gold-200 selection:text-charcoal-950">
+      {/* Desktop Sidebar Navigation (lg+) */}
+      <aside className="hidden lg:flex lg:w-72 xl:w-80 lg:flex-col lg:shrink-0 bg-white border-r border-ivory-300 p-6 justify-between sticky top-0 h-screen">
+        <div className="space-y-8">
+          {/* Guest Profile Summary */}
+          <div className="space-y-4">
+            <Link
+              href="/guest/dashboard"
+              className="flex items-center gap-3 group"
+            >
+              <div className="w-11 h-11 rounded-full bg-navy-950 text-gold-300 flex items-center justify-center font-bold text-sm tracking-wider shrink-0 border border-gold-400/40">
+                {initials}
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-charcoal-900 truncate group-hover:text-gold-700 transition-colors">
+                  {guestName}
+                </p>
+                <p className="text-xs text-charcoal-600">
+                  Room <strong className="text-gold-700 font-semibold">{roomNumber}</strong> &bull; Paramount Place
+                </p>
+              </div>
+            </Link>
+
+            <div className="pt-1">
+              <AccessCodeWidget variant="pill" stay={currentStay} />
+            </div>
+          </div>
+
+          {/* Vertical Navigation Links */}
+          <nav aria-label="Guest desktop navigation" className="space-y-1.5">
+            {navItems.map((item) => {
+              const isActive = item.exact
+                ? pathname === item.href
+                : pathname.startsWith(item.href);
+              const Icon = item.icon;
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm transition-all ${
+                    isActive
+                      ? 'bg-navy-950 text-ivory-50 font-semibold shadow-sm'
+                      : 'text-charcoal-700 hover:text-charcoal-900 hover:bg-[#F4F1EA]'
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <Icon
+                      className={`w-4 h-4 ${
+                        isActive ? 'text-gold-400' : 'text-charcoal-500'
+                      }`}
+                    />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.badge !== undefined && (
+                    <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-gold-500 text-navy-950 font-bold text-[11px] flex items-center justify-center">
+                      {item.badge}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Footer link back to hotel site */}
+        <div className="pt-6 border-t border-ivory-300 space-y-2">
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-xs text-charcoal-600 hover:text-gold-700 font-medium transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Paramount Place</span>
+          </Link>
+          <p className="text-[11px] text-charcoal-500">Ibadan · Oyo State, Nigeria</p>
+        </div>
+      </aside>
+
+      {/* Main Content Wrapper */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-screen pb-24 lg:pb-0">
+        {/* Mobile & Tablet Top Header (< lg) */}
+        <header className="lg:hidden sticky top-0 z-30 w-full bg-white/95 backdrop-blur-xl border-b border-ivory-300 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <Link href="/guest/dashboard" className="flex items-center gap-2.5 min-w-0 group">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-gold-400 via-gold-500 to-gold-600 flex items-center justify-center text-charcoal-950 font-bold text-sm shadow-md shrink-0">
-              {guestName
-                .split(' ')
-                .map((n) => n[0])
-                .join('')
-                .slice(0, 2) || 'AV'}
+            <div className="w-9 h-9 rounded-full bg-navy-950 text-gold-300 flex items-center justify-center font-bold text-xs tracking-wider shrink-0 border border-gold-400/40">
+              {initials}
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-semibold text-ivory-50 truncate group-hover:text-gold-300 transition-colors">
-                  {guestName}
-                </span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-gold-500/20 text-gold-400 font-mono font-bold border border-gold-500/30">
-                  VIP
-                </span>
-              </div>
-              <span className="text-[11px] text-charcoal-300 flex items-center gap-1">
-                Room <strong className="text-gold-400 font-mono">{roomNumber}</strong>
+              <span className="block text-xs sm:text-sm font-bold text-charcoal-900 truncate">
+                {guestName}
+              </span>
+              <span className="text-[11px] text-charcoal-600 flex items-center gap-1">
+                Room <strong className="text-gold-700 font-semibold">{roomNumber}</strong> &bull; Paramount Place
               </span>
             </div>
           </Link>
 
-          {/* Access Code Pill */}
           <div className="shrink-0">
             <AccessCodeWidget variant="pill" stay={currentStay} />
           </div>
         </header>
 
-        {/* Page Content with safe bottom padding */}
-        <main className="flex-1 flex flex-col p-4 overflow-y-auto">
+        {/* Fluid Page Content Container */}
+        <main className="flex-1 w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-10">
           {children}
         </main>
 
-        {/* Bottom Mobile Navigation Bar */}
+        {/* Bottom Mobile/Tablet Navigation Bar (< lg) */}
         <nav
           aria-label="Guest portal navigation"
-          className="fixed sm:absolute bottom-0 left-0 right-0 max-w-md mx-auto z-40 bg-charcoal-950/95 backdrop-blur-lg border-t border-charcoal-800 px-2 py-2 flex items-center justify-around shadow-2xl"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-t border-ivory-300 px-2 py-2 flex items-center justify-around shadow-[0_-8px_24px_rgba(15,23,42,0.06)]"
         >
           {navItems.map((item) => {
             const isActive = item.exact
@@ -136,31 +211,35 @@ export default function GuestLayout({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all duration-200 ${
+                className={`relative min-w-[56px] min-h-[48px] flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl transition-all duration-200 active:scale-95 ${
                   isActive
-                    ? 'text-gold-400 font-bold scale-105'
-                    : 'text-charcoal-400 hover:text-ivory-100'
+                    ? 'bg-navy-950 text-ivory-50 font-semibold'
+                    : 'text-charcoal-600 hover:text-charcoal-900 hover:bg-[#F4F1EA]'
                 }`}
               >
                 <div className="relative">
-                  <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5] text-gold-400' : 'stroke-2'}`} />
+                  <Icon
+                    className={`w-5 h-5 ${
+                      isActive ? 'text-gold-400' : 'text-charcoal-500'
+                    }`}
+                  />
                   {item.badge !== undefined && (
-                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-gold-500 text-charcoal-950 font-bold text-[10px] flex items-center justify-center animate-pulse">
+                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-gold-500 text-navy-950 font-bold text-[9px] flex items-center justify-center">
                       {item.badge}
                     </span>
                   )}
                 </div>
-                <span className={`text-[10px] mt-1 tracking-tight ${isActive ? 'text-gold-400 font-semibold' : ''}`}>
-                  {item.label}
+                <span
+                  className={`text-[10px] mt-1 tracking-tight ${
+                    isActive ? 'text-ivory-50 font-semibold' : 'text-charcoal-600'
+                  }`}
+                >
+                  {item.shortLabel}
                 </span>
-                {isActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-gold-400 mt-0.5 shadow-gold-glow animate-fade-in" />
-                )}
               </Link>
             );
           })}
         </nav>
-
       </div>
     </div>
   );

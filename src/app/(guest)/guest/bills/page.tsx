@@ -33,7 +33,7 @@ export default function GuestBillsPage() {
 
   // Resident guest stay
   const currentStay =
-    activeStays.find((s) => s.status === 'active' && (s.guestName?.includes('Vance') || s.roomNumber === '304')) ||
+    activeStays.find((s) => s.status === 'active' && (s.guestName?.includes('Vance') || s.roomNumber === '204')) ||
     activeStays.find((s) => s.status === 'active') ||
     activeStays[0];
 
@@ -43,7 +43,7 @@ export default function GuestBillsPage() {
     stayId,
     guestId: currentStay?.guestId || 'guest-001',
     guestName: currentStay?.guestName || 'Alexander Vance',
-    roomNumber: currentStay?.roomNumber || '304',
+    roomNumber: currentStay?.roomNumber || '204',
     createdAt: new Date().toISOString(),
     status: 'open',
     transactions: [],
@@ -111,7 +111,7 @@ export default function GuestBillsPage() {
   return (
     <div className="space-y-4 pb-24">
       {/* Title & Print Action Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-charcoal-900 via-navy-950 to-charcoal-900 border border-gold-500/40 p-4 shadow-md text-ivory-100">
+      <div className="rounded-2xl bg-gradient-to-r from-charcoal-900 via-navy-950 to-charcoal-900 border border-gold-500/40 p-4 shadow-md text-charcoal-900">
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
             <span className="text-[10px] font-semibold tracking-wider text-gold-400 uppercase flex items-center gap-1">
@@ -140,7 +140,7 @@ export default function GuestBillsPage() {
       {/* KPI Outstanding Balance Card with Transparent Calculation Formula */}
       <div
         data-testid="folio-outstanding-card"
-        className="rounded-2xl bg-charcoal-900 border border-gold-500/40 p-5 shadow-xl text-ivory-100 relative overflow-hidden"
+        className="rounded-2xl bg-gradient-to-br from-[#141C2E] via-[#0E131F] to-[#0A0D15] border border-gold-500/35 p-5 shadow-xl text-charcoal-900 relative overflow-hidden"
       >
         <div className="flex items-start justify-between">
           <div>
@@ -153,7 +153,7 @@ export default function GuestBillsPage() {
             >
               ${summary.outstandingBalance.toFixed(2)}
             </p>
-            <p className="text-[11px] text-charcoal-300 mt-1">
+            <p className="text-[11px] text-charcoal-500 mt-1">
               {summary.outstandingBalance <= 0
                 ? 'Your account is fully settled. No payment required.'
                 : 'Balance payable anytime before or during front desk checkout.'}
@@ -168,7 +168,7 @@ export default function GuestBillsPage() {
                 data-testid="pay-balance-btn"
                 leftIcon={<CreditCard className="w-3.5 h-3.5" />}
                 onClick={handleOpenPayModal}
-                className="shadow-lg"
+                className="shadow-lg cursor-pointer"
               >
                 Pay Balance
               </Button>
@@ -183,26 +183,26 @@ export default function GuestBillsPage() {
         {/* Transparent Calculation Banner: Outstanding Balance = Net Charges - Net Payments */}
         <div
           data-testid="ledger-formula-banner"
-          className="mt-4 p-3 rounded-xl bg-charcoal-950/80 border border-charcoal-800 text-xs font-mono space-y-1.5"
+          className="mt-4 p-3.5 rounded-xl bg-[#FAF8F5]/90 border border-ivory-300 text-xs font-mono space-y-2"
         >
-          <div className="flex items-center justify-between text-[11px] text-charcoal-300 border-b border-charcoal-800 pb-1 font-sans">
+          <div className="flex items-center justify-between text-[11px] text-charcoal-500 border-b border-ivory-300 pb-1.5 font-sans">
             <span className="font-semibold uppercase tracking-wider text-gold-400">
               Authoritative Balance Formula
             </span>
-            <span className="text-ivory-100">Net Charges &minus; Net Payments</span>
+            <span className="text-charcoal-900 font-medium">Net Charges &minus; Net Payments</span>
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center pt-1 text-xs">
             <div>
-              <span className="text-[10px] text-charcoal-400 font-sans block">Total Charges</span>
+              <span className="text-[10px] text-charcoal-500 font-sans block">Total Charges</span>
               <span className="text-white font-bold">${summary.totalCharges.toFixed(2)}</span>
             </div>
             <div>
-              <span className="text-[10px] text-charcoal-400 font-sans block">Total Payments</span>
+              <span className="text-[10px] text-charcoal-500 font-sans block">Total Payments</span>
               <span className="text-emerald-400 font-bold">-${summary.totalPayments.toFixed(2)}</span>
             </div>
             <div>
-              <span className="text-[10px] text-charcoal-400 font-sans block">Due Balance</span>
+              <span className="text-[10px] text-charcoal-500 font-sans block">Due Balance</span>
               <span className="text-gold-400 font-extrabold">${summary.outstandingBalance.toFixed(2)}</span>
             </div>
           </div>
@@ -211,7 +211,7 @@ export default function GuestBillsPage() {
 
       {/* Department Summary Breakdown Cards */}
       <div className="grid grid-cols-3 gap-2 text-center text-xs">
-        <div className="p-3 rounded-xl bg-charcoal-900 border border-charcoal-800">
+        <div className="p-3 rounded-xl bg-charcoal-900 border border-ivory-300">
           <div className="flex items-center justify-center gap-1 text-[11px] text-charcoal-300">
             <Building className="w-3 h-3 text-gold-400" />
             <span>Room</span>
@@ -221,7 +221,7 @@ export default function GuestBillsPage() {
           </p>
         </div>
 
-        <div className="p-3 rounded-xl bg-charcoal-900 border border-charcoal-800">
+        <div className="p-3 rounded-xl bg-charcoal-900 border border-ivory-300">
           <div className="flex items-center justify-center gap-1 text-[11px] text-charcoal-300">
             <UtensilsCrossed className="w-3 h-3 text-gold-400" />
             <span>Dining</span>
@@ -231,7 +231,7 @@ export default function GuestBillsPage() {
           </p>
         </div>
 
-        <div className="p-3 rounded-xl bg-charcoal-900 border border-charcoal-800">
+        <div className="p-3 rounded-xl bg-charcoal-900 border border-ivory-300">
           <div className="flex items-center justify-center gap-1 text-[11px] text-charcoal-300">
             <Wine className="w-3 h-3 text-gold-400" />
             <span>Lounge</span>
@@ -258,7 +258,7 @@ export default function GuestBillsPage() {
             className={`px-3 py-1.5 rounded-full whitespace-nowrap font-medium transition-all ${
               filterDept === tab.key
                 ? 'bg-gold-500 text-charcoal-950 font-bold shadow-sm'
-                : 'bg-charcoal-900 hover:bg-charcoal-800 text-charcoal-300 border border-charcoal-800'
+                : 'bg-charcoal-900 hover:bg-charcoal-800 text-charcoal-300 border border-ivory-300'
             }`}
           >
             {tab.label}
@@ -269,7 +269,7 @@ export default function GuestBillsPage() {
       {/* Itemized Transactions Feed */}
       <div className="space-y-2.5">
         {filteredTransactions.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-charcoal-900 border border-charcoal-800 text-center text-xs text-charcoal-400">
+          <div className="p-6 rounded-2xl bg-charcoal-900 border border-ivory-300 text-center text-xs text-charcoal-600">
             No ledger transactions found under this category.
           </div>
         ) : (
@@ -280,7 +280,7 @@ export default function GuestBillsPage() {
               <div
                 key={tx.id}
                 data-testid={`tx-${tx.id}`}
-                className="p-3.5 rounded-xl bg-charcoal-900 border border-charcoal-800 hover:border-gold-500/40 flex items-center justify-between gap-3 text-ivory-100 transition-all"
+                className="p-3.5 rounded-xl bg-charcoal-900 border border-ivory-300 hover:border-gold-500/40 flex items-center justify-between gap-3 text-charcoal-900 transition-all"
               >
                 <div className="flex items-start gap-2.5 min-w-0">
                   <div
@@ -321,12 +321,12 @@ export default function GuestBillsPage() {
                 <div className="text-right shrink-0">
                   <span
                     className={`font-mono text-xs font-bold block ${
-                      isPayment ? 'text-emerald-400' : 'text-ivory-100'
+                      isPayment ? 'text-emerald-400' : 'text-charcoal-900'
                     }`}
                   >
                     {isPayment ? `-$${tx.amount.toFixed(2)}` : `$${tx.amount.toFixed(2)}`}
                   </span>
-                  <span className="text-[10px] text-charcoal-400 capitalize">
+                  <span className="text-[10px] text-charcoal-600 capitalize">
                     {tx.paymentStatus.replace(/_/g, ' ')}
                   </span>
                 </div>
@@ -385,7 +385,7 @@ export default function GuestBillsPage() {
                 Payment Amount ($)
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-2.5 text-charcoal-400 font-mono font-bold">$</span>
+                <span className="absolute left-3 top-2.5 text-charcoal-600 font-mono font-bold">$</span>
                 <input
                   type="number"
                   step="0.01"

@@ -86,8 +86,7 @@ describe('Tier 1: Feature Coverage F06 - F09 (Public Booking & Access Code)', ()
     it('T1-F06-04: hotel story and amenities showcase data contains essential boutique hotel features', () => {
       const allAmenities = new Set(initialRooms.flatMap((r) => r.amenities));
       expect(allAmenities.has('High-speed Wi-Fi')).toBe(true);
-      expect(allAmenities.has('Espresso Machine')).toBe(true);
-      expect(allAmenities.has('Marble Bathroom')).toBe(true);
+      expect(allAmenities.has('Pool & Gym Access')).toBe(true);
     });
 
     it('T1-F06-05: room rates reflect luxury boutique price points across categories', () => {
@@ -133,19 +132,19 @@ describe('Tier 1: Feature Coverage F06 - F09 (Public Booking & Access Code)', ()
       const couplesRooms = store.rooms.filter((r) => r.capacity >= 2);
       const familyRooms = store.rooms.filter((r) => r.capacity >= 4);
 
-      expect(couplesRooms.length).toBe(24); // All rooms accommodate at least 2
+      expect(couplesRooms.length).toBe(17); // All rooms accommodate at least 2
       expect(familyRooms.length).toBeGreaterThan(0);
       expect(familyRooms.length).toBeLessThan(couplesRooms.length);
     });
 
     it('T1-F07-03: dynamic room details lookup by ID or roomNumber returns comprehensive attributes', () => {
-      const room304 = findRoom('304');
+      const room304 = findRoom('204');
       expect(room304).toBeDefined();
-      expect(room304?.id).toBe('room-304');
-      expect(room304?.roomNumber).toBe('304');
+      expect(room304?.id).toBe('room-204');
+      expect(room304?.roomNumber).toBe('204');
       expect(room304?.category).toBe('Grand Luxury Suite');
-      expect(room304?.nightlyRate).toBe(590);
-      expect(room304?.floor).toBe(3);
+      expect(room304?.nightlyRate).toBe(165000);
+      expect(room304?.floor).toBe(2);
       expect(room304?.bedConfiguration).toContain('King');
       expect(room304?.amenities.length).toBeGreaterThanOrEqual(5);
     });
@@ -166,16 +165,16 @@ describe('Tier 1: Feature Coverage F06 - F09 (Public Booking & Access Code)', ()
     });
 
     it('T1-F07-05: multi-night stay rate computation accurately calculates base stay charges', () => {
-      const room = findRoom('room-304')!;
+      const room = findRoom('room-204')!;
       const nights = 3;
       const expectedBase = room.nightlyRate * nights;
       const taxRate = 0.08;
       const expectedTax = Math.round(expectedBase * taxRate * 100) / 100;
       const expectedTotal = expectedBase + expectedTax;
 
-      expect(expectedBase).toBe(1770);
-      expect(expectedTax).toBe(141.6);
-      expect(expectedTotal).toBe(1911.6);
+      expect(expectedBase).toBe(495000);
+      expect(expectedTax).toBe(39600);
+      expect(expectedTotal).toBe(534600);
     });
   });
 

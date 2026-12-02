@@ -28,12 +28,12 @@ describe('Milestone 5: Mobile-First Guest Web Application', () => {
       const activeStays = store.activeStays;
 
       const vanceStay = activeStays.find(
-        (s) => s.status === 'active' && (s.guestName.includes('Vance') || s.roomNumber === '304')
+        (s) => s.status === 'active' && (s.guestName.includes('Vance') || s.roomNumber === '204')
       );
 
       expect(vanceStay).toBeDefined();
       expect(vanceStay?.guestName).toBe('Alexander Vance');
-      expect(vanceStay?.roomNumber).toBe('304');
+      expect(vanceStay?.roomNumber).toBe('204');
       expect(vanceStay?.status).toBe('active');
       expect(vanceStay?.accessCode).toBe('H7K4P9');
       expect(vanceStay?.accessCodeStatus).toBe('ACTIVE');
@@ -41,7 +41,7 @@ describe('Milestone 5: Mobile-First Guest Web Application', () => {
 
     it('validates 6-character alternating keyless access code format (LNLNLN)', () => {
       const store = useHotelStore.getState();
-      const vanceStay = store.activeStays.find((s) => s.roomNumber === '304');
+      const vanceStay = store.activeStays.find((s) => s.roomNumber === '204');
       const code = vanceStay?.accessCode;
 
       expect(code).toBeDefined();
@@ -63,7 +63,7 @@ describe('Milestone 5: Mobile-First Guest Web Application', () => {
 
     it('calculates running folio balance snapshot correctly on dashboard initialization', () => {
       const store = useHotelStore.getState();
-      const vanceStay = store.activeStays.find((s) => s.roomNumber === '304');
+      const vanceStay = store.activeStays.find((s) => s.roomNumber === '204');
       const stayId = vanceStay!.id;
 
       const summary = store.getFolioSummary(stayId);
@@ -83,7 +83,7 @@ describe('Milestone 5: Mobile-First Guest Web Application', () => {
   describe('Feature 23: Guest Dining & Lounge Ordering', () => {
     it('creates in-room dining order with Room delivery and posts charge to stay folio when charged to room', () => {
       const store = useHotelStore.getState();
-      const vanceStay = store.activeStays.find((s) => s.roomNumber === '304')!;
+      const vanceStay = store.activeStays.find((s) => s.roomNumber === '204')!;
       const stayId = vanceStay.id;
 
       const initialSummary = store.getFolioSummary(stayId);
@@ -99,7 +99,7 @@ describe('Milestone 5: Mobile-First Guest Web Application', () => {
         department: 'restaurant',
         guestId: vanceStay.guestId,
         guestName: vanceStay.guestName,
-        roomNumber: '304',
+        roomNumber: '204',
         orderSource: 'guest_app',
         destination: 'room',
         items: [
@@ -157,7 +157,7 @@ describe('Milestone 5: Mobile-First Guest Web Application', () => {
 
     it('creates direct instant card order and DOES NOT post charge to stay folio (anti-double-counting)', () => {
       const store = useHotelStore.getState();
-      const vanceStay = store.activeStays.find((s) => s.roomNumber === '304')!;
+      const vanceStay = store.activeStays.find((s) => s.roomNumber === '204')!;
       const stayId = vanceStay.id;
 
       const initialSummary = store.getFolioSummary(stayId);
@@ -173,7 +173,7 @@ describe('Milestone 5: Mobile-First Guest Web Application', () => {
         department: 'restaurant',
         guestId: vanceStay.guestId,
         guestName: vanceStay.guestName,
-        roomNumber: '304',
+        roomNumber: '204',
         orderSource: 'guest_app',
         destination: 'table',
         tableNumber: 'Table 5',
@@ -209,7 +209,7 @@ describe('Milestone 5: Mobile-First Guest Web Application', () => {
 
     it('creates lounge cocktail order and handles lounge destination choices', () => {
       const store = useHotelStore.getState();
-      const vanceStay = store.activeStays.find((s) => s.roomNumber === '304')!;
+      const vanceStay = store.activeStays.find((s) => s.roomNumber === '204')!;
 
       const orderRef = `ORD-LNG-TEST-${Date.now()}`;
       const subtotal = 54.0;
@@ -221,7 +221,7 @@ describe('Milestone 5: Mobile-First Guest Web Application', () => {
         department: 'lounge',
         guestId: vanceStay.guestId,
         guestName: vanceStay.guestName,
-        roomNumber: '304',
+        roomNumber: '204',
         orderSource: 'guest_app',
         destination: 'lounge_seat',
         tableNumber: 'VIP Booth 2',
@@ -272,7 +272,7 @@ describe('Milestone 5: Mobile-First Guest Web Application', () => {
         orderReference: orderRef,
         department: 'restaurant',
         guestName: 'Alexander Vance',
-        roomNumber: '304',
+        roomNumber: '204',
         orderSource: 'guest_app',
         destination: 'room',
         items: [
@@ -333,7 +333,7 @@ describe('Milestone 5: Mobile-First Guest Web Application', () => {
         orderReference: orderRef,
         department: 'lounge',
         guestName: 'Alexander Vance',
-        roomNumber: '304',
+        roomNumber: '204',
         orderSource: 'guest_app',
         destination: 'room',
         items: [
@@ -370,7 +370,7 @@ describe('Milestone 5: Mobile-First Guest Web Application', () => {
   describe('Feature 25: Guest Stay Folio & Balance Settlement', () => {
     it('verifies the authoritative ledger formula: Outstanding Balance = Net Charges - Net Payments', () => {
       const store = useHotelStore.getState();
-      const vanceStay = store.activeStays.find((s) => s.roomNumber === '304')!;
+      const vanceStay = store.activeStays.find((s) => s.roomNumber === '204')!;
       const folio = store.folios[vanceStay.id];
 
       const summary = calculateFolioSummary(folio);
@@ -389,7 +389,7 @@ describe('Milestone 5: Mobile-First Guest Web Application', () => {
 
     it('settles outstanding balance via in-portal payment simulation and brings balance to $0.00', () => {
       const store = useHotelStore.getState();
-      const vanceStay = store.activeStays.find((s) => s.roomNumber === '304')!;
+      const vanceStay = store.activeStays.find((s) => s.roomNumber === '204')!;
       const stayId = vanceStay.id;
 
       const initialSummary = store.getFolioSummary(stayId);
@@ -423,7 +423,7 @@ describe('Milestone 5: Mobile-First Guest Web Application', () => {
 
     it('supports partial in-portal payment and computes correct residual balance', () => {
       const store = useHotelStore.getState();
-      const vanceStay = store.activeStays.find((s) => s.roomNumber === '304')!;
+      const vanceStay = store.activeStays.find((s) => s.roomNumber === '204')!;
       const stayId = vanceStay.id;
 
       const initialSummary = store.getFolioSummary(stayId);

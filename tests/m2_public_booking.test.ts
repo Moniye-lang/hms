@@ -109,17 +109,17 @@ describe('Milestone 2: Public Hotel Website & 8-Step Booking Engine', () => {
   describe('Room Catalog & Specifications', () => {
     it('catalog contains 24 rooms across 4 luxury tiers with complete metadata', () => {
       const rooms = useHotelStore.getState().rooms;
-      expect(rooms.length).toBe(24);
+      expect(rooms.length).toBe(17);
 
       const standardRooms = rooms.filter((r) => r.category === 'Standard Deluxe');
       const execRooms = rooms.filter((r) => r.category === 'Executive Suite');
       const grandRooms = rooms.filter((r) => r.category === 'Grand Luxury Suite');
       const penthouseRooms = rooms.filter((r) => r.category === 'Presidential Penthouse');
 
-      expect(standardRooms.length).toBe(6);
-      expect(execRooms.length).toBe(6);
-      expect(grandRooms.length).toBe(8);
-      expect(penthouseRooms.length).toBe(4);
+      expect(standardRooms.length).toBe(7);
+      expect(execRooms.length).toBe(5);
+      expect(grandRooms.length).toBe(2);
+      expect(penthouseRooms.length).toBe(3);
 
       rooms.forEach((room) => {
         expect(room.id).toBeDefined();
@@ -134,26 +134,26 @@ describe('Milestone 2: Public Hotel Website & 8-Step Booking Engine', () => {
     it('filters rooms correctly by capacity and pricing thresholds', () => {
       const rooms = useHotelStore.getState().rooms;
 
-      // 4+ guest capacity (Grand Luxury & Penthouse)
+      // 4+ guest capacity (Grand Luxury & Apartments)
       const familySuites = rooms.filter((r) => r.capacity >= 4);
-      expect(familySuites.length).toBe(12); // 8 Grand Luxury + 4 Penthouse
+      expect(familySuites.length).toBe(5); // 2 Grand Luxury + 3 Apartments
       familySuites.forEach((r) => expect(r.capacity).toBeGreaterThanOrEqual(4));
 
-      // Price filter: rooms under $400/night
-      const under400 = rooms.filter((r) => r.nightlyRate <= 400);
-      expect(under400.length).toBeGreaterThan(0);
-      under400.forEach((r) => expect(r.nightlyRate).toBeLessThanOrEqual(400));
+      // Price filter: rooms under ₦100,000/night
+      const underBudget = rooms.filter((r) => r.nightlyRate <= 100000);
+      expect(underBudget.length).toBeGreaterThan(0);
+      underBudget.forEach((r) => expect(r.nightlyRate).toBeLessThanOrEqual(100000));
     });
 
     it('dynamic lookup by room ID or roomNumber retrieves Alexander Vance suite (Room 304)', () => {
       const rooms = useHotelStore.getState().rooms;
-      const room304 = rooms.find((r) => r.id === 'room-304' || r.roomNumber === '304');
+      const room304 = rooms.find((r) => r.id === 'room-204' || r.roomNumber === '204');
 
       expect(room304).toBeDefined();
-      expect(room304?.roomNumber).toBe('304');
+      expect(room304?.roomNumber).toBe('204');
       expect(room304?.category).toBe('Grand Luxury Suite');
       expect(room304?.capacity).toBe(4);
-      expect(room304?.floor).toBe(3);
+      expect(room304?.floor).toBe(2);
     });
   });
 

@@ -54,10 +54,10 @@ export const POSItemGrid: React.FC<POSItemGridProps> = ({
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all capitalize ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all capitalize cursor-pointer ${
                   isSelected
-                    ? 'bg-charcoal-900 text-gold-400 font-semibold shadow-xs'
-                    : 'bg-ivory-200 text-charcoal-600 hover:bg-ivory-300 hover:text-charcoal-900'
+                    ? 'bg-gradient-to-r from-[#D4AF37] to-[#DFB76C] text-[#0A0A0A] font-bold shadow-sm'
+                    : 'bg-white text-charcoal-600 border border-ivory-300 hover:bg-[#F4F1EA] hover:text-charcoal-900'
                 }`}
               >
                 {cat === 'all' ? 'All Items' : cat}
@@ -68,13 +68,13 @@ export const POSItemGrid: React.FC<POSItemGridProps> = ({
 
         {/* Search */}
         <div className="relative min-w-[200px]">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-charcoal-400" />
+          <Search className="w-4 h-4 absolute left-3 top-2.5 text-charcoal-600" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search menu..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
+            className="w-full pl-9 pr-3 py-1.5 text-xs border border-ivory-300 rounded-xl focus:outline-none focus:border-[#DFB76C]/60 bg-[#18181B] text-charcoal-900 placeholder:text-charcoal-500"
           />
         </div>
       </div>
@@ -82,9 +82,9 @@ export const POSItemGrid: React.FC<POSItemGridProps> = ({
       {/* Grid of Items */}
       <div className="flex-1 overflow-y-auto pr-1">
         {filteredItems.length === 0 ? (
-          <div className="text-center py-12 bg-ivory-100 rounded-xl border border-dashed border-ivory-300">
-            <Utensils className="w-8 h-8 mx-auto text-charcoal-400 mb-2" />
-            <p className="text-xs text-charcoal-500 font-medium">No menu items found.</p>
+          <div className="text-center py-12 bg-white/5 rounded-2xl border border-dashed border-ivory-300">
+            <Utensils className="w-8 h-8 mx-auto text-charcoal-600 mb-2" />
+            <p className="text-xs text-charcoal-600 font-medium">No menu items found.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -98,43 +98,48 @@ export const POSItemGrid: React.FC<POSItemGridProps> = ({
                   onClick={() => {
                     if (isAvailable) onAddItem(item);
                   }}
-                  className={`group relative p-3.5 rounded-xl border transition-all text-left flex flex-col justify-between ${
+                  className={`group relative p-4 rounded-2xl border transition-all text-left flex flex-col justify-between ${
                     !isAvailable
-                      ? 'bg-ivory-100/70 border-ivory-200 opacity-60 cursor-not-allowed'
-                      : 'bg-white border-ivory-300 hover:border-gold-500 hover:shadow-md cursor-pointer'
+                      ? 'bg-white/5 border-white/5 opacity-50 cursor-not-allowed text-charcoal-600'
+                      : 'bg-white border-ivory-300 hover:border-[#DFB76C]/60 hover:shadow-luxury-sm cursor-pointer text-charcoal-900'
                   }`}
                 >
-                  {/* Top: Category & Prep time */}
+                  {/* Top: Category Thumbnail Badge & Prep time */}
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-[10px] font-semibold tracking-wider uppercase text-gold-700 bg-gold-50 px-2 py-0.5 rounded-md border border-gold-200/60">
-                        {item.category}
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-[#DFB76C] bg-[#DFB76C]/10 px-2.5 py-1 rounded-lg border border-[#DFB76C]/25 flex items-center gap-1.5">
+                        {department === 'lounge' ? (
+                          <GlassWater className="w-3 h-3 text-[#DFB76C]" />
+                        ) : (
+                          <Utensils className="w-3 h-3 text-[#DFB76C]" />
+                        )}
+                        <span>{item.category}</span>
                       </span>
                       {item.preparationTimeMinutes > 0 && (
-                        <span className="text-[11px] text-charcoal-400 flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
+                        <span className="text-[11px] text-charcoal-600 flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-[#DFB76C]" />
                           {item.preparationTimeMinutes}m
                         </span>
                       )}
                     </div>
 
-                    <h4 className="font-serif font-semibold text-xs text-charcoal-900 group-hover:text-gold-700 transition-colors line-clamp-1">
+                    <h4 className="font-serif font-bold text-sm text-charcoal-900 group-hover:text-[#DFB76C] transition-colors line-clamp-1">
                       {item.name}
                     </h4>
 
-                    <p className="text-[11px] text-charcoal-500 line-clamp-2 mt-1 leading-relaxed">
+                    <p className="text-[11px] text-charcoal-600 line-clamp-2 mt-1 leading-relaxed">
                       {item.description}
                     </p>
                   </div>
 
                   {/* Bottom: Price and Add button */}
-                  <div className="mt-3 pt-2.5 border-t border-ivory-100 flex items-center justify-between">
-                    <span className="font-serif font-bold text-sm text-charcoal-900">
+                  <div className="mt-3.5 pt-2.5 border-t border-ivory-300 flex items-center justify-between">
+                    <span className="font-mono font-bold text-sm text-[#DFB76C]">
                       {formatCurrency(item.price)}
                     </span>
 
                     {!isAvailable ? (
-                      <span className="text-[10px] font-semibold text-danger-600 bg-danger-50 px-2 py-0.5 rounded">
+                      <span className="text-[10px] font-semibold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                         Sold Out
                       </span>
                     ) : (
@@ -144,20 +149,20 @@ export const POSItemGrid: React.FC<POSItemGridProps> = ({
                           e.stopPropagation();
                           onAddItem(item);
                         }}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                           qtyInCart > 0
-                            ? 'bg-gold-500 text-white font-semibold shadow-xs hover:bg-gold-600'
-                            : 'bg-ivory-200 hover:bg-gold-500 hover:text-white text-charcoal-800'
+                            ? 'bg-[#DFB76C] text-[#0A0A0A] shadow-xs hover:bg-[#D4AF37]'
+                            : 'bg-white/10 hover:bg-[#DFB76C] hover:text-[#0A0A0A] text-charcoal-900 border border-ivory-300'
                         }`}
                       >
                         {qtyInCart > 0 ? (
                           <>
-                            <Check className="w-3 h-3" />
+                            <Check className="w-3.5 h-3.5" />
                             <span>{qtyInCart} in ticket</span>
                           </>
                         ) : (
                           <>
-                            <Plus className="w-3 h-3" />
+                            <Plus className="w-3.5 h-3.5" />
                             <span>Add</span>
                           </>
                         )}

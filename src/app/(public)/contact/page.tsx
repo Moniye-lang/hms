@@ -197,7 +197,7 @@ export default function ContactPage() {
                 <MapPin className="w-4 h-4 text-gold-600 shrink-0 mt-0.5" />
                 <div>
                   <strong className="text-charcoal-900 block font-semibold">Physical Address</strong>
-                  <span>100 Paramount Boulevard, Manhattan, NY 10019</span>
+                  <span>14 Paramount Way, Bodija, Ibadan, Oyo State, Nigeria</span>
                   <span className="text-[11px] text-charcoal-500 block">Between 5th Ave and Avenue of the Americas</span>
                 </div>
               </div>

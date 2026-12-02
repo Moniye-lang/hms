@@ -41,15 +41,15 @@ describe('Tier 2: F06-F09 Public Booking & Access Code Boundaries (20 Tests)', (
 
       // Filter with 0 or negative capacity defaults/clamps to 1 guest
       const filterWithZero = rooms.filter((r) => r.capacity >= Math.max(1, 0));
-      expect(filterWithZero.length).toBe(24);
+      expect(filterWithZero.length).toBe(17);
 
       // Filter with capacity exceeding maximum capacity (e.g. 10 guests) yields 0 rooms
       const filterWithTen = rooms.filter((r) => r.capacity >= 10);
       expect(filterWithTen).toHaveLength(0);
 
-      // Boundary capacity 6 matches exactly the Presidential Penthouse suites
+      // Boundary capacity 6 matches the flagship 2-Master Residence Apartment
       const filterWithSix = rooms.filter((r) => r.capacity >= 6);
-      expect(filterWithSix.length).toBe(4);
+      expect(filterWithSix.length).toBe(1);
       filterWithSix.forEach((r) => expect(r.category).toBe('Presidential Penthouse'));
     });
 
@@ -108,8 +108,7 @@ describe('Tier 2: F06-F09 Public Booking & Access Code Boundaries (20 Tests)', (
 
       // Check key luxury amenities are represented
       expect(allAmenities.has('High-speed Wi-Fi')).toBe(true);
-      expect(allAmenities.has('Espresso Machine')).toBe(true);
-      expect(allAmenities.has('Marble Bathroom')).toBe(true);
+      expect(allAmenities.has('Pool & Gym Access')).toBe(true);
     });
   });
 
@@ -120,14 +119,14 @@ describe('Tier 2: F06-F09 Public Booking & Access Code Boundaries (20 Tests)', (
     it('F07-BVA-01: room catalog price filtering boundary isolates budget from penthouse rate tiers', () => {
       const { rooms } = getStore();
 
-      // Lower boundary: rates <= $200 (Standard Deluxe)
-      const budgetRooms = rooms.filter((r) => r.nightlyRate <= 200);
-      expect(budgetRooms.length).toBe(6);
+      // Lower boundary: rates <= ₦75,000 (Standard Deluxe)
+      const budgetRooms = rooms.filter((r) => r.nightlyRate <= 75000);
+      expect(budgetRooms.length).toBe(7);
       budgetRooms.forEach((r) => expect(r.category).toBe('Standard Deluxe'));
 
-      // Upper boundary: rates >= $900 (Presidential Penthouse)
-      const penthouseRooms = rooms.filter((r) => r.nightlyRate >= 900);
-      expect(penthouseRooms.length).toBe(4);
+      // Upper boundary: rates >= ₦240,000 (Private Apartments)
+      const penthouseRooms = rooms.filter((r) => r.nightlyRate >= 240000);
+      expect(penthouseRooms.length).toBe(3);
       penthouseRooms.forEach((r) => expect(r.category).toBe('Presidential Penthouse'));
 
       // Non-matching range [50, 100] yields 0
@@ -135,14 +134,14 @@ describe('Tier 2: F06-F09 Public Booking & Access Code Boundaries (20 Tests)', (
       expect(subBudget).toHaveLength(0);
     });
 
-    it('F07-BVA-02: room catalog capacity filtering boundary isolates 2-guest rooms from 6-guest penthouses', () => {
+    it('F07-BVA-02: room catalog capacity filtering boundary isolates 2-guest rooms from 6-guest residences', () => {
       const { rooms } = getStore();
 
       const capacityTwo = rooms.filter((r) => r.capacity === 2);
-      expect(capacityTwo.length).toBe(6); // Standard Deluxe has capacity 2
+      expect(capacityTwo.length).toBe(7); // Standard Deluxe has capacity 2
 
       const capacitySix = rooms.filter((r) => r.capacity === 6);
-      expect(capacitySix.length).toBe(4); // Presidential Penthouse has capacity 6
+      expect(capacitySix.length).toBe(1); // Apt 3 has capacity 6
     });
 
     it('F07-BVA-03: room details lookup returns undefined gracefully on malformed, blank, or non-existent IDs', () => {
@@ -153,17 +152,17 @@ describe('Tier 2: F06-F09 Public Booking & Access Code Boundaries (20 Tests)', (
       expect(findRoom('undefined')).toBeUndefined();
     });
 
-    it('F07-BVA-04: room category breakdown maintains 6 Standard Deluxe, 6 Executive, 8 Grand Luxury, 4 Penthouse', () => {
+    it('F07-BVA-04: room category breakdown maintains 7 Standard Deluxe, 5 Executive, 2 Grand Luxury, 3 Apartments', () => {
       const { rooms } = getStore();
       const standard = rooms.filter((r) => r.category === 'Standard Deluxe');
       const executive = rooms.filter((r) => r.category === 'Executive Suite');
       const grandLuxury = rooms.filter((r) => r.category === 'Grand Luxury Suite');
       const penthouse = rooms.filter((r) => r.category === 'Presidential Penthouse');
 
-      expect(standard).toHaveLength(6);
-      expect(executive).toHaveLength(6);
-      expect(grandLuxury).toHaveLength(8);
-      expect(penthouse).toHaveLength(4);
+      expect(standard).toHaveLength(7);
+      expect(executive).toHaveLength(5);
+      expect(grandLuxury).toHaveLength(2);
+      expect(penthouse).toHaveLength(3);
 
       // Verify nightly rate tier hierarchy
       expect(standard[0].nightlyRate).toBeLessThan(executive[0].nightlyRate);
@@ -175,8 +174,8 @@ describe('Tier 2: F06-F09 Public Booking & Access Code Boundaries (20 Tests)', (
       const { rooms } = getStore();
 
       // Query with exact amenity
-      const withEspresso = rooms.filter((r) => r.amenities.includes('Espresso Machine'));
-      expect(withEspresso.length).toBeGreaterThan(0);
+      const withPoolGym = rooms.filter((r) => r.amenities.includes('Pool & Gym Access'));
+      expect(withPoolGym.length).toBeGreaterThan(0);
 
       // Query with case-insensitive partial match
       const withWifi = rooms.filter((r) =>

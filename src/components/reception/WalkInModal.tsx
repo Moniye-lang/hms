@@ -93,6 +93,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
 
   // Selected Room
   const [selectedRoomId, setSelectedRoomId] = useState<string>(initialRoom?.id || '');
+  const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
 
   // Payment & Immediate Check-in
   const [depositAmount, setDepositAmount] = useState<number>(0);
@@ -149,6 +150,12 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
       )
     );
   }, [rooms, checkInDate, checkOutDate, reservations, activeStays]);
+
+  // Filter available rooms by category
+  const filteredAvailableRooms = useMemo(() => {
+    if (categoryFilter === 'ALL') return availableRooms;
+    return availableRooms.filter((r) => r.category === categoryFilter);
+  }, [availableRooms, categoryFilter]);
 
   // Selected Room Details
   const selectedRoom = useMemo(() => {
@@ -325,7 +332,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-white/10 flex justify-between text-xs text-ivory-300">
+              <div className="pt-2 border-t border-ivory-300 flex justify-between text-xs text-ivory-300">
                 <span>Room {successResult.reservation.roomNumber}</span>
                 <span>Checkout: {successResult.reservation.checkOutDate}</span>
               </div>
@@ -350,9 +357,12 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
 
           {/* Section 1: Guest Information */}
           <div className="space-y-3">
-            <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-charcoal-700">
-              1. Guest Information
-            </h4>
+            <div className="flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-[#DFB76C] text-[#0A0A0A] font-bold text-xs inline-flex items-center justify-center shrink-0">1</span>
+              <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                Guest Information
+              </h4>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Input
                 label="Full Name *"
@@ -396,9 +406,12 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
 
           {/* Section 2: Stay Schedule */}
           <div className="space-y-3 pt-3 border-t border-ivory-200">
-            <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-charcoal-700">
-              2. Stay Dates &amp; Occupancy
-            </h4>
+            <div className="flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-[#DFB76C] text-[#0A0A0A] font-bold text-xs inline-flex items-center justify-center shrink-0">2</span>
+              <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                Stay Dates &amp; Occupancy
+              </h4>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Input
                 label="Check-In Date *"
@@ -430,15 +443,58 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
             </div>
           </div>
 
-          {/* Section 3: Room Selection (No nested scroll traps) */}
+          {/* Section 3: Room Selection (Live Availability with Category Filter & Full Catalog Access) */}
           <div className="space-y-3 pt-3 border-t border-ivory-200">
             <div className="flex items-center justify-between">
-              <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-charcoal-700">
-                3. Room Selection (Live Availability)
-              </h4>
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-[#DFB76C] text-[#0A0A0A] font-bold text-xs inline-flex items-center justify-center shrink-0">3</span>
+                <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                  Room Selection (Live Availability)
+                </h4>
+              </div>
               <span className="text-xs text-charcoal-500">
                 <strong className="text-emerald-700 font-semibold">{availableRooms.length}</strong> available
               </span>
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                { label: 'All Suites', value: 'ALL' },
+                { label: 'Standard Deluxe', value: 'Standard Deluxe' },
+                { label: 'Executive Suite', value: 'Executive Suite' },
+                { label: 'Grand Luxury', value: 'Grand Luxury Suite' },
+                { label: 'Presidential', value: 'Presidential Penthouse' },
+              ].map((cat) => {
+                const count =
+                  cat.value === 'ALL'
+                    ? availableRooms.length
+                    : availableRooms.filter((r) => r.category === cat.value).length;
+                const isActive = categoryFilter === cat.value;
+                return (
+                  <button
+                    key={cat.value}
+                    type="button"
+                    onClick={() => setCategoryFilter(cat.value)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+                      isActive
+                        ? 'bg-navy-950 text-gold-400 border border-gold-500/50 shadow-xs'
+                        : 'bg-ivory-100 text-charcoal-600 hover:bg-ivory-200 border border-ivory-300'
+                    }`}
+                  >
+                    <span>{cat.label}</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                        isActive
+                          ? 'bg-gold-500/20 text-gold-300'
+                          : 'bg-charcoal-200/60 text-charcoal-600'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
             {availableRooms.length === 0 ? (
@@ -446,18 +502,29 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>No rooms available for the selected dates. Please adjust dates or checkout departures.</span>
               </div>
+            ) : filteredAvailableRooms.length === 0 ? (
+              <div className="p-4 rounded-xl bg-ivory-100 border border-ivory-300 text-xs text-charcoal-600 flex items-center justify-between">
+                <span>No available suites in this category for the selected dates.</span>
+                <button
+                  type="button"
+                  onClick={() => setCategoryFilter('ALL')}
+                  className="text-gold-700 hover:text-gold-800 font-semibold underline text-xs cursor-pointer"
+                >
+                  View All Available Suites
+                </button>
+              </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {availableRooms.slice(0, 6).map((room) => {
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1.5 custom-scrollbar">
+                {filteredAvailableRooms.map((room) => {
                   const isSelected = room.id === selectedRoomId;
                   return (
                     <div
                       key={room.id}
                       onClick={() => setSelectedRoomId(room.id)}
-                      className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                      className={`p-3.5 rounded-xl border text-left cursor-pointer transition-all ${
                         isSelected
-                          ? 'border-[#D4AF37] bg-gold-50/80 shadow-xs ring-1 ring-[#D4AF37]'
-                          : 'border-ivory-300 bg-white hover:border-ivory-400'
+                          ? 'border-[#D4AF37] bg-gold-50/90 shadow-sm ring-2 ring-[#D4AF37]/50'
+                          : 'border-ivory-300 bg-white hover:border-[#D4AF37]/50 hover:bg-gold-50/30'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -476,7 +543,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                       <div className="text-[11px] text-charcoal-500 mt-1 line-clamp-1">
                         {room.category} &bull; Floor {room.floor}
                       </div>
-                      <div className="text-[10px] text-charcoal-400 mt-0.5">
+                      <div className="text-[10px] text-charcoal-600 mt-0.5">
                         {room.bedConfiguration} &bull; Up to {room.capacity} guests
                       </div>
                     </div>
@@ -513,9 +580,12 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
           {/* Section 4: Billing & Deposit */}
           {selectedRoom && (
             <div className="space-y-3 pt-3 border-t border-ivory-200">
-              <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-charcoal-700">
-                4. Billing &amp; Deposit
-              </h4>
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-[#DFB76C] text-[#0A0A0A] font-bold text-xs inline-flex items-center justify-center shrink-0">4</span>
+                <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                  Billing &amp; Deposit
+                </h4>
+              </div>
 
               <div className="p-3.5 rounded-xl bg-ivory-100 border border-ivory-300 text-xs space-y-1.5">
                 <div className="flex justify-between text-charcoal-600">
@@ -592,3 +662,5 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
     </Modal>
   );
 };
+
+export { WalkInModal as WalkInBookingModal };

@@ -355,10 +355,10 @@ describe('Tier 2: F15-F21 Food & Beverage, POS, Lounge & Inventory Boundaries (3
 
     it('F18-BVA-03: lounge tab naming supports special characters, room numbers, and guest names', () => {
       const store = getStore();
-      const tab = store.openLoungeTab('VIP Booth 3 & Terrace', 'guest-special', '304');
+      const tab = store.openLoungeTab('VIP Booth 3 & Terrace', 'guest-special', '204');
 
       expect(tab.tabName).toContain('VIP Booth 3 & Terrace');
-      expect(tab.tabName).toContain('304');
+      expect(tab.tabName).toContain('204');
     });
 
     it('F18-BVA-04: lounge dashboard calculates open tab count and total open tab monetary balance accurately', () => {

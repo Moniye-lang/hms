@@ -228,7 +228,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-white/10 text-xs">
+            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-ivory-300 text-xs">
               <div>
                 <span className="text-ivory-400 block text-[10px]">Room Number</span>
                 <strong className="text-white font-serif font-bold text-base">
@@ -352,13 +352,13 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
               {/* Guest Profile Summary */}
               <div className="p-3.5 rounded-xl bg-ivory-100 border border-ivory-300 grid grid-cols-2 gap-3">
                 <div>
-                  <span className="text-charcoal-400 block text-[11px]">Guest Identity</span>
+                  <span className="text-charcoal-600 block text-[11px]">Guest Identity</span>
                   <strong className="text-sm font-semibold text-charcoal-900 block">{selectedReservation.guestName}</strong>
                   <span className="text-charcoal-500">{selectedReservation.guestEmail}</span>
                   <span className="text-charcoal-500 block">{selectedReservation.guestPhone}</span>
                 </div>
                 <div>
-                  <span className="text-charcoal-400 block text-[11px]">Stay Duration</span>
+                  <span className="text-charcoal-600 block text-[11px]">Stay Duration</span>
                   <strong className="text-charcoal-900 block">
                     {selectedReservation.checkInDate} to {selectedReservation.checkOutDate}
                   </strong>

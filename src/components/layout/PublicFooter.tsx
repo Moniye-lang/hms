@@ -38,8 +38,8 @@ export const PublicFooter: React.FC = () => {
           {/* Brand & Monogram */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-lg bg-navy-900 border border-gold-500/50 flex items-center justify-center text-gold-400 font-serif font-bold text-xl shadow-md">
-                P
+              <div className="w-11 h-11 rounded-xl overflow-hidden border border-[#D4AF37]/40 shadow-md bg-[#0A0A0A] flex items-center justify-center p-1.5">
+                <img src="/logo.png" alt="PARAMOUNT PLACE" className="w-full h-full object-contain" />
               </div>
               <div>
                 <span className="block font-serif text-lg font-bold tracking-wider text-ivory-50 uppercase">
@@ -51,11 +51,11 @@ export const PublicFooter: React.FC = () => {
               </div>
             </div>
             <p className="text-xs text-ivory-400 leading-relaxed font-light">
-              A landmark of timeless architectural elegance and bespoke hospitality in the heart of Manhattan. Featuring 24 curated luxury suites, Michelin-inspired culinary artistry, and modern digital guest experiences.
+              A calm sanctuary of modern hospitality in Ibadan, Oyo State, Nigeria. Featuring 14 curated rooms (101–204) and 3 private apartments, alongside a swimming pool, lounge, restaurant, and gym.
             </p>
             <div className="flex items-center gap-2 text-xs text-gold-400/90 font-medium">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Five-Star Diamond Distinction • Member Historic Hotels Worldwide</span>
+              <span>Boutique Luxury Hospitality • Ibadan, Oyo State</span>
             </div>
           </div>
 
@@ -81,8 +81,8 @@ export const PublicFooter: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/booking" className="hover:text-gold-300 transition-colors font-semibold text-gold-400">
-                  8-Step Online Reservation Engine
+                <Link href="/booking" className="hover:text-[#D4AF37] transition-colors font-semibold text-[#DFB76C]">
+                  Single-Step Online Reservation
                 </Link>
               </li>
               <li>

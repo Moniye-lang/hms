@@ -105,7 +105,7 @@ describe('Tier 4 - Scenario 15: Lost Access Code Recovery & Re-Issuance', () => 
     const invalidAttempt = verifyCredentialsAndReissueCode({
       stayId: stay!.id,
       guestName: 'Impostor Guest',
-      roomNumber: '304',
+      roomNumber: '204',
       verificationEmail: 'impostor@example.com',
     });
     expect(invalidAttempt.success).toBe(false);
@@ -119,7 +119,7 @@ describe('Tier 4 - Scenario 15: Lost Access Code Recovery & Re-Issuance', () => 
     const validRecovery = verifyCredentialsAndReissueCode({
       stayId: stay!.id,
       guestName: 'Alexander Vance',
-      roomNumber: '304',
+      roomNumber: '204',
       verificationEmail: 'alexander.vance@vancetech.com',
     });
 

@@ -74,7 +74,7 @@ describe('Tier 4 - Scenario 01: Canonical 15-Step Demonstration Journey', () => 
     const ctx: JourneyContext = runCanonical15StepJourney();
 
     expect(ctx.guestName).toBe('Alexander Vance');
-    expect(ctx.roomNumber).toBe('304');
+    expect(ctx.roomNumber).toBe('204');
     expect(findReservation(ctx.reservation!.id)?.status).toBe('checked_out');
     expect(findStay(ctx.stay!.id)?.status).toBe('completed');
     expect(findStay(ctx.stay!.id)?.accessCodeStatus).toBe('EXPIRED');
@@ -92,13 +92,13 @@ describe('Tier 4 - Scenario 01: Canonical 15-Step Demonstration Journey', () => 
     const ctx = step01_verifyGuestProfile();
     expect(ctx.guestId).toBe('guest_vance_01');
     expect(ctx.guestName).toBe('Alexander Vance');
-    expect(ctx.roomNumber).toBe('304');
+    expect(ctx.roomNumber).toBe('204');
 
     // Step 2: Book Room 304
     const reservation = step02_bookRoom304(ctx);
     expect(reservation.id).toBeDefined();
     expect(reservation.reference).toBe('RES-VANCE-304');
-    expect(reservation.roomNumber).toBe('304');
+    expect(reservation.roomNumber).toBe('204');
     expect(reservation.status).toBe('confirmed');
 
     // Step 3: Complete simulated payment ($200 deposit)
@@ -114,10 +114,10 @@ describe('Tier 4 - Scenario 01: Canonical 15-Step Demonstration Journey', () => 
     // Step 5: Check in at front desk
     const stay = step05_checkInGuest(ctx);
     expect(stay.status).toBe('active');
-    expect(stay.roomNumber).toBe('304');
+    expect(stay.roomNumber).toBe('204');
     assertCodeLifecycle(stay.id, 'ACTIVE');
 
-    const occupiedRoom = findRoom('304');
+    const occupiedRoom = findRoom('204');
     expect(occupiedRoom?.occupancyStatus).toBe('OCCUPIED');
 
     // Initial folio exists with accommodation charges, tax, and deposit credited
@@ -185,7 +185,7 @@ describe('Tier 4 - Scenario 01: Canonical 15-Step Demonstration Journey', () => 
 
     // Step 15: Room housekeeping turnaround to AVAILABLE
     step15_roomTurnaroundToAvailable(ctx);
-    const finalRoom = findRoom('304');
+    const finalRoom = findRoom('204');
     expect(finalRoom?.occupancyStatus).toBe('AVAILABLE');
     expect(finalRoom?.housekeepingStatus).toBe('INSPECTED');
   });

@@ -51,31 +51,31 @@ export const RoomCard: React.FC<RoomCardProps> = ({
 
   const statusBorderClass =
     room.occupancyStatus === 'OCCUPIED'
-      ? 'border-[#D4AF37]/50 ring-1 ring-[#D4AF37]/25 shadow-sm'
+      ? 'border-[#DFB76C]/60 shadow-[0_0_15px_rgba(223,183,108,0.12)]'
       : room.occupancyStatus === 'AVAILABLE'
-      ? 'border-emerald-300/70 hover:border-emerald-400'
+      ? 'border-emerald-500/40 hover:border-emerald-400'
       : room.occupancyStatus === 'RESERVED'
-      ? 'border-sky-300/70 hover:border-sky-400'
-      : 'border-rose-300/70 hover:border-rose-400';
+      ? 'border-sky-500/40 hover:border-sky-400'
+      : 'border-rose-500/40 hover:border-rose-400';
 
   return (
     <div
       onClick={() => onSelectRoom?.(room)}
-      className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-4 sm:p-5 shadow-sm hover:shadow-luxury transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${statusBorderClass}`}
+      className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-luxury-sm hover:shadow-luxury transition-all duration-200 hover:-translate-y-0.5 cursor-pointer text-charcoal-900 ${statusBorderClass}`}
     >
       {/* Top Header */}
       <div>
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-serif text-2xl font-bold tracking-tight text-charcoal-900 group-hover:text-[#9E7D22] transition-colors">
+              <span className="font-serif text-2xl font-bold tracking-tight text-charcoal-900 group-hover:text-[#DFB76C] transition-colors">
                 Room {room.roomNumber}
               </span>
-              <span className="text-[11px] font-medium text-charcoal-600 bg-ivory-200 px-2.5 py-0.5 rounded-full border border-ivory-300">
+              <span className="text-[11px] font-medium text-charcoal-600 bg-white/5 px-2.5 py-0.5 rounded-full border border-ivory-300">
                 Floor {room.floor}
               </span>
             </div>
-            <p className="text-xs font-medium text-charcoal-600 mt-1 line-clamp-1">
+            <p className="text-xs font-medium text-[#DFB76C] mt-1 line-clamp-1">
               {room.category}
             </p>
           </div>
@@ -88,7 +88,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                 e.stopPropagation();
                 setShowQuickMenu(!showQuickMenu);
               }}
-              className="w-9 h-9 flex items-center justify-center text-charcoal-400 hover:text-charcoal-700 hover:bg-ivory-200 rounded-lg transition-colors cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center text-charcoal-600 hover:text-charcoal-900 hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
               title="Room actions"
             >
               <MoreVertical className="w-4 h-4" />
@@ -106,7 +106,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                 />
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="absolute right-0 top-10 z-30 w-52 rounded-xl bg-white border border-ivory-300 shadow-luxury-lg py-2 text-xs text-charcoal-700 animate-in fade-in zoom-in-95"
+                  className="absolute right-0 top-10 z-30 w-52 rounded-xl bg-[#18181B] border border-ivory-300 shadow-luxury-lg py-2 text-xs text-charcoal-900 animate-in fade-in zoom-in-95"
                 >
                   <button
                     type="button"
@@ -114,15 +114,15 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                       setShowQuickMenu(false);
                       onSelectRoom?.(room);
                     }}
-                    className="w-full text-left px-3.5 py-2 hover:bg-ivory-100 flex items-center gap-2"
+                    className="w-full text-left px-3.5 py-2 hover:bg-white/10 flex items-center gap-2"
                   >
-                    <Eye className="w-4 h-4 text-charcoal-500" />
+                    <Eye className="w-4 h-4 text-[#DFB76C]" />
                     <span>View Details &amp; History</span>
                   </button>
 
-                  <div className="my-1.5 border-t border-ivory-200" />
+                  <div className="my-1.5 border-t border-ivory-300" />
 
-                  <div className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-charcoal-400">
+                  <div className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-charcoal-600">
                     Housekeeping State
                   </div>
                   {(['CLEAN', 'INSPECTED', 'CLEANING', 'DIRTY'] as HousekeepingStatus[]).map((st) => (
@@ -144,7 +144,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
 
                   <div className="my-1.5 border-t border-ivory-200" />
 
-                  <div className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-charcoal-400">
+                  <div className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-charcoal-600">
                     Occupancy State
                   </div>
                   {(['AVAILABLE', 'OCCUPIED', 'RESERVED', 'OUT_OF_SERVICE'] as RoomOccupancyStatus[]).map((occ) => (
@@ -181,16 +181,16 @@ export const RoomCard: React.FC<RoomCardProps> = ({
 
         {/* In-House Guest Pill if OCCUPIED */}
         {room.occupancyStatus === 'OCCUPIED' && activeStay && (
-          <div className="mt-3.5 p-3 rounded-xl bg-gold-50/80 border border-gold-200/90 text-xs">
+          <div className="mt-3.5 p-3 rounded-xl bg-[#DFB76C]/10 border border-[#DFB76C]/30 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold text-charcoal-900 truncate">
                 {activeStay.guestName}
               </span>
-              <span className="font-mono text-[11px] font-bold tracking-wider text-[#9E7D22] bg-[#D4AF37]/20 px-2 py-0.5 rounded border border-[#D4AF37]/30 shrink-0">
+              <span className="font-mono text-[11px] font-bold tracking-wider text-[#DFB76C] bg-[#DFB76C]/20 px-2 py-0.5 rounded border border-[#DFB76C]/40 shrink-0">
                 {activeStay.accessCode}
               </span>
             </div>
-            <div className="flex items-center justify-between text-xs text-charcoal-500 mt-2">
+            <div className="flex items-center justify-between text-xs text-charcoal-600 mt-2">
               <span>Checkout: {activeStay.expectedCheckOutDate}</span>
               <button
                 type="button"
@@ -198,7 +198,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                   e.stopPropagation();
                   onInitiateCheckOut?.(activeStay);
                 }}
-                className="text-[#9E7D22] hover:text-[#7F6317] font-semibold underline underline-offset-2 ml-1 cursor-pointer"
+                className="text-[#DFB76C] hover:text-[#D4AF37] font-semibold underline underline-offset-2 ml-1 cursor-pointer"
               >
                 Folio &amp; Out &rarr;
               </button>
@@ -208,9 +208,9 @@ export const RoomCard: React.FC<RoomCardProps> = ({
 
         {/* Reserved badge if RESERVED */}
         {room.occupancyStatus === 'RESERVED' && (
-          <div className="mt-3.5 p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-800 flex items-center justify-between">
+          <div className="mt-3.5 p-3 rounded-xl bg-sky-950/40 border border-sky-500/30 text-xs text-sky-200 flex items-center justify-between">
             <span className="flex items-center gap-1.5 font-medium">
-              <CalendarCheck className="w-4 h-4 text-sky-600 shrink-0" />
+              <CalendarCheck className="w-4 h-4 text-sky-400 shrink-0" />
               <span>Incoming guest today</span>
             </span>
             <button
@@ -219,7 +219,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                 e.stopPropagation();
                 onInitiateCheckIn?.(room);
               }}
-              className="text-sky-900 hover:underline font-bold ml-1 cursor-pointer"
+              className="text-sky-300 hover:text-white hover:underline font-bold ml-1 cursor-pointer"
             >
               Check-In &rarr;
             </button>
@@ -228,32 +228,32 @@ export const RoomCard: React.FC<RoomCardProps> = ({
 
         {/* Out of Service alert if OUT_OF_SERVICE */}
         {room.occupancyStatus === 'OUT_OF_SERVICE' && (
-          <div className="mt-3.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 shrink-0 text-rose-600" />
+          <div className="mt-3.5 p-3 rounded-xl bg-rose-950/40 border border-rose-500/30 text-xs text-rose-300 flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 shrink-0 text-rose-400" />
             <span>Out of service (Maintenance)</span>
           </div>
         )}
 
         {/* Room Specifications */}
-        <div className="grid grid-cols-2 gap-2 text-xs text-charcoal-500 mt-4 pt-3.5 border-t border-ivory-200">
+        <div className="grid grid-cols-2 gap-2 text-xs text-charcoal-600 mt-4 pt-3.5 border-t border-ivory-300">
           <div className="flex items-center gap-1.5 truncate">
-            <Bed className="w-3.5 h-3.5 text-charcoal-400 shrink-0" />
+            <Bed className="w-3.5 h-3.5 text-charcoal-600 shrink-0" />
             <span className="truncate">{room.bedConfiguration}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Users className="w-3.5 h-3.5 text-charcoal-400 shrink-0" />
+            <Users className="w-3.5 h-3.5 text-charcoal-600 shrink-0" />
             <span>Up to {room.capacity} Guests</span>
           </div>
         </div>
       </div>
 
       {/* Bottom Footer Actions (Min 36-40px touch targets) */}
-      <div className="mt-4 pt-3.5 border-t border-ivory-200 flex items-center justify-between gap-2">
+      <div className="mt-4 pt-3.5 border-t border-ivory-300 flex items-center justify-between gap-2">
         <div>
           <span className="font-serif text-lg font-bold text-charcoal-900">
             {formatCurrency(room.nightlyRate)}
           </span>
-          <span className="text-[10px] text-charcoal-400 block">/ night</span>
+          <span className="text-[10px] text-charcoal-600 block">/ night</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -262,9 +262,9 @@ export const RoomCard: React.FC<RoomCardProps> = ({
             type="button"
             onClick={handleAdvanceHousekeeping}
             title={`${hkActionLabel} (Advance to ${nextHkStatus})`}
-            className="h-9 px-3 rounded-lg bg-ivory-200 hover:bg-gold-100 text-charcoal-800 hover:text-gold-900 text-xs font-semibold border border-ivory-300 transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3 rounded-xl bg-white/10 hover:bg-[#DFB76C] hover:text-[#0A0A0A] text-charcoal-900 text-xs font-semibold border border-ivory-300 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-gold-600 shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 text-[#DFB76C] shrink-0" />
             <span>{hkActionLabel}</span>
           </button>
 
@@ -276,7 +276,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                 e.stopPropagation();
                 onInitiateWalkIn?.(room);
               }}
-              className="h-9 px-3.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
+              className="h-9 px-3.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#DFB76C] text-[#0A0A0A] text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm hover:brightness-105 cursor-pointer"
             >
               <span>Walk-In</span>
               <ArrowRight className="w-3.5 h-3.5" />

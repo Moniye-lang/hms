@@ -36,7 +36,7 @@ describe('Tier 4 - Scenario 05: VIP Lounge Tab & Split Room Settlement', () => {
     // 1. Locate active stay for Eleanor Sterling in Room 302 (from seed data)
     let stay302 = findStay('guest-002');
     if (!stay302) {
-      stay302 = getStore().activeStays.find((s) => s.roomNumber === '302');
+      stay302 = getStore().activeStays.find((s) => s.roomNumber === '109');
     }
     expect(stay302, 'Active stay for Room 302 must exist').toBeDefined();
 
@@ -59,12 +59,12 @@ describe('Tier 4 - Scenario 05: VIP Lounge Tab & Split Room Settlement', () => {
 
     // 2. Lounge Manager / Staff opens tab for VIP Booth V-01 associated with Room 302
     store.setRole('lounge_manager');
-    const tab = store.openLoungeTab('VIP Booth V-01', stay302!.guestId, '302');
+    const tab = store.openLoungeTab('VIP Booth V-01', stay302!.guestId, '109');
 
     expect(tab.id).toBeDefined();
     expect(tab.status).toBe('open');
     expect(tab.seatingLocation).toBe('VIP Booth V-01');
-    expect(tab.roomNumber).toBe('302');
+    expect(tab.roomNumber).toBe('109');
 
     // 3. Round 1: Signature Cocktails ($84)
     // 2x Smoked Cherry Old Fashioned ($28 each) + 1x Royal Champagne Cocktail ($28) = $84
@@ -73,7 +73,7 @@ describe('Tier 4 - Scenario 05: VIP Lounge Tab & Split Room Settlement', () => {
       department: 'lounge',
       guestId: stay302!.guestId,
       guestName: stay302!.guestName,
-      roomNumber: '302',
+      roomNumber: '109',
       orderSource: 'staff_pos',
       destination: 'lounge_seat',
       items: [
@@ -99,7 +99,7 @@ describe('Tier 4 - Scenario 05: VIP Lounge Tab & Split Room Settlement', () => {
       department: 'lounge',
       guestId: stay302!.guestId,
       guestName: stay302!.guestName,
-      roomNumber: '302',
+      roomNumber: '109',
       orderSource: 'staff_pos',
       destination: 'lounge_seat',
       items: [
@@ -125,7 +125,7 @@ describe('Tier 4 - Scenario 05: VIP Lounge Tab & Split Room Settlement', () => {
       department: 'lounge',
       guestId: stay302!.guestId,
       guestName: stay302!.guestName,
-      roomNumber: '302',
+      roomNumber: '109',
       orderSource: 'staff_pos',
       destination: 'lounge_seat',
       items: [

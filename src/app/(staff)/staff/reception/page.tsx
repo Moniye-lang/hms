@@ -315,21 +315,21 @@ export default function ReceptionPage() {
   }, [activeStaysList, store.folios, operationalDate]);
 
   return (
-    <div className="min-h-screen bg-ivory-100 flex flex-col">
-      {/* 1. Header: Fixed Sticky Collision (Removed sticky top-16 z-20 to scroll cleanly beneath sticky staff nav) */}
+    <div className="min-h-screen bg-[#FAF8F5] text-charcoal-900 flex flex-col">
+      {/* 1. Header: Dark Command Bar */}
       <div className="bg-white border-b border-ivory-300 shadow-sm py-5 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             {/* Title & Brand Badge */}
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-navy-950 text-[#D4AF37] border border-[#D4AF37]/30 flex items-center justify-center shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/30 flex items-center justify-center shadow-xs">
                 <Building2 className="w-5 h-5" />
               </div>
               <div>
                 <h1 className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-charcoal-900">
                   Front Desk Reception &amp; Room Operations
                 </h1>
-                <p className="text-xs text-charcoal-500">
+                <p className="text-xs text-charcoal-600">
                   The Grand Paramount &bull; Live Inventory, Dual State Machine &amp; Folio Settlement
                 </p>
               </div>
@@ -338,8 +338,8 @@ export default function ReceptionPage() {
             {/* Sleek Action Ribbon */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               {/* Clean Operational Date Pill with Gold Border */}
-              <div className="flex items-center gap-2 bg-ivory-100/90 px-3 py-1.5 rounded-full border border-[#D4AF37]/50 text-xs shadow-2xs">
-                <Calendar className="w-3.5 h-3.5 text-[#9E7D22]" />
+              <div className="flex items-center gap-2 bg-[#18181B] px-3.5 py-1.5 rounded-full border border-ivory-300 text-xs shadow-inner">
+                <Calendar className="w-3.5 h-3.5 text-[#DFB76C]" />
                 <span className="text-[11px] text-charcoal-600 font-medium">Ops Date:</span>
                 <input
                   type="date"
@@ -360,26 +360,24 @@ export default function ReceptionPage() {
               </button>
 
               {/* Navy Check-In CTA */}
-              <Button
-                variant="navy"
-                size="sm"
+              <button
+                type="button"
                 onClick={() => handleStartCheckIn()}
-                leftIcon={<LogIn className="w-3.5 h-3.5" />}
-                className="h-9 px-4 rounded-xl text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-[#1A2B4C] hover:bg-[#223863] text-white text-xs font-semibold border border-ivory-300 shadow-xs transition-all cursor-pointer"
               >
-                Check-In Guest
-              </Button>
+                <LogIn className="w-3.5 h-3.5 text-[#DFB76C]" />
+                <span>Check-In Guest</span>
+              </button>
 
               {/* Luxury Outline Express Check-Out */}
-              <Button
-                variant="outline"
-                size="sm"
+              <button
+                type="button"
                 onClick={() => handleStartCheckOut()}
-                leftIcon={<LogOut className="w-3.5 h-3.5 text-charcoal-600" />}
-                className="h-9 px-4 rounded-xl text-xs font-semibold border-charcoal-300 text-charcoal-800 hover:bg-ivory-200"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold border border-ivory-300 text-charcoal-900 hover:bg-white/10 transition-all cursor-pointer"
               >
-                Express Check-Out
-              </Button>
+                <LogOut className="w-3.5 h-3.5 text-charcoal-600" />
+                <span>Express Check-Out</span>
+              </button>
             </div>
           </div>
         </div>
@@ -392,7 +390,7 @@ export default function ReceptionPage() {
           <div className="fixed bottom-6 right-6 z-50 max-w-md p-4 rounded-2xl shadow-luxury-lg border border-[#D4AF37]/50 bg-navy-950 text-white flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-4">
             <div className="flex items-center gap-2.5">
               <CheckCircle2 className="w-5 h-5 text-[#D4AF37] shrink-0" />
-              <span className="text-xs font-medium text-ivory-100">{feedbackMessage.text}</span>
+              <span className="text-xs font-medium text-charcoal-900">{feedbackMessage.text}</span>
             </div>
             <button
               type="button"
@@ -433,13 +431,13 @@ export default function ReceptionPage() {
               onClick={() => setActiveMainTab('rooms')}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
                 activeMainTab === 'rooms'
-                  ? 'bg-navy-950 text-[#D4AF37] border border-[#D4AF37]/40 shadow-xs font-bold'
-                  : 'bg-white text-charcoal-700 border border-ivory-300 hover:bg-ivory-200 hover:border-ivory-400'
+                  ? 'bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/40 shadow-xs font-bold'
+                  : 'bg-white text-charcoal-600 border border-ivory-300 hover:bg-white/5 hover:text-charcoal-900'
               }`}
             >
-              <Layers className="w-4 h-4 text-[#D4AF37]" />
+              <Layers className="w-4 h-4 text-[#DFB76C]" />
               <span>Rooms &amp; Floor Operations</span>
-              <span className="ml-1 px-2 py-0.5 rounded-full text-xs bg-[#D4AF37]/20 text-[#D4AF37] font-semibold">
+              <span className="ml-1 px-2 py-0.5 rounded-full text-xs bg-[#DFB76C]/20 text-[#DFB76C] font-semibold">
                 {store.rooms.length}
               </span>
             </button>
@@ -450,13 +448,13 @@ export default function ReceptionPage() {
               onClick={() => setActiveMainTab('reservations')}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
                 activeMainTab === 'reservations'
-                  ? 'bg-navy-950 text-[#D4AF37] border border-[#D4AF37]/40 shadow-xs font-bold'
-                  : 'bg-white text-charcoal-700 border border-ivory-300 hover:bg-ivory-200 hover:border-ivory-400'
+                  ? 'bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/40 shadow-xs font-bold'
+                  : 'bg-white text-charcoal-600 border border-ivory-300 hover:bg-white/5 hover:text-charcoal-900'
               }`}
             >
-              <Calendar className="w-4 h-4 text-sky-400" />
+              <Calendar className="w-4 h-4 text-[#DFB76C]" />
               <span>Reservations &amp; Arrivals</span>
-              <span className="ml-1 px-2 py-0.5 rounded-full text-xs bg-ivory-200 text-charcoal-700 font-semibold">
+              <span className="ml-1 px-2 py-0.5 rounded-full text-xs bg-white/10 text-charcoal-900 font-semibold">
                 {store.reservations.length}
               </span>
             </button>
@@ -467,13 +465,13 @@ export default function ReceptionPage() {
               onClick={() => setActiveMainTab('stays')}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
                 activeMainTab === 'stays'
-                  ? 'bg-navy-950 text-[#D4AF37] border border-[#D4AF37]/40 shadow-xs font-bold'
-                  : 'bg-white text-charcoal-700 border border-ivory-300 hover:bg-ivory-200 hover:border-ivory-400'
+                  ? 'bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/40 shadow-xs font-bold'
+                  : 'bg-white text-charcoal-600 border border-ivory-300 hover:bg-white/5 hover:text-charcoal-900'
               }`}
             >
               <Users className="w-4 h-4 text-emerald-400" />
               <span>Active Stays &amp; In-House Folios</span>
-              <span className="ml-1 px-2 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-800 font-bold">
+              <span className="ml-1 px-2 py-0.5 rounded-full text-xs bg-emerald-500/20 text-emerald-300 font-bold">
                 {activeStaysList.length}
               </span>
             </button>
@@ -595,7 +593,7 @@ export default function ReceptionPage() {
                 <TableBody>
                   {activeStaysList.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={8} className="py-12 text-center text-charcoal-400 text-sm">
+                      <TableCell colSpan={8} className="py-12 text-center text-charcoal-600 text-sm">
                         No active in-house guests currently checked in.
                       </TableCell>
                     </TableRow>

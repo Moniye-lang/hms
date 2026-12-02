@@ -49,20 +49,20 @@ describe('Tier 2: F01-F05 Foundation & Architecture Boundaries (25 Tests)', () =
   // =========================================================================
   describe('F01: App Boilerplate & Design System Boundaries', () => {
     it('F01-BVA-01: formatCurrency handles extreme values, sub-cent rounding, zero, and negative values', () => {
-      expect(formatCurrency(0)).toBe('$0.00');
-      expect(formatCurrency(0.004)).toBe('$0.00'); // sub-cent rounds down
-      expect(formatCurrency(0.005)).toBe('$0.01'); // sub-cent rounds up
-      expect(formatCurrency(199.999)).toBe('$200.00');
-      expect(formatCurrency(10000000.5)).toBe('$10,000,000.50');
-      expect(formatCurrency(-0.004)).toBe('-$0.00');
-      expect(formatCurrency(-250.75)).toBe('-$250.75');
+      expect(formatCurrency(0)).toBe('₦0.00');
+      expect(formatCurrency(0.004)).toBe('₦0.00'); // sub-cent rounds down
+      expect(formatCurrency(0.005)).toBe('₦0.01'); // sub-cent rounds up
+      expect(formatCurrency(199.999)).toBe('₦200.00');
+      expect(formatCurrency(10000000.5)).toBe('₦10,000,000.50');
+      expect(formatCurrency(-0.004)).toBe('-₦0.00');
+      expect(formatCurrency(-250.75)).toBe('-₦250.75');
     });
 
     it('F01-BVA-02: formatCurrency and date formatters handle NaN, null, and non-numeric inputs gracefully', () => {
       // Currency resilience
-      expect(formatCurrency(NaN)).toBe('$0.00');
-      expect(formatCurrency(null as unknown as number)).toBe('$0.00');
-      expect(formatCurrency(undefined as unknown as number)).toBe('$0.00');
+      expect(formatCurrency(NaN)).toBe('₦0.00');
+      expect(formatCurrency(null as unknown as number)).toBe('₦0.00');
+      expect(formatCurrency(undefined as unknown as number)).toBe('₦0.00');
 
       // Date resilience
       expect(formatDate(null)).toBe('—');
@@ -129,12 +129,12 @@ describe('Tier 2: F01-F05 Foundation & Architecture Boundaries (25 Tests)', () =
     it('F02-BVA-01: repeated state resets maintain store integrity without memory leaks or reference bleeding', () => {
       for (let i = 0; i < 5; i++) {
         const store = resetTestStore();
-        expect(store.rooms.length).toBe(24);
+        expect(store.rooms.length).toBe(17);
         expect(store.reservations.length).toBeGreaterThan(0);
         expect(store.inventory.length).toBeGreaterThan(0);
       }
       const finalStore = getStore();
-      expect(finalStore.rooms.length).toBe(24);
+      expect(finalStore.rooms.length).toBe(17);
     });
 
     it('F02-BVA-02: store handles corrupted or malformed localStorage without catastrophic failure', () => {
@@ -145,7 +145,7 @@ describe('Tier 2: F01-F05 Foundation & Architecture Boundaries (25 Tests)', () =
       expect(() => resetTestStore()).not.toThrow();
       const store = getStore();
       expect(store.rooms).toBeDefined();
-      expect(store.rooms.length).toBe(24);
+      expect(store.rooms.length).toBe(17);
     });
 
     it('F02-BVA-03: synchronous rapid multi-slice mutations maintain state isolation', () => {
@@ -296,7 +296,7 @@ describe('Tier 2: F01-F05 Foundation & Architecture Boundaries (25 Tests)', () =
   describe('F04: Rich Seed Dataset Boundaries', () => {
     it('F04-BVA-01: room inventory contains strictly 24 rooms across 4 categories and valid floor mappings', () => {
       const { rooms } = getStore();
-      expect(rooms).toHaveLength(24);
+      expect(rooms).toHaveLength(17);
 
       const categoryCounts: Record<RoomCategory, number> = {
         'Standard Deluxe': 0,
@@ -307,14 +307,14 @@ describe('Tier 2: F01-F05 Foundation & Architecture Boundaries (25 Tests)', () =
 
       for (const room of rooms) {
         categoryCounts[room.category]++;
-        const expectedFloor = parseInt(room.roomNumber[0], 10);
+        const expectedFloor = room.roomNumber.startsWith('Apt') ? 3 : parseInt(room.roomNumber[0], 10);
         expect(room.floor).toBe(expectedFloor);
       }
 
-      expect(categoryCounts['Standard Deluxe']).toBe(6);
-      expect(categoryCounts['Executive Suite']).toBe(6);
-      expect(categoryCounts['Grand Luxury Suite']).toBe(8);
-      expect(categoryCounts['Presidential Penthouse']).toBe(4);
+      expect(categoryCounts['Standard Deluxe']).toBe(7);
+      expect(categoryCounts['Executive Suite']).toBe(5);
+      expect(categoryCounts['Grand Luxury Suite']).toBe(2);
+      expect(categoryCounts['Presidential Penthouse']).toBe(3);
     });
 
     it('F04-BVA-02: seed active stays and folios maintain strict 1-to-1 structural integrity', () => {
@@ -336,7 +336,7 @@ describe('Tier 2: F01-F05 Foundation & Architecture Boundaries (25 Tests)', () =
       const { activeStays, folios } = getStore();
       const vanceStay = activeStays.find((s) => s.guestId === 'guest-001' || s.guestName.includes('Vance'));
       expect(vanceStay).toBeDefined();
-      expect(vanceStay?.roomNumber).toBe('304');
+      expect(vanceStay?.roomNumber).toBe('204');
       expect(vanceStay?.accessCode).toBe('H7K4P9');
 
       const vanceFolio = folios[vanceStay!.id];

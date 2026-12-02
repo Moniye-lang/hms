@@ -33,12 +33,12 @@ export default function GuestDashboardPage() {
 
   // Identify active stay for Alexander Vance / primary guest
   const currentStay =
-    activeStays.find((s) => s.status === 'active' && (s.guestName?.includes('Vance') || s.roomNumber === '304')) ||
+    activeStays.find((s) => s.status === 'active' && (s.guestName?.includes('Vance') || s.roomNumber === '204')) ||
     activeStays.find((s) => s.status === 'active') ||
     activeStays[0];
 
   const stayId = currentStay?.id || 'stay-001';
-  const roomNumber = currentStay?.roomNumber || '304';
+  const roomNumber = currentStay?.roomNumber || '204';
   const guestName = currentStay?.guestName || 'Alexander Vance';
   const assignedRoom = rooms.find((r) => r.roomNumber === roomNumber);
 
@@ -79,39 +79,39 @@ export default function GuestDashboardPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6 pb-6">
       {/* 1. Active Stay Welcome Banner */}
       <div
         data-testid="guest-active-stay-banner"
-        className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-charcoal-900 via-navy-950 to-charcoal-900 border border-gold-500/40 p-4 shadow-lg text-ivory-100"
+        className="relative overflow-hidden rounded-2xl bg-navy-950 border border-gold-500/35 p-6 shadow-luxury-lg text-ivory-100"
       >
         <div className="flex items-start justify-between">
           <div>
-            <div className="flex items-center gap-1.5 text-gold-400 text-xs font-semibold uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Welcome to The Grand Paramount</span>
+            <div className="flex items-center gap-1.5 text-gold-400 text-[11px] font-bold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5 text-gold-400" />
+              <span>Paramount Place Experience</span>
             </div>
-            <h1 className="text-xl font-bold font-serif text-white mt-1">
-              Mr. {guestName.split(' ').slice(-1)[0]}
+            <h1 className="text-xl font-bold text-white mt-1">
+              Welcome, Mr. {guestName.split(' ').slice(-1)[0]}
             </h1>
-            <p className="text-xs text-charcoal-300 mt-0.5">
-              {assignedRoom?.category || 'Grand Luxury Suite'} &bull; Floor {assignedRoom?.floor || 3}
+            <p className="text-xs text-ivory-200 mt-0.5">
+              {assignedRoom?.category || 'Grand Luxury Suite'} &bull; Floor {assignedRoom?.floor || 2}
             </p>
           </div>
-          <span className="px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-400 border border-gold-400/50 text-[11px] font-mono font-bold shadow-sm">
+          <span className="px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/50 text-xs font-bold shadow-sm">
             Room {roomNumber}
           </span>
         </div>
 
         {/* Dates & Status Strip */}
-        <div className="mt-4 pt-3 border-t border-charcoal-800 flex items-center justify-between text-xs text-charcoal-300">
+        <div className="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between text-xs text-ivory-200">
           <div className="flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5 text-gold-400" />
             <span>Stay: Nov 13 &ndash; Nov 16, 2026</span>
           </div>
-          <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
+          <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium text-[11px]">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            Checked In &bull; Active Stay
+            Active Resident
           </span>
         </div>
       </div>
@@ -122,66 +122,67 @@ export default function GuestDashboardPage() {
       {/* 3. Live Running Balance Snapshot Card */}
       <div
         data-testid="guest-balance-snapshot-card"
-        className="rounded-2xl bg-charcoal-900 border border-charcoal-800 p-4 shadow-md text-ivory-100"
+        className="rounded-2xl bg-white border border-ivory-300 p-5 shadow-lg text-charcoal-900 relative"
       >
-        <div className="flex items-center justify-between pb-2 border-b border-charcoal-800">
+        <div className="flex items-center justify-between pb-3 border-b border-ivory-300">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
               <CreditCard className="w-3.5 h-3.5" />
             </div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-300">
+            <span className="text-xs font-serif font-bold uppercase tracking-wider text-charcoal-700">
               Running Stay Folio Balance
             </span>
           </div>
           <Link
             href="/guest/bills"
-            className="text-xs font-medium text-gold-400 hover:text-gold-300 flex items-center gap-1 transition-colors"
+            className="text-xs font-semibold text-gold-400 hover:text-gold-300 flex items-center gap-1 transition-colors"
           >
-            <span>View Folio</span>
+            <span>Itemized Folio</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="mt-3 flex items-baseline justify-between">
+        <div className="mt-4 flex items-baseline justify-between">
           <div>
-            <p className="text-[11px] text-charcoal-400">Current Outstanding Balance</p>
+            <p className="text-[11px] text-charcoal-500">Current Outstanding Balance</p>
             <p
               data-testid="dashboard-outstanding-balance"
-              className="text-2xl font-serif font-extrabold text-white mt-0.5 tracking-tight"
+              className="text-3xl font-serif font-extrabold text-white mt-0.5 tracking-tight"
             >
               ${folioSummary.outstandingBalance.toFixed(2)}
             </p>
           </div>
-          <div className="text-right text-xs">
-            <p className="text-charcoal-300">
-              Total Charges: <span className="text-ivory-100 font-semibold">${folioSummary.totalCharges.toFixed(2)}</span>
+          <div className="text-right text-xs space-y-0.5">
+            <p className="text-charcoal-500">
+              Charges: <span className="text-charcoal-900 font-semibold font-mono">${folioSummary.totalCharges.toFixed(2)}</span>
             </p>
-            <p className="text-charcoal-300">
-              Payments: <span className="text-emerald-400 font-semibold">-${folioSummary.totalPayments.toFixed(2)}</span>
+            <p className="text-charcoal-500">
+              Payments: <span className="text-emerald-400 font-semibold font-mono">-${folioSummary.totalPayments.toFixed(2)}</span>
             </p>
           </div>
         </div>
 
-        <div className="mt-3 pt-3 border-t border-charcoal-800">
+        <div className="mt-4 pt-3.5 border-t border-ivory-300">
           <Link
             href="/guest/bills"
-            className="w-full py-2.5 px-3 rounded-xl bg-charcoal-800 hover:bg-charcoal-750 text-xs font-medium text-ivory-100 hover:text-white flex items-center justify-center gap-1.5 transition-colors border border-charcoal-700"
+            className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-gold-500/20 via-gold-500/15 to-transparent hover:bg-gold-500/25 text-xs font-semibold text-gold-300 flex items-center justify-center gap-2 transition-all border border-gold-500/30 cursor-pointer"
           >
             <Receipt className="w-3.5 h-3.5 text-gold-400" />
-            <span>Settle Balance or Print Itemized Folio</span>
+            <span>Settle Balance or Download Itemized Folio</span>
+            <ChevronRight className="w-3.5 h-3.5 text-gold-400" />
           </Link>
         </div>
       </div>
 
       {/* 4. Quick Action Action Cards */}
       <div className="space-y-2">
-        <h2 className="text-xs font-semibold text-charcoal-400 uppercase tracking-wider px-1">
+        <h2 className="text-xs font-semibold text-charcoal-600 uppercase tracking-wider px-1">
           Quick In-Stay Services
         </h2>
         <div className="grid grid-cols-2 gap-2.5">
           <Link
             href="/guest/dining"
-            className="p-3 rounded-xl bg-charcoal-900 border border-charcoal-800 hover:border-gold-500/50 text-ivory-100 hover:bg-charcoal-850 transition-all flex flex-col justify-between group shadow-sm"
+            className="p-3 rounded-xl bg-charcoal-900 border border-ivory-300 hover:border-gold-500/50 text-charcoal-900 hover:bg-charcoal-850 transition-all flex flex-col justify-between group shadow-sm"
           >
             <div className="w-8 h-8 rounded-lg bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 group-hover:scale-110 transition-transform">
               <UtensilsCrossed className="w-4 h-4" />
@@ -196,7 +197,7 @@ export default function GuestDashboardPage() {
 
           <Link
             href="/guest/lounge"
-            className="p-3 rounded-xl bg-charcoal-900 border border-charcoal-800 hover:border-gold-500/50 text-ivory-100 hover:bg-charcoal-850 transition-all flex flex-col justify-between group shadow-sm"
+            className="p-3 rounded-xl bg-charcoal-900 border border-ivory-300 hover:border-gold-500/50 text-charcoal-900 hover:bg-charcoal-850 transition-all flex flex-col justify-between group shadow-sm"
           >
             <div className="w-8 h-8 rounded-lg bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 group-hover:scale-110 transition-transform">
               <Wine className="w-4 h-4" />
@@ -211,7 +212,7 @@ export default function GuestDashboardPage() {
 
           <Link
             href="/guest/orders"
-            className="p-3 rounded-xl bg-charcoal-900 border border-charcoal-800 hover:border-gold-500/50 text-ivory-100 hover:bg-charcoal-850 transition-all flex flex-col justify-between group shadow-sm"
+            className="p-3 rounded-xl bg-charcoal-900 border border-ivory-300 hover:border-gold-500/50 text-charcoal-900 hover:bg-charcoal-850 transition-all flex flex-col justify-between group shadow-sm"
           >
             <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 group-hover:scale-110 transition-transform">
               <Clock className="w-4 h-4" />
@@ -227,7 +228,7 @@ export default function GuestDashboardPage() {
           <button
             type="button"
             onClick={() => setIsServiceModalOpen(true)}
-            className="p-3 rounded-xl bg-charcoal-900 border border-charcoal-800 hover:border-gold-500/50 text-ivory-100 hover:bg-charcoal-850 transition-all flex flex-col justify-between group shadow-sm text-left"
+            className="p-3 rounded-xl bg-charcoal-900 border border-ivory-300 hover:border-gold-500/50 text-charcoal-900 hover:bg-charcoal-850 transition-all flex flex-col justify-between group shadow-sm text-left"
           >
             <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform">
               <BellRing className="w-4 h-4" />
@@ -243,8 +244,8 @@ export default function GuestDashboardPage() {
       </div>
 
       {/* 5. Recent Orders Snapshot */}
-      <div className="rounded-2xl bg-charcoal-900 border border-charcoal-800 p-4 shadow-md text-ivory-100">
-        <div className="flex items-center justify-between pb-2 border-b border-charcoal-800">
+      <div className="rounded-2xl bg-charcoal-900 border border-ivory-300 p-4 shadow-md text-charcoal-900">
+        <div className="flex items-center justify-between pb-2 border-b border-ivory-300">
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-gold-400" />
             <h3 className="text-xs font-semibold uppercase tracking-wider text-charcoal-300">
@@ -260,7 +261,7 @@ export default function GuestDashboardPage() {
         </div>
 
         {guestOrders.length === 0 ? (
-          <div className="py-6 text-center text-xs text-charcoal-400">
+          <div className="py-6 text-center text-xs text-charcoal-600">
             <p>No orders placed yet for this stay.</p>
             <Link
               href="/guest/dining"
@@ -285,16 +286,16 @@ export default function GuestDashboardPage() {
                 <Link
                   key={order.id}
                   href="/guest/orders"
-                  className="p-2.5 rounded-xl bg-charcoal-950/70 border border-charcoal-800 hover:border-gold-500/40 flex items-center justify-between gap-3 group transition-all"
+                  className="p-2.5 rounded-xl bg-[#F4F1EA] border border-ivory-300 hover:border-gold-500/40 flex items-center justify-between gap-3 group transition-all"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-ivory-100">
+                      <span className="font-mono text-xs font-semibold text-charcoal-900">
                         {order.orderReference}
                       </span>
                       <span
                         className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full border ${
-                          statusColors[order.status] || 'bg-charcoal-800 text-charcoal-400'
+                          statusColors[order.status] || 'bg-charcoal-800 text-charcoal-600'
                         }`}
                       >
                         {order.status}

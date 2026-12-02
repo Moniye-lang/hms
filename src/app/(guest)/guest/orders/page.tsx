@@ -43,12 +43,12 @@ export default function GuestOrdersPage() {
 
   // Resident guest
   const currentStay =
-    activeStays.find((s) => s.status === 'active' && (s.guestName?.includes('Vance') || s.roomNumber === '304')) ||
+    activeStays.find((s) => s.status === 'active' && (s.guestName?.includes('Vance') || s.roomNumber === '204')) ||
     activeStays.find((s) => s.status === 'active') ||
     activeStays[0];
 
   const guestName = currentStay?.guestName || 'Alexander Vance';
-  const roomNumber = currentStay?.roomNumber || '304';
+  const roomNumber = currentStay?.roomNumber || '204';
   const guestId = currentStay?.guestId || 'guest-001';
 
   // State: Tab filter ('active' | 'completed' | 'all')
@@ -91,7 +91,7 @@ export default function GuestOrdersPage() {
   return (
     <div className="space-y-4 pb-24">
       {/* Page Title & Demo Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-charcoal-900 via-navy-950 to-charcoal-900 border border-gold-500/40 p-4 shadow-md text-ivory-100">
+      <div className="rounded-2xl bg-gradient-to-r from-charcoal-900 via-navy-950 to-charcoal-900 border border-gold-500/40 p-4 shadow-md text-charcoal-900">
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
             <span className="text-[10px] font-semibold tracking-wider text-gold-400 uppercase flex items-center gap-1">
@@ -112,14 +112,14 @@ export default function GuestOrdersPage() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-1.5 p-1 rounded-xl bg-charcoal-900 border border-charcoal-800 text-xs">
+      <div className="flex items-center gap-1.5 p-1 rounded-xl bg-charcoal-900 border border-ivory-300 text-xs">
         <button
           type="button"
           onClick={() => setTabFilter('active')}
           className={`flex-1 py-1.5 rounded-lg font-medium transition-all text-center ${
             tabFilter === 'active'
               ? 'bg-gold-500 text-charcoal-950 font-bold shadow-sm'
-              : 'text-charcoal-400 hover:text-white'
+              : 'text-charcoal-600 hover:text-white'
           }`}
         >
           Active Orders ({allGuestOrders.filter((o) => o.status !== 'delivered' && o.status !== 'served' && o.status !== 'cancelled').length})
@@ -130,7 +130,7 @@ export default function GuestOrdersPage() {
           className={`flex-1 py-1.5 rounded-lg font-medium transition-all text-center ${
             tabFilter === 'completed'
               ? 'bg-gold-500 text-charcoal-950 font-bold shadow-sm'
-              : 'text-charcoal-400 hover:text-white'
+              : 'text-charcoal-600 hover:text-white'
           }`}
         >
           Past Orders
@@ -141,7 +141,7 @@ export default function GuestOrdersPage() {
           className={`flex-1 py-1.5 rounded-lg font-medium transition-all text-center ${
             tabFilter === 'all'
               ? 'bg-gold-500 text-charcoal-950 font-bold shadow-sm'
-              : 'text-charcoal-400 hover:text-white'
+              : 'text-charcoal-600 hover:text-white'
           }`}
         >
           All ({allGuestOrders.length})
@@ -151,10 +151,10 @@ export default function GuestOrdersPage() {
       {/* Orders List */}
       <div className="space-y-4">
         {displayedOrders.length === 0 ? (
-          <div className="p-8 rounded-2xl bg-charcoal-900 border border-charcoal-800 text-center text-xs text-charcoal-400 space-y-3">
+          <div className="p-8 rounded-2xl bg-charcoal-900 border border-ivory-300 text-center text-xs text-charcoal-600 space-y-3">
             <Clock className="w-8 h-8 text-charcoal-600 mx-auto" />
-            <p className="text-ivory-100 font-semibold">No {tabFilter} orders found.</p>
-            <p className="text-charcoal-400">
+            <p className="text-charcoal-900 font-semibold">No {tabFilter} orders found.</p>
+            <p className="text-charcoal-600">
               Satisfy your cravings with gourmet entrees or handcrafted cocktails.
             </p>
             <div className="flex items-center justify-center gap-2 pt-2">
@@ -166,7 +166,7 @@ export default function GuestOrdersPage() {
               </Link>
               <Link
                 href="/guest/lounge"
-                className="px-3 py-1.5 rounded-lg bg-charcoal-800 text-ivory-100 hover:text-white font-medium text-xs border border-charcoal-700"
+                className="px-3 py-1.5 rounded-lg bg-charcoal-800 text-charcoal-900 hover:text-white font-medium text-xs border border-charcoal-700"
               >
                 Order Cocktails
               </Link>
@@ -182,10 +182,10 @@ export default function GuestOrdersPage() {
               <div
                 key={order.id}
                 data-testid={`guest-order-card-${order.orderReference}`}
-                className="rounded-2xl bg-charcoal-900 border border-charcoal-800 hover:border-gold-500/40 shadow-xl overflow-hidden transition-all text-ivory-100"
+                className="rounded-2xl bg-white border border-ivory-300 hover:border-gold-500/40 shadow-xl overflow-hidden transition-all text-charcoal-900"
               >
                 {/* Order Summary Header */}
-                <div className="p-4 bg-charcoal-950/80 border-b border-charcoal-800 flex items-center justify-between gap-3">
+                <div className="p-4 bg-[#F4F1EA]/90 border-b border-ivory-300 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <div
                       className={`w-9 h-9 rounded-xl flex items-center justify-center ${
@@ -205,11 +205,11 @@ export default function GuestOrdersPage() {
                         <span className="font-mono text-xs font-bold text-white tracking-wide">
                           {order.orderReference}
                         </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full uppercase font-bold bg-charcoal-800 text-gold-400 border border-charcoal-700 font-mono">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full uppercase font-bold bg-white/5 text-gold-300 border border-ivory-300 font-mono">
                           {order.department}
                         </span>
                       </div>
-                      <span className="text-[11px] text-charcoal-300 flex items-center gap-1 mt-0.5">
+                      <span className="text-[11px] text-charcoal-500 flex items-center gap-1 mt-0.5">
                         <Clock className="w-3 h-3 text-gold-400" />
                         {new Date(order.createdAt).toLocaleTimeString([], {
                           hour: '2-digit',
@@ -235,22 +235,22 @@ export default function GuestOrdersPage() {
                   </div>
                 </div>
 
-                {/* 5-Stage Visual Progress Stepper with Pulsing Active State */}
-                <div className="p-4 bg-charcoal-900 border-b border-charcoal-800">
-                  <div className="relative flex items-center justify-between">
-                    {/* Connecting line behind icons */}
-                    <div className="absolute top-3.5 left-3 right-3 h-0.5 bg-charcoal-800 -z-0" />
+                {/* 5-Stage Visual Progress Stepper with Refined Track Geometry */}
+                <div className="p-4 bg-[#F4F1EA]/80 border-b border-ivory-300">
+                  <div className="relative flex items-center justify-between px-2">
+                    {/* Background track line */}
+                    <div className="absolute top-3.5 left-6 right-6 h-0.5 bg-white/10 -z-0" />
+                    {/* Animated Gold Fill line */}
                     <div
-                      className="absolute top-3.5 left-3 h-0.5 bg-gold-500 transition-all duration-500 -z-0"
+                      className="absolute top-3.5 left-6 h-0.5 bg-gradient-to-r from-gold-500 to-gold-400 transition-all duration-500 -z-0"
                       style={{
-                        width: `${(currentStageIdx / (STAGES.length - 1)) * 92}%`,
+                        width: `${(currentStageIdx / (STAGES.length - 1)) * 88}%`,
                       }}
                     />
 
                     {STAGES.map((stage, idx) => {
                       const isPast = idx < currentStageIdx;
                       const isCurrent = idx === currentStageIdx;
-                      const isUpcoming = idx > currentStageIdx;
 
                       return (
                         <div
@@ -263,7 +263,7 @@ export default function GuestOrdersPage() {
                                 ? 'bg-gold-500 text-charcoal-950 ring-4 ring-gold-500/30 scale-110 shadow-gold-glow animate-pulse'
                                 : isPast
                                 ? 'bg-gold-500 text-charcoal-950'
-                                : 'bg-charcoal-800 text-charcoal-500 border border-charcoal-700'
+                                : 'bg-[#121826] text-stone-500 border border-ivory-300'
                             }`}
                           >
                             {isPast ? <CheckCircle2 className="w-3.5 h-3.5 stroke-[3]" /> : idx + 1}
@@ -271,10 +271,10 @@ export default function GuestOrdersPage() {
                           <span
                             className={`text-[10px] font-medium mt-1.5 tracking-tight ${
                               isCurrent
-                                ? 'text-gold-400 font-bold'
+                                ? 'text-gold-300 font-bold'
                                 : isPast
-                                ? 'text-charcoal-300'
-                                : 'text-charcoal-600'
+                                ? 'text-charcoal-700'
+                                : 'text-stone-500'
                             }`}
                           >
                             {stage.label}
@@ -285,10 +285,10 @@ export default function GuestOrdersPage() {
                   </div>
 
                   {/* Active Status Message with Pulsing Dot */}
-                  <div className="mt-4 p-2.5 rounded-xl bg-charcoal-950/70 border border-charcoal-800 flex items-center justify-between text-xs">
+                  <div className="mt-4 p-2.5 rounded-xl bg-white border border-ivory-300 flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-gold-400 animate-ping shrink-0" />
-                      <span className="text-charcoal-200 font-medium">
+                      <span className="text-stone-200 font-medium">
                         {STAGES[currentStageIdx]?.sublabel || 'Processing'}
                       </span>
                     </div>
@@ -299,7 +299,7 @@ export default function GuestOrdersPage() {
                         type="button"
                         onClick={() => handleAdvanceOrder(order)}
                         data-testid={`advance-order-${order.orderReference}`}
-                        className="px-2.5 py-1 rounded-lg bg-gold-500/20 hover:bg-gold-500 text-gold-400 hover:text-charcoal-950 text-[11px] font-semibold flex items-center gap-1 transition-all"
+                        className="px-2.5 py-1 rounded-lg bg-gold-500/20 hover:bg-gold-500 text-gold-300 hover:text-charcoal-950 text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer"
                         title="Simulate kitchen / bar advancement in real-time"
                       >
                         <ArrowRight className="w-3 h-3" />
@@ -310,7 +310,7 @@ export default function GuestOrdersPage() {
                 </div>
 
                 {/* Collapsible Order Items & Details */}
-                <div className="p-3 bg-charcoal-950/40">
+                <div className="p-3 bg-[#FAF8F5]">
                   <button
                     type="button"
                     onClick={() => setExpandedOrderId(isExpanded ? null : order.id)}
@@ -328,11 +328,11 @@ export default function GuestOrdersPage() {
                   </button>
 
                   {isExpanded && (
-                    <div className="mt-3 pt-3 border-t border-charcoal-800 space-y-2 text-xs">
+                    <div className="mt-3 pt-3 border-t border-ivory-300 space-y-2 text-xs">
                       {/* Items */}
                       <div className="space-y-1">
                         {order.items.map((item, idx) => (
-                          <div key={idx} className="flex justify-between text-charcoal-200">
+                          <div key={idx} className="flex justify-between text-charcoal-800">
                             <span>
                               {item.quantity}x {item.name}
                             </span>
@@ -343,7 +343,7 @@ export default function GuestOrdersPage() {
 
                       {/* Instructions */}
                       {order.specialInstructions && (
-                        <div className="p-2 rounded-lg bg-charcoal-900 border border-charcoal-800 text-[11px] text-charcoal-300">
+                        <div className="p-2 rounded-lg bg-charcoal-900 border border-ivory-300 text-[11px] text-charcoal-300">
                           <strong className="text-gold-400">Instructions:</strong>{' '}
                           {order.specialInstructions}
                         </div>

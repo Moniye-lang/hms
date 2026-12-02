@@ -172,7 +172,7 @@ describe('Tier 3: T3-04 Lounge Open Tabs + Folio Settlement', () => {
 
   it('T3-04-3: Split tab settlement: Partial card payment at table + Remaining balance charged to room', () => {
     const store = getStore();
-    const room = findRoom('302') || store.rooms[0];
+    const room = findRoom('109') || store.rooms[0];
     store.updateRoomStatus(room.id, 'AVAILABLE', 'CLEAN');
 
     const res = createTestReservation({ roomId: room.id, roomNumber: room.roomNumber });

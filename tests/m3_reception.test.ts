@@ -34,7 +34,7 @@ describe('Milestone 3 Reception Operations: Utility & Invariant Engine', () => {
 
       // Room 304 is occupied by Alexander Vance until 2026-11-16
       const isRoom304AvailDuringStay = isRoomAvailableForDates(
-        'room-304',
+        'room-204',
         '2026-11-14',
         '2026-11-17',
         state.reservations,
@@ -46,7 +46,7 @@ describe('Milestone 3 Reception Operations: Utility & Invariant Engine', () => {
       // Room 304 should be available after Vance check-out date (from 2026-11-16 to 2026-11-18)
       // provided no other confirmed reservation exists for Room 304
       const isRoom304AvailAfter = isRoomAvailableForDates(
-        'room-304',
+        'room-204',
         '2026-11-16',
         '2026-11-18',
         state.reservations,
@@ -115,14 +115,14 @@ describe('Milestone 3 Reception Operations: Utility & Invariant Engine', () => {
         '2026-11-14'
       );
 
-      expect(kpis.totalRooms).toBe(24);
+      expect(kpis.totalRooms).toBe(17);
       expect(kpis.availableRooms).toBeGreaterThan(0);
       expect(kpis.occupiedRooms).toBe(6); // 6 initial active stays
       expect(kpis.reservedRooms).toBeGreaterThanOrEqual(0);
       expect(kpis.roomsNeedingCleaning).toBeGreaterThanOrEqual(0);
       expect(typeof kpis.expectedArrivalsToday).toBe('number');
       expect(typeof kpis.expectedDeparturesToday).toBe('number');
-      expect(kpis.occupancyRate).toBe(Math.round((6 / 24) * 100)); // 25%
+      expect(kpis.occupancyRate).toBe(Math.round((6 / 17) * 100)); // 35%
       expect(kpis.todayAccommodationRevenue).toBeGreaterThan(0);
     });
   });

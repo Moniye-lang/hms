@@ -276,7 +276,7 @@ export default function LoungePage() {
         </Card>
 
         <Card className="p-3.5 bg-white border border-ivory-300 shadow-xs">
-          <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider block">
+          <span className="text-[11px] font-semibold text-charcoal-600 uppercase tracking-wider block">
             Active Open Tabs
           </span>
           <span className="text-xl font-serif font-bold text-charcoal-900 block mt-1">
@@ -288,7 +288,7 @@ export default function LoungePage() {
         </Card>
 
         <Card className="p-3.5 bg-white border border-ivory-300 shadow-xs">
-          <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider block">
+          <span className="text-[11px] font-semibold text-charcoal-600 uppercase tracking-wider block">
             Tabs Running Balance
           </span>
           <span className="text-xl font-serif font-bold text-amber-700 block mt-1">
@@ -300,7 +300,7 @@ export default function LoungePage() {
         </Card>
 
         <Card className="p-3.5 bg-white border border-ivory-300 shadow-xs">
-          <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider block">
+          <span className="text-[11px] font-semibold text-charcoal-600 uppercase tracking-wider block">
             Seating Occupancy
           </span>
           <span className="text-xl font-serif font-bold text-charcoal-900 block mt-1">
@@ -441,11 +441,11 @@ export default function LoungePage() {
                             </span>
                           </div>
                         ) : (
-                          <span className="text-xs text-charcoal-400 italic my-1">Unoccupied</span>
+                          <span className="text-xs text-charcoal-600 italic my-1">Unoccupied</span>
                         )}
 
                         <div className="pt-1.5 border-t border-ivory-200/80 flex justify-between items-center text-xs">
-                          <span className="text-[10px] text-charcoal-400">Balance:</span>
+                          <span className="text-[10px] text-charcoal-600">Balance:</span>
                           <span className="font-serif font-bold text-charcoal-900">
                             {isOccupied ? formatCurrency(activeTab.totalAmount) : '$0.00'}
                           </span>
@@ -478,10 +478,10 @@ export default function LoungePage() {
                             setIsOpenTabModalOpen(true);
                           }
                         }}
-                        className={`p-4 rounded-xl border text-center transition-all flex flex-col justify-between min-h-[110px] ${
+                        className={`p-4 rounded-2xl border text-center transition-all flex flex-col justify-between min-h-[115px] cursor-pointer ${
                           isOccupied
-                            ? 'bg-gold-50/80 border-gold-400 text-charcoal-900 shadow-sm ring-1 ring-gold-500/40'
-                            : 'bg-navy-950 text-white border-navy-800 hover:border-gold-500'
+                            ? 'bg-gradient-to-br from-[#1A2B4C] to-[#121212] border-[#DFB76C] text-white shadow-luxury ring-1 ring-[#DFB76C]/50'
+                            : 'bg-[#18181B] text-charcoal-900 border-[#DFB76C]/30 hover:border-[#DFB76C] hover:bg-[#DFB76C]/10'
                         }`}
                       >
                         <div className="flex items-center justify-between">
@@ -542,7 +542,7 @@ export default function LoungePage() {
             </div>
 
             {tabs.filter((t) => t.status === 'open').length === 0 ? (
-              <div className="text-center py-12 bg-white rounded-xl border border-dashed border-ivory-300 text-charcoal-400 text-xs">
+              <div className="text-center py-12 bg-white rounded-xl border border-dashed border-ivory-300 text-charcoal-600 text-xs">
                 No active tabs open. Select a seat on the floorplan to open a tab.
               </div>
             ) : (
@@ -567,7 +567,7 @@ export default function LoungePage() {
                           </div>
 
                           <div className="text-right">
-                            <span className="text-[10px] text-charcoal-400 block uppercase">
+                            <span className="text-[10px] text-charcoal-600 block uppercase">
                               Opened
                             </span>
                             <span className="text-xs text-charcoal-600 font-medium">
@@ -586,11 +586,11 @@ export default function LoungePage() {
 
                         {/* Orders List preview */}
                         <div className="space-y-1.5 my-3">
-                          <span className="text-[10px] font-semibold text-charcoal-400 uppercase tracking-wider block">
+                          <span className="text-[10px] font-semibold text-charcoal-600 uppercase tracking-wider block">
                             Orders on Tab ({tab.orders.length})
                           </span>
                           {tab.orders.length === 0 ? (
-                            <span className="text-xs text-charcoal-400 italic block">
+                            <span className="text-xs text-charcoal-600 italic block">
                               Tab opened; awaiting first drink round.
                             </span>
                           ) : (
@@ -725,7 +725,7 @@ export default function LoungePage() {
 
                   {/* Recipe Ingredients Preview */}
                   <div className="mt-3 pt-2.5 border-t border-ivory-100">
-                    <span className="text-[10px] font-semibold text-charcoal-400 uppercase tracking-wider block mb-1">
+                    <span className="text-[10px] font-semibold text-charcoal-600 uppercase tracking-wider block mb-1">
                       Recipe Ingredients ({item.recipeIngredients?.length || 0})
                     </span>
                     {item.recipeIngredients && item.recipeIngredients.length > 0 ? (
@@ -743,7 +743,7 @@ export default function LoungePage() {
                         ))}
                       </div>
                     ) : (
-                      <span className="text-[11px] text-charcoal-400 italic">No recipe linked</span>
+                      <span className="text-[11px] text-charcoal-600 italic">No recipe linked</span>
                     )}
                   </div>
                 </div>
@@ -769,7 +769,7 @@ export default function LoungePage() {
                     <button
                       type="button"
                       onClick={() => store.deleteMenuItem(item.id, 'lounge')}
-                      className="p-1.5 text-charcoal-400 hover:text-danger-600 hover:bg-danger-50 rounded transition-colors"
+                      className="p-1.5 text-charcoal-600 hover:text-danger-600 hover:bg-danger-50 rounded transition-colors"
                       title="Delete Item"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -1041,7 +1041,7 @@ export default function LoungePage() {
                     ? 'border-gold-500 bg-gold-50/50 text-charcoal-900 font-semibold'
                     : selectedTabForAction?.roomNumber
                     ? 'border-ivory-300 hover:border-ivory-400 bg-white text-charcoal-700'
-                    : 'border-ivory-200 bg-ivory-100 opacity-60 cursor-not-allowed text-charcoal-400'
+                    : 'border-ivory-200 bg-ivory-100 opacity-60 cursor-not-allowed text-charcoal-600'
                 }`}
               >
                 <div className="flex items-center justify-between">

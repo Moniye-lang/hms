@@ -32,70 +32,48 @@ interface AmenityDetail {
 
 const LUXURY_AMENITIES: AmenityDetail[] = [
   {
-    id: 'valet',
-    title: 'White-Glove Subterranean Valet & EV Fleet',
-    subtitle: 'Secure Climate-Controlled Parking with High-Power Superchargers',
-    description:
-      'Our dedicated white-glove valet attendants safeguard your automobile in our monitored subterranean garage. Complete with Tesla High-Power Wall Connectors and universal DC Fast Chargers.',
-    image: '/images/amenities/valet.svg',
-    highlights: ['24/7 Monitored Private Access', 'Complimentary Electric Vehicle Charging', 'Chauffeured Curbside Delivery'],
-    hours: '24 Hours Daily',
-    location: 'Porte-Cochère & Level B1',
-  },
-  {
     id: 'pool',
-    title: 'Rooftop Heated Mineral Infinity Pool',
-    subtitle: 'Year-Round Heated Waters Overlooking Central Park & Midtown',
+    title: 'Courtyard Infinity Pool & Sun Deck',
+    subtitle: 'Serene Outdoor Swimming Pool Surrounded by Lush Gardens',
     description:
-      'Perched atop our 32nd-floor observation tier, our mineral water infinity pool offers therapeutic hydro-jets, heated marble loungers, private cabanas, and towel concierges.',
-    image: '/images/amenities/pool.svg',
-    highlights: ['Heated to 86°F Year-Round', 'Private Cabana Reservations', 'Complimentary Citrus Infusions & Towels'],
-    hours: '6:00 AM – 10:00 PM Daily',
-    location: '32nd Floor Rooftop Terrace',
+      'Unwind beside our calm courtyard pool with shaded cabanas, teak loungers, and attentive poolside beverage service from morning until dusk.',
+    image: '/images/hero-hotel.jpg',
+    highlights: ['Shaded Private Cabanas', 'Poolside Refreshment Service', 'Fresh Cotton Towels'],
+    hours: '6:30 AM – 9:30 PM Daily',
+    location: 'Central Courtyard Terrace',
   },
   {
-    id: 'concierge',
-    title: 'Les Clefs d’Or International Concierge Desk',
-    subtitle: 'Golden Keys Distinction for Bespoke Itinerary & Access Curation',
+    id: 'lounge',
+    title: 'The Paramount Lounge & Bar',
+    subtitle: 'Intimate Evening Cocktails, Artisanal Mocktails & Small Plates',
     description:
-      'Our veteran Clefs d’Or members command unfettered access to impossible reservations: sold-out Broadway orchestra tickets, private helicopter airport transfers, and museum viewings.',
-    image: '/images/amenities/concierge.svg',
-    highlights: ['Priority Tables at 3-Star Michelin Venues', 'Private Jet & Yacht Charters', 'Personal Shopper Curations'],
-    hours: '24 Hours Daily',
-    location: 'Grand Lobby East Foyer',
-  },
-  {
-    id: 'club',
-    title: 'The Paramount Executive Club Lounge',
-    subtitle: 'An Exclusive Salon for Suites & Penthouse Guests',
-    description:
-      'Featuring soaring double-height mahogany library walls, our private Club Lounge serves curated culinary presentations throughout the day, including afternoon tea and evening champagne.',
-    image: '/images/amenities/executive-lounge.svg',
-    highlights: ['Breakfast, Afternoon Tea & Aperitivo', 'Private 12-Seat Boardroom with AV', 'Dedicated Club Host & Butler'],
-    hours: '6:30 AM – 11:00 PM Daily',
-    location: '18th Floor Mezzanine',
+      'A warm, low-lit sanctuary for unhurried conversation, signature botanical cocktails, curated spirits, and late-evening plates.',
+    image: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=900&q=80',
+    highlights: ['Craft Cocktails & Mocktails', 'Quiet Booth & Terrace Seating', 'Direct Room Charge Billing'],
+    hours: '12:00 PM – 1:00 AM Daily',
+    location: 'Ground Wing Lounge',
   },
   {
     id: 'dining',
-    title: '24/7 In-Suite Fine Dining & Sommelier Delivery',
-    subtitle: 'Michelin-Inspired Gastronomy Delivered Directly to Your Salon',
+    title: 'The Paramount Restaurant & In-Room Dining',
+    subtitle: 'Contemporary Nigerian & Continental Cuisine Prepared Fresh to Order',
     description:
-      'Order from our complete dining and lounge menus directly via the Mobile Guest Portal. Courses are delivered on fine bone china with warm linen service and tableside sommelier pourings.',
-    image: '/images/restaurant/restaurant-main.svg',
-    highlights: ['White Linen Tableside Setup', 'Express 30-Minute Guarantee', 'Mobile Portal Digital Ordering'],
-    hours: '24 Hours Daily',
-    location: 'All 24 Suites',
+      'From morning breakfast spreads to candlelit dinners, enjoy seasonal West African and international dishes in our dining room or delivered directly to your room.',
+    image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+    highlights: ['Nigerian & Continental Signatures', '30-Minute In-Room Delivery', 'Digital Portal Ordering'],
+    hours: '6:30 AM – 11:00 PM Daily',
+    location: 'Main Dining Room & All 17 Units',
   },
   {
-    id: 'wifi',
-    title: 'Gigabit Fiber Internet & Digital Ecosystem',
-    subtitle: 'Encrypted High-Bandwidth Connectivity for Modern Sovereign Travellers',
+    id: 'gym',
+    title: 'Private Fitness Studio & Gym',
+    subtitle: 'Modern Cardio, Free Weights & Recovery Space for Residents',
     description:
-      'Symmetric 1 Gbps fiber optic Wi-Fi covers every inch of the hotel. Paired with our 6-character alternating passkey guest portal, controlling room service and accounts is instantaneous.',
-    image: '/images/hero-hotel.svg',
-    highlights: ['Symmetric 1 Gbps Fiber', 'WPA3 Enterprise Encryption', 'Personal In-Room Apple TV / AirPlay'],
-    hours: 'Continuous',
-    location: 'Hotel-Wide',
+      'Stay consistent with your wellness routine in our air-conditioned fitness studio equipped with treadmills, rowers, strength racks, and chilled towels.',
+    image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80',
+    highlights: ['Cardio & Strength Equipment', 'Chilled Towels & Hydration Bar', 'Resident Keycard Access'],
+    hours: '5:30 AM – 10:30 PM Daily',
+    location: 'Garden Wing, Ground Floor',
   },
 ];
 
@@ -200,7 +178,7 @@ export default function AmenitiesPage() {
       {/* Bottom CTA Banner */}
       <div className="mt-16 bg-navy-950 rounded-3xl p-8 sm:p-12 text-center text-ivory-100 border border-gold-500/30 space-y-4">
         <h3 className="font-serif text-2xl sm:text-3xl font-bold text-white">
-          Experience Unmatched Manhattan Sovereignty
+          Experience Calm Hospitality in Oyo State
         </h3>
         <p className="text-xs sm:text-sm text-ivory-300 max-w-xl mx-auto font-light leading-relaxed">
           All 24 suites enjoy full complimentary access to our rooftop mineral pool, Club Lounge privileges, and dedicated Clefs d’Or concierge guidance.

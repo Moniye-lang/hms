@@ -95,7 +95,7 @@ describe('Tier 4 - Scenario 13: Daily Night Audit & KPI Reconciliation', () => {
 
     // 4. Hospitality KPI Computation (ADR, RevPAR, Occupancy Rate):
     const totalRooms = rooms.length; // 24
-    expect(totalRooms).toBe(24);
+    expect(totalRooms).toBe(17);
 
     const occupiedRooms = rooms.filter((r) => r.occupancyStatus === 'OCCUPIED').length;
     expect(occupiedRooms).toBeGreaterThan(0);

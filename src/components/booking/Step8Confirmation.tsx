@@ -26,12 +26,14 @@ interface Step8ConfirmationProps {
   reservation: Reservation;
   room: Room;
   accessCode: string;
+  onBookAnother?: () => void;
 }
 
 export const Step8Confirmation: React.FC<Step8ConfirmationProps> = ({
   reservation,
   room,
   accessCode,
+  onBookAnother,
 }) => {
   const router = useRouter();
   const setRole = useHotelStore((state) => state.setRole);
@@ -163,11 +165,22 @@ export const Step8Confirmation: React.FC<Step8ConfirmationProps> = ({
         </Button>
 
         <div className="flex items-center gap-3 w-full sm:w-auto">
-          <Link href="/" className="w-full sm:w-auto">
-            <Button variant="ghost" size="md" className="w-full">
-              Return Home
+          {onBookAnother ? (
+            <Button
+              variant="outline"
+              size="md"
+              onClick={onBookAnother}
+              className="w-full sm:w-auto border-ivory-300 hover:border-gold-400"
+            >
+              Reserve Another Stay
             </Button>
-          </Link>
+          ) : (
+            <Link href="/" className="w-full sm:w-auto">
+              <Button variant="ghost" size="md" className="w-full">
+                Return Home
+              </Button>
+            </Link>
+          )}
 
           <Button
             variant="primary"

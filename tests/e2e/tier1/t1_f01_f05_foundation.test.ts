@@ -55,12 +55,12 @@ describe('Tier 1: Feature Coverage F01 - F05 (Foundation)', () => {
      Feature 01: App Boilerplate & Design System (5 Tests)
      ========================================================================== */
   describe('Feature 01: App Boilerplate & Design System', () => {
-    it('T1-F01-01: formatCurrency accurately formats luxury USD currency across zero, whole, and cents', () => {
-      expect(formatCurrency(0)).toBe('$0.00');
-      expect(formatCurrency(1250)).toBe('$1,250.00');
-      expect(formatCurrency(85.5)).toBe('$85.50');
-      expect(formatCurrency(1999.99)).toBe('$1,999.99');
-      expect(formatCurrency(Number.NaN)).toBe('$0.00');
+    it('T1-F01-01: formatCurrency accurately formats Naira (₦) currency across zero, whole, and cents', () => {
+      expect(formatCurrency(0)).toBe('₦0.00');
+      expect(formatCurrency(1250)).toBe('₦1,250.00');
+      expect(formatCurrency(85.5)).toBe('₦85.50');
+      expect(formatCurrency(1999.99)).toBe('₦1,999.99');
+      expect(formatCurrency(Number.NaN)).toBe('₦0.00');
     });
 
     it('T1-F01-02: date and time formatting utilities produce clean, human-readable strings', () => {
@@ -175,7 +175,7 @@ describe('Tier 1: Feature Coverage F01 - F05 (Foundation)', () => {
     it('T1-F02-03: resetTestStore helper clears localStorage and provides a clean slate', () => {
       const store = resetTestStore();
       expect(store.currentRole).toBe('owner_admin');
-      expect(store.rooms.length).toBe(24);
+      expect(store.rooms.length).toBe(17);
       expect(store.reservations.length).toBe(22);
     });
 
@@ -285,17 +285,17 @@ describe('Tier 1: Feature Coverage F01 - F05 (Foundation)', () => {
      ========================================================================== */
   describe('Feature 04: Rich Seed Dataset', () => {
     it('T1-F04-01: seed dataset contains exactly 24 rooms spanning all 4 categories', () => {
-      expect(initialRooms.length).toBe(24);
+      expect(initialRooms.length).toBe(17);
 
       const standardDeluxe = initialRooms.filter((r) => r.category === 'Standard Deluxe');
       const execSuite = initialRooms.filter((r) => r.category === 'Executive Suite');
       const grandLuxury = initialRooms.filter((r) => r.category === 'Grand Luxury Suite');
       const penthouse = initialRooms.filter((r) => r.category === 'Presidential Penthouse');
 
-      expect(standardDeluxe.length).toBe(6);
-      expect(execSuite.length).toBe(6);
-      expect(grandLuxury.length).toBe(8);
-      expect(penthouse.length).toBe(4);
+      expect(standardDeluxe.length).toBe(7);
+      expect(execSuite.length).toBe(5);
+      expect(grandLuxury.length).toBe(2);
+      expect(penthouse.length).toBe(3);
     });
 
     it('T1-F04-02: seed dataset contains 16 guest profiles with Alexander Vance as primary demo guest', () => {

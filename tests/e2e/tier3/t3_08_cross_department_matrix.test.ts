@@ -33,7 +33,7 @@ describe('Tier 3: T3-08 Full Cross-Departmental Coordination Matrix', () => {
 
   it('T3-08-1: Multi-department charge coordination: Accommodation + Restaurant + Lounge consolidate seamlessly in one folio', async () => {
     const store = getStore();
-    const room = findRoom('304') || store.rooms[0];
+    const room = findRoom('204') || store.rooms[0];
     store.updateRoomStatus(room.id, 'AVAILABLE', 'CLEAN');
 
     // 1. Accommodation: 2 nights booking
@@ -90,7 +90,7 @@ describe('Tier 3: T3-08 Full Cross-Departmental Coordination Matrix', () => {
 
   it('T3-08-2: Departmental order fulfillment lifecycle syncs KDS, inventory deduction, and guest folio simultaneously', () => {
     const store = getStore();
-    const room = findRoom('304') || store.rooms[0];
+    const room = findRoom('204') || store.rooms[0];
     store.updateRoomStatus(room.id, 'AVAILABLE', 'CLEAN');
 
     const res = createTestReservation({ roomId: room.id, roomNumber: room.roomNumber });
@@ -168,7 +168,7 @@ describe('Tier 3: T3-08 Full Cross-Departmental Coordination Matrix', () => {
     assertFolioSettled(ctx.stay!.id);
 
     // 5. Housekeeping Turnaround: room 304 is restored back to AVAILABLE and INSPECTED
-    const room304 = findRoom('304');
+    const room304 = findRoom('204');
     expect(room304?.occupancyStatus).toBe('AVAILABLE');
     expect(room304?.housekeepingStatus).toBe('INSPECTED');
   });
@@ -212,7 +212,7 @@ describe('Tier 3: T3-08 Full Cross-Departmental Coordination Matrix', () => {
     const resetState = getStore();
 
     // Verify rooms restored
-    expect(resetState.rooms.length).toBe(24);
+    expect(resetState.rooms.length).toBe(17);
     // Verify reservations restored
     expect(resetState.reservations.length).toBeGreaterThan(0);
     // Verify audit log captured DEMO_DATA_RESET

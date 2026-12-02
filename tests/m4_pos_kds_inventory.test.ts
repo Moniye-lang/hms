@@ -211,7 +211,7 @@ describe('Milestone 4: Restaurant, Lounge, POS, KDS & Inventory Operations', () 
 
     it('cash, card, and bank transfer payments are marked settled and NEVER debited to guest folio', () => {
       const store = useHotelStore.getState();
-      const stay = store.activeStays.find((s) => s.roomNumber === '304');
+      const stay = store.activeStays.find((s) => s.roomNumber === '204');
       expect(stay).toBeDefined();
 
       const folioBefore = store.folios[stay!.id];
@@ -256,7 +256,7 @@ describe('Milestone 4: Restaurant, Lounge, POS, KDS & Inventory Operations', () 
     it('Charge to Room verifies checked-in resident and posts debit transaction to folio exactly once', () => {
       const store = useHotelStore.getState();
       const residentStay = store.activeStays.find(
-        (s) => s.roomNumber === '304' && s.guestName.includes('Vance')
+        (s) => s.roomNumber === '204' && s.guestName.includes('Vance')
       );
       expect(residentStay).toBeDefined();
 
@@ -265,7 +265,7 @@ describe('Milestone 4: Restaurant, Lounge, POS, KDS & Inventory Operations', () 
 
       // Place in-room dining order charged to room 304
       const roomOrder = store.createOrder({
-        orderReference: 'ORD-ROOM-304-TEST',
+        orderReference: 'ORD-room-204-TEST',
         department: 'restaurant',
         guestId: residentStay!.guestId,
         guestName: residentStay!.guestName,
@@ -367,7 +367,7 @@ describe('Milestone 4: Restaurant, Lounge, POS, KDS & Inventory Operations', () 
 
     it('settles lounge tab via Charge to Room and posts debit to resident folio', () => {
       const store = useHotelStore.getState();
-      const residentStay = store.activeStays.find((s) => s.roomNumber === '304');
+      const residentStay = store.activeStays.find((s) => s.roomNumber === '204');
       expect(residentStay).toBeDefined();
 
       const folioBefore = store.folios[residentStay!.id];
@@ -375,7 +375,7 @@ describe('Milestone 4: Restaurant, Lounge, POS, KDS & Inventory Operations', () 
 
       // 1. Open tab linked to Room 304
       const tab = store.openLoungeTab('V-1', residentStay!.guestId, residentStay!.roomNumber);
-      expect(tab.roomNumber).toBe('304');
+      expect(tab.roomNumber).toBe('204');
 
       // 2. Add bottle service order to tab
       const wineOrder: FoodAndBeverageOrder = {
@@ -387,7 +387,7 @@ describe('Milestone 4: Restaurant, Lounge, POS, KDS & Inventory Operations', () 
         tableNumber: 'V-1',
         guestId: residentStay!.guestId,
         guestName: residentStay!.guestName,
-        roomNumber: '304',
+        roomNumber: '204',
         items: [
           {
             menuItemId: 'lng-007',

@@ -53,8 +53,8 @@ describe('Tier 2: F10-F14 Reception, Rooms & Reservation Boundaries (25 Tests)',
 
       // Initial conservation check
       const initial = computeOccupancySum();
-      expect(initial.total).toBe(24);
-      expect(initial.sum).toBe(24);
+      expect(initial.total).toBe(17);
+      expect(initial.sum).toBe(17);
 
       // Mutate room statuses
       store.updateRoomStatus('room-101', 'OUT_OF_SERVICE');
@@ -62,8 +62,8 @@ describe('Tier 2: F10-F14 Reception, Rooms & Reservation Boundaries (25 Tests)',
       store.updateRoomStatus('room-105', 'OCCUPIED');
 
       const afterMutations = computeOccupancySum();
-      expect(afterMutations.total).toBe(24);
-      expect(afterMutations.sum).toBe(24);
+      expect(afterMutations.total).toBe(17);
+      expect(afterMutations.sum).toBe(17);
     });
 
     it('F10-BVA-02: occupancy percentage calculates accurately between 0.0% and 100.0% boundaries', () => {
@@ -83,11 +83,11 @@ describe('Tier 2: F10-F14 Reception, Rooms & Reservation Boundaries (25 Tests)',
       store.rooms.forEach((r) => store.updateRoomStatus(r.id, 'OCCUPIED'));
       expect(calculateOccupancyRate()).toBe(100.0);
 
-      // Set exactly 12 rooms to OCCUPIED (50.0%)
+      // Set 12 rooms to OCCUPIED out of 17 (70.6%)
       store.rooms.forEach((r, idx) => {
         store.updateRoomStatus(r.id, idx < 12 ? 'OCCUPIED' : 'AVAILABLE');
       });
-      expect(calculateOccupancyRate()).toBe(50.0);
+      expect(calculateOccupancyRate()).toBe(70.6);
     });
 
     it('F10-BVA-03: accommodation revenue calculation sums current stays without negative drift', () => {
@@ -344,19 +344,19 @@ describe('Tier 2: F10-F14 Reception, Rooms & Reservation Boundaries (25 Tests)',
       expect(folio).toBeDefined();
       expect(folio?.transactions.length).toBeGreaterThanOrEqual(2);
 
-      // Verify accommodation charge
+      // Verify accommodation charge (2 nights * ₦65,000 = ₦130,000)
       const accCharge = folio?.transactions.find(
         (t) => t.department === 'accommodation' && t.transactionType === 'charge' && !t.description.includes('Tax')
       );
       expect(accCharge).toBeDefined();
-      expect(accCharge?.amount).toBe(370); // 2 nights * $185
+      expect(accCharge?.amount).toBe(130000);
 
-      // Verify tax charge (8%)
+      // Verify tax charge (8% of 130,000 = 10,400)
       const taxCharge = folio?.transactions.find(
         (t) => t.transactionType === 'charge' && t.description.includes('Tax')
       );
       expect(taxCharge).toBeDefined();
-      expect(taxCharge?.amount).toBe(29.6); // 8% of 370
+      expect(taxCharge?.amount).toBe(10400);
 
       // Verify deposit credit payment
       const depCredit = folio?.transactions.find(

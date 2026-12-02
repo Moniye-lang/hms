@@ -24,8 +24,8 @@ export const Header: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           {/* Brand Logo */}
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-lg bg-navy-950 border border-gold-500/50 flex items-center justify-center text-gold-400 font-serif font-bold text-xl shadow-sm transition-transform group-hover:scale-105">
-              P
+            <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#D4AF37]/40 shadow-sm bg-[#0A0A0A] flex items-center justify-center p-1 transition-transform group-hover:scale-105">
+              <img src="/logo.png" alt="PARAMOUNT PLACE" className="w-full h-full object-contain" />
             </div>
             <div>
               <span className="block font-serif text-base sm:text-lg font-bold tracking-wider text-charcoal-900 uppercase">

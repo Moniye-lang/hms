@@ -287,11 +287,8 @@ export default function RoomsCatalogPage() {
                     </div>
 
                     <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
-                      <Badge variant={getOccupancyBadgeVariant(room.occupancyStatus)} size="sm">
-                        {room.occupancyStatus}
-                      </Badge>
-                      <Badge variant={getHousekeepingBadgeVariant(room.housekeepingStatus)} size="sm">
-                        {room.housekeepingStatus}
+                      <Badge variant={isAvailable ? 'gold' : 'outline'} size="sm" className="backdrop-blur-md bg-black/60 border-white/20 text-white font-medium">
+                        {isAvailable ? 'Available Now' : 'Reserved'}
                       </Badge>
                     </div>
 

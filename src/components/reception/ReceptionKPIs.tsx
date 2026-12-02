@@ -34,8 +34,8 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
       subtext: '4 categories across 4 floors',
       badge: 'Fleet',
       icon: BedDouble,
-      iconBg: 'bg-navy-900/30 text-navy-300 border-navy-700/40',
-      borderAccent: 'border-l-navy-600',
+      iconBg: 'bg-white/5 text-[#DFB76C] border-ivory-300',
+      borderAccent: 'border-l-[#DFB76C]/60',
       onClick: () => onFilterClick?.('occupancy', 'ALL'),
     },
     {
@@ -45,7 +45,7 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
       subtext: 'Ready for check-in / booking',
       badge: 'Vacant',
       icon: CheckCircle2,
-      iconBg: 'bg-emerald-950/40 text-emerald-400 border-emerald-800/40',
+      iconBg: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
       borderAccent: 'border-l-emerald-500',
       onClick: () => onFilterClick?.('occupancy', 'AVAILABLE'),
     },
@@ -56,18 +56,18 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
       subtext: 'Active in-house guests',
       badge: 'In-House',
       icon: Users,
-      iconBg: 'bg-[#D4AF37]/20 text-[#D4AF37] border-[#D4AF37]/30',
-      borderAccent: 'border-l-gold-500',
+      iconBg: 'bg-[#DFB76C]/10 text-[#DFB76C] border-[#DFB76C]/20',
+      borderAccent: 'border-l-[#DFB76C]',
       onClick: () => onFilterClick?.('occupancy', 'OCCUPIED'),
     },
     {
       id: 'cleaning',
       title: 'Needs Cleaning',
       value: stats.roomsNeedingCleaning.toString(),
-      subtext: 'Dirty or cleaning in progress',
+      subtext: 'Dirty or turnaround in progress',
       badge: 'Turnaround',
       icon: Sparkles,
-      iconBg: 'bg-amber-950/40 text-amber-400 border-amber-800/40',
+      iconBg: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
       borderAccent: 'border-l-amber-500',
       onClick: () => onFilterClick?.('housekeeping', 'NEEDS_CLEANING'),
     },
@@ -79,8 +79,8 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
       subtext: `Expected for ${operationalDate}`,
       badge: 'Check-In',
       icon: LogIn,
-      iconBg: 'bg-indigo-950/40 text-indigo-400 border-indigo-800/40',
-      borderAccent: 'border-l-indigo-500',
+      iconBg: 'bg-white/5 text-[#DFB76C] border-ivory-300',
+      borderAccent: 'border-l-white/20',
       onClick: () => onFilterClick?.('arrivals', operationalDate),
     },
     {
@@ -90,8 +90,8 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
       subtext: 'Checkouts scheduled today',
       badge: 'Check-Out',
       icon: LogOut,
-      iconBg: 'bg-rose-950/40 text-rose-400 border-rose-800/40',
-      borderAccent: 'border-l-rose-500',
+      iconBg: 'bg-white/5 text-charcoal-700 border-ivory-300',
+      borderAccent: 'border-l-white/20',
       onClick: () => onFilterClick?.('departures', operationalDate),
     },
     {
@@ -101,8 +101,8 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
       subtext: 'Confirmed upcoming bookings',
       badge: 'Reserved',
       icon: CalendarClock,
-      iconBg: 'bg-sky-950/40 text-sky-400 border-sky-800/40',
-      borderAccent: 'border-l-sky-500',
+      iconBg: 'bg-white/5 text-[#DFB76C] border-ivory-300',
+      borderAccent: 'border-l-white/20',
       onClick: () => onFilterClick?.('occupancy', 'RESERVED'),
     },
     {
@@ -112,8 +112,8 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
       subtext: `Today's Rev: ${formatCurrency(stats.todayAccommodationRevenue)}`,
       badge: 'Highlight',
       icon: TrendingUp,
-      iconBg: 'bg-[#D4AF37]/25 text-[#D4AF37] border-[#D4AF37]/40',
-      borderAccent: 'border-l-gold-400',
+      iconBg: 'bg-[#DFB76C]/20 text-[#DFB76C] border-[#DFB76C]/40',
+      borderAccent: 'border-l-[#DFB76C]',
       isHero: true,
       onClick: () => onFilterClick?.('financials', 'today'),
     },
@@ -172,7 +172,7 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
                 card.onClick();
               }
             }}
-            className="group relative rounded-2xl border border-charcoal-800/80 bg-[#121212] p-4 sm:p-5 shadow-md hover:shadow-luxury hover:border-[#D4AF37]/60 transition-all duration-200 cursor-pointer text-left hover:-translate-y-0.5"
+            className="group relative rounded-2xl border border-ivory-300 bg-white p-4 sm:p-5 shadow-luxury-sm hover:shadow-luxury hover:border-[#DFB76C]/60 transition-all duration-200 cursor-pointer text-left hover:-translate-y-0.5"
           >
             <div className="flex items-center justify-between mb-2 sm:mb-3">
               <span className="text-[11px] font-medium tracking-wide text-ivory-300/80 uppercase">

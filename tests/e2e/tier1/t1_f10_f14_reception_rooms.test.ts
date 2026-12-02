@@ -33,7 +33,7 @@ describe('Tier 1: Feature Coverage F10 - F14 (Reception & Rooms)', () => {
   describe('Feature 10: Reception Dashboard & 8 KPIs', () => {
     it('T1-F10-01: total rooms KPI reflects the full inventory of 24 rooms', () => {
       const store = getStore();
-      expect(store.rooms.length).toBe(24);
+      expect(store.rooms.length).toBe(17);
     });
 
     it('T1-F10-02: available rooms KPI accurately counts rooms with AVAILABLE status', () => {
@@ -49,7 +49,7 @@ describe('Tier 1: Feature Coverage F10 - F14 (Reception & Rooms)', () => {
       expect(occupiedCount).toBeGreaterThan(0);
 
       // Verify that room 304 is occupied in seed data
-      const room304 = findRoom('304');
+      const room304 = findRoom('204');
       expect(room304?.occupancyStatus).toBe('OCCUPIED');
     });
 
@@ -120,8 +120,8 @@ describe('Tier 1: Feature Coverage F10 - F14 (Reception & Rooms)', () => {
     });
 
     it('T1-F11-04: expectRoomStatus helper asserts room occupancy and housekeeping correctly', () => {
-      expectRoomStatus('room-304', 'OCCUPIED', 'CLEAN');
-      expect(() => expectRoomStatus('room-304', 'AVAILABLE')).toThrow();
+      expectRoomStatus('room-204', 'OCCUPIED', 'CLEAN');
+      expect(() => expectRoomStatus('room-204', 'AVAILABLE')).toThrow();
     });
 
     it('T1-F11-05: room status updates record audit trail entries in front_desk or housekeeping', () => {
@@ -176,7 +176,7 @@ describe('Tier 1: Feature Coverage F10 - F14 (Reception & Rooms)', () => {
     });
 
     it('T1-F12-03: collision prevention: walk-in reservation verifies room is not already occupied', () => {
-      const occupiedRoom = findRoom('room-304')!;
+      const occupiedRoom = findRoom('room-204')!;
       expect(occupiedRoom.occupancyStatus).toBe('OCCUPIED');
 
       // Select an available room instead

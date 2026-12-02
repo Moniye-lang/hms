@@ -46,8 +46,8 @@ describe('Tier 2: F26-F31 Ledger, RBAC, Analytics, Notifications & 15-Step Journ
 
   beforeEach(() => {
     resetTestStore();
-    const res = createTestReservation({ roomId: 'room-304', roomNumber: '304' });
-    const { stay } = checkInTestGuest(res.id, 'room-304');
+    const res = createTestReservation({ roomId: 'room-204', roomNumber: '204' });
+    const { stay } = checkInTestGuest(res.id, 'room-204');
     activeStay = stay;
   });
 
@@ -409,7 +409,7 @@ describe('Tier 2: F26-F31 Ledger, RBAC, Analytics, Notifications & 15-Step Journ
 
     it('F29-BVA-05: analytics engine handles empty store state safely returning zeroed metrics without crashing', () => {
       const { folios, rooms } = getStore();
-      expect(rooms.length).toBe(24);
+      expect(rooms.length).toBe(17);
       expect(typeof folios).toBe('object');
     });
   });
@@ -521,8 +521,8 @@ describe('Tier 2: F26-F31 Ledger, RBAC, Analytics, Notifications & 15-Step Journ
       const vanceRes = createTestReservation({
         guestId: 'guest-vance-bva',
         guestName: 'Alexander Vance',
-        roomId: 'room-304',
-        roomNumber: '304',
+        roomId: 'room-204',
+        roomNumber: '204',
         totalAmount: 1770,
         depositPaid: 200,
         paymentStatus: 'partially_paid',
@@ -531,13 +531,13 @@ describe('Tier 2: F26-F31 Ledger, RBAC, Analytics, Notifications & 15-Step Journ
       expect(vanceRes.status).toBe('confirmed');
 
       // Step 4 & 5: Front Desk Check-in and Access Code issuance
-      const { stay, accessCode } = checkInTestGuest(vanceRes.id, 'room-304');
+      const { stay, accessCode } = checkInTestGuest(vanceRes.id, 'room-204');
 
-      expect(stay.roomNumber).toBe('304');
+      expect(stay.roomNumber).toBe('204');
       assertValidAccessCodeFormat(accessCode);
       assertCodeLifecycle(stay.id, 'ACTIVE');
 
-      const room = findRoom('room-304');
+      const room = findRoom('room-204');
       expect(room?.occupancyStatus).toBe('OCCUPIED');
     });
 
@@ -618,25 +618,25 @@ describe('Tier 2: F26-F31 Ledger, RBAC, Analytics, Notifications & 15-Step Journ
       assertFolioSettled(activeStay.id);
       assertCodeLifecycle(activeStay.id, 'EXPIRED');
 
-      const roomAfterCheckout = findRoom('room-304');
+      const roomAfterCheckout = findRoom('room-204');
       expect(roomAfterCheckout?.occupancyStatus).toBe('AVAILABLE');
       expect(roomAfterCheckout?.housekeepingStatus).toBe('DIRTY');
 
       // Step 15: Housekeeping turnaround cycle: DIRTY -> CLEANING -> CLEAN -> INSPECTED
-      store.updateHousekeepingStatus('room-304', 'CLEANING');
-      expect(findRoom('room-304')?.housekeepingStatus).toBe('CLEANING');
+      store.updateHousekeepingStatus('room-204', 'CLEANING');
+      expect(findRoom('room-204')?.housekeepingStatus).toBe('CLEANING');
 
-      store.updateHousekeepingStatus('room-304', 'CLEAN');
-      expect(findRoom('room-304')?.housekeepingStatus).toBe('CLEAN');
+      store.updateHousekeepingStatus('room-204', 'CLEAN');
+      expect(findRoom('room-204')?.housekeepingStatus).toBe('CLEAN');
 
-      store.updateHousekeepingStatus('room-304', 'INSPECTED');
-      expect(findRoom('room-304')?.housekeepingStatus).toBe('INSPECTED');
+      store.updateHousekeepingStatus('room-204', 'INSPECTED');
+      expect(findRoom('room-204')?.housekeepingStatus).toBe('INSPECTED');
 
       // Room is now verified clean and available in the catalog
       const availableRooms = getStore().rooms.filter(
         (r) => r.occupancyStatus === 'AVAILABLE' && r.housekeepingStatus === 'INSPECTED'
       );
-      expect(availableRooms.some((r) => r.roomNumber === '304')).toBe(true);
+      expect(availableRooms.some((r) => r.roomNumber === '204')).toBe(true);
     });
   });
 });

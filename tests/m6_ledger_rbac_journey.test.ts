@@ -64,13 +64,13 @@ describe('Milestone 6: Unified Ledger, RBAC, Reports, Notifications & 15-Step Jo
   describe('Feature 26: Unified Financial Ledger Engine', () => {
     it('maintains a single consolidated folio combining accommodation, dining, and lounge', () => {
       const store = useHotelStore.getState();
-      const stay = store.activeStays.find((s) => s.roomNumber === '304');
+      const stay = store.activeStays.find((s) => s.roomNumber === '204');
       expect(stay).toBeDefined();
 
       const folio = store.folios[stay!.id];
       expect(folio).toBeDefined();
       expect(folio.stayId).toBe(stay!.id);
-      expect(folio.roomNumber).toBe('304');
+      expect(folio.roomNumber).toBe('204');
       expect(folio.status).toBe('open');
 
       const departments = new Set(folio.transactions.map((t) => t.department));
@@ -81,7 +81,7 @@ describe('Milestone 6: Unified Ledger, RBAC, Reports, Notifications & 15-Step Jo
 
     it('enforces authoritative balance formula: Outstanding = (Charges + Taxes) - Discounts - Payments - Refunds', () => {
       const store = useHotelStore.getState();
-      const stay = store.activeStays.find((s) => s.roomNumber === '304')!;
+      const stay = store.activeStays.find((s) => s.roomNumber === '204')!;
       const summary = store.getFolioSummary(stay.id);
 
       const calculatedNet = roundToCents(
@@ -93,7 +93,7 @@ describe('Milestone 6: Unified Ledger, RBAC, Reports, Notifications & 15-Step Jo
 
     it('enforces anti-double-counting protocol: direct POS venue payments never debit the guest stay folio', () => {
       const store = useHotelStore.getState();
-      const stay = store.activeStays.find((s) => s.roomNumber === '304')!;
+      const stay = store.activeStays.find((s) => s.roomNumber === '204')!;
       const initialTxCount = store.folios[stay.id].transactions.length;
       const initialBalance = store.getFolioSummary(stay.id).outstandingBalance;
 
@@ -128,7 +128,7 @@ describe('Milestone 6: Unified Ledger, RBAC, Reports, Notifications & 15-Step Jo
 
     it('dynamically posts new debit and credit ledger transactions with audit trail attribution', () => {
       const store = useHotelStore.getState();
-      const stay = store.activeStays.find((s) => s.roomNumber === '304')!;
+      const stay = store.activeStays.find((s) => s.roomNumber === '204')!;
       const initialSummary = store.getFolioSummary(stay.id);
 
       // Post an amenity debit charge
@@ -222,7 +222,7 @@ describe('Milestone 6: Unified Ledger, RBAC, Reports, Notifications & 15-Step Jo
 
     it('simulates credit card payment, generates receipt, and posts credit record to stay folio', () => {
       const store = useHotelStore.getState();
-      const stay = store.activeStays.find((s) => s.roomNumber === '304')!;
+      const stay = store.activeStays.find((s) => s.roomNumber === '204')!;
       const initialPayments = store.getFolioSummary(stay.id).totalPayments;
 
       const result = executeSimulatedPayment({
@@ -247,7 +247,7 @@ describe('Milestone 6: Unified Ledger, RBAC, Reports, Notifications & 15-Step Jo
     it('supports all required payment methods: cash, credit_card, bank_transfer, online, charged_to_room', () => {
       const methods: PaymentMethod[] = ['cash', 'credit_card', 'bank_transfer', 'online'];
       const store = useHotelStore.getState();
-      const stay = store.activeStays.find((s) => s.roomNumber === '304')!;
+      const stay = store.activeStays.find((s) => s.roomNumber === '204')!;
 
       methods.forEach((method) => {
         const result = executeSimulatedPayment({
@@ -293,7 +293,7 @@ describe('Milestone 6: Unified Ledger, RBAC, Reports, Notifications & 15-Step Jo
 
     it('asynchronously simulates payment gateway communication with Promise resolution', async () => {
       const store = useHotelStore.getState();
-      const stay = store.activeStays.find((s) => s.roomNumber === '304')!;
+      const stay = store.activeStays.find((s) => s.roomNumber === '204')!;
 
       const result = await simulatePaymentGateway({
         stayId: stay.id,
@@ -373,7 +373,7 @@ describe('Milestone 6: Unified Ledger, RBAC, Reports, Notifications & 15-Step Jo
 
     it('security guard: guest access code cannot authorize staff operations or room charges', () => {
       const store = useHotelStore.getState();
-      const stay = store.activeStays.find((s) => s.roomNumber === '304')!;
+      const stay = store.activeStays.find((s) => s.roomNumber === '204')!;
       const code = stay.accessCode;
 
       // Access code is strictly an authentication token for the guest web app
@@ -418,7 +418,7 @@ describe('Milestone 6: Unified Ledger, RBAC, Reports, Notifications & 15-Step Jo
     it('calculates Revenue Per Available Room (RevPAR) accurately: Room Revenue / Total Rooms', () => {
       const store = useHotelStore.getState();
       const totalRooms = store.rooms.length;
-      expect(totalRooms).toBe(24);
+      expect(totalRooms).toBe(17);
 
       const agg = aggregateDepartmentRevenue(store.folios);
       const revPar = calculateRevPAR(agg.accommodation, totalRooms);
@@ -505,7 +505,7 @@ describe('Milestone 6: Unified Ledger, RBAC, Reports, Notifications & 15-Step Jo
     it('progresses through Steps 1 to 5: booking, check-in, guest dashboard, and dining order', () => {
       const ctx = step01_verifyGuestProfile();
       expect(ctx.guestName).toBe('Alexander Vance');
-      expect(ctx.roomNumber).toBe('304');
+      expect(ctx.roomNumber).toBe('204');
 
       step02_bookRoom304(ctx);
       step03_simulatePayment(ctx);
@@ -562,7 +562,7 @@ describe('Milestone 6: Unified Ledger, RBAC, Reports, Notifications & 15-Step Jo
       step14_verifyAccessCodeExpired(ctx);
       step15_roomTurnaroundToAvailable(ctx);
 
-      const room = useHotelStore.getState().rooms.find((r) => r.roomNumber === '304');
+      const room = useHotelStore.getState().rooms.find((r) => r.roomNumber === '204');
       expect(room?.occupancyStatus).toBe('AVAILABLE');
       expect(room?.housekeepingStatus).toBe('INSPECTED');
     });

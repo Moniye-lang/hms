@@ -304,20 +304,20 @@ export default function ReportsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-ivory-100 flex flex-col">
+    <div className="min-h-screen bg-[#FAF8F5] text-charcoal-900 flex flex-col">
       {/* Top Banner */}
-      <div className="bg-white border-b border-ivory-300 shadow-sm sticky top-16 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div className="bg-white border-b border-ivory-300 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center border border-gold-500/30 shadow-sm">
+            <div className="flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-[#1A2B4C] text-[#DFB76C] flex items-center justify-center border border-[#DFB76C]/30 shadow-luxury-sm">
                 <TrendingUp className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-charcoal-900">
+                <h1 className="font-serif text-2xl font-bold tracking-tight text-charcoal-900">
                   Reports &amp; Financial Analytics
                 </h1>
-                <p className="text-xs text-charcoal-500">
+                <p className="text-xs text-charcoal-600">
                   Authoritative unified ledger intelligence, occupancy metrics, ADR &amp; RevPAR KPIs
                 </p>
               </div>
@@ -326,15 +326,15 @@ export default function ReportsPage() {
             {/* Filter and Export Controls */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               {/* Date Filter */}
-              <div className="inline-flex rounded-lg border border-ivory-300 bg-ivory-50 p-0.5 text-xs">
+              <div className="inline-flex rounded-xl border border-ivory-300 bg-white/5 p-1 text-xs">
                 {(['all', 'today', '7d', '30d'] as DateFilter[]).map((range) => (
                   <button
                     key={range}
                     type="button"
                     onClick={() => setDateRange(range)}
-                    className={`px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
                       dateRange === range
-                        ? 'bg-navy-900 text-white shadow-sm'
+                        ? 'bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/30 shadow-sm font-semibold'
                         : 'text-charcoal-600 hover:text-charcoal-900'
                     }`}
                   >
@@ -353,7 +353,7 @@ export default function ReportsPage() {
               <select
                 value={departmentFilter}
                 onChange={(e) => setDepartmentFilter(e.target.value as DepartmentFilter)}
-                className="px-3 py-1.5 text-xs bg-white border border-ivory-300 rounded-lg text-charcoal-800 focus:outline-none focus:ring-1 focus:ring-gold-500 cursor-pointer"
+                className="px-3 py-1.5 text-xs bg-[#18181B] border border-ivory-300 rounded-xl text-charcoal-900 focus:outline-none focus:border-[#DFB76C]/60 cursor-pointer"
               >
                 <option value="all">All Departments</option>
                 <option value="accommodation">Accommodation</option>
@@ -361,15 +361,14 @@ export default function ReportsPage() {
                 <option value="lounge">The Velvet Lounge</option>
               </select>
 
-              <Button
-                variant="outline"
-                size="sm"
+              <button
+                type="button"
                 onClick={handleExportReport}
-                className="text-xs border-gold-400 text-gold-700 hover:bg-gold-50"
-                leftIcon={<Download className="w-3.5 h-3.5 text-gold-600" />}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#DFB76C]/40 text-[#DFB76C] hover:bg-[#DFB76C]/10 text-xs font-semibold transition-all cursor-pointer shadow-sm"
               >
-                {reportExportSuccess ? 'Report Generated!' : 'Export CSV / PDF'}
-              </Button>
+                <Download className="w-3.5 h-3.5 text-[#DFB76C]" />
+                <span>{reportExportSuccess ? 'Report Generated!' : 'Export CSV / PDF'}</span>
+              </button>
             </div>
           </div>
         </div>
@@ -378,94 +377,86 @@ export default function ReportsPage() {
       {/* Main Dashboard Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1 space-y-6">
         {/* KPI Cards: Revenue & Operations */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {/* 1. Gross Revenue */}
-          <Card className="border-ivory-300 shadow-sm bg-white hover:border-gold-300 transition-all">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">
-                  Gross Revenue
-                </span>
-                <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600">
-                  <DollarSign className="w-4 h-4" />
-                </div>
+          <div className="rounded-2xl border border-ivory-300 bg-white p-6 shadow-luxury-sm hover:border-[#DFB76C]/50 transition-all text-charcoal-900">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-600">
+                Gross Revenue
+              </span>
+              <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
+                <DollarSign className="w-4 h-4" />
               </div>
-              <p className="font-serif text-2xl font-bold text-charcoal-900">
-                {formatCurrency(financialTotals.totalCharges)}
-              </p>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-charcoal-500 border-t border-ivory-200 pt-2">
-                <span>Net Rev: {formatCurrency(financialTotals.netRevenue)}</span>
-                <span className="text-emerald-700 font-medium">Discounts: {formatCurrency(financialTotals.discounts)}</span>
-              </div>
-            </CardContent>
-          </Card>
+            </div>
+            <p className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-charcoal-900">
+              {formatCurrency(financialTotals.totalCharges)}
+            </p>
+            <div className="mt-3 flex items-center justify-between text-[11px] text-charcoal-600 border-t border-ivory-300 pt-2.5">
+              <span>Net Rev: <strong className="text-[#DFB76C]">{formatCurrency(financialTotals.netRevenue)}</strong></span>
+              <span className="text-emerald-400 font-medium">Discounts: {formatCurrency(financialTotals.discounts)}</span>
+            </div>
+          </div>
 
           {/* 2. Occupancy Rate */}
-          <Card className="border-ivory-300 shadow-sm bg-white hover:border-gold-300 transition-all">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">
-                  Occupancy Rate
-                </span>
-                <div className="p-2 rounded-lg bg-navy-50 text-navy-700">
-                  <Percent className="w-4 h-4" />
-                </div>
+          <div className="rounded-2xl border border-ivory-300 bg-white p-6 shadow-luxury-sm hover:border-[#DFB76C]/50 transition-all text-charcoal-900">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-600">
+                Occupancy Rate
+              </span>
+              <div className="w-8 h-8 rounded-xl bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/20 flex items-center justify-center">
+                <Percent className="w-4 h-4" />
               </div>
-              <p className="font-serif text-2xl font-bold text-charcoal-900">
-                {operationalKPIs.occupancyRate.toFixed(1)}%
-              </p>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-charcoal-500 border-t border-ivory-200 pt-2">
-                <span>
-                  {operationalKPIs.occupiedRooms} / {operationalKPIs.totalRooms} Rooms Occupied
-                </span>
-                <span className="text-gold-700 font-medium">
-                  {operationalKPIs.reservedRooms} Reserved
-                </span>
-              </div>
-            </CardContent>
-          </Card>
+            </div>
+            <p className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-charcoal-900">
+              {operationalKPIs.occupancyRate.toFixed(1)}%
+            </p>
+            <div className="mt-3 flex items-center justify-between text-[11px] text-charcoal-600 border-t border-ivory-300 pt-2.5">
+              <span>
+                {operationalKPIs.occupiedRooms} / {operationalKPIs.totalRooms} Rooms Occupied
+              </span>
+              <span className="text-[#DFB76C] font-medium">
+                {operationalKPIs.reservedRooms} Reserved
+              </span>
+            </div>
+          </div>
 
           {/* 3. Average Daily Rate (ADR) */}
-          <Card className="border-ivory-300 shadow-sm bg-white hover:border-gold-300 transition-all">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">
-                  Average Daily Rate (ADR)
-                </span>
-                <div className="p-2 rounded-lg bg-gold-50 text-gold-700">
-                  <TrendingUp className="w-4 h-4" />
-                </div>
+          <div className="rounded-2xl border border-ivory-300 bg-white p-6 shadow-luxury-sm hover:border-[#DFB76C]/50 transition-all text-charcoal-900">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-600">
+                Average Daily Rate (ADR)
+              </span>
+              <div className="w-8 h-8 rounded-xl bg-[#DFB76C]/10 text-[#DFB76C] border border-[#DFB76C]/20 flex items-center justify-center">
+                <TrendingUp className="w-4 h-4" />
               </div>
-              <p className="font-serif text-2xl font-bold text-charcoal-900">
-                {formatCurrency(operationalKPIs.adr)}
-              </p>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-charcoal-500 border-t border-ivory-200 pt-2">
-                <span>Room Rev: {formatCurrency(financialTotals.accommodation)}</span>
-                <span className="text-charcoal-400">per occupied room</span>
-              </div>
-            </CardContent>
-          </Card>
+            </div>
+            <p className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-charcoal-900">
+              {formatCurrency(operationalKPIs.adr)}
+            </p>
+            <div className="mt-3 flex items-center justify-between text-[11px] text-charcoal-600 border-t border-ivory-300 pt-2.5">
+              <span>Room Rev: <strong className="text-[#DFB76C]">{formatCurrency(financialTotals.accommodation)}</strong></span>
+              <span className="text-charcoal-600/80">per occupied room</span>
+            </div>
+          </div>
 
           {/* 4. Revenue Per Available Room (RevPAR) */}
-          <Card className="border-ivory-300 shadow-sm bg-white hover:border-gold-300 transition-all">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">
-                  RevPAR
-                </span>
-                <div className="p-2 rounded-lg bg-amber-50 text-amber-700">
-                  <BedDouble className="w-4 h-4" />
-                </div>
+          <div className="rounded-2xl border border-ivory-300 bg-white p-6 shadow-luxury-sm hover:border-[#DFB76C]/50 transition-all text-charcoal-900">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-600">
+                RevPAR
+              </span>
+              <div className="w-8 h-8 rounded-xl bg-[#DFB76C]/10 text-[#DFB76C] border border-[#DFB76C]/20 flex items-center justify-center">
+                <BedDouble className="w-4 h-4" />
               </div>
-              <p className="font-serif text-2xl font-bold text-charcoal-900">
-                {formatCurrency(operationalKPIs.revPar)}
-              </p>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-charcoal-500 border-t border-ivory-200 pt-2">
-                <span>Inventory: {operationalKPIs.totalRooms} rooms</span>
-                <span className="text-emerald-700 font-medium">Yield index</span>
-              </div>
-            </CardContent>
-          </Card>
+            </div>
+            <p className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-charcoal-900">
+              {formatCurrency(operationalKPIs.revPar)}
+            </p>
+            <div className="mt-3 flex items-center justify-between text-[11px] text-charcoal-600 border-t border-ivory-300 pt-2.5">
+              <span>Inventory: {operationalKPIs.totalRooms} rooms</span>
+              <span className="text-emerald-400 font-medium">Yield index</span>
+            </div>
+          </div>
         </div>
 
         {/* Section: Department Breakdown & Payment Methods Distribution */}
@@ -489,30 +480,30 @@ export default function ReportsPage() {
                 {
                   label: 'Accommodation (Rooms)',
                   amount: financialTotals.accommodation,
-                  icon: <Building2 className="w-4 h-4 text-navy-800" />,
-                  color: 'bg-navy-900',
-                  textColor: 'text-navy-900',
+                  icon: <Building2 className="w-4 h-4 text-sky-400" />,
+                  color: 'bg-gradient-to-r from-[#1A2B4C] to-[#2B4C85]',
+                  textColor: 'text-sky-300',
                 },
                 {
                   label: 'Restaurant Dining',
                   amount: financialTotals.restaurant,
-                  icon: <UtensilsCrossed className="w-4 h-4 text-gold-700" />,
-                  color: 'bg-gold-500',
-                  textColor: 'text-gold-700',
+                  icon: <UtensilsCrossed className="w-4 h-4 text-[#DFB76C]" />,
+                  color: 'bg-gradient-to-r from-[#D4AF37] to-[#DFB76C]',
+                  textColor: 'text-[#DFB76C]',
                 },
                 {
                   label: 'The Velvet Lounge',
                   amount: financialTotals.lounge,
-                  icon: <Wine className="w-4 h-4 text-amber-700" />,
-                  color: 'bg-amber-600',
-                  textColor: 'text-amber-700',
+                  icon: <Wine className="w-4 h-4 text-[#B38F24]" />,
+                  color: 'bg-gradient-to-r from-[#9E7D22] to-[#B38F24]',
+                  textColor: 'text-[#DFB76C]',
                 },
                 {
                   label: 'Taxes & Regulatory Fees',
                   amount: financialTotals.taxes,
-                  icon: <Receipt className="w-4 h-4 text-charcoal-600" />,
-                  color: 'bg-charcoal-400',
-                  textColor: 'text-charcoal-600',
+                  icon: <Receipt className="w-4 h-4 text-charcoal-500" />,
+                  color: 'bg-gradient-to-r from-stone-600 to-stone-500',
+                  textColor: 'text-charcoal-700',
                 },
               ].map((dept) => {
                 const total = financialTotals.totalCharges || 1;
@@ -529,7 +520,7 @@ export default function ReportsPage() {
                         <span className={`font-semibold ${dept.textColor}`}>
                           {formatCurrency(dept.amount)}
                         </span>
-                        <span className="text-charcoal-400 w-12 text-right">
+                        <span className="text-charcoal-600 w-12 text-right">
                           {percentage.toFixed(1)}%
                         </span>
                       </div>
@@ -610,7 +601,7 @@ export default function ReportsPage() {
                     </div>
                     <div className="text-right">
                       <p className="font-bold text-charcoal-900">{formatCurrency(stat.total)}</p>
-                      <p className="text-[10px] text-charcoal-400">{percentage.toFixed(1)}%</p>
+                      <p className="text-[10px] text-charcoal-600">{percentage.toFixed(1)}%</p>
                     </div>
                   </div>
                 );
@@ -732,7 +723,7 @@ export default function ReportsPage() {
                       </TableCell>
                       <TableCell className="text-xs">
                         <span className="font-medium text-charcoal-900 block">{stay.guestName}</span>
-                        <span className="text-[10px] text-charcoal-400">Code: {stay.accessCode}</span>
+                        <span className="text-[10px] text-charcoal-600">Code: {stay.accessCode}</span>
                       </TableCell>
                       <TableCell className="text-xs text-charcoal-600 whitespace-nowrap">
                         {formatDate(stay.checkInTime)} &rarr; {formatDate(stay.expectedCheckOutDate)}
