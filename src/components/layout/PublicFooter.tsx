@@ -46,7 +46,7 @@ export const PublicFooter: React.FC = () => {
                   PARAMOUNT PLACE
                 </span>
                 <span className="block text-[10px] tracking-widest text-gold-500 font-medium uppercase">
-                  Hotel &amp; Suites &bull; Luxury Boutique
+                  Hotel &amp; Apartments &bull; Ibadan
                 </span>
               </div>
             </div>
@@ -67,12 +67,12 @@ export const PublicFooter: React.FC = () => {
             <ul className="space-y-2 text-xs text-ivory-300">
               <li>
                 <Link href="/rooms" className="hover:text-gold-300 transition-colors">
-                  Rooms &amp; Suites Catalog
+                  14 Rooms &amp; 3 Apartments
                 </Link>
               </li>
               <li>
                 <Link href="/dining" className="hover:text-gold-300 transition-colors">
-                  The Paramount Restaurant &amp; Lounge
+                  Restaurant &amp; Lounge
                 </Link>
               </li>
               <li>

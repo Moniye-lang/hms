@@ -32,7 +32,7 @@ export const Header: React.FC = () => {
                 PARAMOUNT PLACE
               </span>
               <span className="block text-[10px] tracking-widest text-gold-600 font-medium uppercase">
-                Hotel &amp; Suites
+                Hotel &amp; Apartments
               </span>
             </div>
           </Link>

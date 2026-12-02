@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, ArrowRight, Users, BedDouble } from 'lucide-react';
@@ -98,22 +98,48 @@ export function FeaturedRoomsCarousel() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
 
+  // Seamless infinite scroll driven by scrollLeft so cards never leave blank space
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+
+    let rafId: number;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(now - lastTime, 50);
+      lastTime = now;
+
+      if (!isPaused && el.scrollWidth > el.clientWidth) {
+        const halfWidth = el.scrollWidth / 2;
+        el.scrollLeft += (dt * 0.055); // smooth ~55px/sec
+        if (el.scrollLeft >= halfWidth) {
+          el.scrollLeft -= halfWidth;
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPaused]);
+
   const handleStep = (direction: 'prev' | 'next') => {
     const el = scrollContainerRef.current;
     if (!el) return;
+    const halfWidth = el.scrollWidth / 2;
     const stepSize = 580;
+
     if (direction === 'next') {
-      if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 40) {
-        el.scrollTo({ left: 0, behavior: 'smooth' });
-      } else {
-        el.scrollBy({ left: stepSize, behavior: 'smooth' });
+      if (el.scrollLeft + stepSize >= halfWidth) {
+        el.scrollLeft -= halfWidth;
       }
+      el.scrollBy({ left: stepSize, behavior: 'smooth' });
     } else {
-      if (el.scrollLeft <= 20) {
-        el.scrollTo({ left: el.scrollWidth / 2, behavior: 'smooth' });
-      } else {
-        el.scrollBy({ left: -stepSize, behavior: 'smooth' });
+      if (el.scrollLeft - stepSize <= 0) {
+        el.scrollLeft += halfWidth;
       }
+      el.scrollBy({ left: -stepSize, behavior: 'smooth' });
     }
   };
 
@@ -127,7 +153,7 @@ export function FeaturedRoomsCarousel() {
           <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.22em] text-gold-700 block">
             14 Rooms (101–204) &amp; 3 Private Apartments
           </span>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-charcoal-900 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-bold text-charcoal-900 tracking-tight">
             Accommodations &amp; Residences
           </h2>
           <p className="text-sm sm:text-base text-charcoal-600 font-light leading-relaxed">
@@ -163,17 +189,14 @@ export function FeaturedRoomsCarousel() {
         </div>
       </div>
 
-      {/* Infinite Scrolling Track of 6 Bigger Half-Image Cards */}
+      {/* Seamless Infinite Scrolling Track of 6 Bigger Half-Image Cards */}
       <div
         ref={scrollContainerRef}
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
-        className="w-full overflow-x-auto no-scrollbar"
+        className="w-full overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
       >
-        <div
-          className="animate-infinite-carousel gap-6 px-4 sm:px-8 py-3"
-          style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
-        >
+        <div className="flex w-max gap-6 px-4 sm:px-8 py-3">
           {loopedCards.map((card, idx) => (
             <article
               key={`${card.id}-${idx}`}
@@ -182,10 +205,10 @@ export function FeaturedRoomsCarousel() {
               {/* Left Half: Content */}
               <div className="w-full sm:w-1/2 p-6 sm:p-7 flex flex-col justify-between gap-4">
                 <div className="space-y-2.5">
-                  <span className="text-[11px] uppercase tracking-[0.16em] text-gold-700 font-sans font-bold block">
+                  <span className="text-[11px] uppercase tracking-[0.16em] text-gold-700 font-bold block">
                     {card.tag}
                   </span>
-                  <h3 className="font-serif text-2xl font-bold text-charcoal-900 leading-snug">
+                  <h3 className="text-2xl font-bold text-charcoal-900 leading-snug">
                     {card.title}
                   </h3>
                   <p className="text-xs sm:text-[13px] text-charcoal-600 leading-relaxed line-clamp-3">
@@ -208,7 +231,7 @@ export function FeaturedRoomsCarousel() {
                     <span className="block text-[10px] uppercase tracking-wider text-charcoal-500">
                       Per Night
                     </span>
-                    <span className="font-serif text-lg sm:text-xl font-bold text-charcoal-900">
+                    <span className="text-lg sm:text-xl font-bold text-charcoal-900">
                       {formatCurrency(card.price)}
                     </span>
                   </div>
@@ -240,4 +263,3 @@ export function FeaturedRoomsCarousel() {
     </section>
   );
 }
-

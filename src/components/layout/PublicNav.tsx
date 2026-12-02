@@ -13,10 +13,10 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { label: 'Overview', href: '/' },
-  { label: 'Rooms & Suites', href: '/rooms' },
-  { label: 'Dining & Cocktails', href: '/dining' },
-  { label: 'Curated Amenities', href: '/amenities' },
-  { label: 'Contact & Concierge', href: '/contact' },
+  { label: 'Rooms & Apartments', href: '/rooms' },
+  { label: 'Restaurant & Lounge', href: '/dining' },
+  { label: 'Amenities', href: '/amenities' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 export const PublicNav: React.FC = () => {
@@ -58,7 +58,7 @@ export const PublicNav: React.FC = () => {
               leftIcon={<Calendar className="w-3.5 h-3.5" />}
               className="text-xs shadow-sm bg-gradient-to-r from-gold-600 to-gold-500 hover:from-gold-500 hover:to-gold-400 text-charcoal-950 font-semibold border border-gold-400"
             >
-              <span>Reserve a Suite</span>
+              <span>Book a Stay</span>
               <Sparkles className="w-3 h-3 ml-1 text-charcoal-900" />
             </Button>
           </Link>

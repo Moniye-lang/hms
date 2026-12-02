@@ -61,13 +61,13 @@ export default function DiningShowcasePage() {
       <div className="mb-12 text-center max-w-3xl mx-auto">
         <Badge variant="gold" size="md" className="mb-3">
           <Sparkles className="w-3.5 h-3.5 mr-1 text-gold-600" />
-          Gastronomy &amp; Mixology
+          Restaurant &amp; Lounge
         </Badge>
-        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-charcoal-900 tracking-tight">
-          Culinary Artistry &amp; Vintage Cellars
+        <h1 className="text-3xl sm:text-5xl font-bold text-charcoal-900 tracking-tight">
+          The Restaurant &amp; Lounge
         </h1>
         <p className="mt-3 text-sm text-charcoal-600 leading-relaxed font-light">
-          From Michelin-caliber tasting menus celebrating sustainably foraged terroir to clandestine single-barrel bourbon cocktails accompanied by nightly acoustic jazz.
+          Seasonal Nigerian and continental dishes prepared fresh in our kitchen, alongside signature cocktails, mocktails, and small plates in the evening lounge.
         </p>
       </div>
 

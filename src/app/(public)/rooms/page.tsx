@@ -37,7 +37,7 @@ export default function RoomsCatalogPage() {
   // Filters
   const [selectedCategory, setSelectedCategory] = useState<'All' | RoomCategory>('All');
   const [minCapacity, setMinCapacity] = useState<number>(0);
-  const [maxPrice, setMaxPrice] = useState<number>(1500);
+  const [maxPrice, setMaxPrice] = useState<number>(350000);
   const [selectedBedType, setSelectedBedType] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
@@ -83,7 +83,7 @@ export default function RoomsCatalogPage() {
   const handleResetFilters = () => {
     setSelectedCategory('All');
     setMinCapacity(0);
-    setMaxPrice(1500);
+    setMaxPrice(350000);
     setSelectedBedType('All');
     setSearchQuery('');
     setOnlyAvailable(false);
@@ -95,13 +95,13 @@ export default function RoomsCatalogPage() {
       <div className="mb-10 text-center max-w-3xl mx-auto">
         <Badge variant="gold" size="md" className="mb-3">
           <Sparkles className="w-3.5 h-3.5 mr-1 text-gold-600" />
-          The Grand Paramount Collection
+          14 Rooms (101–204) &amp; 3 Apartments
         </Badge>
-        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-charcoal-900 tracking-tight">
-          Rooms, Suites &amp; Penthouse Residences
+        <h1 className="text-3xl sm:text-5xl font-bold text-charcoal-900 tracking-tight">
+          Rooms &amp; Apartments
         </h1>
         <p className="mt-3 text-sm text-charcoal-600 leading-relaxed font-light">
-          Twenty-four sovereign sanctuaries across four distinct tiers, curated with hand-finished Italian furnishings, marble baths, and modern smart-room hospitality technology.
+          Fourteen calm rooms (101–204) and three private apartments in Ibadan, Oyo State — with access to our courtyard pool, restaurant, lounge, and fitness studio.
         </p>
       </div>
 
@@ -124,7 +124,7 @@ export default function RoomsCatalogPage() {
                     : 'bg-ivory-100 text-charcoal-700 border-ivory-300 hover:bg-ivory-200 hover:border-charcoal-300'
                 }`}
               >
-                <span>{cat}</span>
+                <span>{cat === 'Presidential Penthouse' ? 'Private Apartments' : cat}</span>
                 <span
                   className={`px-1.5 py-0.2 rounded-full text-[10px] ${
                     isSelected ? 'bg-gold-500 text-charcoal-950 font-bold' : 'bg-ivory-300 text-charcoal-600'
@@ -143,11 +143,11 @@ export default function RoomsCatalogPage() {
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 flex items-center gap-1.5">
               <Search className="w-3.5 h-3.5 text-gold-600" />
-              Search Suites
+              Search Rooms &amp; Apartments
             </label>
             <input
               type="text"
-              placeholder="e.g. 304, balcony, marble..."
+              placeholder="e.g. 204, Apt 1, pool, balcony..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full px-3 py-2 text-xs rounded-lg border border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500"
@@ -169,7 +169,7 @@ export default function RoomsCatalogPage() {
               <option value="2">2+ Guests (Couples)</option>
               <option value="3">3+ Guests (Executive)</option>
               <option value="4">4+ Guests (Families)</option>
-              <option value="6">6 Guests (Penthouse)</option>
+              <option value="6">6 Guests (Apartment)</option>
             </select>
           </div>
 
@@ -202,9 +202,9 @@ export default function RoomsCatalogPage() {
             </div>
             <input
               type="range"
-              min="200"
-              max="1500"
-              step="50"
+              min="60000"
+              max="350000"
+              step="10000"
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               className="w-full h-2 bg-ivory-300 rounded-lg appearance-none cursor-pointer accent-gold-600"
@@ -240,10 +240,10 @@ export default function RoomsCatalogPage() {
       <div className="flex items-center justify-between mb-6">
         <p className="text-xs text-charcoal-500">
           Showing <strong className="text-charcoal-900 font-semibold">{filteredRooms.length}</strong> of{' '}
-          {rooms.length} suites
+          {rooms.length} units (14 rooms &amp; 3 apartments)
         </p>
         <span className="text-[11px] text-charcoal-400">
-          Direct bookings receive complimentary valet parking &amp; welcome amenities
+          Direct bookings include complimentary pool &amp; gym access
         </span>
       </div>
 
@@ -251,8 +251,8 @@ export default function RoomsCatalogPage() {
       {filteredRooms.length === 0 ? (
         <div className="bg-white rounded-2xl p-12 text-center border border-ivory-300 max-w-lg mx-auto space-y-4">
           <SlidersHorizontal className="w-8 h-8 text-gold-600 mx-auto" />
-          <h3 className="font-serif text-lg font-bold text-charcoal-900">
-            No suites match your filter criteria
+          <h3 className="text-lg font-bold text-charcoal-900">
+            No rooms or apartments match your filter criteria
           </h3>
           <p className="text-xs text-charcoal-500">
             Try adjusting your guest capacity, price range, or category filters to view available options.
