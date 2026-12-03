@@ -111,9 +111,8 @@ const Floater = React.memo(
                 alt={item.title}
                 fill
                 sizes="(max-width: 768px) 120px, 16vw"
-                className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
-                  loaded ? 'opacity-100' : 'opacity-0'
-                }`}
+                className={`object-cover transition-transform duration-500 group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'
+                  }`}
                 onLoad={() => setLoaded(true)}
               />
             </div>
@@ -192,14 +191,14 @@ export function ExpandingHero() {
               style={{ opacity: titleOpacity, x: titleXLeft }}
               className="select-none font-serif text-[11vw] sm:text-[9.5vw] font-bold lowercase leading-[0.85] tracking-[-0.03em] text-navy-950 whitespace-nowrap will-change-transform"
             >
-              paramount
+              Paramount
             </motion.span>
             <motion.span
               aria-hidden="true"
               style={{ opacity: titleOpacity, x: titleXRight }}
               className="select-none font-serif text-[11vw] sm:text-[9.5vw] font-normal italic lowercase leading-[0.85] tracking-[-0.02em] text-gold-600 relative flex items-baseline whitespace-nowrap will-change-transform"
             >
-              place
+              Place
               <span className="inline-block w-2.5 h-2.5 sm:w-4 sm:h-4 rounded-full bg-gold-500 ml-1 sm:ml-2 align-baseline" />
             </motion.span>
           </div>
@@ -233,9 +232,8 @@ export function ExpandingHero() {
               fill
               priority
               sizes="100vw"
-              className={`object-cover object-center scale-105 transition-opacity duration-500 ${
-                mainImageLoaded ? 'opacity-100' : 'opacity-0'
-              }`}
+              className={`object-cover object-center scale-105 transition-opacity duration-500 ${mainImageLoaded ? 'opacity-100' : 'opacity-0'
+                }`}
               onLoad={() => setMainImageLoaded(true)}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/25" />
