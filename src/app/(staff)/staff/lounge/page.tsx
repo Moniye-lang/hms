@@ -211,7 +211,7 @@ export default function LoungePage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Page Header with Lounge Dark Luxury Branding */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-ivory-300">
         <div>
@@ -447,7 +447,7 @@ export default function LoungePage() {
                         <div className="pt-1.5 border-t border-ivory-200/80 flex justify-between items-center text-xs">
                           <span className="text-[10px] text-charcoal-600">Balance:</span>
                           <span className="font-serif font-bold text-charcoal-900">
-                            {isOccupied ? formatCurrency(activeTab.totalAmount) : '$0.00'}
+                            {isOccupied ? formatCurrency(activeTab.totalAmount) : '₦0.00'}
                           </span>
                         </div>
                       </button>
@@ -521,7 +521,7 @@ export default function LoungePage() {
                               isOccupied ? 'text-gold-800' : 'text-gold-300'
                             }`}
                           >
-                            {isOccupied ? formatCurrency(activeTab.totalAmount) : '$0.00'}
+                            {isOccupied ? formatCurrency(activeTab.totalAmount) : '₦0.00'}
                           </span>
                         </div>
                       </button>

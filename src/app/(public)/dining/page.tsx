@@ -87,7 +87,7 @@ export default function DiningShowcasePage() {
             }`}
           >
             <UtensilsCrossed className="w-4 h-4 text-gold-500" />
-            <span>The Paramount Dining Room</span>
+            <span>The Restaurant</span>
           </button>
 
           <button
@@ -103,57 +103,57 @@ export default function DiningShowcasePage() {
             }`}
           >
             <Wine className="w-4 h-4 text-gold-500" />
-            <span>The Gilded Obsidian Lounge</span>
+            <span>The Lounge</span>
           </button>
         </div>
       </div>
 
       {/* Active Department Spotlight Banner */}
       {activeTab === 'restaurant' ? (
-        <div className="bg-white rounded-3xl overflow-hidden border border-ivory-300 shadow-sm mb-12 grid grid-cols-1 lg:grid-cols-2">
+        <div className="bg-[#F4F1EA] rounded-2xl overflow-hidden border border-[#E5E0D5] shadow-luxury mb-12 grid grid-cols-1 lg:grid-cols-2">
           <div className="relative aspect-[16/10] lg:aspect-auto bg-navy-950 overflow-hidden">
             <img
-              src="/images/restaurant/restaurant-main.svg"
-              alt="The Paramount Dining Room Interior"
+              src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=80"
+              alt="The Paramount Restaurant in Ibadan"
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent" />
             <div className="absolute bottom-6 left-6 text-ivory-100">
-              <Badge variant="gold" size="sm" className="mb-2">Executive Chef Laurent Mercier</Badge>
-              <h3 className="font-serif text-2xl font-bold">Contemporary American Haute Cuisine</h3>
-              <p className="text-xs text-ivory-300 mt-1">Sustainably sourced • Michelin Guide Recommended</p>
+              <Badge variant="gold" size="sm" className="mb-2">Ibadan · Oyo State</Badge>
+              <h3 className="text-2xl font-bold text-white">Nigerian &amp; Continental Kitchen</h3>
+              <p className="text-xs text-ivory-200 mt-1">Freshly prepared daily &bull; Dine-in &amp; In-Room Service</p>
             </div>
           </div>
 
-          <div className="p-8 sm:p-10 flex flex-col justify-between space-y-6">
+          <div className="p-8 sm:p-10 flex flex-col justify-between space-y-6 bg-white">
             <div className="space-y-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-gold-700 uppercase tracking-widest">
                 <Award className="w-4 h-4" />
-                <span>Atmosphere &amp; Standards</span>
+                <span>The Restaurant</span>
               </div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-charcoal-900">
-                A Symphony of Seasonal Terroir
+              <h2 className="text-2xl sm:text-3xl font-bold text-charcoal-900">
+                Seasonal Nigerian &amp; Continental Dining
               </h2>
               <p className="text-xs sm:text-sm text-charcoal-600 leading-relaxed font-light">
-                Our main dining room features soaring coffered ceilings, Venetian plaster finishes, and warm candlelight. Each service showcases seasonal seafood, dry-aged heritage beef, and organic produce sourced from small biodynamic purveyors.
+                Enjoy unhurried breakfasts, business lunches, and candlelit dinners in our main dining room or ordered directly to your room or apartment.
               </p>
 
               <div className="grid grid-cols-2 gap-4 pt-4 border-t border-ivory-200 text-xs">
                 <div>
-                  <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Breakfast &amp; Brunch</span>
-                  <span className="text-charcoal-800 font-medium">Daily 7:00 AM – 11:30 AM</span>
+                  <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Breakfast</span>
+                  <span className="text-charcoal-800 font-medium">Daily 6:30 AM – 10:30 AM</span>
                 </div>
                 <div>
-                  <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Dinner Service</span>
-                  <span className="text-charcoal-800 font-medium">Tue – Sun 5:30 PM – 10:30 PM</span>
+                  <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Lunch &amp; Dinner</span>
+                  <span className="text-charcoal-800 font-medium">Daily 12:00 PM – 11:00 PM</span>
                 </div>
                 <div>
-                  <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Dress Code</span>
-                  <span className="text-charcoal-800 font-medium">Sophisticated / Smart Elegant</span>
+                  <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Room Delivery</span>
+                  <span className="text-charcoal-800 font-medium">All 17 Rooms &amp; Apartments</span>
                 </div>
                 <div>
-                  <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Sommelier Selection</span>
-                  <span className="text-charcoal-800 font-medium">Over 650 Cellar Bottles</span>
+                  <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Billing</span>
+                  <span className="text-charcoal-800 font-medium">Direct Pay or Charge to Room</span>
                 </div>
               </div>
             </div>
@@ -161,57 +161,57 @@ export default function DiningShowcasePage() {
             <div className="pt-2">
               <Link href="/guest/dining">
                 <Button variant="primary" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
-                  Explore In-Room Dining Ordering (Guest Portal)
+                  Order In-Room Dining (Guest Portal)
                 </Button>
               </Link>
             </div>
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-3xl overflow-hidden border border-ivory-300 shadow-sm mb-12 grid grid-cols-1 lg:grid-cols-2">
+        <div className="bg-[#F4F1EA] rounded-2xl overflow-hidden border border-[#E5E0D5] shadow-luxury mb-12 grid grid-cols-1 lg:grid-cols-2">
           <div className="relative aspect-[16/10] lg:aspect-auto bg-navy-950 overflow-hidden">
             <img
-              src="/images/lounge/lounge-main.svg"
-              alt="The Gilded Obsidian Lounge Bar"
+              src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1000&q=80"
+              alt="The Paramount Lounge in Ibadan"
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent" />
             <div className="absolute bottom-6 left-6 text-ivory-100">
-              <Badge variant="gold" size="sm" className="mb-2">Head Mixologist Julian Montgomery</Badge>
-              <h3 className="font-serif text-2xl font-bold">Artisan Cocktails &amp; Rare Spirits</h3>
-              <p className="text-xs text-ivory-300 mt-1">Midnight velvet booths • Live acoustic jazz nightly</p>
+              <Badge variant="gold" size="sm" className="mb-2">Evening Sanctuary</Badge>
+              <h3 className="text-2xl font-bold text-white">Craft Cocktails &amp; Small Plates</h3>
+              <p className="text-xs text-ivory-200 mt-1">Quiet booth seating &bull; Poolside &amp; Lounge service</p>
             </div>
           </div>
 
-          <div className="p-8 sm:p-10 flex flex-col justify-between space-y-6">
+          <div className="p-8 sm:p-10 flex flex-col justify-between space-y-6 bg-white">
             <div className="space-y-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-gold-700 uppercase tracking-widest">
                 <Sparkles className="w-4 h-4" />
-                <span>Evening Sanctuary</span>
+                <span>The Lounge</span>
               </div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-charcoal-900">
-                The Gilded Obsidian Cocktail Salon
+              <h2 className="text-2xl sm:text-3xl font-bold text-charcoal-900">
+                Calm Evening Cocktails &amp; Conversation
               </h2>
               <p className="text-xs sm:text-sm text-charcoal-600 leading-relaxed font-light">
-                Hidden behind discreet bronze doors on the lobby mezzanine, The Gilded Obsidian offers an intimate escape. Handcrafted crystal glassware, hand-carved ice spheres, and rare single-cask Japanese whiskeys curate an intoxicating evening ambiance.
+                Relax with signature botanical cocktails, fresh mocktails, curated spirits, and light plates in our ground-wing lounge or beside the courtyard pool.
               </p>
 
               <div className="grid grid-cols-2 gap-4 pt-4 border-t border-ivory-200 text-xs">
                 <div>
-                  <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Aperitivo &amp; Cocktails</span>
-                  <span className="text-charcoal-800 font-medium">Daily 4:00 PM – 2:00 AM</span>
+                  <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Lounge Hours</span>
+                  <span className="text-charcoal-800 font-medium">Daily 12:00 PM – 1:00 AM</span>
                 </div>
                 <div>
-                  <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Live Acoustic Jazz</span>
-                  <span className="text-charcoal-800 font-medium">Thu – Sat 8:00 PM – Midnight</span>
+                  <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Seating</span>
+                  <span className="text-charcoal-800 font-medium">Indoor Booths &amp; Poolside</span>
                 </div>
                 <div>
                   <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Open Tabs</span>
                   <span className="text-charcoal-800 font-medium">Room Charge &amp; Tab Settle</span>
                 </div>
                 <div>
-                  <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Private VIP Booths</span>
-                  <span className="text-charcoal-800 font-medium">Reservations available</span>
+                  <span className="text-charcoal-400 block uppercase text-[10px] font-semibold">Reservations</span>
+                  <span className="text-charcoal-800 font-medium">Walk-in &amp; Resident Priority</span>
                 </div>
               </div>
             </div>
@@ -219,7 +219,7 @@ export default function DiningShowcasePage() {
             <div className="pt-2">
               <Link href="/guest/lounge">
                 <Button variant="primary" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
-                  Explore Lounge Bar Ordering (Guest Portal)
+                  Order from Lounge (Guest Portal)
                 </Button>
               </Link>
             </div>

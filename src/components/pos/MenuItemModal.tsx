@@ -211,7 +211,7 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
         <div className="grid grid-cols-3 gap-3">
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
-              Price ($ USD) *
+              Price (₦ NGN) *
             </label>
             <input
               type="number"

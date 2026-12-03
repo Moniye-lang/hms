@@ -233,7 +233,7 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
               </div>
               <div className="flex justify-between font-bold text-sm text-charcoal-900 pt-2 border-t border-ivory-300">
                 <span>Final Outstanding Balance:</span>
-                <span className="text-emerald-800 font-serif font-bold">$0.00 (PAID IN FULL)</span>
+                <span className="text-emerald-800 font-bold">₦0.00 (PAID IN FULL)</span>
               </div>
             </div>
 

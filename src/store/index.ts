@@ -100,7 +100,7 @@ export const useHotelStore = create<HotelState>()(
       },
     }),
     {
-      name: 'grand-paramount-hotel-store',
+      name: 'paramount-place-oyo-v2',
       storage: createJSONStorage(() => (typeof window !== 'undefined' && window.localStorage ? window.localStorage : memoryStorage)),
       partialize: (state) => ({
         currentRole: state.currentRole,

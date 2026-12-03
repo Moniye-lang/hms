@@ -31,7 +31,7 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
       id: 'total',
       title: 'Total Rooms',
       value: stats.totalRooms.toString(),
-      subtext: '4 categories across 4 floors',
+      subtext: '14 rooms & 3 apartments',
       badge: 'Fleet',
       icon: BedDouble,
       iconBg: 'bg-white/5 text-[#DFB76C] border-ivory-300',
@@ -137,7 +137,7 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
                   card.onClick();
                 }
               }}
-              className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#101C33] via-[#121212] to-[#0A0A0A] p-4 sm:p-5 text-white border border-[#D4AF37]/50 shadow-luxury hover:border-[#D4AF37] hover:shadow-[0_6px_28px_rgba(212,175,55,0.22)] transition-all duration-200 cursor-pointer group text-left"
+              className="relative overflow-hidden rounded-2xl bg-navy-950 p-4 sm:p-5 text-white border border-gold-500/40 shadow-luxury hover:border-gold-400 transition-all duration-200 cursor-pointer group text-left"
             >
               <div className="flex items-center justify-between mb-2 sm:mb-3">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[#D4AF37]">
@@ -175,7 +175,7 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
             className="group relative rounded-2xl border border-ivory-300 bg-white p-4 sm:p-5 shadow-luxury-sm hover:shadow-luxury hover:border-[#DFB76C]/60 transition-all duration-200 cursor-pointer text-left hover:-translate-y-0.5"
           >
             <div className="flex items-center justify-between mb-2 sm:mb-3">
-              <span className="text-[11px] font-medium tracking-wide text-ivory-300/80 uppercase">
+              <span className="text-[11px] font-semibold tracking-wide text-charcoal-500 uppercase">
                 {card.title}
               </span>
               <div
@@ -185,11 +185,11 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
               </div>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="font-serif text-3xl font-bold tracking-tight text-white group-hover:text-[#D4AF37] transition-colors">
+              <span className="text-3xl font-bold tracking-tight text-charcoal-900 group-hover:text-gold-700 transition-colors">
                 {card.value}
               </span>
             </div>
-            <p className="mt-2 text-xs text-ivory-400/90 truncate" title={card.subtext}>
+            <p className="mt-2 text-xs text-charcoal-600 truncate" title={card.subtext}>
               {card.subtext}
             </p>
           </div>

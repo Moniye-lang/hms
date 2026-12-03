@@ -47,7 +47,7 @@ export const DemoJourneyAssistant: React.FC = () => {
 
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [isExpanded, setIsExpanded] = useState<boolean>(true);
-  const [isMinimized, setIsMinimized] = useState<boolean>(false);
+  const [isMinimized, setIsMinimized] = useState<boolean>(true);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const showStepFeedback = (msg: string) => {
@@ -63,23 +63,23 @@ export const DemoJourneyAssistant: React.FC = () => {
         role: 'receptionist',
         targetRoute: '/staff/reception',
         description:
-          'Create confirmed reservation for Alexander Vance in Room 304 (Standard Deluxe) with initial balance.',
+          'Create confirmed reservation for Alexander Vance in Room 204 (Standard Deluxe) with initial balance.',
         actionLabel: 'Simulate Step 1: Create Reservation',
         simulate: (s, r) => {
           s.setRole('receptionist');
           const existing = s.reservations.find(
-            (res) => res.roomNumber === '304' && res.guestName.includes('Vance')
+            (res) => res.roomNumber === '204' && res.guestName.includes('Vance')
           );
           if (!existing) {
-            const room = s.rooms.find((rm) => rm.roomNumber === '304');
+            const room = s.rooms.find((rm) => rm.roomNumber === '204');
             s.createReservation({
-              reference: 'RES-VANCE-304',
+              reference: 'RES-VANCE-204',
               guestId: 'guest-001',
               guestName: 'Alexander Vance',
               guestEmail: 'alexander.vance@example.com',
               guestPhone: '+1 (555) 234-5678',
-              roomId: room?.id || 'room-304',
-              roomNumber: '304',
+              roomId: room?.id || 'room-204',
+              roomNumber: '204',
               roomCategory: 'Standard Deluxe',
               checkInDate: '2026-11-20',
               checkOutDate: '2026-11-23',
@@ -92,7 +92,7 @@ export const DemoJourneyAssistant: React.FC = () => {
             });
           }
           r.push('/staff/reception');
-          showStepFeedback('Reservation RES-VANCE-304 verified for Alexander Vance.');
+          showStepFeedback('Reservation RES-VANCE-204 verified for Alexander Vance.');
         },
       },
       {
@@ -101,16 +101,16 @@ export const DemoJourneyAssistant: React.FC = () => {
         role: 'receptionist',
         targetRoute: '/staff/reception',
         description:
-          'Front desk receptionist checks in Alexander Vance, activating Room 304 and generating active access code H7K4P9.',
+          'Front desk receptionist checks in Alexander Vance, activating Room 204 and generating active access code H7K4P9.',
         actionLabel: 'Simulate Step 2: Check-in Guest',
         simulate: (s, r) => {
           s.setRole('receptionist');
           const res = s.reservations.find(
-            (rv) => rv.roomNumber === '304' && rv.guestName.includes('Vance')
+            (rv) => rv.roomNumber === '204' && rv.guestName.includes('Vance')
           );
-          const room = s.rooms.find((rm) => rm.roomNumber === '304');
+          const room = s.rooms.find((rm) => rm.roomNumber === '204');
           if (res && room) {
-            const existingStay = s.activeStays.find((st) => st.roomNumber === '304');
+            const existingStay = s.activeStays.find((st) => st.roomNumber === '204');
             if (!existingStay) {
               s.checkInGuest(res.id, room.id);
             } else {
@@ -118,7 +118,7 @@ export const DemoJourneyAssistant: React.FC = () => {
             }
           }
           r.push('/staff/reception');
-          showStepFeedback('Guest checked in. Room 304 is OCCUPIED. Access code H7K4P9 is ACTIVE.');
+          showStepFeedback('Guest checked in. Room 204 is OCCUPIED. Access code H7K4P9 is ACTIVE.');
         },
       },
       {
@@ -141,11 +141,11 @@ export const DemoJourneyAssistant: React.FC = () => {
         role: 'guest',
         targetRoute: '/guest/dining',
         description:
-          'Guest orders Pan-Seared Scallops and Wagyu Ribeye from restaurant menu, charged to Room 304.',
+          'Guest orders Pan-Seared Scallops and Wagyu Ribeye from restaurant menu, charged to Room 204.',
         actionLabel: 'Simulate Step 4: Place Dining Order',
         simulate: (s, r) => {
           s.setRole('guest');
-          const stay = s.activeStays.find((st) => st.roomNumber === '304');
+          const stay = s.activeStays.find((st) => st.roomNumber === '204');
           const orderRef = `ORD-RES-${Date.now().toString().slice(-4)}`;
           const subtotal = 113.0;
           const tax = roundToCents(subtotal * 0.085);
@@ -156,7 +156,7 @@ export const DemoJourneyAssistant: React.FC = () => {
             department: 'restaurant',
             guestId: stay?.guestId || 'guest-001',
             guestName: 'Alexander Vance',
-            roomNumber: '304',
+            roomNumber: '204',
             orderSource: 'guest_app',
             destination: 'room',
             items: [
@@ -188,7 +188,7 @@ export const DemoJourneyAssistant: React.FC = () => {
         simulate: (s, r) => {
           s.setRole('restaurant_manager');
           const order = s.restaurantOrders.find(
-            (o) => o.roomNumber === '304' && o.status !== 'delivered'
+            (o) => o.roomNumber === '204' && o.status !== 'delivered'
           );
           if (order) {
             s.updateOrderStatus(order.id, 'restaurant', 'preparing');
@@ -220,7 +220,7 @@ export const DemoJourneyAssistant: React.FC = () => {
         role: 'guest',
         targetRoute: '/guest/orders',
         description:
-          'Switch back to Guest role. Observe live 5-stage visual progress stepper displaying order delivered to Room 304.',
+          'Switch back to Guest role. Observe live 5-stage visual progress stepper displaying order delivered to Room 204.',
         actionLabel: 'Simulate Step 7: View Order Stepper',
         simulate: (s, r) => {
           s.setRole('guest');
@@ -234,11 +234,11 @@ export const DemoJourneyAssistant: React.FC = () => {
         role: 'guest',
         targetRoute: '/guest/lounge',
         description:
-          'Guest orders Smoked Old Fashioned and Truffle Pommes Frites, charged to Room 304 folio.',
+          'Guest orders Smoked Old Fashioned and Truffle Pommes Frites, charged to Room 204 folio.',
         actionLabel: 'Simulate Step 8: Order Cocktails',
         simulate: (s, r) => {
           s.setRole('guest');
-          const stay = s.activeStays.find((st) => st.roomNumber === '304');
+          const stay = s.activeStays.find((st) => st.roomNumber === '204');
           const orderRef = `ORD-LNG-${Date.now().toString().slice(-4)}`;
           const subtotal = 42.0;
           const tax = roundToCents(subtotal * 0.085);
@@ -249,7 +249,7 @@ export const DemoJourneyAssistant: React.FC = () => {
             department: 'lounge',
             guestId: stay?.guestId || 'guest-001',
             guestName: 'Alexander Vance',
-            roomNumber: '304',
+            roomNumber: '204',
             orderSource: 'guest_app',
             destination: 'room',
             items: [
@@ -281,14 +281,14 @@ export const DemoJourneyAssistant: React.FC = () => {
         simulate: (s, r) => {
           s.setRole('lounge_manager');
           const order = s.loungeOrders.find(
-            (o) => o.roomNumber === '304' && o.status !== 'delivered'
+            (o) => o.roomNumber === '204' && o.status !== 'delivered'
           );
           if (order) {
             s.updateOrderStatus(order.id, 'lounge', 'delivered');
             s.deductInventoryForOrder(order.id, 'lounge');
           }
           r.push('/staff/lounge');
-          showStepFeedback('Lounge order served. Debited cleanly to Room 304 consolidated folio.');
+          showStepFeedback('Lounge order served. Debited cleanly to Room 204 consolidated folio.');
         },
       },
       {
@@ -307,7 +307,7 @@ export const DemoJourneyAssistant: React.FC = () => {
       },
       {
         step: 11,
-        title: 'Front Desk Views Room 304 Occupied State',
+        title: 'Front Desk Views Room 204 Occupied State',
         role: 'receptionist',
         targetRoute: '/staff/reception',
         description:
@@ -316,7 +316,7 @@ export const DemoJourneyAssistant: React.FC = () => {
         simulate: (s, r) => {
           s.setRole('receptionist');
           r.push('/staff/reception');
-          showStepFeedback('Reception verified Room 304 is OCCUPIED with active stay and open folio.');
+          showStepFeedback('Reception verified Room 204 is OCCUPIED with active stay and open folio.');
         },
       },
       {
@@ -325,12 +325,12 @@ export const DemoJourneyAssistant: React.FC = () => {
         role: 'receptionist',
         targetRoute: '/staff/reception',
         description:
-          'Open checkout modal for Room 304. Review itemized departmental debits and calculate remaining balance.',
+          'Open checkout modal for Room 204. Review itemized departmental debits and calculate remaining balance.',
         actionLabel: 'Simulate Step 12: Open Checkout Modal',
         simulate: (s, r) => {
           s.setRole('receptionist');
           r.push('/staff/reception');
-          showStepFeedback('Checkout initiated for Room 304. Consolidated charges reviewed.');
+          showStepFeedback('Checkout initiated for Room 204. Consolidated charges reviewed.');
         },
       },
       {
@@ -343,7 +343,7 @@ export const DemoJourneyAssistant: React.FC = () => {
         actionLabel: 'Simulate Step 13: Settle Folio Balance',
         simulate: (s, r) => {
           s.setRole('receptionist');
-          const stay = s.activeStays.find((st) => st.roomNumber === '304');
+          const stay = s.activeStays.find((st) => st.roomNumber === '204');
           if (stay) {
             const summary = s.getFolioSummary(stay.id);
             if (summary.outstandingBalance > 0) {
@@ -361,7 +361,7 @@ export const DemoJourneyAssistant: React.FC = () => {
             }
           }
           r.push('/staff/reception');
-          showStepFeedback('Folio balance settled to $0.00. Payment credit recorded.');
+          showStepFeedback('Folio balance settled to ₦0.00. Payment credit recorded.');
         },
       },
       {
@@ -374,7 +374,7 @@ export const DemoJourneyAssistant: React.FC = () => {
         actionLabel: 'Simulate Step 14: Finalize Checkout',
         simulate: (s, r) => {
           s.setRole('receptionist');
-          const stay = s.activeStays.find((st) => st.roomNumber === '304');
+          const stay = s.activeStays.find((st) => st.roomNumber === '204');
           if (stay) {
             s.checkOutGuest(stay.id, 'credit_card');
           }
@@ -388,11 +388,11 @@ export const DemoJourneyAssistant: React.FC = () => {
         role: 'receptionist',
         targetRoute: '/staff/reception',
         description:
-          'Room 304 transitions to AVAILABLE + DIRTY, progressing through Cleaning -> Clean -> Inspected for new arrivals.',
+          'Room 204 transitions to AVAILABLE + DIRTY, progressing through Cleaning -> Clean -> Inspected for new arrivals.',
         actionLabel: 'Simulate Step 15: Complete Housekeeping',
         simulate: (s, r) => {
           s.setRole('receptionist');
-          const room = s.rooms.find((rm) => rm.roomNumber === '304');
+          const room = s.rooms.find((rm) => rm.roomNumber === '204');
           if (room) {
             s.updateHousekeepingStatus(room.id, 'CLEANING');
             s.updateHousekeepingStatus(room.id, 'CLEAN');
@@ -400,7 +400,7 @@ export const DemoJourneyAssistant: React.FC = () => {
             s.updateRoomStatus(room.id, 'AVAILABLE', 'INSPECTED');
           }
           r.push('/staff/reception');
-          showStepFeedback('Room 304 turnaround complete: AVAILABLE & INSPECTED. 15-Step Journey Finished!');
+          showStepFeedback('Room 204 turnaround complete: AVAILABLE & INSPECTED. 15-Step Journey Finished!');
         },
       },
     ],
@@ -459,7 +459,7 @@ export const DemoJourneyAssistant: React.FC = () => {
             <h3 className="font-serif text-xs font-bold text-gold-300 tracking-wide uppercase">
               15-Step Guest Journey Guide
             </h3>
-            <p className="text-[10px] text-ivory-300">Alexander Vance &bull; Room 304</p>
+            <p className="text-[10px] text-ivory-300">Alexander Vance &bull; Room 204</p>
           </div>
         </div>
 

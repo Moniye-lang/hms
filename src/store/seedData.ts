@@ -3139,7 +3139,7 @@ export const initialAuditLogs: AuditLogEntry[] = [
     role: 'guest',
     action: 'ORDER_PLACED',
     department: 'restaurant',
-    details: 'Placed in-room dining order ORD-RES-101 charged to room ($111.18).',
+    details: 'Placed in-room dining order ORD-RES-101 charged to room (₦48,500.00).',
     targetId: 'ord-rest-001',
   },
   {

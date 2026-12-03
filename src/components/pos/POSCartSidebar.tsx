@@ -292,7 +292,7 @@ export const POSCartSidebar: React.FC<POSCartSidebarProps> = ({
             >
               <Percent className="w-3 h-3" /> Apply Authorized Discount
             </button>
-            <span>$0.00</span>
+            <span>₦0.00</span>
           </div>
         )}
 

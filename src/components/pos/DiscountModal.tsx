@@ -138,7 +138,7 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({
                     : 'text-charcoal-600 hover:text-charcoal-900'
                 }`}
               >
-                $ Fixed
+                ₦ Fixed
               </button>
             </div>
 

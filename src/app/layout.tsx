@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 import './globals.css';
 import { Header } from '@/components/layout/Header';
+import { DemoJourneyAssistant } from '@/components/demo/DemoJourneyAssistant';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -26,6 +27,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-[#FAF8F5] text-charcoal-900 font-sans antialiased">
         <Header />
         <main className="flex-1 flex flex-col">{children}</main>
+        <DemoJourneyAssistant />
       </body>
     </html>
   );
