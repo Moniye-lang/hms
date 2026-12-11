@@ -586,8 +586,8 @@ function BookingEngineContent() {
                 })}
               </div>
 
-              {/* Room Cards Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+              {/* Compact Available Rooms List */}
+              <div className="divide-y divide-ivory-200 border border-ivory-300 rounded-xl overflow-hidden bg-white mt-4">
                 {displayedRooms.map(({ room, isAvailable }) => {
                   const isSelected = selectedRoomId === room.id;
                   const roomTotal = room.nightlyRate * nights;
@@ -601,69 +601,45 @@ function BookingEngineContent() {
                           if (formErrors.room) setFormErrors((prev) => ({ ...prev, room: '' }));
                         }
                       }}
-                      className={`rounded-2xl border transition-all p-5 flex flex-col justify-between relative overflow-hidden ${
+                      className={`p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
                         !isAvailable
-                          ? 'border-ivory-300 bg-ivory-100/60 opacity-60 cursor-not-allowed'
+                          ? 'bg-ivory-100/60 opacity-55 cursor-not-allowed'
                           : isSelected
-                          ? 'border-[#D4AF37] ring-2 ring-[#D4AF37] bg-gold-50/30 shadow-md cursor-pointer'
-                          : 'border-ivory-300 bg-white hover:border-gold-400 hover:shadow-xs cursor-pointer'
+                          ? 'bg-gold-50/50 cursor-pointer'
+                          : 'hover:bg-[#FAF8F5] cursor-pointer'
                       }`}
                     >
-                      {isSelected && (
-                        <div className="absolute top-0 right-0 bg-[#D4AF37] text-charcoal-950 text-[10px] font-bold px-3 py-0.5 rounded-bl-lg shadow-xs flex items-center gap-1">
-                          <Check className="w-3 h-3 stroke-[3]" />
-                          <span>Selected</span>
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-16 h-12 rounded-lg overflow-hidden bg-ivory-200 shrink-0 hidden sm:block">
+                          <img
+                            src={room.imageUrl}
+                            alt={`Room ${room.roomNumber}`}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
-                      )}
-
-                      <div>
-                        <div className="flex items-start justify-between gap-2 mb-2">
-                          <div>
-                            <span className="text-[10px] font-mono font-bold text-gold-700 bg-gold-100/80 px-2 py-0.5 rounded">
-                              Suite {room.roomNumber}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[11px] font-bold text-gold-700 bg-gold-100/80 px-2 py-0.5 rounded">
+                              {room.roomNumber.startsWith('Apt') ? room.roomNumber : `Room ${room.roomNumber}`}
                             </span>
-                            <h3 className="font-serif text-lg font-bold text-charcoal-900 mt-1">
-                              {room.category}
+                            <h3 className="text-sm font-bold text-charcoal-900 truncate">
+                              {room.category === 'Presidential Penthouse' ? 'Private Apartment' : room.category}
                             </h3>
+                            <span className="text-[11px] text-charcoal-500">
+                              &bull; {room.bedConfiguration} &bull; Up to {room.capacity} guests
+                            </span>
                           </div>
-
-                          <div className="pt-1">
-                            {isAvailable ? (
-                              <Badge variant={isSelected ? 'gold' : 'success'} size="sm">
-                                {isSelected ? 'Selected' : 'Available'}
-                              </Badge>
-                            ) : (
-                              <Badge variant="danger" size="sm">
-                                Unavailable
-                              </Badge>
-                            )}
-                          </div>
-                        </div>
-
-                        <p className="text-xs text-charcoal-600 line-clamp-2 leading-relaxed">
-                          {room.description}
-                        </p>
-
-                        <div className="flex items-center gap-4 text-xs text-charcoal-500 mt-3 pt-2 border-t border-ivory-200">
-                          <span className="flex items-center gap-1">
-                            <BedDouble className="w-3.5 h-3.5 text-gold-600" />
-                            {room.bedConfiguration}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Users className="w-3.5 h-3.5 text-gold-600" />
-                            Up to {room.capacity}
-                          </span>
                         </div>
                       </div>
 
-                      <div className="pt-4 border-t border-ivory-200 mt-4 flex items-center justify-between">
-                        <div>
-                          <span className="text-[11px] text-charcoal-500 block">Nightly Rate</span>
-                          <span className="font-serif text-lg font-bold text-gold-800">
+                      <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                        <div className="text-left sm:text-right">
+                          <span className="text-sm font-bold text-charcoal-900 block">
                             {formatCurrency(room.nightlyRate)}
+                            <span className="text-[11px] font-normal text-charcoal-500">/night</span>
                           </span>
-                          <span className="text-xs text-charcoal-500 font-medium ml-1">
-                            ({formatCurrency(roomTotal)} for {nights}n)
+                          <span className="text-[11px] text-charcoal-500">
+                            {formatCurrency(roomTotal)} total ({nights}n)
                           </span>
                         </div>
 
@@ -675,103 +651,19 @@ function BookingEngineContent() {
                               setSelectedRoomId(room.id);
                               if (formErrors.room) setFormErrors((prev) => ({ ...prev, room: '' }));
                             }}
-                            className={`min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                            className={`min-h-[36px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                               isSelected
-                                ? 'bg-navy-950 text-gold-400 shadow-xs'
-                                : 'bg-ivory-200 text-charcoal-800 hover:bg-gold-500 hover:text-charcoal-950'
+                                ? 'bg-navy-950 text-gold-300 shadow-xs'
+                                : 'bg-[#F4F1EA] text-charcoal-800 hover:bg-navy-950 hover:text-ivory-50'
                             }`}
                           >
                             {isSelected ? 'Selected' : 'Select'}
                           </button>
                         ) : (
-                          <span className="text-[11px] text-rose-600 font-semibold flex items-center gap-1">
-                            <ShieldAlert className="w-3.5 h-3.5" />
+                          <span className="text-[11px] text-rose-600 font-semibold px-2">
                             Reserved
                           </span>
                         )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* ======================================================== */}
-            {/* SECTION 3: ADD-ONS & ENHANCEMENTS */}
-            {/* ======================================================== */}
-            <section className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-ivory-300">
-              <div className="flex items-center gap-2.5 pb-4 border-b border-ivory-200">
-                <div className="w-8 h-8 rounded-xl bg-navy-950 text-gold-400 flex items-center justify-center font-bold text-sm shadow-xs">
-                  3
-                </div>
-                <div>
-                  <h2 className="font-serif text-xl font-bold text-charcoal-900">
-                    Bespoke Enhancements (Optional)
-                  </h2>
-                  <p className="text-xs text-charcoal-500">
-                    Tailor your stay with private chauffeured transfer, spa, champagne, or dining.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
-                {AVAILABLE_ADDONS.map((addon) => {
-                  const isChecked = selectedAddonIds.includes(addon.id);
-                  const calculatedCost =
-                    addon.priceType === 'per_night_guest'
-                      ? addon.price * nights * totalGuests
-                      : addon.price;
-
-                  let AddonIcon = Sparkles;
-                  if (addon.id === 'addon-transfer') AddonIcon = Car;
-                  if (addon.id === 'addon-champagne') AddonIcon = Wine;
-                  if (addon.id === 'addon-spa') AddonIcon = Sparkles;
-                  if (addon.id === 'addon-breakfast') AddonIcon = Coffee;
-
-                  return (
-                    <div
-                      key={addon.id}
-                      onClick={() => handleToggleAddon(addon.id)}
-                      className={`p-4 rounded-xl border text-left cursor-pointer transition-all flex flex-col justify-between ${
-                        isChecked
-                          ? 'border-[#D4AF37] bg-gold-50/30 ring-1 ring-[#D4AF37] shadow-xs'
-                          : 'border-ivory-300 bg-white hover:border-ivory-400'
-                      }`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <div
-                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                            isChecked ? 'bg-gold-500 text-charcoal-950' : 'bg-ivory-100 text-charcoal-600'
-                          }`}
-                        >
-                          <AddonIcon className="w-4 h-4" />
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <h4 className="text-xs font-bold text-charcoal-900">{addon.name}</h4>
-                            <input
-                              type="checkbox"
-                              checked={isChecked}
-                              onChange={() => handleToggleAddon(addon.id)}
-                              className="w-4 h-4 rounded text-gold-600 focus:ring-gold-500 cursor-pointer"
-                              onClick={(e) => e.stopPropagation()}
-                            />
-                          </div>
-                          <p className="text-[11px] text-charcoal-500 mt-1 leading-relaxed">
-                            {addon.description}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-3 pt-2.5 border-t border-ivory-200 flex items-center justify-between text-xs">
-                        <span className="text-charcoal-400 text-[11px]">
-                          {addon.priceType === 'per_night_guest'
-                            ? `${formatCurrency(addon.price)} / guest / night`
-                            : 'Flat enhancement'}
-                        </span>
-                        <strong className="text-gold-800 font-serif font-bold">
-                          +{formatCurrency(calculatedCost)}
-                        </strong>
                       </div>
                     </div>
                   );

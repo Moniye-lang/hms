@@ -15,6 +15,7 @@ const navItems: NavItem[] = [
   { label: 'Overview', href: '/' },
   { label: 'Rooms & Apartments', href: '/rooms' },
   { label: 'Restaurant & Lounge', href: '/dining' },
+  { label: 'Gallery', href: '/gallery' },
   { label: 'Amenities', href: '/amenities' },
   { label: 'Contact', href: '/contact' },
 ];

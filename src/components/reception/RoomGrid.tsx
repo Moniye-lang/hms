@@ -306,11 +306,10 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                   key={opt.value}
                   type="button"
                   onClick={() => setSelectedCategory(opt.value)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
-                    isActive
-                      ? 'bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/50 shadow-sm font-semibold'
-                      : 'bg-white text-charcoal-600 border border-ivory-300 hover:bg-[#F4F1EA] hover:text-charcoal-900'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${isActive
+                    ? 'bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/50 shadow-sm font-semibold'
+                    : 'bg-white text-charcoal-600 border border-ivory-300 hover:bg-[#F4F1EA] hover:text-charcoal-900'
+                    }`}
                 >
                   {opt.label}
                 </button>
@@ -333,11 +332,10 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                     key={opt.value}
                     type="button"
                     onClick={() => setSelectedFloor(opt.value)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
-                      isActive
-                        ? 'bg-[#DFB76C] text-[#0A0A0A] font-bold shadow-sm'
-                        : 'bg-white text-charcoal-600 border border-ivory-300 hover:bg-[#F4F1EA] hover:text-charcoal-900'
-                    }`}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${isActive
+                      ? 'bg-[#DFB76C] text-[#0A0A0A] font-bold shadow-sm'
+                      : 'bg-white text-charcoal-600 border border-ivory-300 hover:bg-[#F4F1EA] hover:text-charcoal-900'
+                      }`}
                   >
                     {opt.label}
                   </button>
@@ -614,11 +612,10 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                         key={st}
                         type="button"
                         onClick={() => onUpdateHousekeeping(drawerRoom.id, st)}
-                        className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${
-                          drawerRoom.housekeepingStatus === st
-                            ? 'bg-gold-500 text-charcoal-950 font-bold'
-                            : 'bg-ivory-200 text-charcoal-700 hover:bg-ivory-300'
-                        }`}
+                        className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${drawerRoom.housekeepingStatus === st
+                          ? 'bg-gold-500 text-charcoal-950 font-bold'
+                          : 'bg-ivory-200 text-charcoal-700 hover:bg-ivory-300'
+                          }`}
                       >
                         {st}
                       </button>
@@ -634,11 +631,10 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                         key={occ}
                         type="button"
                         onClick={() => onUpdateOccupancy(drawerRoom.id, occ)}
-                        className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${
-                          drawerRoom.occupancyStatus === occ
-                            ? 'bg-navy-900 text-white font-bold'
-                            : 'bg-ivory-200 text-charcoal-700 hover:bg-ivory-300'
-                        }`}
+                        className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${drawerRoom.occupancyStatus === occ
+                          ? 'bg-navy-900 text-white font-bold'
+                          : 'bg-ivory-200 text-charcoal-700 hover:bg-ivory-300'
+                          }`}
                       >
                         {occ.replace(/_/g, ' ')}
                       </button>

@@ -162,6 +162,61 @@ export default function HomePage() {
       {/* 3. Infinite Scrolling 6-Card Half-Image Showcase */}
       <FeaturedRoomsCarousel />
 
+      {/* 3.5. Why Paramount Section */}
+      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#FAF8F5] border-b border-ivory-300">
+        <div className="max-w-7xl mx-auto">
+          <div className="max-w-2xl mb-14 space-y-2">
+            <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.22em] text-gold-700 block">
+              The Paramount Standard
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-bold text-charcoal-900 tracking-tight">
+              Why Paramount Place
+            </h2>
+            <p className="text-sm sm:text-base text-charcoal-600 font-light leading-relaxed">
+              Thoughtful hospitality in Ibadan — built around calm spaces, transparent billing, and attentive service.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              {
+                num: '01',
+                title: 'Intimate Scale',
+                desc: '14 curated rooms (101–204) and 3 private apartments — quiet, uncrowded, and personally attended.',
+              },
+              {
+                num: '02',
+                title: 'Seamless Stay Access',
+                desc: 'A single consolidated stay account with a unique 6-character passkey for dining, lounge, and checkout.',
+              },
+              {
+                num: '03',
+                title: 'Paramount Special Kitchen',
+                desc: 'Freshly prepared Nigerian classics — Suya, Asun, Grilled Fish, and BBQ — alongside continental favorites.',
+              },
+              {
+                num: '04',
+                title: 'Unhurried Grounds',
+                desc: 'Courtyard swimming pool, evening lounge, and private fitness studio in a serene Bodija address.',
+              },
+            ].map((item) => (
+              <div
+                key={item.num}
+                className="p-6 sm:p-7 rounded-2xl bg-white border border-ivory-300 shadow-luxury-sm hover:shadow-luxury transition-all space-y-3"
+              >
+                <span className="inline-block text-xs font-bold text-gold-700 tracking-widest">
+                  {item.num}
+                </span>
+                <h3 className="text-lg font-bold text-charcoal-900">{item.title}</h3>
+                <p className="text-xs sm:text-[13px] text-charcoal-600 leading-relaxed font-light">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* 4. Calm Amenities & Spaces (Pool, Restaurant, Lounge, Gym) */}
       <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white border-b border-ivory-300">
         <div className="max-w-7xl mx-auto">
