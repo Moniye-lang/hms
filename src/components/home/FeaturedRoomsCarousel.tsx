@@ -194,13 +194,15 @@ export function FeaturedRoomsCarousel() {
         ref={scrollContainerRef}
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
-        className="w-full overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+        onTouchStart={() => setIsPaused(true)}
+        onTouchEnd={() => setTimeout(() => setIsPaused(false), 1800)}
+        className="w-full overflow-x-auto snap-x snap-mandatory sm:snap-none touch-pan-x [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
       >
-        <div className="flex w-max gap-6 px-4 sm:px-8 py-3">
+        <div className="flex w-max gap-5 sm:gap-6 px-4 sm:px-8 py-3">
           {loopedCards.map((card, idx) => (
             <article
               key={`${card.id}-${idx}`}
-              className="group flex-shrink-0 w-[86vw] sm:w-[560px] lg:w-[620px] min-h-[380px] sm:min-h-[300px] flex flex-col sm:flex-row overflow-hidden rounded-2xl bg-[#F4F1EA] border border-[#E5E0D5] shadow-luxury hover:shadow-luxury-lg hover:-translate-y-1 transition-all duration-500 ease-out"
+              className="group snap-center sm:snap-align-none flex-shrink-0 w-[86vw] sm:w-[560px] lg:w-[620px] min-h-[380px] sm:min-h-[300px] flex flex-col sm:flex-row overflow-hidden rounded-2xl bg-[#F4F1EA] border border-[#E5E0D5] shadow-luxury hover:shadow-luxury-lg hover:-translate-y-1 transition-all duration-500 ease-out"
             >
               {/* Left Half: Content */}
               <div className="w-full sm:w-1/2 p-6 sm:p-7 flex flex-col justify-between gap-4">

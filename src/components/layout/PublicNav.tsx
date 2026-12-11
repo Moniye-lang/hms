@@ -13,6 +13,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { label: 'Overview', href: '/' },
+  { label: 'About', href: '/about' },
   { label: 'Rooms & Apartments', href: '/rooms' },
   { label: 'Restaurant & Lounge', href: '/dining' },
   { label: 'Gallery', href: '/gallery' },

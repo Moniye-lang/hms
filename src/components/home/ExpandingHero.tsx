@@ -135,8 +135,9 @@ export function ExpandingHero() {
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 140,
-    damping: 24,
+    stiffness: 90,
+    damping: 20,
+    mass: 0.5,
     restDelta: 0.001,
   });
 
@@ -145,11 +146,10 @@ export function ExpandingHero() {
   const titleXLeft = useTransform(smoothProgress, [0, 0.42], ['0vw', '-48vw']);
   const titleXRight = useTransform(smoothProgress, [0, 0.42], ['0vw', '48vw']);
 
-  // 2. Center Expanding Portal
-  const imgW = useTransform(smoothProgress, [0, 0.48], ['0vw', '100vw']);
-  const imgH = useTransform(smoothProgress, [0, 0.48], ['38vh', '100%']);
-  const imgOpacity = useTransform(smoothProgress, [0, 0.03, 0.48], [0, 1, 1]);
-  const imgRadius = useTransform(smoothProgress, [0, 0.42], ['20px', '0px']);
+  // 2. GPU-accelerated Center Expanding Portal (scale instead of width/height prevents layout thrashing)
+  const imgScale = useTransform(smoothProgress, [0, 0.48], [0.18, 1]);
+  const imgOpacity = useTransform(smoothProgress, [0, 0.04, 0.48], [0, 1, 1]);
+  const imgRadius = useTransform(smoothProgress, [0, 0.42], ['24px', '0px']);
 
   // 3. Calm Dark Scrim & Headline Reveal
   const overlayOpacity = useTransform(smoothProgress, [0.38, 0.65], [0, 0.56]);
@@ -212,16 +212,15 @@ export function ExpandingHero() {
           ))}
         </div>
 
-        {/* 3. Expanding Center Pool & Terrace Image */}
+        {/* 3. Expanding Center Pool & Terrace Image (GPU-accelerated scale) */}
         <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none overflow-hidden w-full max-w-full">
           <motion.div
             style={{
-              width: imgW,
-              height: imgH,
+              scale: imgScale,
               opacity: imgOpacity,
               borderRadius: imgRadius,
             }}
-            className="relative overflow-hidden shadow-[0_30px_90px_-20px_rgba(15,23,42,0.45)] max-w-full transform-gpu will-change-transform bg-navy-950"
+            className="relative w-full h-full overflow-hidden shadow-[0_30px_90px_-20px_rgba(15,23,42,0.45)] max-w-full transform-gpu will-change-transform bg-navy-950"
           >
             {!mainImageLoaded && (
               <div className="absolute inset-0 bg-gradient-to-tr from-navy-950 via-navy-900 to-charcoal-900 animate-pulse" />

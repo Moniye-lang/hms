@@ -66,6 +66,11 @@ export const PublicFooter: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-xs text-ivory-300">
               <li>
+                <Link href="/about" className="hover:text-gold-300 transition-colors">
+                  About Paramount Place
+                </Link>
+              </li>
+              <li>
                 <Link href="/rooms" className="hover:text-gold-300 transition-colors">
                   14 Rooms &amp; 3 Apartments
                 </Link>
