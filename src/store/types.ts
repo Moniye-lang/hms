@@ -377,6 +377,41 @@ export interface AuditLogEntry {
   targetId?: string;
 }
 
+export interface MaintenanceTask {
+  id: string;
+  title: string;
+  location: string;
+  category: 'Electrical' | 'Plumbing' | 'AC & Cooling' | 'Housekeeping' | 'Pool & Grounds' | 'General';
+  priority: 'low' | 'medium' | 'high';
+  status: 'open' | 'in_progress' | 'resolved';
+  reportedBy: string;
+  createdAt: string;
+  notes?: string;
+}
+
+export type StaffReportDepartment = 'room_management' | 'stock_report';
+
+export interface StaffReport {
+  id: string;
+  department: StaffReportDepartment;
+  title: string;
+  summary: string;
+  reportedBy: string;
+  priority: 'normal' | 'attention' | 'urgent';
+  status: 'pending' | 'reviewed';
+  createdAt: string;
+  reviewedAt?: string;
+  metrics?: Record<string, string | number>;
+}
+
+export interface GuestAuthSession {
+  id: string;
+  name: string;
+  email: string;
+  provider: 'email' | 'google';
+  signedInAt: string;
+}
+
 /**
  * Zustand HotelState interface specification
  * Strict compliance with PROJECT.md Interface Contracts lines 81-132
@@ -436,6 +471,20 @@ export interface HotelState {
   markAllNotificationsAsRead: () => void;
   clearNotifications: () => void;
   recordAudit: (entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => void;
+
+  // Maintenance, Staff Reports & Guest Auth
+  maintenanceTasks: MaintenanceTask[];
+  addMaintenanceTask: (task: Omit<MaintenanceTask, 'id' | 'createdAt' | 'status'>) => void;
+  updateMaintenanceStatus: (taskId: string, status: MaintenanceTask['status']) => void;
+  staffReports: StaffReport[];
+  submitStaffReport: (report: Omit<StaffReport, 'id' | 'createdAt' | 'status'>) => void;
+  markStaffReportReviewed: (reportId: string) => void;
+  staffMembers: StaffMember[];
+  addStaffMember: (member: Omit<StaffMember, 'id'>) => void;
+  toggleStaffMemberActive: (staffId: string) => void;
+  guestSession: GuestAuthSession | null;
+  signInGuest: (session: Omit<GuestAuthSession, 'id' | 'signedInAt'>) => void;
+  signOutGuest: () => void;
 
   // System Utilities
   resetDemoData: () => void;

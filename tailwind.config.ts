@@ -14,8 +14,8 @@ const config: Config = {
           100: '#E4E4E7',
           200: '#D4D4D8',
           300: '#A1A1AA',
-          400: '#71717A',
-          500: '#52525B',
+          400: '#52525B',
+          500: '#3F3F46',
           600: '#3F3F46',
           700: '#27272A',
           800: '#1F1F23',
@@ -53,9 +53,9 @@ const config: Config = {
           200: '#E5D5BC',
           300: '#D8C29D',
           400: '#C5A880', // Restrained Gold Accent
-          500: '#B39568', // Deep Restrained Gold
-          600: '#A08154',
-          700: '#83673F',
+          500: '#A38246', // Deep Restrained Gold
+          600: '#8A6829',
+          700: '#6F511A',
           800: '#654E2E',
           900: '#49371E',
         },
@@ -64,8 +64,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        serif: ['var(--font-poppins)', 'system-ui', 'sans-serif'],
-        sans: ['var(--font-poppins)', 'system-ui', 'sans-serif'],
+        serif: ['Poppins', 'system-ui', 'sans-serif'],
+        sans: ['Poppins', 'system-ui', 'sans-serif'],
+        cinzel: ['Cinzel', 'Georgia', 'serif'],
       },
       boxShadow: {
         luxury: '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03)',

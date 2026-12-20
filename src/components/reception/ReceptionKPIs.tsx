@@ -31,10 +31,10 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
       id: 'total',
       title: 'Total Rooms',
       value: stats.totalRooms.toString(),
-      subtext: '14 rooms & 3 apartments',
+      subtext: 'All rooms & suites',
       badge: 'Fleet',
       icon: BedDouble,
-      iconBg: 'bg-white/5 text-[#DFB76C] border-ivory-300',
+      iconBg: 'bg-white/5 text-[#DFB76C] border-[#E5D8B0]',
       borderAccent: 'border-l-[#DFB76C]/60',
       onClick: () => onFilterClick?.('occupancy', 'ALL'),
     },
@@ -79,7 +79,7 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
       subtext: `Expected for ${operationalDate}`,
       badge: 'Check-In',
       icon: LogIn,
-      iconBg: 'bg-white/5 text-[#DFB76C] border-ivory-300',
+      iconBg: 'bg-white/5 text-[#DFB76C] border-[#E5D8B0]',
       borderAccent: 'border-l-white/20',
       onClick: () => onFilterClick?.('arrivals', operationalDate),
     },
@@ -90,7 +90,7 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
       subtext: 'Checkouts scheduled today',
       badge: 'Check-Out',
       icon: LogOut,
-      iconBg: 'bg-white/5 text-charcoal-700 border-ivory-300',
+      iconBg: 'bg-white/5 text-[#1E293B] border-[#E5D8B0]',
       borderAccent: 'border-l-white/20',
       onClick: () => onFilterClick?.('departures', operationalDate),
     },
@@ -101,7 +101,7 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
       subtext: 'Confirmed upcoming bookings',
       badge: 'Reserved',
       icon: CalendarClock,
-      iconBg: 'bg-white/5 text-[#DFB76C] border-ivory-300',
+      iconBg: 'bg-white/5 text-[#DFB76C] border-[#E5D8B0]',
       borderAccent: 'border-l-white/20',
       onClick: () => onFilterClick?.('occupancy', 'RESERVED'),
     },
@@ -137,7 +137,7 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
                   card.onClick();
                 }
               }}
-              className="relative overflow-hidden rounded-2xl bg-navy-950 p-4 sm:p-5 text-white border border-gold-500/40 shadow-luxury hover:border-gold-400 transition-all duration-200 cursor-pointer group text-left"
+              className="relative overflow-hidden rounded-2xl bg-[#1E293B] p-4 sm:p-5 text-white border border-gold-500/40 shadow-luxury hover:border-gold-400 transition-all duration-200 cursor-pointer group text-left"
             >
               <div className="flex items-center justify-between mb-2 sm:mb-3">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[#D4AF37]">
@@ -172,10 +172,10 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
                 card.onClick();
               }
             }}
-            className="group relative rounded-2xl border border-ivory-300 bg-white p-4 sm:p-5 shadow-luxury-sm hover:shadow-luxury hover:border-[#DFB76C]/60 transition-all duration-200 cursor-pointer text-left hover:-translate-y-0.5"
+            className="group relative rounded-2xl border border-[#E5D8B0] bg-white p-4 sm:p-5 shadow-luxury-sm hover:shadow-luxury hover:border-[#DFB76C]/60 transition-all duration-200 cursor-pointer text-left hover:-translate-y-0.5"
           >
             <div className="flex items-center justify-between mb-2 sm:mb-3">
-              <span className="text-[11px] font-semibold tracking-wide text-charcoal-500 uppercase">
+              <span className="text-[11px] font-semibold tracking-wide text-[#475569] uppercase">
                 {card.title}
               </span>
               <div
@@ -185,11 +185,11 @@ export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
               </div>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-bold tracking-tight text-charcoal-900 group-hover:text-gold-700 transition-colors">
+              <span className="text-3xl font-bold tracking-tight text-[#1E293B] group-hover:text-gold-700 transition-colors">
                 {card.value}
               </span>
             </div>
-            <p className="mt-2 text-xs text-charcoal-600 truncate" title={card.subtext}>
+            <p className="mt-2 text-xs text-[#334155] truncate" title={card.subtext}>
               {card.subtext}
             </p>
           </div>

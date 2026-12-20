@@ -52,41 +52,41 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
   const amountToPayNow = depositChoice === 'full' ? grandTotal : depositAmount;
 
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-ivory-300 space-y-6">
+    <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#E5D8B0] space-y-6">
       <div>
-        <h2 className="font-serif text-2xl font-bold text-charcoal-900">
+        <h2 className="font-serif text-2xl font-bold text-[#1E293B]">
           Step 6: Review Reservation Details
         </h2>
-        <p className="text-xs text-charcoal-500 mt-1">
+        <p className="text-xs text-[#475569] mt-1">
           Verify your booking parameters, guest contact, and itemized financial charges before simulated payment.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
         {/* Stay & Room Summary */}
-        <div className="p-5 rounded-2xl bg-ivory-50 border border-ivory-300 space-y-4">
+        <div className="p-5 rounded-2xl bg-[#FDF8E7] border border-[#E5D8B0] space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
               Selected Accommodations
             </span>
             <Badge variant="gold" size="sm">Suite {room.roomNumber}</Badge>
           </div>
 
           <div>
-            <h3 className="font-serif text-xl font-bold text-charcoal-900">{room.category}</h3>
-            <p className="text-xs text-charcoal-500 mt-0.5">Floor {room.floor} • {room.bedConfiguration}</p>
+            <h3 className="font-serif text-xl font-bold text-[#1E293B]">{room.category}</h3>
+            <p className="text-xs text-[#475569] mt-0.5">Floor {room.floor} • {room.bedConfiguration}</p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 text-xs pt-2 border-t border-ivory-200">
+          <div className="grid grid-cols-2 gap-3 text-xs pt-2 border-t border-[#E5D8B0]/60">
             <div>
               <span className="text-charcoal-400 block">Check-In</span>
               <strong className="text-charcoal-800">{formatDate(checkInDate)}</strong>
-              <span className="text-[10px] text-charcoal-500 block">From 3:00 PM</span>
+              <span className="text-[10px] text-[#475569] block">12:00 PM – 12:00 AM</span>
             </div>
             <div>
               <span className="text-charcoal-400 block">Check-Out</span>
               <strong className="text-charcoal-800">{formatDate(checkOutDate)}</strong>
-              <span className="text-[10px] text-charcoal-500 block">Until 11:00 AM</span>
+              <span className="text-[10px] text-[#475569] block">Until 11:00 AM</span>
             </div>
             <div>
               <span className="text-charcoal-400 block">Total Nights</span>
@@ -99,16 +99,16 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
           </div>
 
           {/* Primary Guest Info */}
-          <div className="pt-3 border-t border-ivory-200 text-xs space-y-1">
+          <div className="pt-3 border-t border-[#E5D8B0]/60 text-xs space-y-1">
             <span className="text-charcoal-400 block font-semibold uppercase text-[10px]">
               Guest of Record
             </span>
-            <p className="font-semibold text-charcoal-900">
+            <p className="font-semibold text-[#1E293B]">
               {guestInfo.title} {guestInfo.firstName} {guestInfo.lastName}
             </p>
-            <p className="text-charcoal-600">{guestInfo.email} • {guestInfo.phone}</p>
+            <p className="text-[#334155]">{guestInfo.email} • {guestInfo.phone}</p>
             {guestInfo.specialRequests && (
-              <p className="text-[11px] text-charcoal-500 italic mt-1">
+              <p className="text-[11px] text-[#475569] italic mt-1">
                 &ldquo;{guestInfo.specialRequests}&rdquo;
               </p>
             )}
@@ -116,13 +116,13 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
         </div>
 
         {/* Itemized Financial Charges */}
-        <div className="p-5 rounded-2xl bg-ivory-50 border border-ivory-300 space-y-4 flex flex-col justify-between">
+        <div className="p-5 rounded-2xl bg-[#FDF8E7] border border-[#E5D8B0] space-y-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
                 Itemized Summary
               </span>
-              <span className="text-[11px] text-charcoal-500 font-mono">USD</span>
+              <span className="text-[11px] text-[#475569] font-mono">USD</span>
             </div>
 
             <div className="space-y-2.5 text-xs">
@@ -136,25 +136,25 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
               {selectedAddons.map((addon) => {
                 const cost = addon.priceType === 'per_night_guest' ? addon.price * nights * totalGuests : addon.price;
                 return (
-                  <div key={addon.id} className="flex justify-between items-center text-charcoal-700 pl-2 border-l-2 border-gold-400">
+                  <div key={addon.id} className="flex justify-between items-center text-[#1E293B] pl-2 border-l-2 border-gold-400">
                     <span>{addon.name}</span>
                     <span className="font-mono font-medium">{formatCurrency(cost)}</span>
                   </div>
                 );
               })}
 
-              <div className="flex justify-between items-center text-charcoal-600 pt-2 border-t border-ivory-200">
+              <div className="flex justify-between items-center text-[#334155] pt-2 border-t border-[#E5D8B0]/60">
                 <span>Subtotal Charges</span>
                 <span className="font-mono font-medium">{formatCurrency(taxableTotal)}</span>
               </div>
 
-              <div className="flex justify-between items-center text-charcoal-600">
+              <div className="flex justify-between items-center text-[#334155]">
                 <span>State &amp; City Occupancy Tax (10%)</span>
                 <span className="font-mono font-medium">{formatCurrency(tax)}</span>
               </div>
 
-              <div className="flex justify-between items-baseline pt-3 border-t border-ivory-300">
-                <span className="text-sm font-bold text-charcoal-900">Grand Total</span>
+              <div className="flex justify-between items-baseline pt-3 border-t border-[#E5D8B0]">
+                <span className="text-sm font-bold text-[#1E293B]">Grand Total</span>
                 <span className="font-serif text-2xl font-bold text-gold-700 font-mono">
                   {formatCurrency(grandTotal)}
                 </span>
@@ -163,8 +163,8 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
           </div>
 
           {/* Deposit Selection Choice */}
-          <div className="pt-4 border-t border-ivory-200 space-y-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-600 block">
+          <div className="pt-4 border-t border-[#E5D8B0]/60 space-y-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#334155] block">
               Payment Allocation
             </span>
             <div className="grid grid-cols-2 gap-2 text-xs">
@@ -173,10 +173,10 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                 className={`p-2.5 rounded-xl border cursor-pointer flex flex-col justify-between ${
                   depositChoice === 'full'
                     ? 'border-gold-500 bg-white ring-2 ring-gold-400'
-                    : 'border-ivory-300 bg-ivory-100 hover:bg-white'
+                    : 'border-[#E5D8B0] bg-[#FBF5DF] hover:bg-white'
                 }`}
               >
-                <span className="font-bold text-charcoal-900">Pay Full Amount</span>
+                <span className="font-bold text-[#1E293B]">Pay Full Amount</span>
                 <span className="font-mono text-gold-700 font-bold">{formatCurrency(grandTotal)}</span>
               </label>
 
@@ -185,14 +185,14 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                 className={`p-2.5 rounded-xl border cursor-pointer flex flex-col justify-between ${
                   depositChoice === 'deposit'
                     ? 'border-gold-500 bg-white ring-2 ring-gold-400'
-                    : 'border-ivory-300 bg-ivory-100 hover:bg-white'
+                    : 'border-[#E5D8B0] bg-[#FBF5DF] hover:bg-white'
                 }`}
               >
-                <span className="font-bold text-charcoal-900">Advance Deposit</span>
+                <span className="font-bold text-[#1E293B]">Advance Deposit</span>
                 <span className="font-mono text-gold-700 font-bold">{formatCurrency(depositAmount)}</span>
               </label>
             </div>
-            <span className="text-[10px] text-charcoal-500 block">
+            <span className="text-[10px] text-[#475569] block">
               {depositChoice === 'deposit'
                 ? `Remaining balance of ${formatCurrency(grandTotal - depositAmount)} payable at check-in or checkout.`
                 : 'Folio accommodation balance will be fully settled upon reservation confirmation.'}

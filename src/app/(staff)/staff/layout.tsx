@@ -11,8 +11,7 @@ import {
   Package,
   TrendingUp,
   ShieldCheck,
-  Users,
-  Sparkles,
+  Sliders,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { getRoleLabel } from '@/lib/formatters';
@@ -26,33 +25,18 @@ interface NavItem {
 
 const STAFF_NAV_ITEMS: NavItem[] = [
   {
-    href: '/staff/reception',
-    label: 'Front Desk',
+    href: '/room-staff',
+    label: 'Room Management Staff',
     icon: <Building2 className="w-4 h-4" />,
   },
   {
-    href: '/staff/restaurant',
-    label: 'Restaurant & POS',
-    icon: <UtensilsCrossed className="w-4 h-4" />,
-  },
-  {
-    href: '/staff/lounge',
-    label: 'The Velvet Lounge',
-    icon: <Wine className="w-4 h-4" />,
-  },
-  {
-    href: '/staff/inventory',
-    label: 'Inventory',
+    href: '/stock-staff',
+    label: 'Stock Report Staff',
     icon: <Package className="w-4 h-4" />,
   },
   {
-    href: '/staff/reports',
-    label: 'Reports & Analytics',
-    icon: <TrendingUp className="w-4 h-4" />,
-  },
-  {
-    href: '/staff/admin',
-    label: 'Staff & RBAC',
+    href: '/admin',
+    label: 'Admin Dashboard',
     icon: <ShieldCheck className="w-4 h-4" />,
   },
 ];
@@ -74,7 +58,7 @@ export default function StaffLayout({
           <div className="flex items-center justify-between gap-4 py-2.5 overflow-x-auto no-scrollbar">
             {/* Brand Mark */}
             <div className="flex items-center gap-2.5 shrink-0 pr-3 border-r border-ivory-300">
-              <div className="w-7 h-7 rounded-lg overflow-hidden border border-gold-400/50 bg-navy-950 flex items-center justify-center p-0.5 shadow-sm">
+              <div className="w-12 h-12 rounded-lg overflow-hidden border border-gold-400/50 bg-navy-950 flex items-center justify-center p-0.5 shadow-sm">
                 <img src="/logo.png" alt="P" className="w-full h-full object-contain" />
               </div>
               <span className="font-bold text-xs tracking-wider text-charcoal-900 uppercase hidden sm:inline">
@@ -90,11 +74,10 @@ export default function StaffLayout({
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                      isActive
-                        ? 'bg-navy-950 text-ivory-50 font-semibold shadow-sm'
-                        : 'text-charcoal-600 hover:text-charcoal-900 hover:bg-[#F4F1EA]'
-                    }`}
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${isActive
+                      ? 'bg-navy-950 text-ivory-50 font-semibold shadow-sm'
+                      : 'text-charcoal-600 hover:text-charcoal-900 hover:bg-[#F4F1EA]'
+                      }`}
                   >
                     <span className={isActive ? 'text-gold-400' : 'text-charcoal-500'}>
                       {item.icon}

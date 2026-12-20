@@ -123,7 +123,7 @@ export const KDSOrderCard: React.FC<KDSOrderCardProps> = ({
       default:
         return (
           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-charcoal-800 bg-ivory-200 px-2 py-0.5 rounded border border-ivory-400">
-            <ShoppingBag className="w-3 h-3 text-charcoal-600" />
+            <ShoppingBag className="w-3 h-3 text-[#334155]" />
             Pickup
           </span>
         );
@@ -137,14 +137,14 @@ export const KDSOrderCard: React.FC<KDSOrderCardProps> = ({
       className={`bg-white rounded-xl border transition-all shadow-xs flex flex-col justify-between overflow-hidden ${
         isHighPriority
           ? 'border-amber-400 ring-1 ring-amber-300/40'
-          : 'border-ivory-300 hover:border-ivory-400'
+          : 'border-[#E5D8B0] hover:border-ivory-400'
       }`}
     >
       {/* Top Header */}
-      <div className="p-3 bg-ivory-100/70 border-b border-ivory-200">
+      <div className="p-3 bg-[#FBF5DF]/70 border-b border-[#E5D8B0]/60">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="font-mono font-bold text-xs text-charcoal-900 tracking-tight">
+            <span className="font-mono font-bold text-xs text-[#1E293B] tracking-tight">
               {order.orderReference}
             </span>
             {isHighPriority && (
@@ -171,7 +171,7 @@ export const KDSOrderCard: React.FC<KDSOrderCardProps> = ({
 
         <div className="flex items-center justify-between mt-2">
           {renderDestinationBadge()}
-          <span className="text-[11px] text-charcoal-600 font-medium truncate max-w-[140px]">
+          <span className="text-[11px] text-[#334155] font-medium truncate max-w-[140px]">
             {order.guestName}
           </span>
         </div>
@@ -187,7 +187,7 @@ export const KDSOrderCard: React.FC<KDSOrderCardProps> = ({
                   {item.quantity}
                 </span>
                 <div>
-                  <span className="font-semibold text-charcoal-900 leading-tight block">
+                  <span className="font-semibold text-[#1E293B] leading-tight block">
                     {item.name}
                   </span>
                   {item.notes && (
@@ -213,12 +213,12 @@ export const KDSOrderCard: React.FC<KDSOrderCardProps> = ({
       </div>
 
       {/* Bottom Stage Progression Actions */}
-      <div className="p-2.5 bg-ivory-50 border-t border-ivory-200 flex items-center justify-between gap-2">
+      <div className="p-2.5 bg-[#FDF8E7] border-t border-[#E5D8B0]/60 flex items-center justify-between gap-2">
         {canRevert && onRevertStatus && (
           <button
             type="button"
             onClick={() => onRevertStatus(order.id, getPrevStatusValue(order.status))}
-            className="p-1.5 rounded-lg text-charcoal-400 hover:text-charcoal-700 hover:bg-ivory-200 transition-colors"
+            className="p-1.5 rounded-lg text-charcoal-400 hover:text-[#1E293B] hover:bg-ivory-200 transition-colors"
             title="Revert stage"
           >
             <ArrowLeft className="w-4 h-4" />

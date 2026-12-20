@@ -87,13 +87,13 @@ export const RestockModal: React.FC<RestockModalProps> = ({
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Item Selector */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
             Select Inventory Item
           </label>
           <select
             value={selectedItemId}
             onChange={(e) => setSelectedItemId(e.target.value)}
-            className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
+            className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
           >
             {inventory.map((item) => (
               <option key={item.id} value={item.id}>
@@ -105,10 +105,10 @@ export const RestockModal: React.FC<RestockModalProps> = ({
 
         {/* Current status display */}
         {currentItem && (
-          <div className="bg-ivory-100 p-3 rounded-lg border border-ivory-200 text-xs grid grid-cols-3 gap-2">
+          <div className="bg-[#FBF5DF] p-3 rounded-lg border border-[#E5D8B0]/60 text-xs grid grid-cols-3 gap-2">
             <div>
               <span className="text-charcoal-400 block text-[10px] uppercase">Current Stock</span>
-              <span className="font-bold text-charcoal-900">
+              <span className="font-bold text-[#1E293B]">
                 {currentItem.currentStock} {currentItem.unit}
               </span>
             </div>
@@ -130,7 +130,7 @@ export const RestockModal: React.FC<RestockModalProps> = ({
         {/* Quantity & Unit Cost */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Quantity Received ({currentItem?.unit || 'units'})
             </label>
             <input
@@ -140,12 +140,12 @@ export const RestockModal: React.FC<RestockModalProps> = ({
               value={quantity}
               onChange={(e) => setQuantity(parseFloat(e.target.value) || 0)}
               required
-              className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Unit Purchase Cost ($)
             </label>
             <input
@@ -155,7 +155,7 @@ export const RestockModal: React.FC<RestockModalProps> = ({
               value={unitCost}
               onChange={(e) => setUnitCost(parseFloat(e.target.value) || 0)}
               required
-              className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
             />
           </div>
         </div>
@@ -163,7 +163,7 @@ export const RestockModal: React.FC<RestockModalProps> = ({
         {/* Supplier & Invoice */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Supplier / Vendor
             </label>
             <input
@@ -171,12 +171,12 @@ export const RestockModal: React.FC<RestockModalProps> = ({
               value={supplier}
               onChange={(e) => setSupplier(e.target.value)}
               placeholder="e.g. Paramount Beverage Corp"
-              className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Invoice / PO Reference
             </label>
             <input
@@ -184,7 +184,7 @@ export const RestockModal: React.FC<RestockModalProps> = ({
               value={invoiceRef}
               onChange={(e) => setInvoiceRef(e.target.value)}
               placeholder="e.g. PO-88421"
-              className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
             />
           </div>
         </div>

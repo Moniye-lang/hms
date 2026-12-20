@@ -128,7 +128,7 @@ export const WastageModal: React.FC<WastageModalProps> = ({
             className={`py-1.5 rounded font-medium transition-all ${
               mode === 'wastage'
                 ? 'bg-white text-danger-700 shadow-xs font-semibold'
-                : 'text-charcoal-600 hover:text-charcoal-900'
+                : 'text-[#334155] hover:text-[#1E293B]'
             }`}
           >
             Log Wastage / Spoilage
@@ -141,8 +141,8 @@ export const WastageModal: React.FC<WastageModalProps> = ({
             }}
             className={`py-1.5 rounded font-medium transition-all ${
               mode === 'adjustment'
-                ? 'bg-white text-charcoal-900 shadow-xs font-semibold'
-                : 'text-charcoal-600 hover:text-charcoal-900'
+                ? 'bg-white text-[#1E293B] shadow-xs font-semibold'
+                : 'text-[#334155] hover:text-[#1E293B]'
             }`}
           >
             Physical Count Adjustment
@@ -151,13 +151,13 @@ export const WastageModal: React.FC<WastageModalProps> = ({
 
         {/* Item Selector */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
             Inventory Item
           </label>
           <select
             value={selectedItemId}
             onChange={(e) => setSelectedItemId(e.target.value)}
-            className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
+            className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
           >
             {inventory.map((item) => (
               <option key={item.id} value={item.id}>
@@ -169,16 +169,16 @@ export const WastageModal: React.FC<WastageModalProps> = ({
 
         {/* Current status display */}
         {currentItem && (
-          <div className="bg-ivory-100 p-3 rounded-lg border border-ivory-200 text-xs flex justify-between items-center">
+          <div className="bg-[#FBF5DF] p-3 rounded-lg border border-[#E5D8B0]/60 text-xs flex justify-between items-center">
             <div>
               <span className="text-charcoal-400 block text-[10px] uppercase">Current System Balance</span>
-              <span className="font-bold text-charcoal-900 text-sm">
+              <span className="font-bold text-[#1E293B] text-sm">
                 {currentItem.currentStock} {currentItem.unit}
               </span>
             </div>
             <div className="text-right">
               <span className="text-charcoal-400 block text-[10px] uppercase">Unit Cost</span>
-              <span className="font-medium text-charcoal-700">${currentItem.unitCost.toFixed(2)}</span>
+              <span className="font-medium text-[#1E293B]">${currentItem.unitCost.toFixed(2)}</span>
             </div>
           </div>
         )}
@@ -186,7 +186,7 @@ export const WastageModal: React.FC<WastageModalProps> = ({
         {/* Quantity Field */}
         {mode === 'wastage' ? (
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Quantity to Write Off ({currentItem?.unit || 'units'})
             </label>
             <input
@@ -197,12 +197,12 @@ export const WastageModal: React.FC<WastageModalProps> = ({
               value={wastageQty}
               onChange={(e) => setWastageQty(parseFloat(e.target.value) || 0)}
               required
-              className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-danger-500/30 focus:border-danger-500 font-bold text-danger-700"
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-danger-500/30 focus:border-danger-500 font-bold text-danger-700"
             />
           </div>
         ) : (
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Actual Counted Physical Stock ({currentItem?.unit || 'units'})
             </label>
             <input
@@ -212,20 +212,20 @@ export const WastageModal: React.FC<WastageModalProps> = ({
               value={adjustedQty}
               onChange={(e) => setAdjustedQty(parseFloat(e.target.value) || 0)}
               required
-              className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 font-bold text-charcoal-900"
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 font-bold text-[#1E293B]"
             />
           </div>
         )}
 
         {/* Reason Selector */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
             Reason Classification
           </label>
           <select
             value={reasonCategory}
             onChange={(e) => setReasonCategory(e.target.value)}
-            className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
+            className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
           >
             {(mode === 'wastage' ? wastageReasons : adjustmentReasons).map((r) => (
               <option key={r} value={r}>
@@ -237,7 +237,7 @@ export const WastageModal: React.FC<WastageModalProps> = ({
 
         {/* Specific Notes */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
             Details & Incident Notes
           </label>
           <textarea
@@ -245,15 +245,15 @@ export const WastageModal: React.FC<WastageModalProps> = ({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Add relevant notes (e.g. broken during evening rush, line cook initials, shelf location)..."
-            className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+            className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
           />
         </div>
 
         {/* Projected Outcome Preview */}
         {currentItem && (
-          <div className="p-3 bg-ivory-100 rounded-lg border border-ivory-200 text-xs flex justify-between items-center">
-            <span className="text-charcoal-600">Balance After Action:</span>
-            <span className="font-bold text-charcoal-900">
+          <div className="p-3 bg-[#FBF5DF] rounded-lg border border-[#E5D8B0]/60 text-xs flex justify-between items-center">
+            <span className="text-[#334155]">Balance After Action:</span>
+            <span className="font-bold text-[#1E293B]">
               {mode === 'wastage'
                 ? `${Math.max(0, currentItem.currentStock - wastageQty)} ${currentItem.unit}`
                 : `${adjustedQty} ${currentItem.unit} (Delta: ${adjustedQty - currentItem.currentStock > 0 ? '+' : ''}${adjustedQty - currentItem.currentStock})`}

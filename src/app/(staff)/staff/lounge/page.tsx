@@ -213,17 +213,17 @@ export default function LoungePage() {
   return (
     <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Page Header with Lounge Dark Luxury Branding */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-ivory-300">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E5D8B0]">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="font-serif text-2xl font-bold text-charcoal-900 tracking-tight">
+            <h1 className="font-serif text-2xl font-bold text-[#1E293B] tracking-tight">
               Lounge & Cocktail Bar Operations
             </h1>
             <Badge variant="gold" className="text-xs font-serif uppercase tracking-wider">
               The Grand Bar & Salon
             </Badge>
           </div>
-          <p className="mt-1 text-xs text-charcoal-500">
+          <p className="mt-1 text-xs text-[#475569]">
             Artisanal mixology, table & bar stool seating floorplan, open tabs ledger, and guest room charge settlements.
           </p>
         </div>
@@ -263,7 +263,7 @@ export default function LoungePage() {
 
       {/* Top Lounge Operational Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <Card className="p-3.5 bg-navy-950 text-white border border-gold-500/30 shadow-xs">
+        <Card className="p-3.5 bg-[#1E293B] text-white border border-gold-500/30 shadow-xs">
           <span className="text-[11px] font-semibold text-gold-300 uppercase tracking-wider block">
             Today's Bar Revenue
           </span>
@@ -275,20 +275,20 @@ export default function LoungePage() {
           </span>
         </Card>
 
-        <Card className="p-3.5 bg-white border border-ivory-300 shadow-xs">
-          <span className="text-[11px] font-semibold text-charcoal-600 uppercase tracking-wider block">
+        <Card className="p-3.5 bg-white border border-[#E5D8B0] shadow-xs">
+          <span className="text-[11px] font-semibold text-[#334155] uppercase tracking-wider block">
             Active Open Tabs
           </span>
-          <span className="text-xl font-serif font-bold text-charcoal-900 block mt-1">
+          <span className="text-xl font-serif font-bold text-[#1E293B] block mt-1">
             {metrics.activeTabsCount}
           </span>
-          <span className="text-[10px] text-charcoal-500 mt-1 block">
+          <span className="text-[10px] text-[#475569] mt-1 block">
             Unsettled table & bar tabs
           </span>
         </Card>
 
-        <Card className="p-3.5 bg-white border border-ivory-300 shadow-xs">
-          <span className="text-[11px] font-semibold text-charcoal-600 uppercase tracking-wider block">
+        <Card className="p-3.5 bg-white border border-[#E5D8B0] shadow-xs">
+          <span className="text-[11px] font-semibold text-[#334155] uppercase tracking-wider block">
             Tabs Running Balance
           </span>
           <span className="text-xl font-serif font-bold text-amber-700 block mt-1">
@@ -299,14 +299,14 @@ export default function LoungePage() {
           </span>
         </Card>
 
-        <Card className="p-3.5 bg-white border border-ivory-300 shadow-xs">
-          <span className="text-[11px] font-semibold text-charcoal-600 uppercase tracking-wider block">
+        <Card className="p-3.5 bg-white border border-[#E5D8B0] shadow-xs">
+          <span className="text-[11px] font-semibold text-[#334155] uppercase tracking-wider block">
             Seating Occupancy
           </span>
-          <span className="text-xl font-serif font-bold text-charcoal-900 block mt-1">
+          <span className="text-xl font-serif font-bold text-[#1E293B] block mt-1">
             {metrics.occupiedSeatsCount} / {metrics.totalSeats}
           </span>
-          <span className="text-[10px] text-charcoal-500 mt-1 block">
+          <span className="text-[10px] text-[#475569] mt-1 block">
             {Math.round((metrics.occupiedSeatsCount / metrics.totalSeats) * 100)}% seats currently occupied
           </span>
         </Card>
@@ -319,24 +319,24 @@ export default function LoungePage() {
       {activeTabNav === 'seating' && (
         <div className="space-y-6 animate-in fade-in duration-200">
           {/* Interactive Seating Layout Map */}
-          <Card className="bg-white border border-ivory-300 shadow-xs">
-            <CardHeader className="pb-3 border-b border-ivory-200 flex flex-row items-center justify-between">
+          <Card className="bg-white border border-[#E5D8B0] shadow-xs">
+            <CardHeader className="pb-3 border-b border-[#E5D8B0]/60 flex flex-row items-center justify-between">
               <div>
-                <CardTitle className="font-serif text-base font-bold text-charcoal-900 flex items-center gap-2">
+                <CardTitle className="font-serif text-base font-bold text-[#1E293B] flex items-center gap-2">
                   <Wine className="w-4 h-4 text-gold-600" />
                   <span>Interactive Lounge Seating Floorplan</span>
                 </CardTitle>
-                <p className="text-xs text-charcoal-500 mt-0.5">
+                <p className="text-xs text-[#475569] mt-0.5">
                   Click any seat to open a new tab or inspect active rounds.
                 </p>
               </div>
 
               {/* Status legend */}
               <div className="flex items-center gap-3 text-xs">
-                <span className="flex items-center gap-1.5 text-charcoal-600">
+                <span className="flex items-center gap-1.5 text-[#334155]">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Available
                 </span>
-                <span className="flex items-center gap-1.5 text-charcoal-600">
+                <span className="flex items-center gap-1.5 text-[#334155]">
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Tab Open / Occupied
                 </span>
               </div>
@@ -345,7 +345,7 @@ export default function LoungePage() {
             <CardContent className="pt-4 space-y-6">
               {/* Section 1: Bar Stools (B1-B8) */}
               <div>
-                <span className="text-[11px] font-serif font-bold text-charcoal-600 uppercase tracking-wider block mb-2.5">
+                <span className="text-[11px] font-serif font-bold text-[#334155] uppercase tracking-wider block mb-2.5">
                   Marble Bar Counter (Stools B-1 to B-8)
                 </span>
                 <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
@@ -367,8 +367,8 @@ export default function LoungePage() {
                         }}
                         className={`p-3 rounded-xl border text-center transition-all flex flex-col items-center justify-between min-h-[90px] ${
                           isOccupied
-                            ? 'bg-amber-50 border-amber-300 text-charcoal-900 shadow-xs hover:border-amber-500 ring-1 ring-amber-400/30'
-                            : 'bg-ivory-50/70 border-ivory-200 text-charcoal-700 hover:border-gold-400 hover:bg-white'
+                            ? 'bg-amber-50 border-amber-300 text-[#1E293B] shadow-xs hover:border-amber-500 ring-1 ring-amber-400/30'
+                            : 'bg-[#FDF8E7]/70 border-[#E5D8B0]/60 text-[#1E293B] hover:border-gold-400 hover:bg-white'
                         }`}
                       >
                         <span className="font-mono font-bold text-xs">{seat.id}</span>
@@ -377,7 +377,7 @@ export default function LoungePage() {
                             <span className="text-[10px] font-semibold text-amber-800 truncate max-w-full">
                               {activeTab.guestName || 'Tab Active'}
                             </span>
-                            <span className="text-[11px] font-serif font-bold text-charcoal-900">
+                            <span className="text-[11px] font-serif font-bold text-[#1E293B]">
                               {formatCurrency(activeTab.totalAmount)}
                             </span>
                           </>
@@ -394,7 +394,7 @@ export default function LoungePage() {
 
               {/* Section 2: Lounge Dining Tables (T1-T10) */}
               <div>
-                <span className="text-[11px] font-serif font-bold text-charcoal-600 uppercase tracking-wider block mb-2.5">
+                <span className="text-[11px] font-serif font-bold text-[#334155] uppercase tracking-wider block mb-2.5">
                   Center Salon Tables (T-1 to T-10)
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -416,12 +416,12 @@ export default function LoungePage() {
                         }}
                         className={`p-3.5 rounded-xl border text-center transition-all flex flex-col justify-between min-h-[105px] ${
                           isOccupied
-                            ? 'bg-amber-50 border-amber-300 text-charcoal-900 shadow-xs hover:border-amber-500 ring-1 ring-amber-400/30'
-                            : 'bg-ivory-50/70 border-ivory-200 text-charcoal-700 hover:border-gold-400 hover:bg-white'
+                            ? 'bg-amber-50 border-amber-300 text-[#1E293B] shadow-xs hover:border-amber-500 ring-1 ring-amber-400/30'
+                            : 'bg-[#FDF8E7]/70 border-[#E5D8B0]/60 text-[#1E293B] hover:border-gold-400 hover:bg-white'
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-mono font-bold text-xs text-charcoal-900">
+                          <span className="font-mono font-bold text-xs text-[#1E293B]">
                             {seat.id}
                           </span>
                           <span
@@ -433,20 +433,20 @@ export default function LoungePage() {
 
                         {isOccupied ? (
                           <div className="my-1">
-                            <span className="text-xs font-semibold text-charcoal-900 block truncate">
+                            <span className="text-xs font-semibold text-[#1E293B] block truncate">
                               {activeTab.guestName || 'Open Tab'}
                             </span>
-                            <span className="text-[10px] text-charcoal-500">
+                            <span className="text-[10px] text-[#475569]">
                               {activeTab.orders.length} orders
                             </span>
                           </div>
                         ) : (
-                          <span className="text-xs text-charcoal-600 italic my-1">Unoccupied</span>
+                          <span className="text-xs text-[#334155] italic my-1">Unoccupied</span>
                         )}
 
-                        <div className="pt-1.5 border-t border-ivory-200/80 flex justify-between items-center text-xs">
-                          <span className="text-[10px] text-charcoal-600">Balance:</span>
-                          <span className="font-serif font-bold text-charcoal-900">
+                        <div className="pt-1.5 border-t border-[#E5D8B0]/60/80 flex justify-between items-center text-xs">
+                          <span className="text-[10px] text-[#334155]">Balance:</span>
+                          <span className="font-serif font-bold text-[#1E293B]">
                             {isOccupied ? formatCurrency(activeTab.totalAmount) : '₦0.00'}
                           </span>
                         </div>
@@ -481,7 +481,7 @@ export default function LoungePage() {
                         className={`p-4 rounded-2xl border text-center transition-all flex flex-col justify-between min-h-[115px] cursor-pointer ${
                           isOccupied
                             ? 'bg-gradient-to-br from-[#1A2B4C] to-[#121212] border-[#DFB76C] text-white shadow-luxury ring-1 ring-[#DFB76C]/50'
-                            : 'bg-[#18181B] text-charcoal-900 border-[#DFB76C]/30 hover:border-[#DFB76C] hover:bg-[#DFB76C]/10'
+                            : 'bg-[#18181B] text-[#1E293B] border-[#DFB76C]/30 hover:border-[#DFB76C] hover:bg-[#DFB76C]/10'
                         }`}
                       >
                         <div className="flex items-center justify-between">
@@ -501,10 +501,10 @@ export default function LoungePage() {
 
                         {isOccupied ? (
                           <div className="my-1">
-                            <span className="text-xs font-bold text-charcoal-900 block truncate">
+                            <span className="text-xs font-bold text-[#1E293B] block truncate">
                               {activeTab.guestName || 'VIP Guest'}
                             </span>
-                            <span className="text-[10px] text-charcoal-500">
+                            <span className="text-[10px] text-[#475569]">
                               {activeTab.roomNumber ? `Room ${activeTab.roomNumber}` : 'Walk-in VIP'}
                             </span>
                           </div>
@@ -512,8 +512,8 @@ export default function LoungePage() {
                           <span className="text-xs text-ivory-300 italic my-1">Reserved VIP</span>
                         )}
 
-                        <div className="pt-2 border-t border-ivory-200/40 flex justify-between items-center text-xs">
-                          <span className={isOccupied ? 'text-charcoal-500' : 'text-ivory-400'}>
+                        <div className="pt-2 border-t border-[#E5D8B0]/60/40 flex justify-between items-center text-xs">
+                          <span className={isOccupied ? 'text-[#475569]' : 'text-ivory-400'}>
                             Total:
                           </span>
                           <span
@@ -535,14 +535,14 @@ export default function LoungePage() {
           {/* Active Open Tabs Grid & Management */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-serif text-base font-bold text-charcoal-900 flex items-center gap-2">
+              <h3 className="font-serif text-base font-bold text-[#1E293B] flex items-center gap-2">
                 <Receipt className="w-4 h-4 text-gold-600" />
                 <span>Open Tabs Board ({tabs.filter((t) => t.status === 'open').length} active)</span>
               </h3>
             </div>
 
             {tabs.filter((t) => t.status === 'open').length === 0 ? (
-              <div className="text-center py-12 bg-white rounded-xl border border-dashed border-ivory-300 text-charcoal-600 text-xs">
+              <div className="text-center py-12 bg-white rounded-xl border border-dashed border-[#E5D8B0] text-[#334155] text-xs">
                 No active tabs open. Select a seat on the floorplan to open a tab.
               </div>
             ) : (
@@ -552,25 +552,25 @@ export default function LoungePage() {
                   .map((tab) => (
                     <div
                       key={tab.id}
-                      className="bg-white rounded-xl border border-ivory-300 shadow-xs p-4 flex flex-col justify-between hover:border-gold-400 transition-all"
+                      className="bg-white rounded-xl border border-[#E5D8B0] shadow-xs p-4 flex flex-col justify-between hover:border-gold-400 transition-all"
                     >
                       <div>
                         {/* Header */}
-                        <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-ivory-200">
+                        <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#E5D8B0]/60">
                           <div>
-                            <span className="font-mono font-bold text-xs bg-navy-950 text-gold-400 px-2 py-0.5 rounded">
+                            <span className="font-mono font-bold text-xs bg-[#1E293B] text-gold-400 px-2 py-0.5 rounded">
                               {tab.seatingLocation}
                             </span>
-                            <h4 className="font-serif font-bold text-sm text-charcoal-900 mt-1">
+                            <h4 className="font-serif font-bold text-sm text-[#1E293B] mt-1">
                               {tab.tabName}
                             </h4>
                           </div>
 
                           <div className="text-right">
-                            <span className="text-[10px] text-charcoal-600 block uppercase">
+                            <span className="text-[10px] text-[#334155] block uppercase">
                               Opened
                             </span>
-                            <span className="text-xs text-charcoal-600 font-medium">
+                            <span className="text-xs text-[#334155] font-medium">
                               {formatTime(tab.openedAt)}
                             </span>
                           </div>
@@ -586,23 +586,23 @@ export default function LoungePage() {
 
                         {/* Orders List preview */}
                         <div className="space-y-1.5 my-3">
-                          <span className="text-[10px] font-semibold text-charcoal-600 uppercase tracking-wider block">
+                          <span className="text-[10px] font-semibold text-[#334155] uppercase tracking-wider block">
                             Orders on Tab ({tab.orders.length})
                           </span>
                           {tab.orders.length === 0 ? (
-                            <span className="text-xs text-charcoal-600 italic block">
+                            <span className="text-xs text-[#334155] italic block">
                               Tab opened; awaiting first drink round.
                             </span>
                           ) : (
                             tab.orders.map((ord, idx) => (
                               <div
                                 key={idx}
-                                className="flex justify-between items-center text-xs bg-ivory-50 p-2 rounded"
+                                className="flex justify-between items-center text-xs bg-[#FDF8E7] p-2 rounded"
                               >
                                 <span className="truncate max-w-[170px] font-medium text-charcoal-800">
                                   {ord.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
                                 </span>
-                                <span className="font-mono font-semibold text-charcoal-900">
+                                <span className="font-mono font-semibold text-[#1E293B]">
                                   {formatCurrency(ord.total)}
                                 </span>
                               </div>
@@ -612,10 +612,10 @@ export default function LoungePage() {
                       </div>
 
                       {/* Bottom Balance & Actions */}
-                      <div className="pt-3 border-t border-ivory-200 space-y-3">
+                      <div className="pt-3 border-t border-[#E5D8B0]/60 space-y-3">
                         <div className="flex justify-between items-center">
-                          <span className="text-xs text-charcoal-500">Running Balance:</span>
-                          <span className="font-serif font-bold text-lg text-charcoal-900">
+                          <span className="text-xs text-[#475569]">Running Balance:</span>
+                          <span className="font-serif font-bold text-lg text-[#1E293B]">
                             {formatCurrency(tab.totalAmount)}
                           </span>
                         </div>
@@ -666,8 +666,8 @@ export default function LoungePage() {
       {/* Tab 3: Drinks & Bites Menu Management */}
       {activeTabNav === 'menu' && (
         <div className="space-y-4 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between bg-white p-3.5 rounded-xl border border-ivory-300 shadow-xs">
-            <h3 className="font-serif font-bold text-sm text-charcoal-900 flex items-center gap-2">
+          <div className="flex items-center justify-between bg-white p-3.5 rounded-xl border border-[#E5D8B0] shadow-xs">
+            <h3 className="font-serif font-bold text-sm text-[#1E293B] flex items-center gap-2">
               <GlassWater className="w-4 h-4 text-gold-600" />
               <span>Lounge Cocktail & Bites Catalog ({loungeMenuItems.length} items)</span>
             </h3>
@@ -690,7 +690,7 @@ export default function LoungePage() {
             {loungeMenuItems.map((item) => (
               <div
                 key={item.id}
-                className="bg-white rounded-xl border border-ivory-300 shadow-xs p-4 flex flex-col justify-between hover:border-gold-400 transition-all"
+                className="bg-white rounded-xl border border-[#E5D8B0] shadow-xs p-4 flex flex-col justify-between hover:border-gold-400 transition-all"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
@@ -703,7 +703,7 @@ export default function LoungePage() {
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold transition-colors cursor-pointer ${
                         item.isAvailable
                           ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                          : 'bg-charcoal-200 text-charcoal-700 hover:bg-charcoal-300'
+                          : 'bg-charcoal-200 text-[#1E293B] hover:bg-charcoal-300'
                       }`}
                     >
                       {item.isAvailable ? (
@@ -712,20 +712,20 @@ export default function LoungePage() {
                         </>
                       ) : (
                         <>
-                          <AlertCircle className="w-3 h-3 text-charcoal-500" /> Sold Out
+                          <AlertCircle className="w-3 h-3 text-[#475569]" /> Sold Out
                         </>
                       )}
                     </button>
                   </div>
 
-                  <h3 className="font-serif font-bold text-sm text-charcoal-900">{item.name}</h3>
-                  <p className="text-xs text-charcoal-500 mt-1 line-clamp-2 leading-relaxed">
+                  <h3 className="font-serif font-bold text-sm text-[#1E293B]">{item.name}</h3>
+                  <p className="text-xs text-[#475569] mt-1 line-clamp-2 leading-relaxed">
                     {item.description}
                   </p>
 
                   {/* Recipe Ingredients Preview */}
                   <div className="mt-3 pt-2.5 border-t border-ivory-100">
-                    <span className="text-[10px] font-semibold text-charcoal-600 uppercase tracking-wider block mb-1">
+                    <span className="text-[10px] font-semibold text-[#334155] uppercase tracking-wider block mb-1">
                       Recipe Ingredients ({item.recipeIngredients?.length || 0})
                     </span>
                     {item.recipeIngredients && item.recipeIngredients.length > 0 ? (
@@ -733,24 +733,24 @@ export default function LoungePage() {
                         {item.recipeIngredients.map((ing, idx) => (
                           <div
                             key={idx}
-                            className="flex items-center justify-between text-[11px] text-charcoal-600 bg-ivory-50 px-2 py-0.5 rounded"
+                            className="flex items-center justify-between text-[11px] text-[#334155] bg-[#FDF8E7] px-2 py-0.5 rounded"
                           >
                             <span className="truncate max-w-[170px]">{ing.inventoryItemName}</span>
-                            <span className="font-mono font-medium text-charcoal-900">
+                            <span className="font-mono font-medium text-[#1E293B]">
                               {ing.quantityRequired} {ing.unit}
                             </span>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <span className="text-[11px] text-charcoal-600 italic">No recipe linked</span>
+                      <span className="text-[11px] text-[#334155] italic">No recipe linked</span>
                     )}
                   </div>
                 </div>
 
                 {/* Bottom Row */}
-                <div className="mt-4 pt-3 border-t border-ivory-200 flex items-center justify-between">
-                  <span className="font-serif font-bold text-base text-charcoal-900">
+                <div className="mt-4 pt-3 border-t border-[#E5D8B0]/60 flex items-center justify-between">
+                  <span className="font-serif font-bold text-base text-[#1E293B]">
                     {formatCurrency(item.price)}
                   </span>
 
@@ -761,7 +761,7 @@ export default function LoungePage() {
                         setItemToEdit(item);
                         setIsMenuModalOpen(true);
                       }}
-                      className="p-1.5 text-charcoal-600 hover:text-charcoal-900 hover:bg-ivory-200 rounded transition-colors"
+                      className="p-1.5 text-[#334155] hover:text-[#1E293B] hover:bg-ivory-200 rounded transition-colors"
                       title="Edit Item"
                     >
                       <Sliders className="w-3.5 h-3.5" />
@@ -769,7 +769,7 @@ export default function LoungePage() {
                     <button
                       type="button"
                       onClick={() => store.deleteMenuItem(item.id, 'lounge')}
-                      className="p-1.5 text-charcoal-600 hover:text-danger-600 hover:bg-danger-50 rounded transition-colors"
+                      className="p-1.5 text-[#334155] hover:text-danger-600 hover:bg-danger-50 rounded transition-colors"
                       title="Delete Item"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -821,13 +821,13 @@ export default function LoungePage() {
       >
         <form onSubmit={handleOpenTab} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Select Seating Location *
             </label>
             <select
               value={newTabSeat}
               onChange={(e) => setNewTabSeat(e.target.value)}
-              className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
             >
               {LOUNGE_SEATS.map((seat) => (
                 <option key={seat.id} value={seat.id}>
@@ -838,7 +838,7 @@ export default function LoungePage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Link In-House Guest Room (Optional)
             </label>
             <select
@@ -849,7 +849,7 @@ export default function LoungePage() {
                 const match = activeStays.find((s) => s.roomNumber === val);
                 if (match) setNewTabGuestName(match.guestName);
               }}
-              className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
             >
               <option value="">Walk-in Customer (No Room)</option>
               {activeStays.map((stay) => (
@@ -861,7 +861,7 @@ export default function LoungePage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Guest Name / Identifier
             </label>
             <input
@@ -869,7 +869,7 @@ export default function LoungePage() {
               value={newTabGuestName}
               onChange={(e) => setNewTabGuestName(e.target.value)}
               placeholder="e.g. Alexander Vance or Walk-in Guest"
-              className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
             />
           </div>
         </form>
@@ -904,14 +904,14 @@ export default function LoungePage() {
       >
         <form onSubmit={handleAddRoundToTab} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Select Cocktail, Wine, or Small Bite *
             </label>
             <select
               value={selectedMenuItemToAdd}
               onChange={(e) => setSelectedMenuItemToAdd(e.target.value)}
               required
-              className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
             >
               <option value="">Choose item...</option>
               {loungeMenuItems.map((item) => (
@@ -924,7 +924,7 @@ export default function LoungePage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
                 Quantity
               </label>
               <input
@@ -933,12 +933,12 @@ export default function LoungePage() {
                 max="20"
                 value={addQuantity}
                 onChange={(e) => setAddQuantity(parseInt(e.target.value, 10) || 1)}
-                className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 font-bold"
+                className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 font-bold"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
                 Special Prep Notes
               </label>
               <input
@@ -946,7 +946,7 @@ export default function LoungePage() {
                 value={addNotes}
                 onChange={(e) => setAddNotes(e.target.value)}
                 placeholder="e.g. Extra olives, neat"
-                className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+                className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
               />
             </div>
           </div>
@@ -983,7 +983,7 @@ export default function LoungePage() {
       >
         <div className="space-y-4">
           {/* Bill summary */}
-          <div className="bg-navy-950 text-white p-3.5 rounded-lg flex items-center justify-between border border-gold-500/30">
+          <div className="bg-[#1E293B] text-white p-3.5 rounded-lg flex items-center justify-between border border-gold-500/30">
             <div>
               <span className="text-[10px] text-ivory-300 uppercase tracking-wider block">
                 Total Outstanding Balance
@@ -999,7 +999,7 @@ export default function LoungePage() {
 
           {/* Payment Method Selector */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-2">
               Select Settlement Method
             </label>
 
@@ -1009,13 +1009,13 @@ export default function LoungePage() {
                 onClick={() => setSettleMethod('credit_card')}
                 className={`p-3 rounded-lg border text-left transition-all ${
                   settleMethod === 'credit_card'
-                    ? 'border-gold-500 bg-gold-50/50 text-charcoal-900 font-semibold'
-                    : 'border-ivory-300 hover:border-ivory-400 bg-white text-charcoal-700'
+                    ? 'border-gold-500 bg-gold-50/50 text-[#1E293B] font-semibold'
+                    : 'border-[#E5D8B0] hover:border-ivory-400 bg-white text-[#1E293B]'
                 }`}
               >
                 <CreditCard className="w-4 h-4 text-gold-600 mb-1" />
                 <div className="text-xs font-semibold">Credit Card / POS</div>
-                <div className="text-[10px] text-charcoal-500">Settled at register</div>
+                <div className="text-[10px] text-[#475569]">Settled at register</div>
               </button>
 
               <button
@@ -1023,13 +1023,13 @@ export default function LoungePage() {
                 onClick={() => setSettleMethod('cash')}
                 className={`p-3 rounded-lg border text-left transition-all ${
                   settleMethod === 'cash'
-                    ? 'border-gold-500 bg-gold-50/50 text-charcoal-900 font-semibold'
-                    : 'border-ivory-300 hover:border-ivory-400 bg-white text-charcoal-700'
+                    ? 'border-gold-500 bg-gold-50/50 text-[#1E293B] font-semibold'
+                    : 'border-[#E5D8B0] hover:border-ivory-400 bg-white text-[#1E293B]'
                 }`}
               >
                 <DollarSign className="w-4 h-4 text-gold-600 mb-1" />
                 <div className="text-xs font-semibold">Cash Tendered</div>
-                <div className="text-[10px] text-charcoal-500">Settled at register</div>
+                <div className="text-[10px] text-[#475569]">Settled at register</div>
               </button>
 
               <button
@@ -1038,10 +1038,10 @@ export default function LoungePage() {
                 disabled={!selectedTabForAction?.roomNumber}
                 className={`p-3 rounded-lg border text-left transition-all col-span-2 ${
                   settleMethod === 'charged_to_room'
-                    ? 'border-gold-500 bg-gold-50/50 text-charcoal-900 font-semibold'
+                    ? 'border-gold-500 bg-gold-50/50 text-[#1E293B] font-semibold'
                     : selectedTabForAction?.roomNumber
-                    ? 'border-ivory-300 hover:border-ivory-400 bg-white text-charcoal-700'
-                    : 'border-ivory-200 bg-ivory-100 opacity-60 cursor-not-allowed text-charcoal-600'
+                    ? 'border-[#E5D8B0] hover:border-ivory-400 bg-white text-[#1E293B]'
+                    : 'border-[#E5D8B0]/60 bg-[#FBF5DF] opacity-60 cursor-not-allowed text-[#334155]'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -1057,7 +1057,7 @@ export default function LoungePage() {
                     </Badge>
                   )}
                 </div>
-                <div className="text-[11px] text-charcoal-500 mt-1">
+                <div className="text-[11px] text-[#475569] mt-1">
                   Posts debit to the active resident folio in the unified ledger.
                 </div>
               </button>

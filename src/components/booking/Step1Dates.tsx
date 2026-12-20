@@ -34,19 +34,19 @@ export const Step1Dates: React.FC<Step1DatesProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-ivory-300 space-y-6">
+    <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#E5D8B0] space-y-6">
       <div>
-        <h2 className="font-serif text-2xl font-bold text-charcoal-900">
+        <h2 className="font-serif text-2xl font-bold text-[#1E293B]">
           Step 1: Select Stay Dates
         </h2>
-        <p className="text-xs text-charcoal-500 mt-1">
+        <p className="text-xs text-[#475569] mt-1">
           Specify your arrival and departure dates to verify suite availability and calculate nightly rates.
         </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
         <div className="space-y-2">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700 flex items-center gap-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#1E293B] flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5 text-gold-600" />
             Check-In Date
           </label>
@@ -56,13 +56,13 @@ export const Step1Dates: React.FC<Step1DatesProps> = ({
             min={minDate}
             value={checkInDate}
             onChange={(e) => handleCheckInChange(e.target.value)}
-            className="w-full px-4 py-3 text-sm font-medium rounded-xl border border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
+            className="w-full px-4 py-3 text-sm font-medium rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
           />
-          <span className="text-[11px] text-charcoal-400">Guaranteed check-in from 3:00 PM EST</span>
+          <span className="text-[11px] text-charcoal-400">Check-in: 12:00 PM – 12:00 AM</span>
         </div>
 
         <div className="space-y-2">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700 flex items-center gap-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#1E293B] flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5 text-gold-600" />
             Check-Out Date
           </label>
@@ -72,7 +72,7 @@ export const Step1Dates: React.FC<Step1DatesProps> = ({
             min={checkInDate || getTomorrowDateString()}
             value={checkOutDate}
             onChange={(e) => onDatesChange(checkInDate, e.target.value)}
-            className="w-full px-4 py-3 text-sm font-medium rounded-xl border border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
+            className="w-full px-4 py-3 text-sm font-medium rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
           />
           <span className="text-[11px] text-charcoal-400">Check-out until 11:00 AM EST</span>
         </div>
@@ -86,14 +86,14 @@ export const Step1Dates: React.FC<Step1DatesProps> = ({
       )}
 
       {isValid && (
-        <div className="p-4 rounded-xl bg-ivory-100 border border-ivory-300 flex items-center justify-between text-xs">
+        <div className="p-4 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] flex items-center justify-between text-xs">
           <div>
-            <span className="text-charcoal-500 block">Stay Duration</span>
-            <strong className="text-charcoal-900 font-semibold">{formatDateRange(checkInDate, checkOutDate)}</strong>
+            <span className="text-[#475569] block">Stay Duration</span>
+            <strong className="text-[#1E293B] font-semibold">{formatDateRange(checkInDate, checkOutDate)}</strong>
           </div>
           <div className="text-right">
             <span className="font-serif text-lg font-bold text-gold-700">{nights}</span>
-            <span className="text-charcoal-500"> {nights === 1 ? 'Night' : 'Nights'}</span>
+            <span className="text-[#475569]"> {nights === 1 ? 'Night' : 'Nights'}</span>
           </div>
         </div>
       )}

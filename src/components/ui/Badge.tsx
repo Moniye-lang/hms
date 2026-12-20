@@ -20,7 +20,7 @@ export const Badge: React.FC<BadgeProps> = ({
     info: 'bg-sky-50 text-sky-800 border-sky-200',
     danger: 'bg-rose-50 text-rose-800 border-rose-200',
     gold: 'bg-gold-50 text-gold-800 border-gold-300 font-medium',
-    outline: 'bg-transparent text-charcoal-700 border-charcoal-300',
+    outline: 'bg-transparent text-[#1E293B] border-charcoal-300',
   };
 
   const dotColor = {

@@ -1,0 +1,331 @@
+import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+import { SEED_ROOM_TYPES, SEED_ADMIN_USER } from '../../prisma/seed';
+import type { DigitalKeyRecord } from './keyProvider';
+import { getMongoDb, isMongoConfigured } from './mongodb';
+
+const DATA_FILE_PATH = path.join(process.cwd(), 'data', 'paramount-db.json');
+const IS_TEST_ENV = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST);
+const MONGO_BACKEND_COLLECTION = 'booking_backend';
+const MONGO_BOOKINGS_COLLECTION = 'bookings';
+const MONGO_DOC_ID = 'main';
+
+export type DbRoomStatus = 'available' | 'occupied' | 'cleaning' | 'maintenance';
+export type DbBookingStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'pre_checked_in'
+  | 'checked_in'
+  | 'checked_out'
+  | 'cancelled';
+
+export interface DbRoomType {
+  id: string;
+  name: string;
+  description: string;
+  basePrice: number;
+  capacity: number;
+  bedType: string;
+  amenities: string[];
+  images: string[];
+}
+
+export interface DbRoom {
+  id: string;
+  roomNumber: string;
+  roomTypeId: string;
+  status: DbRoomStatus;
+}
+
+export interface DbRateRule {
+  id: string;
+  roomTypeId: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string;   // YYYY-MM-DD
+  priceOverride?: number;
+  minStay: number;
+  isBlackout: boolean;
+}
+
+export interface DbBooking {
+  id: string;
+  reference: string;
+  guestName: string;
+  guestEmail: string;
+  guestPhone: string;
+  specialRequests?: string;
+  roomTypeId: string;
+  roomId: string | null;
+  checkIn: string;
+  checkOut: string;
+  guestsCount: number;
+  totalPrice: number;
+  status: DbBookingStatus;
+  manageTokenHash: string;
+  createdAt: string;
+}
+
+export interface DbCheckinDetail {
+  id: string;
+  bookingId: string;
+  arrivalTime: string;
+  vehiclePlate?: string;
+  idDocumentPath: string;
+  termsAcceptedAt: string;
+}
+
+export interface DbStaffUser {
+  id: string;
+  email: string;
+  passwordHash: string;
+  role: 'admin' | 'front_desk' | 'housekeeping';
+}
+
+export interface DbAuditLog {
+  id: string;
+  actor: string;
+  action: string;
+  entity: string;
+  timestamp: string;
+}
+
+function createInitialRooms(): DbRoom[] {
+  const rooms: DbRoom[] = [];
+  for (let n = 101; n <= 107; n++) {
+    rooms.push({ id: `room-${n}`, roomNumber: String(n), roomTypeId: 'rt-standard', status: 'available' });
+  }
+  for (let n = 108; n <= 110; n++) {
+    rooms.push({ id: `room-${n}`, roomNumber: String(n), roomTypeId: 'rt-executive', status: 'available' });
+  }
+  for (let n = 201; n <= 202; n++) {
+    rooms.push({ id: `room-${n}`, roomNumber: String(n), roomTypeId: 'rt-executive', status: 'available' });
+  }
+  for (let n = 203; n <= 204; n++) {
+    rooms.push({ id: `room-${n}`, roomNumber: String(n), roomTypeId: 'rt-grand', status: 'available' });
+  }
+  for (let n = 1; n <= 3; n++) {
+    rooms.push({ id: `room-apt-${n}`, roomNumber: `Apt ${n}`, roomTypeId: 'rt-apartment', status: 'available' });
+  }
+  return rooms;
+}
+
+class BackendStore {
+  roomTypes: DbRoomType[] = [...SEED_ROOM_TYPES];
+  rooms: DbRoom[] = createInitialRooms();
+  rateRules: DbRateRule[] = [];
+  bookings: DbBooking[] = [];
+  checkinDetails: DbCheckinDetail[] = [];
+  digitalKeys: DigitalKeyRecord[] = [];
+  staffUsers: DbStaffUser[] = [SEED_ADMIN_USER];
+  auditLogs: DbAuditLog[] = [];
+  private bookingLock: Promise<void> = Promise.resolve();
+  private mongoHydrated = false;
+
+  constructor() {
+    this.loadFromDisk();
+  }
+
+  private applySnapshot(parsed: Record<string, unknown>) {
+    if (Array.isArray(parsed.roomTypes)) this.roomTypes = parsed.roomTypes as DbRoomType[];
+    if (Array.isArray(parsed.rooms)) this.rooms = parsed.rooms as DbRoom[];
+    if (Array.isArray(parsed.rateRules)) this.rateRules = parsed.rateRules as DbRateRule[];
+    if (Array.isArray(parsed.bookings)) this.bookings = parsed.bookings as DbBooking[];
+    if (Array.isArray(parsed.checkinDetails)) this.checkinDetails = parsed.checkinDetails as DbCheckinDetail[];
+    if (Array.isArray(parsed.digitalKeys)) this.digitalKeys = parsed.digitalKeys as DigitalKeyRecord[];
+    if (Array.isArray(parsed.staffUsers) && parsed.staffUsers.length > 0) {
+      this.staffUsers = parsed.staffUsers as DbStaffUser[];
+    }
+    if (Array.isArray(parsed.auditLogs)) this.auditLogs = parsed.auditLogs as DbAuditLog[];
+  }
+
+  private getSnapshot() {
+    return {
+      roomTypes: this.roomTypes,
+      rooms: this.rooms,
+      rateRules: this.rateRules,
+      bookings: this.bookings,
+      checkinDetails: this.checkinDetails,
+      digitalKeys: this.digitalKeys,
+      staffUsers: this.staffUsers,
+      auditLogs: this.auditLogs,
+    };
+  }
+
+  private loadFromDisk() {
+    if (IS_TEST_ENV) return;
+    try {
+      if (fs.existsSync(DATA_FILE_PATH)) {
+        const raw = fs.readFileSync(DATA_FILE_PATH, 'utf8');
+        const parsed = JSON.parse(raw) as Record<string, unknown>;
+        this.applySnapshot(parsed);
+      }
+    } catch {
+      // Fallback to clean seed state if disk file cannot be read
+    }
+  }
+
+  async ensureLoaded(force = false): Promise<void> {
+    if (IS_TEST_ENV || !isMongoConfigured()) return;
+    if (this.mongoHydrated && !force) return;
+    try {
+      const mongoDb = await getMongoDb();
+      if (!mongoDb) return;
+      const doc = await mongoDb
+        .collection<{ _id: string; data?: Record<string, unknown> }>(MONGO_BACKEND_COLLECTION)
+        .findOne({ _id: MONGO_DOC_ID });
+      if (doc?.data) {
+        this.applySnapshot(doc.data);
+      }
+      this.mongoHydrated = true;
+    } catch (err) {
+      console.error('[booking db] Failed to hydrate from MongoDB:', err);
+    }
+  }
+
+  async persistAsync(): Promise<void> {
+    if (IS_TEST_ENV) return;
+    const snapshot = this.getSnapshot();
+
+    if (isMongoConfigured()) {
+      try {
+        const mongoDb = await getMongoDb();
+        if (mongoDb) {
+          await mongoDb
+            .collection<{ _id: string; updatedAt: number; data: Record<string, unknown> }>(
+              MONGO_BACKEND_COLLECTION
+            )
+            .updateOne(
+              { _id: MONGO_DOC_ID },
+              { $set: { updatedAt: Date.now(), data: snapshot } },
+              { upsert: true }
+            );
+
+          // Mirror individual bookings into the `bookings` collection for easy Atlas/Compass querying
+          if (this.bookings.length > 0) {
+            const bookingsCol = mongoDb.collection<DbBooking & { _id: string }>(
+              MONGO_BOOKINGS_COLLECTION
+            );
+            await bookingsCol.bulkWrite(
+              this.bookings.map((b) => ({
+                updateOne: {
+                  filter: { _id: b.id },
+                  update: { $set: { ...b, _id: b.id } },
+                  upsert: true,
+                },
+              })),
+              { ordered: false }
+            );
+          }
+          return;
+        }
+      } catch (err) {
+        console.error('[booking db] MongoDB persist failed, falling back to disk:', err);
+      }
+    }
+
+    try {
+      const dir = path.dirname(DATA_FILE_PATH);
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(snapshot, null, 2), 'utf8');
+    } catch {
+      // Ignore write failures in read-only environments
+    }
+  }
+
+  persist() {
+    if (IS_TEST_ENV) return;
+    void this.persistAsync();
+  }
+
+  // Atomic transaction/mutex lock to prevent concurrent double-booking
+  async withBookingLock<T>(fn: () => Promise<T>): Promise<T> {
+    let release!: () => void;
+    const prev = this.bookingLock;
+    this.bookingLock = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await prev;
+    try {
+      await this.ensureLoaded(true);
+      const result = await fn();
+      await this.persistAsync();
+      return result;
+    } finally {
+      release();
+    }
+  }
+
+  logAudit(actor: string, action: string, entity: string) {
+    this.auditLogs.unshift({
+      id: `aud-${crypto.randomBytes(6).toString('hex')}`,
+      actor,
+      action,
+      entity,
+      timestamp: new Date().toISOString(),
+    });
+    this.persist();
+  }
+
+  resetForTest() {
+    this.roomTypes = [...SEED_ROOM_TYPES];
+    this.rooms = createInitialRooms();
+    this.rateRules = [];
+    this.bookings = [];
+    this.checkinDetails = [];
+    this.digitalKeys = [];
+    this.staffUsers = [SEED_ADMIN_USER];
+    this.auditLogs = [];
+  }
+}
+
+export const db = new BackendStore();
+
+export function calculateAvailabilityForType(params: {
+  roomTypeId: string;
+  checkIn: string;
+  checkOut: string;
+}) {
+  const rt = db.roomTypes.find((t) => t.id === params.roomTypeId);
+  if (!rt) return null;
+
+  const start = new Date(params.checkIn);
+  const end = new Date(params.checkOut);
+  const nights = Math.max(1, Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
+
+  // Check rate rules (blackout, minStay, priceOverride)
+  const matchingRules = db.rateRules.filter(
+    (r) =>
+      r.roomTypeId === rt.id &&
+      r.startDate < params.checkOut &&
+      r.endDate > params.checkIn
+  );
+
+  if (matchingRules.some((r) => r.isBlackout)) {
+    return { availableCount: 0, pricePerNight: rt.basePrice, totalPrice: 0, nights, blockedByRule: true };
+  }
+
+  const minStayRequired = matchingRules.reduce((max, r) => Math.max(max, r.minStay), 1);
+  if (nights < minStayRequired) {
+    return { availableCount: 0, pricePerNight: rt.basePrice, totalPrice: 0, nights, blockedByRule: true };
+  }
+
+  const pricePerNight = matchingRules.find((r) => r.priceOverride !== undefined)?.priceOverride ?? rt.basePrice;
+  const totalPrice = pricePerNight * nights;
+
+  // Count physical rooms of this type not in maintenance
+  const totalUnits = db.rooms.filter((r) => r.roomTypeId === rt.id && r.status !== 'maintenance').length;
+
+  // Count overlapping active bookings for this roomType
+  const overlappingBookings = db.bookings.filter(
+    (b) =>
+      b.roomTypeId === rt.id &&
+      b.status !== 'cancelled' &&
+      b.status !== 'checked_out' &&
+      b.checkIn < params.checkOut &&
+      b.checkOut > params.checkIn
+  ).length;
+
+  const availableCount = Math.max(0, totalUnits - overlappingBookings);
+  return { availableCount, pricePerNight, totalPrice, nights, blockedByRule: false };
+}

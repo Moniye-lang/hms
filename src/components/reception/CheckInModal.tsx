@@ -191,10 +191,10 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
           </div>
 
           <div>
-            <h3 className="font-serif text-xl font-bold text-charcoal-900">
+            <h3 className="font-serif text-xl font-bold text-[#1E293B]">
               Check-In Completed!
             </h3>
-            <p className="text-xs text-charcoal-500 mt-1">
+            <p className="text-xs text-[#475569] mt-1">
               Guest <strong>{successData.stay.guestName}</strong> is now checked into Room{' '}
               <strong>{successData.stay.roomNumber}</strong>.
             </p>
@@ -228,7 +228,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-ivory-300 text-xs">
+            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#E5D8B0] text-xs">
               <div>
                 <span className="text-ivory-400 block text-[10px]">Room Number</span>
                 <strong className="text-white font-serif font-bold text-base">
@@ -244,21 +244,21 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-ivory-100 border border-ivory-300 max-w-sm mx-auto text-left text-xs space-y-1.5">
+          <div className="p-4 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] max-w-sm mx-auto text-left text-xs space-y-1.5">
             <div className="flex justify-between">
-              <span className="text-charcoal-500">Reservation Ref:</span>
+              <span className="text-[#475569]">Reservation Ref:</span>
               <span className="font-mono font-semibold">{successData.reservation.reference}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-charcoal-500">Expected Checkout:</span>
+              <span className="text-[#475569]">Expected Checkout:</span>
               <strong>{successData.stay.expectedCheckOutDate}</strong>
             </div>
             <div className="flex justify-between">
-              <span className="text-charcoal-500">Folio ID:</span>
-              <span className="font-mono text-charcoal-700">{successData.stay.folioId}</span>
+              <span className="text-[#475569]">Folio ID:</span>
+              <span className="font-mono text-[#1E293B]">{successData.stay.folioId}</span>
             </div>
-            <div className="flex justify-between pt-1 border-t border-ivory-200">
-              <span className="text-charcoal-500">Room Status:</span>
+            <div className="flex justify-between pt-1 border-t border-[#E5D8B0]/60">
+              <span className="text-[#475569]">Room Status:</span>
               <span className="text-gold-700 font-bold">OCCUPIED</span>
             </div>
           </div>
@@ -281,12 +281,12 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
 
           {/* 1. Select Reservation */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-700 block">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#1E293B] block">
               1. Select Confirmed Reservation
             </label>
 
             {eligibleReservations.length === 0 ? (
-              <div className="p-4 rounded-xl bg-ivory-100 border border-ivory-300 text-xs text-charcoal-500 text-center">
+              <div className="p-4 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] text-xs text-[#475569] text-center">
                 No confirmed upcoming reservations found ready for check-in.
               </div>
             ) : (
@@ -298,7 +298,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
                   prefixIcon={<Search className="w-4 h-4 text-gold-600" />}
                 />
 
-                <div className="space-y-2 border border-ivory-200 rounded-xl p-2 bg-ivory-50/50">
+                <div className="space-y-2 border border-[#E5D8B0]/60 rounded-xl p-2 bg-[#FDF8E7]/50">
                   {filteredReservations.slice(0, 5).map((res) => {
                     const isSelected = res.id === selectedResId;
                     const isArrivalToday = res.checkInDate === operationalDate;
@@ -310,26 +310,26 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
                         className={`p-3 rounded-xl border text-xs cursor-pointer transition-all flex items-center justify-between ${
                           isSelected
                             ? 'border-[#D4AF37] bg-gold-50/90 shadow-xs ring-1 ring-[#D4AF37]'
-                            : 'border-ivory-300 bg-white hover:border-ivory-400'
+                            : 'border-[#E5D8B0] bg-white hover:border-ivory-400'
                         }`}
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <strong className="text-charcoal-900 font-semibold">{res.guestName}</strong>
-                            <span className="font-mono text-[11px] text-charcoal-500">({res.reference})</span>
+                            <strong className="text-[#1E293B] font-semibold">{res.guestName}</strong>
+                            <span className="font-mono text-[11px] text-[#475569]">({res.reference})</span>
                             {isArrivalToday && (
                               <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">
                                 ARRIVING TODAY
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-charcoal-500 mt-1">
+                          <div className="text-[11px] text-[#475569] mt-1">
                             Room {res.roomNumber} ({res.roomCategory}) &bull; {res.checkInDate} &rarr; {res.checkOutDate}
                           </div>
                         </div>
 
                         <div className="text-right">
-                          <span className="font-bold text-charcoal-900">{formatCurrency(res.totalAmount)}</span>
+                          <span className="font-bold text-[#1E293B]">{formatCurrency(res.totalAmount)}</span>
                           <span className="text-[10px] text-emerald-700 block">
                             Deposit: {formatCurrency(res.depositPaid)}
                           </span>
@@ -344,37 +344,37 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
 
           {/* 2. Review Guest & Room Details */}
           {selectedReservation && assignedRoom && (
-            <div className="space-y-4 pt-3 border-t border-ivory-200 text-xs">
-              <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-700 block">
+            <div className="space-y-4 pt-3 border-t border-[#E5D8B0]/60 text-xs">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#1E293B] block">
                 2. Guest &amp; Room Verification
               </label>
 
               {/* Guest Profile Summary */}
-              <div className="p-3.5 rounded-xl bg-ivory-100 border border-ivory-300 grid grid-cols-2 gap-3">
+              <div className="p-3.5 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] grid grid-cols-2 gap-3">
                 <div>
-                  <span className="text-charcoal-600 block text-[11px]">Guest Identity</span>
-                  <strong className="text-sm font-semibold text-charcoal-900 block">{selectedReservation.guestName}</strong>
-                  <span className="text-charcoal-500">{selectedReservation.guestEmail}</span>
-                  <span className="text-charcoal-500 block">{selectedReservation.guestPhone}</span>
+                  <span className="text-[#334155] block text-[11px]">Guest Identity</span>
+                  <strong className="text-sm font-semibold text-[#1E293B] block">{selectedReservation.guestName}</strong>
+                  <span className="text-[#475569]">{selectedReservation.guestEmail}</span>
+                  <span className="text-[#475569] block">{selectedReservation.guestPhone}</span>
                 </div>
                 <div>
-                  <span className="text-charcoal-600 block text-[11px]">Stay Duration</span>
-                  <strong className="text-charcoal-900 block">
+                  <span className="text-[#334155] block text-[11px]">Stay Duration</span>
+                  <strong className="text-[#1E293B] block">
                     {selectedReservation.checkInDate} to {selectedReservation.checkOutDate}
                   </strong>
-                  <span className="text-charcoal-500">Guests: {selectedReservation.numberOfGuests}</span>
-                  <span className="text-charcoal-500 block">Source: {selectedReservation.bookingSource}</span>
+                  <span className="text-[#475569]">Guests: {selectedReservation.numberOfGuests}</span>
+                  <span className="text-[#475569] block">Source: {selectedReservation.bookingSource}</span>
                 </div>
               </div>
 
               {/* Room Assignment & Housekeeping Status */}
-              <div className="p-3.5 rounded-xl border border-ivory-300 bg-white space-y-2">
+              <div className="p-3.5 rounded-xl border border-[#E5D8B0] bg-white space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="font-serif text-lg font-bold text-charcoal-900">
+                    <span className="font-serif text-lg font-bold text-[#1E293B]">
                       Room {assignedRoom.roomNumber}
                     </span>
-                    <span className="text-xs text-charcoal-500">
+                    <span className="text-xs text-[#475569]">
                       ({assignedRoom.category}, Floor {assignedRoom.floor})
                     </span>
                   </div>
@@ -416,7 +416,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
 
                 {/* Reassignment Dropdown if toggled */}
                 {isReassigning && (
-                  <div className="pt-2 border-t border-ivory-200">
+                  <div className="pt-2 border-t border-[#E5D8B0]/60">
                     <Select
                       label="Select Alternative Room"
                       value={assignedRoomId}
@@ -448,18 +448,18 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
               </div>
 
               {/* Financial Account Breakdown */}
-              <div className="p-3.5 rounded-xl bg-ivory-100 border border-ivory-300 space-y-1.5">
-                <div className="flex justify-between text-charcoal-600">
+              <div className="p-3.5 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-1.5">
+                <div className="flex justify-between text-[#334155]">
                   <span>Total Accommodation Fee:</span>
-                  <strong className="text-charcoal-900">{formatCurrency(selectedReservation.totalAmount)}</strong>
+                  <strong className="text-[#1E293B]">{formatCurrency(selectedReservation.totalAmount)}</strong>
                 </div>
-                <div className="flex justify-between text-charcoal-600">
+                <div className="flex justify-between text-[#334155]">
                   <span>Advance Deposit Paid:</span>
                   <span className="font-semibold text-emerald-700">
                     {formatCurrency(selectedReservation.depositPaid)}
                   </span>
                 </div>
-                <div className="flex justify-between font-bold text-charcoal-900 pt-1 border-t border-ivory-200">
+                <div className="flex justify-between font-bold text-[#1E293B] pt-1 border-t border-[#E5D8B0]/60">
                   <span>Outstanding Balance (Due at Checkout):</span>
                   <span>
                     {formatCurrency(
@@ -472,7 +472,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
           )}
 
           {/* Modal Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-ivory-200">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E5D8B0]/60">
             <Button variant="ghost" size="sm" onClick={onClose}>
               Cancel
             </Button>

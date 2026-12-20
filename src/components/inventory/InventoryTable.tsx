@@ -69,7 +69,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
   return (
     <div className="flex flex-col space-y-4">
       {/* Top Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-ivory-300 shadow-xs space-y-3">
+      <div className="bg-white p-4 rounded-xl border border-[#E5D8B0] shadow-xs space-y-3">
         <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           {/* Search bar */}
           <div className="relative flex-1 max-w-md">
@@ -79,7 +79,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by ingredient name, supplier, or SKU ID..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+              className="w-full pl-9 pr-3 py-1.5 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
             />
           </div>
 
@@ -92,8 +92,8 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                 onClick={() => setDepartmentFilter(dept)}
                 className={`px-3 py-1 rounded capitalize font-medium transition-all ${
                   departmentFilter === dept
-                    ? 'bg-white text-charcoal-900 shadow-xs font-semibold'
-                    : 'text-charcoal-600 hover:text-charcoal-900'
+                    ? 'bg-white text-[#1E293B] shadow-xs font-semibold'
+                    : 'text-[#334155] hover:text-[#1E293B]'
                 }`}
               >
                 {dept}
@@ -108,7 +108,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
               showLowStockOnly
                 ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-xs'
-                : 'bg-white text-charcoal-700 border-ivory-300 hover:border-amber-400'
+                : 'bg-white text-[#1E293B] border-[#E5D8B0] hover:border-amber-400'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
@@ -117,7 +117,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-ivory-200 text-xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-[#E5D8B0]/60 text-xs">
           <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider mr-1">
             Category:
           </span>
@@ -129,7 +129,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
               className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize whitespace-nowrap transition-all ${
                 categoryFilter === cat
                   ? 'bg-charcoal-900 text-gold-400 font-semibold'
-                  : 'bg-ivory-100 text-charcoal-600 hover:bg-ivory-200'
+                  : 'bg-[#FBF5DF] text-[#334155] hover:bg-ivory-200'
               }`}
             >
               {cat.replace(/_/g, ' ')}
@@ -139,11 +139,11 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
       </div>
 
       {/* Inventory Table Card */}
-      <div className="bg-white rounded-xl border border-ivory-300 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#E5D8B0] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-ivory-100/80 border-b border-ivory-200 text-charcoal-600 font-serif font-semibold">
+              <tr className="bg-[#FBF5DF]/80 border-b border-[#E5D8B0]/60 text-[#334155] font-serif font-semibold">
                 <th className="py-3 px-4">Item Name / SKU</th>
                 <th className="py-3 px-3">Category</th>
                 <th className="py-3 px-3">Dept</th>
@@ -173,13 +173,13 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                   return (
                     <tr
                       key={item.id}
-                      className={`hover:bg-ivory-50/70 transition-colors ${
+                      className={`hover:bg-[#FDF8E7]/70 transition-colors ${
                         isCritical ? 'bg-danger-50/20' : isLow ? 'bg-amber-50/20' : ''
                       }`}
                     >
                       {/* Name & SKU */}
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-charcoal-900 leading-tight">
+                        <div className="font-semibold text-[#1E293B] leading-tight">
                           {item.name}
                         </div>
                         <div className="text-[10px] text-charcoal-400 font-mono mt-0.5">
@@ -189,38 +189,38 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
 
                       {/* Category */}
                       <td className="py-3 px-3 capitalize">
-                        <span className="bg-ivory-200/80 text-charcoal-700 px-2 py-0.5 rounded text-[11px] font-medium">
+                        <span className="bg-ivory-200/80 text-[#1E293B] px-2 py-0.5 rounded text-[11px] font-medium">
                           {item.category.replace(/_/g, ' ')}
                         </span>
                       </td>
 
                       {/* Dept */}
-                      <td className="py-3 px-3 capitalize text-charcoal-600 font-medium">
+                      <td className="py-3 px-3 capitalize text-[#334155] font-medium">
                         {item.department}
                       </td>
 
                       {/* Stock Level */}
-                      <td className="py-3 px-3 text-right font-bold text-charcoal-900 font-mono">
+                      <td className="py-3 px-3 text-right font-bold text-[#1E293B] font-mono">
                         {item.currentStock} {item.unit}
                       </td>
 
                       {/* Reorder Point */}
-                      <td className="py-3 px-3 text-right text-charcoal-500 font-mono">
+                      <td className="py-3 px-3 text-right text-[#475569] font-mono">
                         {item.reorderPoint} {item.unit}
                       </td>
 
                       {/* Unit Cost */}
-                      <td className="py-3 px-3 text-right text-charcoal-700">
+                      <td className="py-3 px-3 text-right text-[#1E293B]">
                         {formatCurrency(item.unitCost)}
                       </td>
 
                       {/* Total Valuation */}
-                      <td className="py-3 px-3 text-right font-serif font-semibold text-charcoal-900">
+                      <td className="py-3 px-3 text-right font-serif font-semibold text-[#1E293B]">
                         {formatCurrency(totalValuation)}
                       </td>
 
                       {/* Supplier */}
-                      <td className="py-3 px-4 text-charcoal-600 truncate max-w-[150px]">
+                      <td className="py-3 px-4 text-[#334155] truncate max-w-[150px]">
                         {item.supplier}
                       </td>
 
@@ -257,10 +257,10 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                           <button
                             type="button"
                             onClick={() => onOpenWastage(item.id)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-ivory-100 hover:bg-ivory-200 text-charcoal-700 border border-ivory-300 text-[11px] font-medium transition-all"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#FBF5DF] hover:bg-ivory-200 text-[#1E293B] border border-[#E5D8B0] text-[11px] font-medium transition-all"
                             title="Log Wastage or Adjust Count"
                           >
-                            <Sliders className="w-3 h-3 text-charcoal-500" />
+                            <Sliders className="w-3 h-3 text-[#475569]" />
                             <span>Adjust</span>
                           </button>
                         </div>

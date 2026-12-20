@@ -111,7 +111,7 @@ export default function GuestBillsPage() {
   return (
     <div className="space-y-4 pb-24">
       {/* Title & Print Action Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-charcoal-900 via-navy-950 to-charcoal-900 border border-gold-500/40 p-4 shadow-md text-charcoal-900">
+      <div className="rounded-2xl bg-gradient-to-r from-charcoal-900 via-navy-950 to-charcoal-900 border border-gold-500/40 p-4 shadow-md text-[#1E293B]">
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
             <span className="text-[10px] font-semibold tracking-wider text-gold-400 uppercase flex items-center gap-1">
@@ -140,7 +140,7 @@ export default function GuestBillsPage() {
       {/* KPI Outstanding Balance Card with Transparent Calculation Formula */}
       <div
         data-testid="folio-outstanding-card"
-        className="rounded-2xl bg-gradient-to-br from-[#141C2E] via-[#0E131F] to-[#0A0D15] border border-gold-500/35 p-5 shadow-xl text-charcoal-900 relative overflow-hidden"
+        className="rounded-2xl bg-gradient-to-br from-[#141C2E] via-[#0E131F] to-[#0A0D15] border border-gold-500/35 p-5 shadow-xl text-[#1E293B] relative overflow-hidden"
       >
         <div className="flex items-start justify-between">
           <div>
@@ -153,7 +153,7 @@ export default function GuestBillsPage() {
             >
               ${summary.outstandingBalance.toFixed(2)}
             </p>
-            <p className="text-[11px] text-charcoal-500 mt-1">
+            <p className="text-[11px] text-[#475569] mt-1">
               {summary.outstandingBalance <= 0
                 ? 'Your account is fully settled. No payment required.'
                 : 'Balance payable anytime before or during front desk checkout.'}
@@ -183,26 +183,26 @@ export default function GuestBillsPage() {
         {/* Transparent Calculation Banner: Outstanding Balance = Net Charges - Net Payments */}
         <div
           data-testid="ledger-formula-banner"
-          className="mt-4 p-3.5 rounded-xl bg-[#FAF8F5]/90 border border-ivory-300 text-xs font-mono space-y-2"
+          className="mt-4 p-3.5 rounded-xl bg-[#FAF8F5]/90 border border-[#E5D8B0] text-xs font-mono space-y-2"
         >
-          <div className="flex items-center justify-between text-[11px] text-charcoal-500 border-b border-ivory-300 pb-1.5 font-sans">
+          <div className="flex items-center justify-between text-[11px] text-[#475569] border-b border-[#E5D8B0] pb-1.5 font-sans">
             <span className="font-semibold uppercase tracking-wider text-gold-400">
               Authoritative Balance Formula
             </span>
-            <span className="text-charcoal-900 font-medium">Net Charges &minus; Net Payments</span>
+            <span className="text-[#1E293B] font-medium">Net Charges &minus; Net Payments</span>
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center pt-1 text-xs">
             <div>
-              <span className="text-[10px] text-charcoal-500 font-sans block">Total Charges</span>
+              <span className="text-[10px] text-[#475569] font-sans block">Total Charges</span>
               <span className="text-white font-bold">${summary.totalCharges.toFixed(2)}</span>
             </div>
             <div>
-              <span className="text-[10px] text-charcoal-500 font-sans block">Total Payments</span>
+              <span className="text-[10px] text-[#475569] font-sans block">Total Payments</span>
               <span className="text-emerald-400 font-bold">-${summary.totalPayments.toFixed(2)}</span>
             </div>
             <div>
-              <span className="text-[10px] text-charcoal-500 font-sans block">Due Balance</span>
+              <span className="text-[10px] text-[#475569] font-sans block">Due Balance</span>
               <span className="text-gold-400 font-extrabold">${summary.outstandingBalance.toFixed(2)}</span>
             </div>
           </div>
@@ -211,7 +211,7 @@ export default function GuestBillsPage() {
 
       {/* Department Summary Breakdown Cards */}
       <div className="grid grid-cols-3 gap-2 text-center text-xs">
-        <div className="p-3 rounded-xl bg-charcoal-900 border border-ivory-300">
+        <div className="p-3 rounded-xl bg-charcoal-900 border border-[#E5D8B0]">
           <div className="flex items-center justify-center gap-1 text-[11px] text-charcoal-300">
             <Building className="w-3 h-3 text-gold-400" />
             <span>Room</span>
@@ -221,7 +221,7 @@ export default function GuestBillsPage() {
           </p>
         </div>
 
-        <div className="p-3 rounded-xl bg-charcoal-900 border border-ivory-300">
+        <div className="p-3 rounded-xl bg-charcoal-900 border border-[#E5D8B0]">
           <div className="flex items-center justify-center gap-1 text-[11px] text-charcoal-300">
             <UtensilsCrossed className="w-3 h-3 text-gold-400" />
             <span>Dining</span>
@@ -231,7 +231,7 @@ export default function GuestBillsPage() {
           </p>
         </div>
 
-        <div className="p-3 rounded-xl bg-charcoal-900 border border-ivory-300">
+        <div className="p-3 rounded-xl bg-charcoal-900 border border-[#E5D8B0]">
           <div className="flex items-center justify-center gap-1 text-[11px] text-charcoal-300">
             <Wine className="w-3 h-3 text-gold-400" />
             <span>Lounge</span>
@@ -258,7 +258,7 @@ export default function GuestBillsPage() {
             className={`px-3 py-1.5 rounded-full whitespace-nowrap font-medium transition-all ${
               filterDept === tab.key
                 ? 'bg-gold-500 text-charcoal-950 font-bold shadow-sm'
-                : 'bg-charcoal-900 hover:bg-charcoal-800 text-charcoal-300 border border-ivory-300'
+                : 'bg-charcoal-900 hover:bg-charcoal-800 text-charcoal-300 border border-[#E5D8B0]'
             }`}
           >
             {tab.label}
@@ -269,7 +269,7 @@ export default function GuestBillsPage() {
       {/* Itemized Transactions Feed */}
       <div className="space-y-2.5">
         {filteredTransactions.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-charcoal-900 border border-ivory-300 text-center text-xs text-charcoal-600">
+          <div className="p-6 rounded-2xl bg-charcoal-900 border border-[#E5D8B0] text-center text-xs text-[#334155]">
             No ledger transactions found under this category.
           </div>
         ) : (
@@ -280,7 +280,7 @@ export default function GuestBillsPage() {
               <div
                 key={tx.id}
                 data-testid={`tx-${tx.id}`}
-                className="p-3.5 rounded-xl bg-charcoal-900 border border-ivory-300 hover:border-gold-500/40 flex items-center justify-between gap-3 text-charcoal-900 transition-all"
+                className="p-3.5 rounded-xl bg-charcoal-900 border border-[#E5D8B0] hover:border-gold-500/40 flex items-center justify-between gap-3 text-[#1E293B] transition-all"
               >
                 <div className="flex items-start gap-2.5 min-w-0">
                   <div
@@ -321,12 +321,12 @@ export default function GuestBillsPage() {
                 <div className="text-right shrink-0">
                   <span
                     className={`font-mono text-xs font-bold block ${
-                      isPayment ? 'text-emerald-400' : 'text-charcoal-900'
+                      isPayment ? 'text-emerald-400' : 'text-[#1E293B]'
                     }`}
                   >
                     {isPayment ? `-$${tx.amount.toFixed(2)}` : `$${tx.amount.toFixed(2)}`}
                   </span>
-                  <span className="text-[10px] text-charcoal-600 capitalize">
+                  <span className="text-[10px] text-[#334155] capitalize">
                     {tx.paymentStatus.replace(/_/g, ' ')}
                   </span>
                 </div>
@@ -341,7 +341,7 @@ export default function GuestBillsPage() {
         isOpen={isPayModalOpen}
         onClose={() => setIsPayModalOpen(false)}
         title={
-          <div className="flex items-center gap-2 text-charcoal-900 font-serif">
+          <div className="flex items-center gap-2 text-[#1E293B] font-serif">
             <CreditCard className="w-5 h-5 text-gold-600" />
             <span>Pay Outstanding Stay Balance</span>
           </div>
@@ -381,28 +381,28 @@ export default function GuestBillsPage() {
           <form onSubmit={handleProcessPayment} className="space-y-4 py-1 text-sm text-charcoal-800">
             {/* Amount Input */}
             <div>
-              <label className="block text-xs font-semibold text-charcoal-700 uppercase tracking-wide mb-1">
+              <label className="block text-xs font-semibold text-[#1E293B] uppercase tracking-wide mb-1">
                 Payment Amount ($)
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-2.5 text-charcoal-600 font-mono font-bold">$</span>
+                <span className="absolute left-3 top-2.5 text-[#334155] font-mono font-bold">$</span>
                 <input
                   type="number"
                   step="0.01"
                   min="1"
                   value={payAmount}
                   onChange={(e) => setPayAmount(e.target.value)}
-                  className="w-full pl-7 pr-3 py-2 rounded-lg border border-charcoal-300 bg-white text-charcoal-900 font-mono font-bold text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  className="w-full pl-7 pr-3 py-2 rounded-lg border border-charcoal-300 bg-white text-[#1E293B] font-mono font-bold text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"
                 />
               </div>
-              <p className="text-[11px] text-charcoal-500 mt-1">
+              <p className="text-[11px] text-[#475569] mt-1">
                 Full outstanding balance: <strong>${summary.outstandingBalance.toFixed(2)}</strong>
               </p>
             </div>
 
             {/* Payment Method Selector */}
             <div>
-              <label className="block text-xs font-semibold text-charcoal-700 uppercase tracking-wide mb-1">
+              <label className="block text-xs font-semibold text-[#1E293B] uppercase tracking-wide mb-1">
                 Select Payment Method
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -411,8 +411,8 @@ export default function GuestBillsPage() {
                   onClick={() => setSelectedMethod('credit_card')}
                   className={`p-2.5 rounded-lg border text-left text-xs transition-all ${
                     selectedMethod === 'credit_card'
-                      ? 'border-gold-500 bg-gold-50/50 text-charcoal-900 font-semibold'
-                      : 'border-charcoal-200 bg-white text-charcoal-600'
+                      ? 'border-gold-500 bg-gold-50/50 text-[#1E293B] font-semibold'
+                      : 'border-charcoal-200 bg-white text-[#334155]'
                   }`}
                 >
                   <CreditCard className="w-4 h-4 text-gold-600 mb-1" />
@@ -423,8 +423,8 @@ export default function GuestBillsPage() {
                   onClick={() => setSelectedMethod('bank_transfer')}
                   className={`p-2.5 rounded-lg border text-left text-xs transition-all ${
                     selectedMethod === 'bank_transfer'
-                      ? 'border-gold-500 bg-gold-50/50 text-charcoal-900 font-semibold'
-                      : 'border-charcoal-200 bg-white text-charcoal-600'
+                      ? 'border-gold-500 bg-gold-50/50 text-[#1E293B] font-semibold'
+                      : 'border-charcoal-200 bg-white text-[#334155]'
                   }`}
                 >
                   <Banknote className="w-4 h-4 text-gold-600 mb-1" />
@@ -434,17 +434,17 @@ export default function GuestBillsPage() {
             </div>
 
             {/* Card Details (Demo pre-filled) */}
-            <div className="p-3 rounded-lg bg-ivory-200/80 border border-ivory-300 space-y-2 text-xs">
+            <div className="p-3 rounded-lg bg-ivory-200/80 border border-[#E5D8B0] space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-charcoal-500">Cardholder:</span>
-                <span className="font-semibold text-charcoal-900">{cardHolder}</span>
+                <span className="text-[#475569]">Cardholder:</span>
+                <span className="font-semibold text-[#1E293B]">{cardHolder}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-charcoal-500">Card Number:</span>
-                <span className="font-mono text-charcoal-900">{cardNumber}</span>
+                <span className="text-[#475569]">Card Number:</span>
+                <span className="font-mono text-[#1E293B]">{cardNumber}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-charcoal-500">Suite Folio:</span>
+                <span className="text-[#475569]">Suite Folio:</span>
                 <span className="font-mono text-gold-800">{folio.id}</span>
               </div>
             </div>

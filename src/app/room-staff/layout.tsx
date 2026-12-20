@@ -1,0 +1,134 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
+import { BedDouble, X, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { Badge } from '@/components/ui/Badge';
+
+export default function RoomStaffLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1E293B]">
+      {/* Mobile-First Top Header */}
+      <header className="sticky top-0 z-40 bg-[#FDF8E7]/95 backdrop-blur-md border-b border-[#E5D8B0] shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+          <Link href="/room-staff" className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-[#1E293B] text-[#E5C158] flex items-center justify-center shrink-0">
+              <BedDouble className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-[#1E293B] leading-tight truncate">
+                Room Management Staff
+              </p>
+              <p className="text-[11px] text-[#475569] leading-tight truncate">
+                Paramount Place · Front Desk &amp; Rooms
+              </p>
+            </div>
+          </Link>
+
+          {/* Desktop Right Links */}
+          <div className="hidden md:flex items-center gap-3 shrink-0">
+            <Badge variant="gold" size="sm">
+              Room Staff Portal
+            </Badge>
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:text-[#1E293B] hover:bg-[#FBF5DF] transition-colors"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-gold-700" />
+              <span>Admin</span>
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:text-[#1E293B] hover:bg-[#FBF5DF] transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Public Site</span>
+            </Link>
+          </div>
+
+          {/* Mobile Hamburger Button */}
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label="Toggle Room Staff menu"
+            className="md:hidden p-2 rounded-lg border border-[#E5D8B0] bg-[#FBF5DF] text-[#1E293B] hover:bg-[#E5D8B0]/40 transition-colors"
+          >
+            {menuOpen ? (
+              <X className="w-5 h-5" />
+            ) : (
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            )}
+          </button>
+        </div>
+
+        {/* Mobile Drawer */}
+        <AnimatePresence>
+          {menuOpen && (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => setMenuOpen(false)}
+                className="md:hidden fixed inset-0 top-16 z-30 bg-[#1E293B]/35 backdrop-blur-xs"
+              />
+              <motion.nav
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="md:hidden absolute top-full left-0 right-0 z-50 border-t border-b border-[#E5D8B0] bg-[#FDF8E7] px-4 py-4 space-y-2 shadow-xl"
+              >
+                <div className="pb-2 border-b border-[#E5D8B0] flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-gold-700">
+                    Room Staff Portal
+                  </span>
+                  <Badge variant="gold" size="sm">
+                    Active
+                  </Badge>
+                </div>
+                <Link
+                  href="/room-staff"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-[#1E293B] text-[#FDF8E7] text-sm font-semibold"
+                >
+                  <BedDouble className="w-4 h-4 text-[#E5C158]" />
+                  <span>Room Management</span>
+                </Link>
+                <Link
+                  href="/admin"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#1E293B] hover:bg-[#FBF5DF]"
+                >
+                  <ShieldCheck className="w-4 h-4 text-gold-700" />
+                  <span>Admin Dashboard</span>
+                </Link>
+                <Link
+                  href="/"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#334155] hover:bg-[#FBF5DF]"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Back to Public Site</span>
+                </Link>
+              </motion.nav>
+            </>
+          )}
+        </AnimatePresence>
+      </header>
+
+      {/* Main Page Content */}
+      <main className="flex-1 flex flex-col">{children}</main>
+    </div>
+  );
+}

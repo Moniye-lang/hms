@@ -90,9 +90,9 @@ export default function GuestLayout({
       .slice(0, 2) || 'AV';
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-charcoal-900 flex flex-col lg:flex-row antialiased selection:bg-gold-200 selection:text-charcoal-950">
+    <div className="min-h-screen bg-[#FAF8F5] text-[#1E293B] flex flex-col lg:flex-row antialiased selection:bg-gold-200 selection:text-charcoal-950">
       {/* Desktop Sidebar Navigation (lg+) */}
-      <aside className="hidden lg:flex lg:w-72 xl:w-80 lg:flex-col lg:shrink-0 bg-white border-r border-ivory-300 p-6 justify-between sticky top-0 h-screen">
+      <aside className="hidden lg:flex lg:w-72 xl:w-80 lg:flex-col lg:shrink-0 bg-white border-r border-[#E5D8B0] p-6 justify-between sticky top-0 h-screen">
         <div className="space-y-8">
           {/* Guest Profile Summary */}
           <div className="space-y-4">
@@ -100,14 +100,14 @@ export default function GuestLayout({
               href="/guest/dashboard"
               className="flex items-center gap-3 group"
             >
-              <div className="w-11 h-11 rounded-full bg-navy-950 text-gold-300 flex items-center justify-center font-bold text-sm tracking-wider shrink-0 border border-gold-400/40">
+              <div className="w-11 h-11 rounded-full bg-[#1E293B] text-gold-300 flex items-center justify-center font-bold text-sm tracking-wider shrink-0 border border-gold-400/40">
                 {initials}
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-charcoal-900 truncate group-hover:text-gold-700 transition-colors">
+                <p className="text-sm font-bold text-[#1E293B] truncate group-hover:text-gold-700 transition-colors">
                   {guestName}
                 </p>
-                <p className="text-xs text-charcoal-600">
+                <p className="text-xs text-[#334155]">
                   Room <strong className="text-gold-700 font-semibold">{roomNumber}</strong> &bull; Paramount Place
                 </p>
               </div>
@@ -132,14 +132,14 @@ export default function GuestLayout({
                   href={item.href}
                   className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm transition-all ${
                     isActive
-                      ? 'bg-navy-950 text-ivory-50 font-semibold shadow-sm'
-                      : 'text-charcoal-700 hover:text-charcoal-900 hover:bg-[#F4F1EA]'
+                      ? 'bg-[#1E293B] text-ivory-50 font-semibold shadow-sm'
+                      : 'text-[#1E293B] hover:text-[#1E293B] hover:bg-[#F4F1EA]'
                   }`}
                 >
                   <span className="flex items-center gap-3">
                     <Icon
                       className={`w-4 h-4 ${
-                        isActive ? 'text-gold-400' : 'text-charcoal-500'
+                        isActive ? 'text-gold-400' : 'text-[#475569]'
                       }`}
                     />
                     <span>{item.label}</span>
@@ -156,31 +156,31 @@ export default function GuestLayout({
         </div>
 
         {/* Footer link back to hotel site */}
-        <div className="pt-6 border-t border-ivory-300 space-y-2">
+        <div className="pt-6 border-t border-[#E5D8B0] space-y-2">
           <Link
             href="/"
-            className="flex items-center gap-2 text-xs text-charcoal-600 hover:text-gold-700 font-medium transition-colors"
+            className="flex items-center gap-2 text-xs text-[#334155] hover:text-gold-700 font-medium transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Paramount Place</span>
           </Link>
-          <p className="text-[11px] text-charcoal-500">Ibadan · Oyo State, Nigeria</p>
+          <p className="text-[11px] text-[#475569]">Ibadan · Oyo State, Nigeria</p>
         </div>
       </aside>
 
       {/* Main Content Wrapper */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen pb-24 lg:pb-0">
         {/* Mobile & Tablet Top Header (< lg) */}
-        <header className="lg:hidden sticky top-0 z-30 w-full bg-white/95 backdrop-blur-xl border-b border-ivory-300 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <header className="lg:hidden sticky top-0 z-30 w-full bg-white/95 backdrop-blur-xl border-b border-[#E5D8B0] px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <Link href="/guest/dashboard" className="flex items-center gap-2.5 min-w-0 group">
-            <div className="w-9 h-9 rounded-full bg-navy-950 text-gold-300 flex items-center justify-center font-bold text-xs tracking-wider shrink-0 border border-gold-400/40">
+            <div className="w-9 h-9 rounded-full bg-[#1E293B] text-gold-300 flex items-center justify-center font-bold text-xs tracking-wider shrink-0 border border-gold-400/40">
               {initials}
             </div>
             <div className="min-w-0">
-              <span className="block text-xs sm:text-sm font-bold text-charcoal-900 truncate">
+              <span className="block text-xs sm:text-sm font-bold text-[#1E293B] truncate">
                 {guestName}
               </span>
-              <span className="text-[11px] text-charcoal-600 flex items-center gap-1">
+              <span className="text-[11px] text-[#334155] flex items-center gap-1">
                 Room <strong className="text-gold-700 font-semibold">{roomNumber}</strong> &bull; Paramount Place
               </span>
             </div>
@@ -199,7 +199,7 @@ export default function GuestLayout({
         {/* Bottom Mobile/Tablet Navigation Bar (< lg) */}
         <nav
           aria-label="Guest portal navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-t border-ivory-300 px-2 py-2 flex items-center justify-around shadow-[0_-8px_24px_rgba(15,23,42,0.06)]"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-t border-[#E5D8B0] px-2 py-2 flex items-center justify-around shadow-[0_-8px_24px_rgba(15,23,42,0.06)]"
         >
           {navItems.map((item) => {
             const isActive = item.exact
@@ -213,14 +213,14 @@ export default function GuestLayout({
                 href={item.href}
                 className={`relative min-w-[56px] min-h-[48px] flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl transition-all duration-200 active:scale-95 ${
                   isActive
-                    ? 'bg-navy-950 text-ivory-50 font-semibold'
-                    : 'text-charcoal-600 hover:text-charcoal-900 hover:bg-[#F4F1EA]'
+                    ? 'bg-[#1E293B] text-ivory-50 font-semibold'
+                    : 'text-[#334155] hover:text-[#1E293B] hover:bg-[#F4F1EA]'
                 }`}
               >
                 <div className="relative">
                   <Icon
                     className={`w-5 h-5 ${
-                      isActive ? 'text-gold-400' : 'text-charcoal-500'
+                      isActive ? 'text-gold-400' : 'text-[#475569]'
                     }`}
                   />
                   {item.badge !== undefined && (
@@ -231,7 +231,7 @@ export default function GuestLayout({
                 </div>
                 <span
                   className={`text-[10px] mt-1 tracking-tight ${
-                    isActive ? 'text-ivory-50 font-semibold' : 'text-charcoal-600'
+                    isActive ? 'text-ivory-50 font-semibold' : 'text-[#334155]'
                   }`}
                 >
                   {item.shortLabel}

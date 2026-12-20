@@ -175,40 +175,40 @@ export const POSTerminal: React.FC<POSTerminalProps> = ({
     <div className="flex flex-col h-[750px]">
       {/* Completed Order Receipt Modal View */}
       {completedOrder ? (
-        <div className="max-w-md mx-auto my-auto p-6 bg-white rounded-xl shadow-luxury-md border border-ivory-300 text-charcoal-800 animate-in fade-in zoom-in-95">
-          <div className="text-center pb-4 border-b border-ivory-200">
+        <div className="max-w-md mx-auto my-auto p-6 bg-white rounded-xl shadow-luxury-md border border-[#E5D8B0] text-charcoal-800 animate-in fade-in zoom-in-95">
+          <div className="text-center pb-4 border-b border-[#E5D8B0]/60">
             <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-2" />
-            <h3 className="font-serif text-lg font-bold text-charcoal-900">
+            <h3 className="font-serif text-lg font-bold text-[#1E293B]">
               Order Dispatched Successfully
             </h3>
-            <p className="text-xs text-charcoal-500 mt-0.5">
-              Ref: <span className="font-mono font-bold text-charcoal-900">{completedOrder.orderReference}</span>
+            <p className="text-xs text-[#475569] mt-0.5">
+              Ref: <span className="font-mono font-bold text-[#1E293B]">{completedOrder.orderReference}</span>
             </p>
           </div>
 
-          <div className="py-4 space-y-2 text-xs border-b border-ivory-200">
+          <div className="py-4 space-y-2 text-xs border-b border-[#E5D8B0]/60">
             <div className="flex justify-between">
-              <span className="text-charcoal-500">Destination:</span>
-              <span className="font-semibold text-charcoal-900 capitalize">
+              <span className="text-[#475569]">Destination:</span>
+              <span className="font-semibold text-[#1E293B] capitalize">
                 {completedOrder.destination} {completedOrder.roomNumber ? `(Room ${completedOrder.roomNumber})` : ''} {completedOrder.tableNumber ? `(${completedOrder.tableNumber})` : ''}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-charcoal-500">Guest:</span>
-              <span className="font-semibold text-charcoal-900">{completedOrder.guestName}</span>
+              <span className="text-[#475569]">Guest:</span>
+              <span className="font-semibold text-[#1E293B]">{completedOrder.guestName}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-charcoal-500">Payment Method:</span>
-              <span className="font-semibold text-charcoal-900 capitalize">
+              <span className="text-[#475569]">Payment Method:</span>
+              <span className="font-semibold text-[#1E293B] capitalize">
                 {completedOrder.paymentMethod.replace(/_/g, ' ')}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-charcoal-500">Time:</span>
+              <span className="text-[#475569]">Time:</span>
               <span>{formatDateTime(completedOrder.createdAt)}</span>
             </div>
 
-            <div className="pt-2 border-t border-ivory-200">
+            <div className="pt-2 border-t border-[#E5D8B0]/60">
               <span className="text-charcoal-400 text-[10px] uppercase font-semibold block mb-1">
                 Ordered Items ({completedOrder.items.length})
               </span>
@@ -222,7 +222,7 @@ export const POSTerminal: React.FC<POSTerminalProps> = ({
               ))}
             </div>
 
-            <div className="pt-2 border-t border-ivory-200 flex justify-between font-serif font-bold text-sm text-charcoal-900">
+            <div className="pt-2 border-t border-[#E5D8B0]/60 flex justify-between font-serif font-bold text-sm text-[#1E293B]">
               <span>Total Paid:</span>
               <span className="text-gold-700">{formatCurrency(completedOrder.total)}</span>
             </div>
@@ -251,7 +251,7 @@ export const POSTerminal: React.FC<POSTerminalProps> = ({
         /* Standard 2-Column POS Workspace */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 h-full">
           {/* Left Column: Menu Items Catalog (7 cols on lg) */}
-          <div className="lg:col-span-7 xl:col-span-8 flex flex-col h-full bg-white p-4 rounded-xl border border-ivory-300 shadow-xs">
+          <div className="lg:col-span-7 xl:col-span-8 flex flex-col h-full bg-white p-4 rounded-xl border border-[#E5D8B0] shadow-xs">
             <POSItemGrid
               items={menuItems}
               onAddItem={handleAddItem}

@@ -59,12 +59,12 @@ export const RoleSwitcher: React.FC = () => {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-72 rounded-xl bg-white shadow-luxury-lg border border-ivory-300 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-          <div className="px-4 py-3 bg-ivory-100 border-b border-ivory-200">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-500">
+        <div className="absolute right-0 mt-2 w-72 rounded-xl bg-white shadow-luxury-lg border border-[#E5D8B0] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="px-4 py-3 bg-[#FBF5DF] border-b border-[#E5D8B0]/60">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
               Switch Operational Role
             </p>
-            <p className="text-xs text-charcoal-700 mt-0.5">
+            <p className="text-xs text-[#1E293B] mt-0.5">
               Simulates RBAC workflows across all hotel departments.
             </p>
           </div>
@@ -82,7 +82,7 @@ export const RoleSwitcher: React.FC = () => {
                   className={`w-full text-left px-4 py-2.5 flex items-center justify-between text-xs transition-colors cursor-pointer ${
                     isSelected
                       ? 'bg-gold-50/80 text-gold-900 font-semibold'
-                      : 'text-charcoal-700 hover:bg-ivory-100/70'
+                      : 'text-[#1E293B] hover:bg-[#FBF5DF]/70'
                   }`}
                 >
                   <div>

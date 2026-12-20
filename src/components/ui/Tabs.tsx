@@ -21,7 +21,7 @@ export const Tabs: React.FC<TabsProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`border-b border-ivory-300 ${className}`}>
+    <div className={`border-b border-[#E5D8B0] ${className}`}>
       <nav className="flex space-x-6 overflow-x-auto no-scrollbar" aria-label="Tabs">
         {tabs.map((tab) => {
           const isActive = tab.id === activeTab;
@@ -32,13 +32,13 @@ export const Tabs: React.FC<TabsProps> = ({
               onClick={() => onChange(tab.id)}
               className={`group inline-flex items-center gap-2 py-3.5 px-1 border-b-2 font-medium text-sm whitespace-nowrap transition-all cursor-pointer ${
                 isActive
-                  ? 'border-gold-500 text-charcoal-900 font-semibold'
-                  : 'border-transparent text-charcoal-500 hover:text-charcoal-800 hover:border-ivory-400'
+                  ? 'border-gold-500 text-[#1E293B] font-semibold'
+                  : 'border-transparent text-[#475569] hover:text-charcoal-800 hover:border-ivory-400'
               }`}
               aria-current={isActive ? 'page' : undefined}
             >
               {tab.icon && (
-                <span className={isActive ? 'text-gold-600' : 'text-charcoal-400 group-hover:text-charcoal-600'}>
+                <span className={isActive ? 'text-gold-600' : 'text-charcoal-400 group-hover:text-[#334155]'}>
                   {tab.icon}
                 </span>
               )}
@@ -48,7 +48,7 @@ export const Tabs: React.FC<TabsProps> = ({
                   className={`ml-1.5 rounded-full px-2 py-0.5 text-xs font-medium transition-colors ${
                     isActive
                       ? 'bg-gold-100 text-gold-900'
-                      : 'bg-ivory-200 text-charcoal-600 group-hover:bg-ivory-300'
+                      : 'bg-ivory-200 text-[#334155] group-hover:bg-ivory-300'
                   }`}
                 >
                   {tab.count}

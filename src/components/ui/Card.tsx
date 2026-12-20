@@ -13,9 +13,9 @@ export const Card: React.FC<CardProps> = ({
   ...props
 }) => {
   const variantStyles = {
-    light: 'bg-white border-ivory-300 text-charcoal-900',
-    dark: 'bg-navy-950 border-charcoal-800 text-ivory-100',
-    glass: 'bg-white/80 backdrop-blur-md border-ivory-300/80 text-charcoal-900',
+    light: 'bg-white border-[#E5D8B0] text-[#1E293B]',
+    dark: 'bg-[#1E293B] border-charcoal-800 text-ivory-100',
+    glass: 'bg-white/80 backdrop-blur-md border-[#E5D8B0]/80 text-[#1E293B]',
   };
 
   const hoverStyle = hoverEffect
@@ -38,7 +38,7 @@ export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   ...props
 }) => {
   return (
-    <div className={`px-6 py-5 border-b border-ivory-200/80 flex flex-col gap-1.5 ${className}`} {...props}>
+    <div className={`px-6 py-5 border-b border-[#E5D8B0]/60/80 flex flex-col gap-1.5 ${className}`} {...props}>
       {children}
     </div>
   );
@@ -50,7 +50,7 @@ export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({
   ...props
 }) => {
   return (
-    <h3 className={`font-serif text-lg font-semibold tracking-tight text-charcoal-900 ${className}`} {...props}>
+    <h3 className={`font-serif text-lg font-semibold tracking-tight text-[#1E293B] ${className}`} {...props}>
       {children}
     </h3>
   );
@@ -62,7 +62,7 @@ export const CardDescription: React.FC<React.HTMLAttributes<HTMLParagraphElement
   ...props
 }) => {
   return (
-    <p className={`text-xs text-charcoal-500 font-normal leading-relaxed ${className}`} {...props}>
+    <p className={`text-xs text-[#475569] font-normal leading-relaxed ${className}`} {...props}>
       {children}
     </p>
   );
@@ -87,7 +87,7 @@ export const CardFooter: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 }) => {
   return (
     <div
-      className={`px-6 py-4 bg-ivory-100/60 border-t border-ivory-200/80 flex items-center justify-between ${className}`}
+      className={`px-6 py-4 bg-[#FBF5DF]/60 border-t border-[#E5D8B0]/60/80 flex items-center justify-between ${className}`}
       {...props}
     >
       {children}

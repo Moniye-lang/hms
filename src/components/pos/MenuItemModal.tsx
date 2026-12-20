@@ -162,7 +162,7 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
         {/* Name & Category */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Item Name *
             </label>
             <input
@@ -171,18 +171,18 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Pan-Seared Hokkaido Scallops"
               required
-              className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Category
             </label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
             >
               {categoriesList.map((cat) => (
                 <option key={cat} value={cat}>
@@ -195,7 +195,7 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
 
         {/* Description */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
             Description
           </label>
           <textarea
@@ -203,14 +203,14 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Culinary description, preparation notes, provenance..."
-            className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+            className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
           />
         </div>
 
         {/* Price & Prep time & Availability */}
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Price (₦ NGN) *
             </label>
             <input
@@ -220,12 +220,12 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
               value={price}
               onChange={(e) => setPrice(parseFloat(e.target.value) || 0)}
               required
-              className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 font-bold"
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 font-bold"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Prep Time (mins)
             </label>
             <input
@@ -233,12 +233,12 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
               min="1"
               value={prepTime}
               onChange={(e) => setPrepTime(parseInt(e.target.value, 10) || 5)}
-              className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Availability
             </label>
             <div className="flex items-center gap-2 mt-2">
@@ -247,7 +247,7 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
                 id="isAvailable"
                 checked={isAvailable}
                 onChange={(e) => setIsAvailable(e.target.checked)}
-                className="w-4 h-4 text-gold-600 rounded border-ivory-300 focus:ring-gold-500 cursor-pointer"
+                className="w-4 h-4 text-gold-600 rounded border-[#E5D8B0] focus:ring-gold-500 cursor-pointer"
               />
               <label htmlFor="isAvailable" className="text-xs text-charcoal-800 font-medium cursor-pointer">
                 Available to Order
@@ -257,14 +257,14 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
         </div>
 
         {/* Recipe Ingredients Sub-section */}
-        <div className="pt-3 border-t border-ivory-200">
+        <div className="pt-3 border-t border-[#E5D8B0]/60">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h4 className="text-xs font-serif font-bold text-charcoal-900 flex items-center gap-1.5">
+              <h4 className="text-xs font-serif font-bold text-[#1E293B] flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-gold-600" />
                 <span>Recipe Ingredients Linkage</span>
               </h4>
-              <p className="text-[11px] text-charcoal-500">
+              <p className="text-[11px] text-[#475569]">
                 These ingredients are automatically deducted from stock when an order is completed.
               </p>
             </div>
@@ -281,7 +281,7 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
           </div>
 
           {ingredients.length === 0 ? (
-            <div className="text-center py-4 bg-ivory-50 rounded-lg border border-dashed border-ivory-300 text-charcoal-400 text-xs">
+            <div className="text-center py-4 bg-[#FDF8E7] rounded-lg border border-dashed border-[#E5D8B0] text-charcoal-400 text-xs">
               No recipe ingredients configured. Click "Add Ingredient" to link raw stock items.
             </div>
           ) : (
@@ -289,7 +289,7 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
               {ingredients.map((ing, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-2 bg-ivory-100/70 p-2 rounded-lg border border-ivory-200 text-xs"
+                  className="flex items-center gap-2 bg-[#FBF5DF]/70 p-2 rounded-lg border border-[#E5D8B0]/60 text-xs"
                 >
                   {/* Select Inventory Item */}
                   <select
@@ -297,7 +297,7 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
                     onChange={(e) =>
                       handleUpdateIngredient(idx, 'inventoryItemId', e.target.value)
                     }
-                    className="flex-1 px-2.5 py-1.5 text-xs border border-ivory-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-gold-500"
+                    className="flex-1 px-2.5 py-1.5 text-xs border border-[#E5D8B0] rounded bg-white focus:outline-none focus:ring-1 focus:ring-gold-500"
                   >
                     {inventory.map((inv) => (
                       <option key={inv.id} value={inv.id}>
@@ -320,12 +320,12 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
                           parseFloat(e.target.value) || 0
                         )
                       }
-                      className="w-full px-2 py-1.5 text-xs border border-ivory-300 rounded bg-white text-right focus:outline-none focus:ring-1 focus:ring-gold-500"
+                      className="w-full px-2 py-1.5 text-xs border border-[#E5D8B0] rounded bg-white text-right focus:outline-none focus:ring-1 focus:ring-gold-500"
                     />
                   </div>
 
                   {/* Unit label */}
-                  <span className="w-12 text-center text-charcoal-600 font-medium font-mono text-[11px]">
+                  <span className="w-12 text-center text-[#334155] font-medium font-mono text-[11px]">
                     {ing.unit}
                   </span>
 

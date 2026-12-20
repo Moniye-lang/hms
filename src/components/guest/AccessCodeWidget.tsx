@@ -248,7 +248,7 @@ const RecoveryModal: React.FC<RecoveryModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={
-        <div className="flex items-center gap-2 text-charcoal-900 font-serif">
+        <div className="flex items-center gap-2 text-[#1E293B] font-serif">
           <ShieldCheck className="w-5 h-5 text-gold-600" />
           <span>Access Code Recovery</span>
         </div>
@@ -267,13 +267,13 @@ const RecoveryModal: React.FC<RecoveryModalProps> = ({
       }
     >
       <div className="space-y-4 py-1 text-sm text-charcoal-800">
-        <div className="p-3 rounded-lg bg-ivory-200/80 border border-ivory-300 flex items-center justify-between">
+        <div className="p-3 rounded-lg bg-ivory-200/80 border border-[#E5D8B0] flex items-center justify-between">
           <div>
-            <p className="text-xs text-charcoal-500 uppercase tracking-wide">Registered Guest</p>
-            <p className="font-semibold text-charcoal-900">{guestName}</p>
+            <p className="text-xs text-[#475569] uppercase tracking-wide">Registered Guest</p>
+            <p className="font-semibold text-[#1E293B]">{guestName}</p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-charcoal-500 uppercase tracking-wide">Assigned Suite</p>
+            <p className="text-xs text-[#475569] uppercase tracking-wide">Assigned Suite</p>
             <p className="font-semibold text-gold-700">Room {roomNumber}</p>
           </div>
         </div>
@@ -310,7 +310,7 @@ const RecoveryModal: React.FC<RecoveryModalProps> = ({
           </div>
         ) : (
           <div className="flex items-center justify-between pt-1">
-            <span className="text-xs text-charcoal-600">Still unable to unlock door?</span>
+            <span className="text-xs text-[#334155]">Still unable to unlock door?</span>
             <Button
               variant="outline"
               size="sm"

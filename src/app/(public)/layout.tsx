@@ -1,6 +1,7 @@
 import React from 'react';
 import { PublicNav } from '@/components/layout/PublicNav';
 import { PublicFooter } from '@/components/layout/PublicFooter';
+import { PageTransition } from '@/components/ui/PageTransition';
 
 export default function PublicLayout({
   children,
@@ -8,9 +9,9 @@ export default function PublicLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex-1 flex flex-col min-h-screen bg-[#FAF8F5] text-charcoal-900">
+    <div className="flex-1 flex flex-col min-h-screen bg-[#FDF8E7] text-[#1E293B]">
       <PublicNav />
-      <div className="flex-1 flex flex-col">{children}</div>
+      <PageTransition>{children}</PageTransition>
       <PublicFooter />
     </div>
   );

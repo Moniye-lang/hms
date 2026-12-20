@@ -115,17 +115,17 @@ export default function RestaurantPage() {
   return (
     <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-ivory-300">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E5D8B0]">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="font-serif text-2xl font-bold text-charcoal-900 tracking-tight">
+            <h1 className="font-serif text-2xl font-bold text-[#1E293B] tracking-tight">
               Restaurant Operations
             </h1>
             <Badge variant="gold" className="text-xs uppercase font-serif">
               The Grand Dining Room
             </Badge>
           </div>
-          <p className="mt-1 text-xs text-charcoal-500">
+          <p className="mt-1 text-xs text-[#475569]">
             Real-time culinary management, kitchen order dispatch, recipe inventory linkages, and staff POS.
           </p>
         </div>
@@ -156,11 +156,11 @@ export default function RestaurantPage() {
         <div className="space-y-6 animate-in fade-in duration-200">
           {/* 6 Key Operational Metric Cards */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
-            <Card className="p-3.5 bg-white border border-ivory-300 shadow-xs">
+            <Card className="p-3.5 bg-white border border-[#E5D8B0] shadow-xs">
               <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider block">
                 Today's F&B Sales
               </span>
-              <span className="text-xl font-serif font-bold text-charcoal-900 block mt-1">
+              <span className="text-xl font-serif font-bold text-[#1E293B] block mt-1">
                 {formatCurrency(metrics.totalSales)}
               </span>
               <span className="text-[10px] text-emerald-600 font-medium flex items-center gap-0.5 mt-1">
@@ -168,19 +168,19 @@ export default function RestaurantPage() {
               </span>
             </Card>
 
-            <Card className="p-3.5 bg-white border border-ivory-300 shadow-xs">
+            <Card className="p-3.5 bg-white border border-[#E5D8B0] shadow-xs">
               <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider block">
                 Total Orders
               </span>
-              <span className="text-xl font-serif font-bold text-charcoal-900 block mt-1">
+              <span className="text-xl font-serif font-bold text-[#1E293B] block mt-1">
                 {metrics.totalOrders}
               </span>
-              <span className="text-[10px] text-charcoal-500 mt-1 block">
+              <span className="text-[10px] text-[#475569] mt-1 block">
                 All order channels
               </span>
             </Card>
 
-            <Card className="p-3.5 bg-white border border-ivory-300 shadow-xs">
+            <Card className="p-3.5 bg-white border border-[#E5D8B0] shadow-xs">
               <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider block">
                 Pending Orders
               </span>
@@ -192,7 +192,7 @@ export default function RestaurantPage() {
               </span>
             </Card>
 
-            <Card className="p-3.5 bg-white border border-ivory-300 shadow-xs">
+            <Card className="p-3.5 bg-white border border-[#E5D8B0] shadow-xs">
               <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider block">
                 Preparing Orders
               </span>
@@ -204,7 +204,7 @@ export default function RestaurantPage() {
               </span>
             </Card>
 
-            <Card className="p-3.5 bg-white border border-ivory-300 shadow-xs">
+            <Card className="p-3.5 bg-white border border-[#E5D8B0] shadow-xs">
               <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider block">
                 Completed Orders
               </span>
@@ -216,14 +216,14 @@ export default function RestaurantPage() {
               </span>
             </Card>
 
-            <Card className="p-3.5 bg-white border border-ivory-300 shadow-xs">
+            <Card className="p-3.5 bg-white border border-[#E5D8B0] shadow-xs">
               <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider block">
                 Avg Order Value
               </span>
               <span className="text-xl font-serif font-bold text-gold-700 block mt-1">
                 {formatCurrency(metrics.averageOrderValue)}
               </span>
-              <span className="text-[10px] text-charcoal-500 mt-1 block">
+              <span className="text-[10px] text-[#475569] mt-1 block">
                 Per ticket average
               </span>
             </Card>
@@ -232,14 +232,14 @@ export default function RestaurantPage() {
           {/* Top 5 Best Sellers & Recent Order Flow Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Top 5 Bestsellers (5 cols) */}
-            <Card className="lg:col-span-5 bg-white border border-ivory-300 shadow-xs">
-              <CardHeader className="pb-3 border-b border-ivory-200">
-                <CardTitle className="font-serif text-base font-bold text-charcoal-900 flex items-center justify-between">
+            <Card className="lg:col-span-5 bg-white border border-[#E5D8B0] shadow-xs">
+              <CardHeader className="pb-3 border-b border-[#E5D8B0]/60">
+                <CardTitle className="font-serif text-base font-bold text-[#1E293B] flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-gold-600" />
                     <span>Top 5 Best-Selling Dishes</span>
                   </div>
-                  <span className="text-[11px] font-normal text-charcoal-500">By Revenue</span>
+                  <span className="text-[11px] font-normal text-[#475569]">By Revenue</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-3">
@@ -247,17 +247,17 @@ export default function RestaurantPage() {
                   {topSellers.map((seller, index) => (
                     <div
                       key={seller.name}
-                      className="p-3 bg-ivory-50 rounded-lg border border-ivory-200/80 flex items-center justify-between"
+                      className="p-3 bg-[#FDF8E7] rounded-lg border border-[#E5D8B0]/60/80 flex items-center justify-between"
                     >
                       <div className="flex items-center gap-3">
                         <span className="w-6 h-6 rounded-full bg-charcoal-900 text-gold-400 font-bold text-xs flex items-center justify-center flex-shrink-0">
                           #{index + 1}
                         </span>
                         <div>
-                          <h4 className="font-semibold text-xs text-charcoal-900 leading-tight">
+                          <h4 className="font-semibold text-xs text-[#1E293B] leading-tight">
                             {seller.name}
                           </h4>
-                          <span className="text-[11px] text-charcoal-500">
+                          <span className="text-[11px] text-[#475569]">
                             {seller.quantity} orders • {seller.category}
                           </span>
                         </div>
@@ -275,9 +275,9 @@ export default function RestaurantPage() {
             </Card>
 
             {/* Recent Orders Stream (7 cols) */}
-            <Card className="lg:col-span-7 bg-white border border-ivory-300 shadow-xs">
-              <CardHeader className="pb-3 border-b border-ivory-200">
-                <CardTitle className="font-serif text-base font-bold text-charcoal-900 flex items-center justify-between">
+            <Card className="lg:col-span-7 bg-white border border-[#E5D8B0] shadow-xs">
+              <CardHeader className="pb-3 border-b border-[#E5D8B0]/60">
+                <CardTitle className="font-serif text-base font-bold text-[#1E293B] flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-gold-600" />
                     <span>Recent Restaurant Orders</span>
@@ -297,27 +297,27 @@ export default function RestaurantPage() {
                   {orders.slice(0, 6).map((order) => (
                     <div
                       key={order.id}
-                      className="p-3 rounded-lg border border-ivory-200 bg-white hover:border-ivory-300 transition-colors flex items-center justify-between text-xs"
+                      className="p-3 rounded-lg border border-[#E5D8B0]/60 bg-white hover:border-[#E5D8B0] transition-colors flex items-center justify-between text-xs"
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-charcoal-900">
+                          <span className="font-mono font-bold text-[#1E293B]">
                             {order.orderReference}
                           </span>
-                          <span className="text-charcoal-500">•</span>
+                          <span className="text-[#475569]">•</span>
                           <span className="font-semibold text-charcoal-800">{order.guestName}</span>
                           <span className="text-[11px] text-charcoal-400">
                             ({order.destination} {order.roomNumber ? `Room ${order.roomNumber}` : ''}{order.tableNumber ? `Table ${order.tableNumber}` : ''})
                           </span>
                         </div>
 
-                        <div className="text-[11px] text-charcoal-500 mt-1">
+                        <div className="text-[11px] text-[#475569] mt-1">
                           {order.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
                         </div>
                       </div>
 
                       <div className="text-right flex flex-col items-end gap-1">
-                        <span className="font-serif font-bold text-charcoal-900">
+                        <span className="font-serif font-bold text-[#1E293B]">
                           {formatCurrency(order.total)}
                         </span>
                         <span
@@ -354,7 +354,7 @@ export default function RestaurantPage() {
       {activeTab === 'menu' && (
         <div className="space-y-4 animate-in fade-in duration-200">
           {/* Category Filter Pills & Add Button Bar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-ivory-300 shadow-xs">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-[#E5D8B0] shadow-xs">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider mr-1">
                 Filter:
@@ -367,7 +367,7 @@ export default function RestaurantPage() {
                   className={`px-3 py-1.5 rounded-full text-xs font-medium capitalize whitespace-nowrap transition-all ${
                     menuCategoryFilter === cat
                       ? 'bg-charcoal-900 text-gold-400 font-semibold'
-                      : 'bg-ivory-100 text-charcoal-600 hover:bg-ivory-200'
+                      : 'bg-[#FBF5DF] text-[#334155] hover:bg-ivory-200'
                   }`}
                 >
                   {cat === 'all' ? 'All Categories' : cat}
@@ -394,7 +394,7 @@ export default function RestaurantPage() {
             {filteredMenuItems.map((item) => (
               <div
                 key={item.id}
-                className="bg-white rounded-xl border border-ivory-300 shadow-xs p-4 flex flex-col justify-between hover:border-gold-400 transition-all"
+                className="bg-white rounded-xl border border-[#E5D8B0] shadow-xs p-4 flex flex-col justify-between hover:border-gold-400 transition-all"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
@@ -407,7 +407,7 @@ export default function RestaurantPage() {
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold transition-colors cursor-pointer ${
                         item.isAvailable
                           ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                          : 'bg-charcoal-200 text-charcoal-700 hover:bg-charcoal-300'
+                          : 'bg-charcoal-200 text-[#1E293B] hover:bg-charcoal-300'
                       }`}
                       title="Click to toggle availability"
                     >
@@ -417,14 +417,14 @@ export default function RestaurantPage() {
                         </>
                       ) : (
                         <>
-                          <AlertCircle className="w-3 h-3 text-charcoal-500" /> Deactivated
+                          <AlertCircle className="w-3 h-3 text-[#475569]" /> Deactivated
                         </>
                       )}
                     </button>
                   </div>
 
-                  <h3 className="font-serif font-bold text-sm text-charcoal-900">{item.name}</h3>
-                  <p className="text-xs text-charcoal-500 mt-1 line-clamp-2 leading-relaxed">
+                  <h3 className="font-serif font-bold text-sm text-[#1E293B]">{item.name}</h3>
+                  <p className="text-xs text-[#475569] mt-1 line-clamp-2 leading-relaxed">
                     {item.description}
                   </p>
 
@@ -438,10 +438,10 @@ export default function RestaurantPage() {
                         {item.recipeIngredients.map((ing, idx) => (
                           <div
                             key={idx}
-                            className="flex items-center justify-between text-[11px] text-charcoal-600 bg-ivory-50 px-2 py-0.5 rounded"
+                            className="flex items-center justify-between text-[11px] text-[#334155] bg-[#FDF8E7] px-2 py-0.5 rounded"
                           >
                             <span className="truncate max-w-[170px]">{ing.inventoryItemName}</span>
-                            <span className="font-mono font-medium text-charcoal-900">
+                            <span className="font-mono font-medium text-[#1E293B]">
                               {ing.quantityRequired} {ing.unit}
                             </span>
                           </div>
@@ -454,8 +454,8 @@ export default function RestaurantPage() {
                 </div>
 
                 {/* Bottom Row */}
-                <div className="mt-4 pt-3 border-t border-ivory-200 flex items-center justify-between">
-                  <span className="font-serif font-bold text-base text-charcoal-900">
+                <div className="mt-4 pt-3 border-t border-[#E5D8B0]/60 flex items-center justify-between">
+                  <span className="font-serif font-bold text-base text-[#1E293B]">
                     {formatCurrency(item.price)}
                   </span>
 
@@ -466,7 +466,7 @@ export default function RestaurantPage() {
                         setItemToEdit(item);
                         setIsMenuModalOpen(true);
                       }}
-                      className="p-1.5 text-charcoal-600 hover:text-charcoal-900 hover:bg-ivory-200 rounded transition-colors"
+                      className="p-1.5 text-[#334155] hover:text-[#1E293B] hover:bg-ivory-200 rounded transition-colors"
                       title="Edit Item"
                     >
                       <Sliders className="w-3.5 h-3.5" />

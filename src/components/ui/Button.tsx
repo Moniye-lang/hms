@@ -35,7 +35,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       outline:
         'border border-gold-400 text-charcoal-800 bg-transparent hover:bg-gold-50/60 focus:ring-gold-400 active:scale-[0.99]',
       ghost:
-        'text-charcoal-700 bg-transparent hover:bg-ivory-200/70 focus:ring-charcoal-300',
+        'text-[#1E293B] bg-transparent hover:bg-ivory-200/70 focus:ring-charcoal-300',
       danger:
         'bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-500 shadow-sm active:scale-[0.99]',
       gold: 'bg-gold-500 text-charcoal-950 font-semibold hover:bg-gold-400 focus:ring-gold-400 shadow-sm active:scale-[0.99]',

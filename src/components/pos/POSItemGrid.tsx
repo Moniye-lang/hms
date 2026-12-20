@@ -57,7 +57,7 @@ export const POSItemGrid: React.FC<POSItemGridProps> = ({
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all capitalize cursor-pointer ${
                   isSelected
                     ? 'bg-gradient-to-r from-[#D4AF37] to-[#DFB76C] text-[#0A0A0A] font-bold shadow-sm'
-                    : 'bg-white text-charcoal-600 border border-ivory-300 hover:bg-[#F4F1EA] hover:text-charcoal-900'
+                    : 'bg-white text-[#334155] border border-[#E5D8B0] hover:bg-[#F4F1EA] hover:text-[#1E293B]'
                 }`}
               >
                 {cat === 'all' ? 'All Items' : cat}
@@ -68,13 +68,13 @@ export const POSItemGrid: React.FC<POSItemGridProps> = ({
 
         {/* Search */}
         <div className="relative min-w-[200px]">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-charcoal-600" />
+          <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#334155]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search menu..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs border border-ivory-300 rounded-xl focus:outline-none focus:border-[#DFB76C]/60 bg-[#18181B] text-charcoal-900 placeholder:text-charcoal-500"
+            className="w-full pl-9 pr-3 py-1.5 text-xs border border-[#E5D8B0] rounded-xl focus:outline-none focus:border-[#DFB76C]/60 bg-[#18181B] text-[#1E293B] placeholder:text-[#475569]"
           />
         </div>
       </div>
@@ -82,9 +82,9 @@ export const POSItemGrid: React.FC<POSItemGridProps> = ({
       {/* Grid of Items */}
       <div className="flex-1 overflow-y-auto pr-1">
         {filteredItems.length === 0 ? (
-          <div className="text-center py-12 bg-white/5 rounded-2xl border border-dashed border-ivory-300">
-            <Utensils className="w-8 h-8 mx-auto text-charcoal-600 mb-2" />
-            <p className="text-xs text-charcoal-600 font-medium">No menu items found.</p>
+          <div className="text-center py-12 bg-white/5 rounded-2xl border border-dashed border-[#E5D8B0]">
+            <Utensils className="w-8 h-8 mx-auto text-[#334155] mb-2" />
+            <p className="text-xs text-[#334155] font-medium">No menu items found.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -100,8 +100,8 @@ export const POSItemGrid: React.FC<POSItemGridProps> = ({
                   }}
                   className={`group relative p-4 rounded-2xl border transition-all text-left flex flex-col justify-between ${
                     !isAvailable
-                      ? 'bg-white/5 border-white/5 opacity-50 cursor-not-allowed text-charcoal-600'
-                      : 'bg-white border-ivory-300 hover:border-[#DFB76C]/60 hover:shadow-luxury-sm cursor-pointer text-charcoal-900'
+                      ? 'bg-white/5 border-white/5 opacity-50 cursor-not-allowed text-[#334155]'
+                      : 'bg-white border-[#E5D8B0] hover:border-[#DFB76C]/60 hover:shadow-luxury-sm cursor-pointer text-[#1E293B]'
                   }`}
                 >
                   {/* Top: Category Thumbnail Badge & Prep time */}
@@ -116,24 +116,24 @@ export const POSItemGrid: React.FC<POSItemGridProps> = ({
                         <span>{item.category}</span>
                       </span>
                       {item.preparationTimeMinutes > 0 && (
-                        <span className="text-[11px] text-charcoal-600 flex items-center gap-1">
+                        <span className="text-[11px] text-[#334155] flex items-center gap-1">
                           <Clock className="w-3 h-3 text-[#DFB76C]" />
                           {item.preparationTimeMinutes}m
                         </span>
                       )}
                     </div>
 
-                    <h4 className="font-serif font-bold text-sm text-charcoal-900 group-hover:text-[#DFB76C] transition-colors line-clamp-1">
+                    <h4 className="font-serif font-bold text-sm text-[#1E293B] group-hover:text-[#DFB76C] transition-colors line-clamp-1">
                       {item.name}
                     </h4>
 
-                    <p className="text-[11px] text-charcoal-600 line-clamp-2 mt-1 leading-relaxed">
+                    <p className="text-[11px] text-[#334155] line-clamp-2 mt-1 leading-relaxed">
                       {item.description}
                     </p>
                   </div>
 
                   {/* Bottom: Price and Add button */}
-                  <div className="mt-3.5 pt-2.5 border-t border-ivory-300 flex items-center justify-between">
+                  <div className="mt-3.5 pt-2.5 border-t border-[#E5D8B0] flex items-center justify-between">
                     <span className="font-mono font-bold text-sm text-[#DFB76C]">
                       {formatCurrency(item.price)}
                     </span>
@@ -152,7 +152,7 @@ export const POSItemGrid: React.FC<POSItemGridProps> = ({
                         className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                           qtyInCart > 0
                             ? 'bg-[#DFB76C] text-[#0A0A0A] shadow-xs hover:bg-[#D4AF37]'
-                            : 'bg-white/10 hover:bg-[#DFB76C] hover:text-[#0A0A0A] text-charcoal-900 border border-ivory-300'
+                            : 'bg-white/10 hover:bg-[#DFB76C] hover:text-[#0A0A0A] text-[#1E293B] border border-[#E5D8B0]'
                         }`}
                       >
                         {qtyInCart > 0 ? (

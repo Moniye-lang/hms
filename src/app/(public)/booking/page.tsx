@@ -53,13 +53,52 @@ interface GuestFormData {
   specialRequests: string;
 }
 
-const CATEGORY_TABS: { label: string; value: string }[] = [
-  { label: 'All Suites', value: 'ALL' },
-  { label: 'Standard Deluxe', value: 'Standard Deluxe' },
-  { label: 'Executive Suite', value: 'Executive Suite' },
-  { label: 'Grand Luxury', value: 'Grand Luxury Suite' },
-  { label: 'Presidential', value: 'Presidential Penthouse' },
-];
+const BOOKING_TIERS = [
+  {
+    id: 'classic',
+    name: 'Classic Room',
+    roomTypeId: 'rt-standard',
+    originalRate: 45000,
+    rate: 40500,
+    capacity: 2,
+    bedConfiguration: '1 King Bed',
+    image: '/IMG_0674.JPG',
+    match: (r: { nightlyRate: number }) => r.nightlyRate <= 45000,
+  },
+  {
+    id: 'deluxe',
+    name: 'Deluxe Room',
+    roomTypeId: 'rt-executive',
+    originalRate: 55000,
+    rate: 49500,
+    capacity: 2,
+    bedConfiguration: '1 King Bed & Workstation',
+    image: '/IMG_0812.JPG',
+    match: (r: { nightlyRate: number }) => r.nightlyRate > 45000 && r.nightlyRate <= 55000,
+  },
+  {
+    id: 'executive',
+    name: 'Executive Suite',
+    roomTypeId: 'rt-grand',
+    originalRate: 65000,
+    rate: 58500,
+    capacity: 3,
+    bedConfiguration: '1 California King & Lounge',
+    image: '/IMG_0777.JPG',
+    match: (r: { nightlyRate: number }) => r.nightlyRate > 55000 && r.nightlyRate <= 60500,
+  },
+  {
+    id: 'balcony',
+    name: 'Balcony Suite',
+    roomTypeId: 'rt-apartment',
+    originalRate: 70000,
+    rate: 63000,
+    capacity: 4,
+    bedConfiguration: '1 Super King & Balcony View',
+    image: '/IMG_0697.JPG',
+    match: (r: { nightlyRate: number }) => r.nightlyRate > 60500,
+  },
+] as const;
 
 function BookingEngineContent() {
   const searchParams = useSearchParams();
@@ -93,12 +132,8 @@ function BookingEngineContent() {
   });
 
   // Section 5: Payment & Deposit Choice
-  const [depositChoice, setDepositChoice] = useState<'full' | 'deposit'>('full');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('credit_card');
-  const [cardNumber, setCardNumber] = useState('4532 •••• •••• 8892');
-  const [cardHolder, setCardHolder] = useState('VICTORIA HAWTHORNE');
-  const [cardExpiry, setCardExpiry] = useState('08/29');
-  const [cardCvc, setCardCvc] = useState('742');
+  const [depositChoice] = useState<'full'>('full');
+  const [paymentMethod] = useState<PaymentMethod>('bank_transfer');
 
   // Submission & Confirmation View
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -107,6 +142,7 @@ function BookingEngineContent() {
   const [isConfirmed, setIsConfirmed] = useState<boolean>(false);
   const [confirmedReservation, setConfirmedReservation] = useState<Reservation | null>(null);
   const [issuedAccessCode, setIssuedAccessCode] = useState<string>('');
+  const [manageBookingUrl, setManageBookingUrl] = useState<string>('');
 
   // Pre-populate search query parameters on mount
   useEffect(() => {
@@ -163,10 +199,12 @@ function BookingEngineContent() {
     return rooms.filter((r) => r.capacity >= totalGuests);
   }, [rooms, totalGuests]);
 
-  // Compute live availability per room
+  // Compute live availability per room (must be marked AVAILABLE by staff AND have no date overlap)
   const roomsWithAvailability = useMemo(() => {
     return candidateRooms.map((room) => {
-      const isAvailable = isRoomAvailable(room.id, checkInDate, checkOutDate, reservations);
+      const isAvailable =
+        room.occupancyStatus === 'AVAILABLE' &&
+        isRoomAvailable(room.id, checkInDate, checkOutDate, reservations);
       return {
         room,
         isAvailable,
@@ -174,33 +212,57 @@ function BookingEngineContent() {
     });
   }, [candidateRooms, checkInDate, checkOutDate, reservations]);
 
-  // Filter rooms by category tab
-  const displayedRooms = useMemo(() => {
-    if (categoryFilter === 'ALL') return roomsWithAvailability;
-    return roomsWithAvailability.filter((item) => item.room.category === categoryFilter);
-  }, [roomsWithAvailability, categoryFilter]);
+  // Build the 4 canonical booking tiers with live availability
+  const tiersWithAvailability = useMemo(() => {
+    return BOOKING_TIERS.map((tier) => {
+      const matchingAvailable = roomsWithAvailability.find(
+        (item) => item.isAvailable && tier.match(item.room)
+      );
+      const fallbackRoom = rooms.find((r) => tier.match(r)) || rooms[0];
+      return {
+        tier,
+        assignedRoom: matchingAvailable?.room || fallbackRoom || null,
+        isAvailable: Boolean(matchingAvailable) && tier.capacity >= totalGuests,
+      };
+    });
+  }, [roomsWithAvailability, rooms, totalGuests]);
 
-  const availableCount = roomsWithAvailability.filter((r) => r.isAvailable).length;
+  const activeTierEntry = useMemo(() => {
+    return (
+      tiersWithAvailability.find(
+        (entry) => entry.assignedRoom && entry.assignedRoom.id === selectedRoomId
+      ) ||
+      tiersWithAvailability.find((entry) => entry.isAvailable) ||
+      tiersWithAvailability[0]
+    );
+  }, [tiersWithAvailability, selectedRoomId]);
+
+  const availableCount = tiersWithAvailability.filter((t) => t.isAvailable).length;
 
   // Selected Room Details
   const selectedRoom = useMemo(() => {
-    return rooms.find((r) => r.id === selectedRoomId) || null;
-  }, [rooms, selectedRoomId]);
+    const base = rooms.find((r) => r.id === selectedRoomId) || activeTierEntry?.assignedRoom || null;
+    if (!base || !activeTierEntry) return base;
+    return {
+      ...base,
+      nightlyRate: activeTierEntry.tier.rate,
+    };
+  }, [rooms, selectedRoomId, activeTierEntry]);
 
-  // Default select first available room if none selected or selected becomes invalid
+  // Default select first available tier if none selected or selected becomes invalid
   useEffect(() => {
-    if (roomsWithAvailability.length > 0) {
-      const isCurrentlyValid = roomsWithAvailability.some(
-        (item) => item.room.id === selectedRoomId && item.isAvailable
+    if (tiersWithAvailability.length > 0) {
+      const isCurrentlyValid = tiersWithAvailability.some(
+        (entry) => entry.assignedRoom?.id === selectedRoomId && entry.isAvailable
       );
       if (!isCurrentlyValid) {
-        const firstAvailable = roomsWithAvailability.find((item) => item.isAvailable);
-        if (firstAvailable) {
-          setSelectedRoomId(firstAvailable.room.id);
+        const firstAvailable = tiersWithAvailability.find((entry) => entry.isAvailable);
+        if (firstAvailable?.assignedRoom) {
+          setSelectedRoomId(firstAvailable.assignedRoom.id);
         }
       }
     }
-  }, [roomsWithAvailability, selectedRoomId]);
+  }, [tiersWithAvailability, selectedRoomId]);
 
   // Add-on toggle handler
   const handleToggleAddon = (id: string) => {
@@ -278,55 +340,70 @@ function BookingEngineContent() {
     if (!selectedRoom) return;
 
     setIsSubmitting(true);
-    setSubmitStageText('Verifying suite availability & authorization...');
+    setSubmitStageText('Verifying live availability & creating reservation...');
 
-    setTimeout(() => {
-      setSubmitStageText('Securing reservation token in guest ledger...');
-    }, 350);
+    const roomTypeId = activeTierEntry?.tier.roomTypeId || 'rt-standard';
+    const fullGuestName = `${guestInfo.title} ${guestInfo.firstName} ${guestInfo.lastName}`.trim();
 
-    setTimeout(() => {
-      setSubmitStageText('Issuing dynamic 6-character digital room key...');
-    }, 650);
-
-    setTimeout(() => {
-      // Generate guaranteed 6-character alternating access code: ^[A-Z][0-9][A-Z][0-9][A-Z][0-9]$
-      const accessCode = generateUniqueAccessCode(reservations);
-      const reference = `RES-${Date.now().toString().slice(-6)}`;
-      const depositPaid = amountDueNow;
-      const paymentStatus: PaymentStatus =
-        depositPaid >= grandTotal ? 'paid' : 'partially_paid';
-
-      const newRes = createReservation({
-        reference,
-        guestId: `guest-${Date.now().toString().slice(-4)}`,
-        guestName: `${guestInfo.title} ${guestInfo.firstName} ${guestInfo.lastName}`.trim(),
+    fetch('/api/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        roomTypeId,
+        checkIn: checkInDate,
+        checkOut: checkOutDate,
+        guestsCount: totalGuests,
+        guestName: fullGuestName,
         guestEmail: guestInfo.email,
         guestPhone: guestInfo.phone,
-        roomId: selectedRoom.id,
-        roomNumber: selectedRoom.roomNumber,
-        roomCategory: selectedRoom.category,
-        checkInDate,
-        checkOutDate,
-        numberOfGuests: totalGuests,
-        totalAmount: grandTotal,
-        depositPaid,
-        paymentStatus,
-        status: 'confirmed',
-        bookingSource: 'direct_web',
-        specialRequests: guestInfo.specialRequests,
-        accessCode,
+        specialRequests: guestInfo.specialRequests || undefined,
+      }),
+    })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Unable to complete booking.');
+        }
+        return data;
+      })
+      .then((data) => {
+        const accessCode = generateUniqueAccessCode(reservations);
+        const reference = data.booking?.reference || `HX-${Date.now().toString().slice(-5)}`;
+        const newRes = createReservation({
+          reference,
+          guestId: `guest-${Date.now().toString().slice(-4)}`,
+          guestName: fullGuestName,
+          guestEmail: guestInfo.email,
+          guestPhone: guestInfo.phone,
+          roomId: selectedRoom.id,
+          roomNumber: selectedRoom.roomNumber,
+          roomCategory: selectedRoom.category,
+          checkInDate,
+          checkOutDate,
+          numberOfGuests: totalGuests,
+          totalAmount: data.booking?.totalPrice ?? grandTotal,
+          depositPaid: data.booking?.totalPrice ?? amountDueNow,
+          paymentStatus: 'paid',
+          status: 'confirmed',
+          bookingSource: 'direct_web',
+          specialRequests: guestInfo.specialRequests,
+          accessCode,
+        });
+
+        setConfirmedReservation(newRes);
+        setIssuedAccessCode(accessCode);
+        setManageBookingUrl(data.manageUrl || '');
+        setIsSubmitting(false);
+        setIsConfirmed(true);
+
+        if (typeof window !== 'undefined') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      })
+      .catch((err: any) => {
+        setIsSubmitting(false);
+        setFormErrors({ room: err.message || 'Booking failed. Please try again.' });
       });
-
-      setConfirmedReservation(newRes);
-      setIssuedAccessCode(accessCode);
-      setIsSubmitting(false);
-      setIsConfirmed(true);
-
-      // Scroll to top
-      if (typeof window !== 'undefined') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }, 950);
   };
 
   // Reset to form to make another reservation
@@ -354,16 +431,15 @@ function BookingEngineContent() {
   return (
     <div className="flex-1 py-8 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
       {/* Brand Header & Headline */}
-      <div className="mb-8 text-center max-w-3xl mx-auto space-y-2.5">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/10 text-gold-700 text-xs font-bold uppercase tracking-widest border border-gold-500/20">
-          <Sparkles className="w-3.5 h-3.5 text-gold-600" />
-          <span>PARAMOUNT PLACE &bull; DIRECT RESERVATION</span>
-        </div>
-        <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-charcoal-900 tracking-tight">
-          Reserve Your Luxury Sanctuary
+      <div className="mb-8 sm:mb-10 text-center max-w-2xl mx-auto space-y-2">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-700 block">
+          Direct Reservation · Elewuro, Akobo, Ibadan
+        </span>
+        <h1 className="text-3xl sm:text-4xl font-bold text-[#1E293B] tracking-tight">
+          Reserve Your Stay
         </h1>
-        <p className="text-sm sm:text-base text-charcoal-600 leading-relaxed">
-          Best rate guarantee, instant folio reservation, and dynamic digital room key issuance in one seamless step.
+        <p className="text-xs sm:text-sm text-[#475569] font-light leading-relaxed">
+          Transparent nightly rates with complimentary breakfast, free swimming, free Wi-Fi, and instant confirmation.
         </p>
       </div>
 
@@ -380,19 +456,19 @@ function BookingEngineContent() {
               className={`bg-white rounded-2xl p-6 sm:p-8 shadow-sm border transition-all ${
                 formErrors.dates
                   ? 'border-rose-400 ring-2 ring-rose-300'
-                  : 'border-ivory-300'
+                  : 'border-[#E5D8B0]'
               }`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-ivory-200">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5D8B0]/60">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-navy-950 text-gold-400 flex items-center justify-center font-bold text-sm shadow-xs">
+                  <div className="w-8 h-8 rounded-xl bg-[#1E293B] text-gold-400 flex items-center justify-center font-bold text-sm shadow-xs">
                     1
                   </div>
                   <div>
-                    <h2 className="font-serif text-xl font-bold text-charcoal-900">
-                      Stay Dates &amp; Traveling Party
+                    <h2 className="text-lg sm:text-xl font-bold text-[#1E293B]">
+                      Stay Dates &amp; Guests
                     </h2>
-                    <p className="text-xs text-charcoal-500">
+                    <p className="text-xs text-[#475569]">
                       Select arrival, departure, and guest count.
                     </p>
                   </div>
@@ -408,7 +484,7 @@ function BookingEngineContent() {
               </div>
 
               {formErrors.dates && (
-                <div className="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
+                <div className="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-800 flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{formErrors.dates}</span>
                 </div>
@@ -417,7 +493,7 @@ function BookingEngineContent() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
                 {/* Check-In Date */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#475569]">
                     Check-In Date *
                   </label>
                   <div className="relative">
@@ -426,15 +502,15 @@ function BookingEngineContent() {
                       value={checkInDate}
                       min={getTodayDateString()}
                       onChange={(e) => handleCheckInChange(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-charcoal-300 bg-ivory-50 text-charcoal-900 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-xs"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500"
                     />
                   </div>
-                  <span className="text-[11px] text-charcoal-400 block">Check-in begins at 3:00 PM</span>
+                  <span className="text-xs text-[#64748B] block">Check-in: 12:00 PM – 12:00 AM</span>
                 </div>
 
                 {/* Check-Out Date */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#475569]">
                     Check-Out Date *
                   </label>
                   <div className="relative">
@@ -443,19 +519,19 @@ function BookingEngineContent() {
                       value={checkOutDate}
                       min={checkInDate || getTodayDateString()}
                       onChange={(e) => handleCheckOutChange(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-charcoal-300 bg-ivory-50 text-charcoal-900 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-xs"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500"
                     />
                   </div>
-                  <span className="text-[11px] text-charcoal-400 block">Check-out by 11:00 AM</span>
+                  <span className="text-xs text-[#64748B] block">Check-out by 12:00 PM</span>
                 </div>
 
                 {/* Adults Stepper */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#475569]">
                     Adults (Age 13+)
                   </label>
-                  <div className="flex items-center justify-between min-h-[44px] px-4 rounded-xl border border-charcoal-300 bg-ivory-50 shadow-xs">
-                    <span className="text-xs sm:text-sm font-semibold text-charcoal-900">
+                  <div className="flex items-center justify-between min-h-[44px] px-4 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7]">
+                    <span className="text-sm font-semibold text-[#1E293B]">
                       {adults} {adults === 1 ? 'Adult' : 'Adults'}
                     </span>
                     <div className="flex items-center gap-2">
@@ -463,7 +539,7 @@ function BookingEngineContent() {
                         type="button"
                         onClick={() => setAdults((prev) => Math.max(1, prev - 1))}
                         disabled={adults <= 1}
-                        className="w-8 h-8 rounded-lg bg-white border border-charcoal-300 hover:border-gold-500 text-charcoal-800 disabled:opacity-40 flex items-center justify-center font-bold text-sm transition-colors cursor-pointer"
+                        className="w-8 h-8 rounded-lg bg-white border border-[#E5D8B0] hover:border-gold-500 text-[#1E293B] disabled:opacity-40 flex items-center justify-center font-bold text-sm transition-colors cursor-pointer"
                         aria-label="Decrease adults"
                       >
                         -
@@ -472,7 +548,7 @@ function BookingEngineContent() {
                         type="button"
                         onClick={() => setAdults((prev) => Math.min(6, prev + 1))}
                         disabled={adults >= 6}
-                        className="w-8 h-8 rounded-lg bg-white border border-charcoal-300 hover:border-gold-500 text-charcoal-800 disabled:opacity-40 flex items-center justify-center font-bold text-sm transition-colors cursor-pointer"
+                        className="w-8 h-8 rounded-lg bg-white border border-[#E5D8B0] hover:border-gold-500 text-[#1E293B] disabled:opacity-40 flex items-center justify-center font-bold text-sm transition-colors cursor-pointer"
                         aria-label="Increase adults"
                       >
                         +
@@ -483,11 +559,11 @@ function BookingEngineContent() {
 
                 {/* Children Stepper */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#475569]">
                     Children (Age 0-12)
                   </label>
-                  <div className="flex items-center justify-between min-h-[44px] px-4 rounded-xl border border-charcoal-300 bg-ivory-50 shadow-xs">
-                    <span className="text-xs sm:text-sm font-semibold text-charcoal-900">
+                  <div className="flex items-center justify-between min-h-[44px] px-4 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7]">
+                    <span className="text-sm font-semibold text-[#1E293B]">
                       {childrenCount} {childrenCount === 1 ? 'Child' : 'Children'}
                     </span>
                     <div className="flex items-center gap-2">
@@ -495,7 +571,7 @@ function BookingEngineContent() {
                         type="button"
                         onClick={() => setChildrenCount((prev) => Math.max(0, prev - 1))}
                         disabled={childrenCount <= 0}
-                        className="w-8 h-8 rounded-lg bg-white border border-charcoal-300 hover:border-gold-500 text-charcoal-800 disabled:opacity-40 flex items-center justify-center font-bold text-sm transition-colors cursor-pointer"
+                        className="w-8 h-8 rounded-lg bg-white border border-[#E5D8B0] hover:border-gold-500 text-[#1E293B] disabled:opacity-40 flex items-center justify-center font-bold text-sm transition-colors cursor-pointer"
                         aria-label="Decrease children"
                       >
                         -
@@ -504,7 +580,7 @@ function BookingEngineContent() {
                         type="button"
                         onClick={() => setChildrenCount((prev) => Math.min(4, prev + 1))}
                         disabled={childrenCount >= 4}
-                        className="w-8 h-8 rounded-lg bg-white border border-charcoal-300 hover:border-gold-500 text-charcoal-800 disabled:opacity-40 flex items-center justify-center font-bold text-sm transition-colors cursor-pointer"
+                        className="w-8 h-8 rounded-lg bg-white border border-[#E5D8B0] hover:border-gold-500 text-[#1E293B] disabled:opacity-40 flex items-center justify-center font-bold text-sm transition-colors cursor-pointer"
                         aria-label="Increase children"
                       >
                         +
@@ -523,20 +599,20 @@ function BookingEngineContent() {
               className={`bg-white rounded-2xl p-6 sm:p-8 shadow-sm border transition-all ${
                 formErrors.room
                   ? 'border-rose-400 ring-2 ring-rose-300'
-                  : 'border-ivory-300'
+                  : 'border-[#E5D8B0]'
               }`}
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-ivory-200">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E5D8B0]/60">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-navy-950 text-gold-400 flex items-center justify-center font-bold text-sm shadow-xs">
+                  <div className="w-8 h-8 rounded-xl bg-[#1E293B] text-gold-400 flex items-center justify-center font-bold text-sm shadow-xs">
                     2
                   </div>
                   <div>
-                    <h2 className="font-serif text-xl font-bold text-charcoal-900">
+                    <h2 className="text-lg sm:text-xl font-bold text-[#1E293B]">
                       Select Your Suite
                     </h2>
-                    <p className="text-xs text-charcoal-500">
-                      Collision detection verifies real-time dates against existing reservations.
+                    <p className="text-xs text-[#475569]">
+                      Live availability verified against existing reservations.
                     </p>
                   </div>
                 </div>
@@ -546,122 +622,95 @@ function BookingEngineContent() {
               </div>
 
               {formErrors.room && (
-                <div className="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
+                <div className="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-800 flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{formErrors.room}</span>
                 </div>
               )}
 
-              {/* Category Filter Tabs */}
-              <div className="flex flex-wrap items-center gap-1.5 pt-4">
-                {CATEGORY_TABS.map((tab) => {
-                  const count =
-                    tab.value === 'ALL'
-                      ? roomsWithAvailability.length
-                      : roomsWithAvailability.filter((item) => item.room.category === tab.value).length;
-                  const isActive = categoryFilter === tab.value;
-                  return (
-                    <button
-                      key={tab.value}
-                      type="button"
-                      onClick={() => setCategoryFilter(tab.value)}
-                      className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                        isActive
-                          ? 'bg-navy-950 text-gold-400 border border-gold-500/50 shadow-xs'
-                          : 'bg-ivory-100 text-charcoal-600 hover:bg-ivory-200 border border-ivory-300'
-                      }`}
-                    >
-                      <span>{tab.label}</span>
-                      <span
-                        className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                          isActive
-                            ? 'bg-gold-500/20 text-gold-300'
-                            : 'bg-charcoal-200/70 text-charcoal-600'
-                        }`}
-                      >
-                        {count}
-                      </span>
-                    </button>
+              {/* 4 Suite Category Cards (Matches Rooms & Suites + Pricing Section) */}
+              <div className="divide-y divide-[#E5D8B0]/70 border border-[#E5D8B0] rounded-xl overflow-hidden bg-white mt-4">
+                {tiersWithAvailability.map(({ tier, assignedRoom, isAvailable }) => {
+                  const isSelected = Boolean(
+                    assignedRoom && activeTierEntry?.tier.id === tier.id
                   );
-                })}
-              </div>
-
-              {/* Compact Available Rooms List */}
-              <div className="divide-y divide-ivory-200 border border-ivory-300 rounded-xl overflow-hidden bg-white mt-4">
-                {displayedRooms.map(({ room, isAvailable }) => {
-                  const isSelected = selectedRoomId === room.id;
-                  const roomTotal = room.nightlyRate * nights;
+                  const tierTotal = tier.rate * nights;
 
                   return (
                     <div
-                      key={room.id}
+                      key={tier.id}
                       onClick={() => {
-                        if (isAvailable) {
-                          setSelectedRoomId(room.id);
+                        if (isAvailable && assignedRoom) {
+                          setSelectedRoomId(assignedRoom.id);
                           if (formErrors.room) setFormErrors((prev) => ({ ...prev, room: '' }));
                         }
                       }}
-                      className={`p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
+                      className={`p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
                         !isAvailable
-                          ? 'bg-ivory-100/60 opacity-55 cursor-not-allowed'
+                          ? 'bg-[#FBF5DF]/60 opacity-55 cursor-not-allowed'
                           : isSelected
-                          ? 'bg-gold-50/50 cursor-pointer'
-                          : 'hover:bg-[#FAF8F5] cursor-pointer'
+                          ? 'bg-[#FBF5DF] cursor-pointer'
+                          : 'hover:bg-[#FDF8E7] cursor-pointer'
                       }`}
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-16 h-12 rounded-lg overflow-hidden bg-ivory-200 shrink-0 hidden sm:block">
+                        <div className="w-20 h-14 rounded-lg overflow-hidden bg-[#1E293B] border border-[#E5D8B0] shrink-0">
                           <img
-                            src={room.imageUrl}
-                            alt={`Room ${room.roomNumber}`}
+                            src={tier.image}
+                            alt={tier.name}
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <div className="min-w-0">
+                        <div className="min-w-0 space-y-0.5">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-[11px] font-bold text-gold-700 bg-gold-100/80 px-2 py-0.5 rounded">
-                              {room.roomNumber.startsWith('Apt') ? room.roomNumber : `Room ${room.roomNumber}`}
-                            </span>
-                            <h3 className="text-sm font-bold text-charcoal-900 truncate">
-                              {room.category === 'Presidential Penthouse' ? 'Private Apartment' : room.category}
+                            <h3 className="text-sm sm:text-base font-bold text-[#1E293B]">
+                              {tier.name}
                             </h3>
-                            <span className="text-[11px] text-charcoal-500">
-                              &bull; {room.bedConfiguration} &bull; Up to {room.capacity} guests
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#D4AF37]/20 text-[#B48A1E]">
+                              10% Off
                             </span>
                           </div>
+                          <p className="text-xs text-[#475569]">
+                            {tier.bedConfiguration} &bull; Up to {tier.capacity} guests
+                          </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-                        <div className="text-left sm:text-right">
-                          <span className="text-sm font-bold text-charcoal-900 block">
-                            {formatCurrency(room.nightlyRate)}
-                            <span className="text-[11px] font-normal text-charcoal-500">/night</span>
+                      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E5D8B0]/60">
+                        <div className="text-left sm:text-right min-w-0">
+                          <span className="text-[11px] line-through text-[#64748B] block">
+                            {formatCurrency(tier.originalRate)}
                           </span>
-                          <span className="text-[11px] text-charcoal-500">
-                            {formatCurrency(roomTotal)} total ({nights}n)
+                          <div className="flex items-baseline sm:justify-end gap-1 flex-wrap">
+                            <span className="text-sm sm:text-base font-bold text-[#1E293B]">
+                              {formatCurrency(tier.rate)}
+                            </span>
+                            <span className="text-xs font-normal text-[#475569]">/night</span>
+                          </div>
+                          <span className="text-xs text-[#475569] block">
+                            {formatCurrency(tierTotal)} total ({nights} {nights === 1 ? 'night' : 'nights'})
                           </span>
                         </div>
 
-                        {isAvailable ? (
+                        {isAvailable && assignedRoom ? (
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setSelectedRoomId(room.id);
+                              setSelectedRoomId(assignedRoom.id);
                               if (formErrors.room) setFormErrors((prev) => ({ ...prev, room: '' }));
                             }}
-                            className={`min-h-[36px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                            className={`min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
                               isSelected
-                                ? 'bg-navy-950 text-gold-300 shadow-xs'
-                                : 'bg-[#F4F1EA] text-charcoal-800 hover:bg-navy-950 hover:text-ivory-50'
+                                ? 'bg-[#1E293B] text-[#E5C158] shadow-xs'
+                                : 'bg-[#FBF5DF] border border-[#E5D8B0] text-[#1E293B] hover:bg-[#1E293B] hover:text-[#FDF8E7]'
                             }`}
                           >
                             {isSelected ? 'Selected' : 'Select'}
                           </button>
                         ) : (
-                          <span className="text-[11px] text-rose-600 font-semibold px-2">
-                            Reserved
+                          <span className="text-xs text-rose-600 font-semibold px-2 shrink-0">
+                            {tier.capacity < totalGuests ? `Max ${tier.capacity} guests` : 'Reserved'}
                           </span>
                         )}
                       </div>
@@ -684,18 +733,18 @@ function BookingEngineContent() {
               className={`bg-white rounded-2xl p-6 sm:p-8 shadow-sm border transition-all ${
                 formErrors.firstName || formErrors.lastName || formErrors.email || formErrors.phone
                   ? 'border-rose-400 ring-2 ring-rose-300'
-                  : 'border-ivory-300'
+                  : 'border-[#E5D8B0]'
               }`}
             >
-              <div className="flex items-center gap-2.5 pb-4 border-b border-ivory-200">
-                <div className="w-8 h-8 rounded-xl bg-navy-950 text-gold-400 flex items-center justify-center font-bold text-sm shadow-xs">
+              <div className="flex items-center gap-2.5 pb-4 border-b border-[#E5D8B0]/60">
+                <div className="w-8 h-8 rounded-xl bg-[#1E293B] text-gold-400 flex items-center justify-center font-bold text-sm shadow-xs">
                   4
                 </div>
                 <div>
-                  <h2 className="font-serif text-xl font-bold text-charcoal-900">
+                  <h2 className="text-2xl font-bold text-[#1E293B]">
                     Primary Guest Details
                   </h2>
-                  <p className="text-xs text-charcoal-500">
+                  <p className="text-sm text-[#475569]">
                     Registered guest contact for reservation confirmation and dynamic access key delivery.
                   </p>
                 </div>
@@ -704,13 +753,13 @@ function BookingEngineContent() {
               <div className="grid grid-cols-1 sm:grid-cols-6 gap-4 pt-4">
                 {/* Title */}
                 <div className="sm:col-span-1 space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                  <label className="block text-sm font-semibold uppercase tracking-wider text-[#1E293B]">
                     Title
                   </label>
                   <select
                     value={guestInfo.title}
                     onChange={(e) => handleGuestInfoChange('title', e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-charcoal-300 bg-ivory-50 text-charcoal-900 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-xs"
+                    className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-xs"
                   >
                     <option value="Mr.">Mr.</option>
                     <option value="Ms.">Ms.</option>
@@ -722,7 +771,7 @@ function BookingEngineContent() {
 
                 {/* First Name */}
                 <div className="sm:col-span-2.5 sm:col-span-2 space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                  <label className="block text-sm font-semibold uppercase tracking-wider text-[#1E293B]">
                     First Name *
                   </label>
                   <input
@@ -731,20 +780,20 @@ function BookingEngineContent() {
                     placeholder="e.g. Alexander"
                     value={guestInfo.firstName}
                     onChange={(e) => handleGuestInfoChange('firstName', e.target.value)}
-                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
+                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
                       formErrors.firstName
                         ? 'border-rose-400 bg-rose-50/50 focus:ring-rose-500'
-                        : 'border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:ring-gold-500'
+                        : 'border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:ring-gold-500'
                     }`}
                   />
                   {formErrors.firstName && (
-                    <span className="text-[11px] text-rose-600 block">{formErrors.firstName}</span>
+                    <span className="text-sm text-rose-600 block">{formErrors.firstName}</span>
                   )}
                 </div>
 
                 {/* Last Name */}
                 <div className="sm:col-span-3 space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                  <label className="block text-sm font-semibold uppercase tracking-wider text-[#1E293B]">
                     Last Name *
                   </label>
                   <input
@@ -753,20 +802,20 @@ function BookingEngineContent() {
                     placeholder="e.g. Vance"
                     value={guestInfo.lastName}
                     onChange={(e) => handleGuestInfoChange('lastName', e.target.value)}
-                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
+                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
                       formErrors.lastName
                         ? 'border-rose-400 bg-rose-50/50 focus:ring-rose-500'
-                        : 'border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:ring-gold-500'
+                        : 'border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:ring-gold-500'
                     }`}
                   />
                   {formErrors.lastName && (
-                    <span className="text-[11px] text-rose-600 block">{formErrors.lastName}</span>
+                    <span className="text-sm text-rose-600 block">{formErrors.lastName}</span>
                   )}
                 </div>
 
                 {/* Email Address */}
                 <div className="sm:col-span-3 space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                  <label className="block text-sm font-semibold uppercase tracking-wider text-[#1E293B]">
                     Email Address *
                   </label>
                   <input
@@ -775,20 +824,20 @@ function BookingEngineContent() {
                     placeholder="e.g. alexander.vance@luxury.com"
                     value={guestInfo.email}
                     onChange={(e) => handleGuestInfoChange('email', e.target.value)}
-                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
+                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
                       formErrors.email
                         ? 'border-rose-400 bg-rose-50/50 focus:ring-rose-500'
-                        : 'border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:ring-gold-500'
+                        : 'border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:ring-gold-500'
                     }`}
                   />
                   {formErrors.email && (
-                    <span className="text-[11px] text-rose-600 block">{formErrors.email}</span>
+                    <span className="text-sm text-rose-600 block">{formErrors.email}</span>
                   )}
                 </div>
 
                 {/* Mobile Phone */}
                 <div className="sm:col-span-3 space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                  <label className="block text-sm font-semibold uppercase tracking-wider text-[#1E293B]">
                     Mobile Phone *
                   </label>
                   <input
@@ -797,20 +846,20 @@ function BookingEngineContent() {
                     placeholder="e.g. +1 (555) 234-5678"
                     value={guestInfo.phone}
                     onChange={(e) => handleGuestInfoChange('phone', e.target.value)}
-                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
+                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
                       formErrors.phone
                         ? 'border-rose-400 bg-rose-50/50 focus:ring-rose-500'
-                        : 'border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:ring-gold-500'
+                        : 'border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:ring-gold-500'
                     }`}
                   />
                   {formErrors.phone && (
-                    <span className="text-[11px] text-rose-600 block">{formErrors.phone}</span>
+                    <span className="text-sm text-rose-600 block">{formErrors.phone}</span>
                   )}
                 </div>
 
                 {/* Special Requests */}
                 <div className="sm:col-span-6 space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                  <label className="block text-sm font-semibold uppercase tracking-wider text-[#1E293B]">
                     Special Requests or Arrival Notes (Optional)
                   </label>
                   <textarea
@@ -818,7 +867,7 @@ function BookingEngineContent() {
                     placeholder="e.g. Late night arrival after 10 PM, feather-free pillows requested."
                     value={guestInfo.specialRequests}
                     onChange={(e) => handleGuestInfoChange('specialRequests', e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-charcoal-300 bg-ivory-50 text-charcoal-900 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-xs"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-xs"
                   />
                 </div>
               </div>
@@ -827,215 +876,89 @@ function BookingEngineContent() {
             {/* ======================================================== */}
             {/* SECTION 5: PAYMENT & DEPOSIT ALLOCATION */}
             {/* ======================================================== */}
-            <section className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-ivory-300 space-y-5">
-              <div className="flex items-center gap-2.5 pb-4 border-b border-ivory-200">
-                <div className="w-8 h-8 rounded-xl bg-navy-950 text-gold-400 flex items-center justify-center font-bold text-sm shadow-xs">
+            <section className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#E5D8B0] space-y-5">
+              <div className="flex items-center gap-2.5 pb-4 border-b border-[#E5D8B0]/60">
+                <div className="w-8 h-8 rounded-xl bg-[#1E293B] text-gold-400 flex items-center justify-center font-bold text-sm shadow-xs">
                   5
                 </div>
                 <div>
-                  <h2 className="font-serif text-xl font-bold text-charcoal-900">
-                    Payment Method &amp; Deposit Allocation
+                  <h2 className="text-2xl font-bold text-[#1E293B]">
+                    Payment Method &amp; Settlement
                   </h2>
-                  <p className="text-xs text-charcoal-500">
-                    Choose between full payment or a 25% deposit. Simulated transaction authorization.
+                  <p className="text-sm text-[#475569]">
+                    Full payment via bank transfer is required to confirm your reservation.
                   </p>
                 </div>
               </div>
 
-              {/* Deposit Choice Segmented Control */}
+              {/* Full Payment Summary */}
               <div className="space-y-2">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
-                  Select Settlement Schedule
+                <label className="block text-sm font-semibold uppercase tracking-wider text-[#1E293B]">
+                  Settlement Amount
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div
-                    onClick={() => setDepositChoice('full')}
-                    className={`p-4 rounded-xl border text-left cursor-pointer transition-all ${
-                      depositChoice === 'full'
-                        ? 'border-[#D4AF37] bg-gold-50/40 ring-1 ring-[#D4AF37] shadow-xs'
-                        : 'border-ivory-300 bg-white hover:border-ivory-400'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-xs text-charcoal-900">Pay Full Amount Now</span>
-                      <span className="font-serif font-bold text-sm text-gold-800">
-                        {formatCurrency(grandTotal)}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-charcoal-500 mt-1">
-                      100% room rate, add-ons, and taxes fully pre-settled for expedited check-in.
-                    </p>
+                <div className="p-4 rounded-xl border border-[#D4AF37] bg-gold-50/40 ring-1 ring-[#D4AF37] shadow-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-sm text-[#1E293B]">Full Payment Required</span>
+                    <span className="font-serif font-bold text-sm text-gold-800">
+                      {formatCurrency(grandTotal)}
+                    </span>
                   </div>
-
-                  <div
-                    onClick={() => setDepositChoice('deposit')}
-                    className={`p-4 rounded-xl border text-left cursor-pointer transition-all ${
-                      depositChoice === 'deposit'
-                        ? 'border-[#D4AF37] bg-gold-50/40 ring-1 ring-[#D4AF37] shadow-xs'
-                        : 'border-ivory-300 bg-white hover:border-ivory-400'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-xs text-charcoal-900">25% Advance Deposit</span>
-                      <span className="font-serif font-bold text-sm text-gold-800">
-                        {formatCurrency(depositAmount)}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-charcoal-500 mt-1">
-                      Pay {formatCurrency(depositAmount)} now to secure booking; remaining {formatCurrency(grandTotal - depositAmount)} settled at arrival.
-                    </p>
-                  </div>
+                  <p className="text-sm text-[#475569] mt-1">
+                    100% room rate, add-ons, and taxes settled upfront via bank transfer.
+                  </p>
                 </div>
               </div>
 
               {/* Payment Method Tabs */}
               <div className="space-y-2 pt-2">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
-                  Simulated Payment Method
+                <label className="block text-sm font-semibold uppercase tracking-wider text-[#1E293B]">
+                  Payment Method
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod('credit_card')}
-                    className={`p-3.5 rounded-xl border text-left flex items-center gap-3 transition-all cursor-pointer ${
-                      paymentMethod === 'credit_card'
-                        ? 'border-[#D4AF37] bg-gold-50/30 ring-1 ring-[#D4AF37] font-semibold'
-                        : 'border-ivory-300 bg-white hover:bg-ivory-50'
-                    }`}
-                  >
-                    <CreditCard
-                      className={`w-4 h-4 ${
-                        paymentMethod === 'credit_card' ? 'text-gold-700' : 'text-charcoal-500'
-                      }`}
-                    />
+                <div className="p-3.5 rounded-xl border border-[#D4AF37] bg-gold-50/30 ring-1 ring-[#D4AF37] flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <Building2 className="w-4 h-4 text-gold-700" />
                     <div>
-                      <span className="block text-xs text-charcoal-900">Credit / Debit Card</span>
-                      <span className="block text-[10px] text-charcoal-400">Amex, Visa, MC</span>
+                      <span className="block text-sm font-semibold text-[#1E293B]">Bank Transfer Only</span>
+                      <span className="block text-sm text-[#475569]">Direct Naira (NGN) Bank Transfer</span>
                     </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod('bank_transfer')}
-                    className={`p-3.5 rounded-xl border text-left flex items-center gap-3 transition-all cursor-pointer ${
-                      paymentMethod === 'bank_transfer'
-                        ? 'border-[#D4AF37] bg-gold-50/30 ring-1 ring-[#D4AF37] font-semibold'
-                        : 'border-ivory-300 bg-white hover:bg-ivory-50'
-                    }`}
-                  >
-                    <Building2
-                      className={`w-4 h-4 ${
-                        paymentMethod === 'bank_transfer' ? 'text-gold-700' : 'text-charcoal-500'
-                      }`}
-                    />
-                    <div>
-                      <span className="block text-xs text-charcoal-900">Wire / Bank Transfer</span>
-                      <span className="block text-[10px] text-charcoal-400">Swift / ACH</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod('online')}
-                    className={`p-3.5 rounded-xl border text-left flex items-center gap-3 transition-all cursor-pointer ${
-                      paymentMethod === 'online'
-                        ? 'border-[#D4AF37] bg-gold-50/30 ring-1 ring-[#D4AF37] font-semibold'
-                        : 'border-ivory-300 bg-white hover:bg-ivory-50'
-                    }`}
-                  >
-                    <Globe
-                      className={`w-4 h-4 ${
-                        paymentMethod === 'online' ? 'text-gold-700' : 'text-charcoal-500'
-                      }`}
-                    />
-                    <div>
-                      <span className="block text-xs text-charcoal-900">Digital Express Pay</span>
-                      <span className="block text-[10px] text-charcoal-400">Instant Wallet</span>
-                    </div>
-                  </button>
+                  </div>
+                  <Badge variant="gold" size="sm">
+                    Required
+                  </Badge>
                 </div>
               </div>
 
-              {/* Simulated Card / Wire Credentials Display */}
-              <div className="p-4 rounded-xl bg-ivory-50 border border-ivory-300 space-y-3">
-                <div className="flex items-center justify-between text-xs">
+              {/* Bank Transfer Instructions */}
+              <div className="p-4 rounded-xl bg-[#FDF8E7] border border-[#E5D8B0] space-y-3">
+                <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold text-charcoal-800 flex items-center gap-1.5">
                     <Lock className="w-3.5 h-3.5 text-gold-600" />
-                    <span>Encrypted Demo Payment Channel</span>
+                    <span>Bank Transfer Details</span>
                   </span>
                   <Badge variant="gold" size="sm">
                     Sandbox Demo Mode
                   </Badge>
                 </div>
 
-                {paymentMethod === 'credit_card' && (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                    <div className="col-span-2">
-                      <span className="block text-[10px] text-charcoal-500 uppercase font-semibold">
-                        Card Number
-                      </span>
-                      <input
-                        type="text"
-                        value={cardNumber}
-                        onChange={(e) => setCardNumber(e.target.value)}
-                        className="w-full mt-1 px-3 py-1.5 rounded-lg border border-charcoal-300 bg-white font-mono text-xs"
-                      />
-                    </div>
-                    <div>
-                      <span className="block text-[10px] text-charcoal-500 uppercase font-semibold">
-                        Expires
-                      </span>
-                      <input
-                        type="text"
-                        value={cardExpiry}
-                        onChange={(e) => setCardExpiry(e.target.value)}
-                        className="w-full mt-1 px-3 py-1.5 rounded-lg border border-charcoal-300 bg-white font-mono text-xs"
-                      />
-                    </div>
-                    <div>
-                      <span className="block text-[10px] text-charcoal-500 uppercase font-semibold">
-                        CVC
-                      </span>
-                      <input
-                        type="text"
-                        value={cardCvc}
-                        onChange={(e) => setCardCvc(e.target.value)}
-                        className="w-full mt-1 px-3 py-1.5 rounded-lg border border-charcoal-300 bg-white font-mono text-xs"
-                      />
-                    </div>
+                <div className="text-sm text-[#334155] space-y-1.5">
+                  <div className="flex justify-between">
+                    <span>Account Name:</span>
+                    <strong className="text-[#1E293B]">Paramount Place Hospitality Ltd</strong>
                   </div>
-                )}
-
-                {paymentMethod === 'bank_transfer' && (
-                  <div className="text-xs text-charcoal-600 space-y-1">
-                    <div className="flex justify-between">
-                      <span>Beneficiary:</span>
-                      <strong className="text-charcoal-900">Grand Paramount Hospitality LLC</strong>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Routing / SWIFT:</span>
-                      <span className="font-mono text-charcoal-900">PARAMUS33XXX</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Settlement Account:</span>
-                      <span className="font-mono text-charcoal-900">8941-2094-1102</span>
-                    </div>
+                  <div className="flex justify-between">
+                    <span>Bank:</span>
+                    <span className="font-medium text-[#1E293B]">Zenith Bank Plc</span>
                   </div>
-                )}
-
-                {paymentMethod === 'online' && (
-                  <div className="text-xs text-charcoal-600 flex items-center justify-between">
-                    <span>Express Digital Settlement via Apple Pay / Demo Folio Pay</span>
-                    <Badge variant="success" size="sm">
-                      Pre-Authorized
-                    </Badge>
+                  <div className="flex justify-between">
+                    <span>Account Number:</span>
+                    <span className="font-mono font-semibold text-[#1E293B]">1019283746</span>
                   </div>
-                )}
+                </div>
 
-                <div className="text-[11px] text-charcoal-500 flex items-center gap-1.5 pt-1 border-t border-ivory-200">
+                <div className="text-sm text-[#475569] flex items-center gap-1.5 pt-1 border-t border-[#E5D8B0]/60">
                   <Info className="w-3.5 h-3.5 text-charcoal-400 shrink-0" />
                   <span>
-                    No real credit card charges are processed. Confirmation instantly issues your access code.
+                    Please transfer the amount above. Confirmation instantly issues your booking reference and access code.
                   </span>
                 </div>
               </div>
@@ -1046,13 +969,13 @@ function BookingEngineContent() {
           {/* RIGHT COLUMN: STICKY ORDER SUMMARY & PRIMARY SUBMISSION */}
           {/* ======================================================== */}
           <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24 space-y-4">
-            <div className="bg-navy-950 text-ivory-100 rounded-2xl p-6 border border-gold-500/30 shadow-xl space-y-6 relative overflow-hidden max-h-[calc(100vh-7rem)] overflow-y-auto">
+            <div className="bg-[#1E293B] text-ivory-100 rounded-2xl p-6 border border-gold-500/30 shadow-xl space-y-6 relative overflow-hidden max-h-[calc(100vh-7rem)] overflow-y-auto">
               <div className="absolute top-0 right-0 -mr-8 -mt-8 w-36 h-36 bg-gold-500/10 rounded-full blur-2xl" />
 
               {/* Sidebar Header */}
               <div className="relative z-10 flex items-center justify-between pb-4 border-b border-navy-800">
                 <div>
-                  <span className="text-[10px] font-bold tracking-widest uppercase text-gold-400 block">
+                  <span className="text-sm font-bold tracking-widest uppercase text-gold-400 block">
                     Reservation Folio
                   </span>
                   <h3 className="font-serif text-lg font-bold text-ivory-50">Stay Summary</h3>
@@ -1067,51 +990,51 @@ function BookingEngineContent() {
                 <div className="p-3.5 rounded-xl bg-navy-900/90 border border-navy-800 space-y-2">
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-[10px] font-mono font-bold text-gold-400">
+                      <span className="text-sm font-mono font-bold text-gold-400">
                         Room {selectedRoom.roomNumber}
                       </span>
                       <h4 className="font-serif text-sm font-bold text-ivory-50">
                         {selectedRoom.category}
                       </h4>
                     </div>
-                    <span className="text-xs font-semibold text-gold-400">
+                    <span className="text-sm font-semibold text-gold-400">
                       {formatCurrency(selectedRoom.nightlyRate)}/n
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 text-[11px] text-ivory-300">
+                  <div className="flex items-center gap-3 text-sm text-ivory-300">
                     <span>{selectedRoom.bedConfiguration}</span>
                     <span>&bull;</span>
                     <span>Max {selectedRoom.capacity} Guests</span>
                   </div>
                 </div>
               ) : (
-                <div className="p-3.5 rounded-xl bg-navy-900/90 border border-navy-800 text-xs text-ivory-400 text-center">
+                <div className="p-3.5 rounded-xl bg-navy-900/90 border border-navy-800 text-sm text-ivory-400 text-center">
                   Please choose a suite from the catalog
                 </div>
               )}
 
               {/* Itinerary Dates */}
-              <div className="grid grid-cols-2 gap-2 text-xs py-2 border-y border-navy-800/80">
+              <div className="grid grid-cols-2 gap-2 text-sm py-2 border-y border-navy-800/80">
                 <div>
-                  <span className="text-ivory-400 block text-[10px] uppercase font-semibold">Check-In</span>
+                  <span className="text-ivory-400 block text-sm uppercase font-semibold">Check-In</span>
                   <strong className="text-ivory-100 font-medium">{formatDate(checkInDate)}</strong>
                 </div>
                 <div>
-                  <span className="text-ivory-400 block text-[10px] uppercase font-semibold">Check-Out</span>
+                  <span className="text-ivory-400 block text-sm uppercase font-semibold">Check-Out</span>
                   <strong className="text-ivory-100 font-medium">{formatDate(checkOutDate)}</strong>
                 </div>
                 <div>
-                  <span className="text-ivory-400 block text-[10px] uppercase font-semibold">Duration</span>
+                  <span className="text-ivory-400 block text-sm uppercase font-semibold">Duration</span>
                   <span className="text-ivory-200">{nights} {nights === 1 ? 'Night' : 'Nights'}</span>
                 </div>
                 <div>
-                  <span className="text-ivory-400 block text-[10px] uppercase font-semibold">Guests</span>
+                  <span className="text-ivory-400 block text-sm uppercase font-semibold">Guests</span>
                   <span className="text-ivory-200">{totalGuests} {totalGuests === 1 ? 'Guest' : 'Guests'}</span>
                 </div>
               </div>
 
               {/* Itemized Price Breakdown */}
-              <div className="space-y-2 text-xs">
+              <div className="space-y-2 text-sm">
                 <div className="flex justify-between text-ivory-300">
                   <span>Room Charge ({nights}n):</span>
                   <span>{formatCurrency(roomSubtotal)}</span>
@@ -1143,29 +1066,23 @@ function BookingEngineContent() {
                 </div>
 
                 <div className="pt-2 border-t border-navy-800 space-y-1">
-                  <div className="flex justify-between items-center text-xs">
+                  <div className="flex justify-between items-center text-sm">
                     <span className="font-bold text-gold-300">Amount Due Now:</span>
                     <strong className="font-serif text-base font-bold text-gold-400">
                       {formatCurrency(amountDueNow)}
                     </strong>
                   </div>
-                  {depositChoice === 'deposit' && balanceDueLater > 0 && (
-                    <div className="flex justify-between text-[11px] text-ivory-400">
-                      <span>Due Upon Arrival:</span>
-                      <span>{formatCurrency(balanceDueLater)}</span>
-                    </div>
-                  )}
                 </div>
               </div>
 
               {/* Validation Alert Box */}
               {Object.keys(formErrors).length > 0 && (
-                <div className="p-3 rounded-xl bg-rose-950/80 border border-rose-500/50 text-xs text-rose-200 space-y-1">
+                <div className="p-3 rounded-xl bg-rose-950/80 border border-rose-500/50 text-sm text-rose-200 space-y-1">
                   <div className="flex items-center gap-1.5 font-bold text-rose-300">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     <span>Please complete required fields:</span>
                   </div>
-                  <ul className="list-disc list-inside text-[11px] space-y-0.5 text-rose-200">
+                  <ul className="list-disc list-inside text-sm space-y-0.5 text-rose-200">
                     {formErrors.dates && <li>{formErrors.dates}</li>}
                     {formErrors.room && <li>{formErrors.room}</li>}
                     {formErrors.firstName && <li>Guest First Name</li>}
@@ -1199,7 +1116,7 @@ function BookingEngineContent() {
                 </button>
 
                 {/* Trust Badges */}
-                <div className="space-y-1.5 text-center text-[10px] text-ivory-400 pt-1">
+                <div className="space-y-1.5 text-center text-sm text-ivory-400 pt-1">
                   <div className="flex items-center justify-center gap-3">
                     <span className="flex items-center gap-1">
                       <ShieldCheck className="w-3 h-3 text-gold-400" />

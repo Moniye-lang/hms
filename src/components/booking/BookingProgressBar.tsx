@@ -15,10 +15,10 @@ export const BookingProgressBar: React.FC<BookingProgressBarProps> = ({
   stepLabels,
 }) => {
   return (
-    <div className="w-full bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-ivory-300 mb-8">
+    <div className="w-full bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-[#E5D8B0] mb-8">
       {/* Mobile step indicator */}
       <div className="sm:hidden flex items-center justify-between text-xs mb-2">
-        <span className="font-semibold text-charcoal-700">
+        <span className="font-semibold text-[#1E293B]">
           Step {currentStep} of {totalSteps}: {stepLabels[currentStep - 1]}
         </span>
         <span className="text-gold-700 font-bold">{Math.round((currentStep / totalSteps) * 100)}%</span>
@@ -45,7 +45,7 @@ export const BookingProgressBar: React.FC<BookingProgressBarProps> = ({
                     ? 'bg-gold-500 text-charcoal-950 ring-4 ring-gold-100'
                     : isCurrent
                     ? 'bg-navy-900 text-ivory-50 ring-4 ring-gold-400 shadow-md scale-110'
-                    : 'bg-ivory-200 text-charcoal-400 border border-ivory-300'
+                    : 'bg-ivory-200 text-charcoal-400 border border-[#E5D8B0]'
                 }`}
               >
                 {isCompleted ? <Check className="w-4 h-4 stroke-[3]" /> : stepNumber}

@@ -6,7 +6,7 @@ export const Table: React.FC<React.TableHTMLAttributes<HTMLTableElement>> = ({
   ...props
 }) => {
   return (
-    <div className="w-full overflow-x-auto rounded-lg border border-ivory-300 bg-white shadow-sm">
+    <div className="w-full overflow-x-auto rounded-lg border border-[#E5D8B0] bg-white shadow-sm">
       <table className={`w-full text-left text-sm text-charcoal-800 ${className}`} {...props}>
         {children}
       </table>
@@ -20,7 +20,7 @@ export const TableHeader: React.FC<React.HTMLAttributes<HTMLTableSectionElement>
   ...props
 }) => {
   return (
-    <thead className={`bg-ivory-100/90 text-xs font-semibold uppercase tracking-wider text-charcoal-600 border-b border-ivory-300 ${className}`} {...props}>
+    <thead className={`bg-[#FBF5DF]/90 text-xs font-semibold uppercase tracking-wider text-[#334155] border-b border-[#E5D8B0] ${className}`} {...props}>
       {children}
     </thead>
   );

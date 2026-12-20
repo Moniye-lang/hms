@@ -90,7 +90,7 @@ export const RoomChargeModal: React.FC<RoomChargeModalProps> = ({
     >
       <div className="space-y-4">
         {/* Bill summary banner */}
-        <div className="bg-navy-950 text-white p-3.5 rounded-lg flex items-center justify-between border border-gold-500/30">
+        <div className="bg-[#1E293B] text-white p-3.5 rounded-lg flex items-center justify-between border border-gold-500/30">
           <div>
             <span className="text-xs text-ivory-300 uppercase tracking-wider block">
               {department === 'restaurant' ? 'Restaurant Dining Total' : 'Lounge & Bar Total'}
@@ -112,18 +112,18 @@ export const RoomChargeModal: React.FC<RoomChargeModalProps> = ({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by resident guest name, room # (e.g. 304), or access code..."
-            className="w-full pl-9 pr-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+            className="w-full pl-9 pr-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
           />
         </div>
 
         {/* Active Stays List */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-500 mb-2">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-2">
             Verified In-House Residents ({filteredStays.length} active)
           </label>
 
           {filteredStays.length === 0 ? (
-            <div className="text-center py-6 text-charcoal-400 bg-ivory-100 rounded-lg border border-dashed border-ivory-300">
+            <div className="text-center py-6 text-charcoal-400 bg-[#FBF5DF] rounded-lg border border-dashed border-[#E5D8B0]">
               <AlertCircle className="w-6 h-6 mx-auto mb-1 text-charcoal-400" />
               <p className="text-xs">No active checked-in resident found matching search criteria.</p>
             </div>
@@ -139,7 +139,7 @@ export const RoomChargeModal: React.FC<RoomChargeModalProps> = ({
                     className={`p-3 rounded-lg border cursor-pointer transition-all flex items-center justify-between ${
                       isSelected
                         ? 'border-gold-500 bg-gold-50/60 ring-1 ring-gold-500/40 shadow-xs'
-                        : 'border-ivory-200 hover:border-ivory-300 bg-white'
+                        : 'border-[#E5D8B0]/60 hover:border-[#E5D8B0] bg-white'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -152,7 +152,7 @@ export const RoomChargeModal: React.FC<RoomChargeModalProps> = ({
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-xs text-charcoal-900">
+                          <span className="font-semibold text-xs text-[#1E293B]">
                             {stay.guestName}
                           </span>
                           {isAlexanderVance && (
@@ -161,7 +161,7 @@ export const RoomChargeModal: React.FC<RoomChargeModalProps> = ({
                             </Badge>
                           )}
                         </div>
-                        <div className="text-[11px] text-charcoal-500 flex items-center gap-2 mt-0.5">
+                        <div className="text-[11px] text-[#475569] flex items-center gap-2 mt-0.5">
                           <span>Room {stay.roomNumber}</span>
                           <span>•</span>
                           <span>Code: {stay.accessCode}</span>
@@ -186,24 +186,24 @@ export const RoomChargeModal: React.FC<RoomChargeModalProps> = ({
 
         {/* Selected Guest Folio Impact Summary */}
         {selectedStay && (
-          <div className="bg-ivory-100/90 rounded-lg p-3 border border-ivory-300 text-xs space-y-1.5">
-            <div className="flex justify-between text-charcoal-600">
+          <div className="bg-[#FBF5DF]/90 rounded-lg p-3 border border-[#E5D8B0] text-xs space-y-1.5">
+            <div className="flex justify-between text-[#334155]">
               <span>Folio Account Holder:</span>
-              <span className="font-semibold text-charcoal-900">
+              <span className="font-semibold text-[#1E293B]">
                 {selectedStay.guestName} (Room {selectedStay.roomNumber})
               </span>
             </div>
-            <div className="flex justify-between text-charcoal-600">
+            <div className="flex justify-between text-[#334155]">
               <span>Current Folio Balance:</span>
               <span className="font-medium text-charcoal-800">{formatCurrency(currentOutstanding)}</span>
             </div>
-            <div className="flex justify-between text-charcoal-600">
+            <div className="flex justify-between text-[#334155]">
               <span>Charge to Add:</span>
               <span className="font-bold text-gold-700">+{formatCurrency(totalAmount)}</span>
             </div>
-            <div className="pt-1.5 border-t border-ivory-200 flex justify-between font-bold text-charcoal-900">
+            <div className="pt-1.5 border-t border-[#E5D8B0]/60 flex justify-between font-bold text-[#1E293B]">
               <span>New Projected Balance:</span>
-              <span className="text-charcoal-900">
+              <span className="text-[#1E293B]">
                 {formatCurrency(currentOutstanding + totalAmount)}
               </span>
             </div>

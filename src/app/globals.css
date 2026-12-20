@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  --font-poppins: 'Poppins';
   --color-charcoal: #18181b;
   --color-navy: #0f172a;
   --color-ivory: #fdfbf7;
@@ -13,13 +14,37 @@
 
 @layer base {
   body {
-    @apply bg-[#FAF8F5] text-charcoal-900 font-sans antialiased min-h-screen selection:bg-gold-200 selection:text-charcoal-950;
-    font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
+    @apply bg-[#FDF8E7] text-[#1E293B] font-sans antialiased min-h-screen selection:bg-gold-200 selection:text-charcoal-950;
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-sans text-charcoal-900 tracking-tight;
+    @apply font-sans tracking-tight;
+    color: inherit;
   }
+}
+
+/* Mobile-first legibility: slightly larger & bolder typography on phones */
+@media (max-width: 767px) {
+  html {
+    font-size: 17px;
+  }
+
+  body {
+    font-weight: 500;
+  }
+
+  .font-light {
+    font-weight: 400;
+  }
+
+  .font-normal {
+    font-weight: 500;
+  }
+}
+
+.font-cinzel {
+  font-family: 'Cinzel', Georgia, serif;
 }
 
 /* Custom Scrollbar */
@@ -91,6 +116,30 @@
 
 .animate-float-gentle {
   animation: floatGentle 8s ease-in-out infinite;
+}
+
+/* Smooth mobile horizontal pan for wide hero photos at full height */
+@keyframes heroMobilePan {
+  0% {
+    object-position: 0% 50%;
+  }
+  50% {
+    object-position: 100% 50%;
+  }
+  100% {
+    object-position: 0% 50%;
+  }
+}
+
+.animate-hero-mobile-pan {
+  animation: heroMobilePan 12s ease-in-out infinite;
+}
+
+@media (min-width: 640px) {
+  .animate-hero-mobile-pan {
+    animation: none;
+    object-position: center;
+  }
 }
 
 /* Infinite Horizontal Marquee for 6-Card Suite Carousel */

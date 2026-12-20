@@ -239,7 +239,7 @@ export default function GuestDiningPage() {
               className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                 isSelected
                   ? 'bg-gradient-to-r from-gold-400 to-gold-500 text-charcoal-950 font-bold shadow-md scale-102'
-                  : 'bg-[#121826] hover:bg-[#1A2337] text-charcoal-700 border border-ivory-300'
+                  : 'bg-[#121826] hover:bg-[#1A2337] text-[#1E293B] border border-[#E5D8B0]'
               }`}
             >
               {cat}
@@ -251,7 +251,7 @@ export default function GuestDiningPage() {
       {/* Menu Item Cards (The Seed Pattern with Photography Thumbnails) */}
       <div className="space-y-3.5">
         {filteredItems.length === 0 ? (
-          <div className="py-8 text-center text-xs text-charcoal-500 bg-white/5 rounded-2xl border border-ivory-300">
+          <div className="py-8 text-center text-xs text-[#475569] bg-white/5 rounded-2xl border border-[#E5D8B0]">
             No dishes found matching your selection.
           </div>
         ) : (
@@ -262,11 +262,11 @@ export default function GuestDiningPage() {
               <div
                 key={item.id}
                 data-testid={`menu-item-${item.id}`}
-                className="p-3.5 rounded-2xl bg-white border border-ivory-300 hover:border-gold-500/40 shadow-lg text-charcoal-900 flex flex-col justify-between gap-3 transition-all duration-200"
+                className="p-3.5 rounded-2xl bg-white border border-[#E5D8B0] hover:border-gold-500/40 shadow-lg text-[#1E293B] flex flex-col justify-between gap-3 transition-all duration-200"
               >
                 <div className="flex items-start gap-3">
                   {/* The Seed Thumbnail */}
-                  <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-charcoal-800 shrink-0 border border-ivory-300">
+                  <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-charcoal-800 shrink-0 border border-[#E5D8B0]">
                     <img
                       src={getItemImage(item)}
                       alt={item.name}
@@ -282,17 +282,17 @@ export default function GuestDiningPage() {
                         ${item.price.toFixed(2)}
                       </span>
                     </div>
-                    <span className="text-[9px] uppercase px-2 py-0.5 rounded-full bg-white/5 text-charcoal-700 border border-ivory-300 font-mono inline-block">
+                    <span className="text-[9px] uppercase px-2 py-0.5 rounded-full bg-white/5 text-[#1E293B] border border-[#E5D8B0] font-mono inline-block">
                       {item.category}
                     </span>
-                    <p className="text-xs text-charcoal-500 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#475569] line-clamp-2 leading-relaxed">
                       {item.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-ivory-300">
-                  <span className="text-[11px] text-charcoal-500 flex items-center gap-1 font-sans">
+                <div className="flex items-center justify-between pt-2 border-t border-[#E5D8B0]">
+                  <span className="text-[11px] text-[#475569] flex items-center gap-1 font-sans">
                     <Clock className="w-3.5 h-3.5 text-gold-400" />
                     {item.preparationTimeMinutes} min preparation
                   </span>
@@ -302,7 +302,7 @@ export default function GuestDiningPage() {
                       <button
                         type="button"
                         onClick={() => handleUpdateQuantity(item.id, -1)}
-                        className="w-6 h-6 rounded-lg flex items-center justify-center text-charcoal-700 hover:text-white hover:bg-white/10 cursor-pointer active:scale-95"
+                        className="w-6 h-6 rounded-lg flex items-center justify-center text-[#1E293B] hover:text-white hover:bg-white/10 cursor-pointer active:scale-95"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
@@ -312,7 +312,7 @@ export default function GuestDiningPage() {
                       <button
                         type="button"
                         onClick={() => handleUpdateQuantity(item.id, 1)}
-                        className="w-6 h-6 rounded-lg flex items-center justify-center text-charcoal-700 hover:text-white hover:bg-white/10 cursor-pointer active:scale-95"
+                        className="w-6 h-6 rounded-lg flex items-center justify-center text-[#1E293B] hover:text-white hover:bg-white/10 cursor-pointer active:scale-95"
                       >
                         <Plus className="w-3 h-3" />
                       </button>

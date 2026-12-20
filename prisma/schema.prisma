@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoomStatus {
+  available
+  occupied
+  cleaning
+  maintenance
+}
+
+enum BookingStatus {
+  pending
+  confirmed
+  pre_checked_in
+  checked_in
+  checked_out
+  cancelled
+}
+
+enum StaffRole {
+  admin
+  front_desk
+  housekeeping
+}
+
+model RoomType {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  description String
+  basePrice   Int        @map("base_price")
+  capacity    Int
+  bedType     String     @map("bed_type")
+  amenities   String[]
+  images      String[]
+  rooms       Room[]
+  rateRules   RateRule[]
+  bookings    Booking[]
+  createdAt   DateTime   @default(now()) @map("created_at")
+
+  @@map("room_types")
+}
+
+model Room {
+  id          String       @id @default(cuid())
+  roomNumber  String       @unique @map("room_number")
+  roomTypeId  String       @map("room_type_id")
+  roomType    RoomType     @relation(fields: [roomTypeId], references: [id])
+  status      RoomStatus   @default(available)
+  bookings    Booking[]
+  digitalKeys DigitalKey[]
+
+  @@map("rooms")
+}
+
+model RateRule {
+  id            String   @id @default(cuid())
+  roomTypeId    String   @map("room_type_id")
+  roomType      RoomType @relation(fields: [roomTypeId], references: [id])
+  startDate     DateTime @map("start_date")
+  endDate       DateTime @map("end_date")
+  priceOverride Int?     @map("price_override")
+  minStay       Int      @default(1) @map("min_stay")
+  isBlackout    Boolean  @default(false) @map("blackout_flag")
+
+  @@map("rate_rules")
+}
+
+model Booking {
+  id              String         @id @default(cuid())
+  reference       String         @unique
+  guestName       String         @map("guest_name")
+  guestEmail      String         @map("guest_email")
+  guestPhone      String         @map("guest_phone")
+  specialRequests String?        @map("special_requests")
+  roomTypeId      String         @map("room_type_id")
+  roomType        RoomType       @relation(fields: [roomTypeId], references: [id])
+  roomId          String?        @map("room_id")
+  room            Room?          @relation(fields: [roomId], references: [id])
+  checkIn         DateTime       @map("check_in")
+  checkOut        DateTime       @map("check_out")
+  guestsCount     Int            @map("guests_count")
+  totalPrice      Int            @map("total_price")
+  status          BookingStatus  @default(confirmed)
+  manageTokenHash String         @unique @map("manage_token_hash")
+  checkinDetail   CheckinDetail?
+  digitalKeys     DigitalKey[]
+  createdAt       DateTime       @default(now()) @map("created_at")
+
+  @@index([roomTypeId, checkIn, checkOut])
+  @@map("bookings")
+}
+
+model CheckinDetail {
+  id              String   @id @default(cuid())
+  bookingId       String   @unique @map("booking_id")
+  booking         Booking  @relation(fields: [bookingId], references: [id])
+  arrivalTime     String   @map("arrival_time")
+  vehiclePlate    String?  @map("vehicle_plate")
+  idDocumentPath  String   @map("id_document_path")
+  termsAcceptedAt DateTime @map("terms_accepted_at")
+
+  @@map("checkin_details")
+}
+
+model DigitalKey {
+  id        String    @id @default(cuid())
+  bookingId String    @map("booking_id")
+  booking   Booking   @relation(fields: [bookingId], references: [id])
+  roomId    String    @map("room_id")
+  room      Room      @relation(fields: [roomId], references: [id])
+  token     String    @unique
+  validFrom DateTime  @map("valid_from")
+  validTo   DateTime  @map("valid_to")
+  revokedAt DateTime? @map("revoked_at")
+
+  @@map("digital_keys")
+}
+
+model StaffUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         StaffRole @default(front_desk)
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@map("staff_users")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actor     String
+  action    String
+  entity    String
+  timestamp DateTime @default(now())
+
+  @@map("audit_log")
+}

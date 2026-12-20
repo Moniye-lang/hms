@@ -437,7 +437,7 @@ export const DemoJourneyAssistant: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsMinimized(false)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-navy-950 text-gold-400 border border-gold-500/50 shadow-luxury-lg hover:scale-105 transition-all cursor-pointer font-serif font-bold text-xs"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1E293B] text-gold-400 border border-gold-500/50 shadow-luxury-lg hover:scale-105 transition-all cursor-pointer font-serif font-bold text-xs"
         >
           <Compass className="w-4 h-4 text-gold-400 animate-spin-slow" />
           <span>15-Step Demo Journey ({currentStepIndex + 1}/15)</span>
@@ -448,7 +448,7 @@ export const DemoJourneyAssistant: React.FC = () => {
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 w-96 max-w-[calc(100vw-2.5rem)] rounded-2xl bg-navy-950/95 backdrop-blur-md border border-gold-500/40 text-ivory-50 shadow-luxury-2xl overflow-hidden transition-all duration-300">
+    <div className="fixed bottom-5 right-5 z-50 w-96 max-w-[calc(100vw-2.5rem)] rounded-2xl bg-[#1E293B]/95 backdrop-blur-md border border-gold-500/40 text-ivory-50 shadow-luxury-2xl overflow-hidden transition-all duration-300">
       {/* Header */}
       <div className="px-4 py-3 bg-gradient-to-r from-navy-900 to-navy-950 border-b border-gold-500/30 flex items-center justify-between">
         <div className="flex items-center gap-2.5">

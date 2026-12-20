@@ -56,6 +56,87 @@ export const useHotelStore = create<HotelState>()(
       ...createAuditSlice(set, get, api),
       ...createNotificationSlice(set, get, api),
 
+      // Maintenance & Guest Auth (starts clean with no synthetic data)
+      maintenanceTasks: [],
+      addMaintenanceTask: (task) =>
+        set((state) => ({
+          maintenanceTasks: [
+            {
+              ...task,
+              id: `maint-${Date.now()}`,
+              status: 'open',
+              createdAt: new Date().toISOString(),
+            },
+            ...state.maintenanceTasks,
+          ],
+        })),
+      updateMaintenanceStatus: (taskId, status) =>
+        set((state) => ({
+          maintenanceTasks: state.maintenanceTasks.map((t) =>
+            t.id === taskId ? { ...t, status } : t
+          ),
+        })),
+      staffReports: [],
+      submitStaffReport: (report) => {
+        const createdAt = new Date().toISOString();
+        set((state) => ({
+          staffReports: [
+            {
+              ...report,
+              id: `report-${Date.now()}`,
+              status: 'pending',
+              createdAt,
+            },
+            ...state.staffReports,
+          ],
+        }));
+        const deptLabel =
+          report.department === 'room_management'
+            ? 'Room Management Staff'
+            : 'Stock Report Staff';
+        get().addNotification({
+          type: 'system',
+          title: `New ${deptLabel} Report`,
+          message: `${report.reportedBy}: ${report.title}`,
+          priority: report.priority === 'urgent' ? 'high' : 'medium',
+        });
+      },
+      markStaffReportReviewed: (reportId) =>
+        set((state) => ({
+          staffReports: state.staffReports.map((r) =>
+            r.id === reportId
+              ? { ...r, status: 'reviewed', reviewedAt: new Date().toISOString() }
+              : r
+          ),
+        })),
+      staffMembers: initialStaffMembers,
+      addStaffMember: (member) =>
+        set((state) => ({
+          staffMembers: [
+            {
+              ...member,
+              id: `staff-${Date.now()}`,
+            },
+            ...state.staffMembers,
+          ],
+        })),
+      toggleStaffMemberActive: (staffId) =>
+        set((state) => ({
+          staffMembers: state.staffMembers.map((m) =>
+            m.id === staffId ? { ...m, isActive: !m.isActive } : m
+          ),
+        })),
+      guestSession: null,
+      signInGuest: (session) =>
+        set({
+          guestSession: {
+            ...session,
+            id: `guest-auth-${Date.now()}`,
+            signedInAt: new Date().toISOString(),
+          },
+        }),
+      signOutGuest: () => set({ guestSession: null }),
+
       resetDemoData: () => {
         const defaultAdmin = initialStaffMembers[0];
         set({
@@ -100,7 +181,7 @@ export const useHotelStore = create<HotelState>()(
       },
     }),
     {
-      name: 'paramount-place-oyo-v3',
+      name: 'paramount-place-oyo-v5',
       storage: createJSONStorage(() => (typeof window !== 'undefined' && window.localStorage ? window.localStorage : memoryStorage)),
       partialize: (state) => ({
         currentRole: state.currentRole,
@@ -118,6 +199,10 @@ export const useHotelStore = create<HotelState>()(
         folios: state.folios,
         notifications: state.notifications,
         auditLogs: state.auditLogs,
+        maintenanceTasks: state.maintenanceTasks,
+        staffReports: state.staffReports,
+        staffMembers: state.staffMembers,
+        guestSession: state.guestSession,
       }),
     }
   )

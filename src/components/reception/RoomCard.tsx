@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useHotelStore } from '@/store';
 import {
   Bed,
   Users,
@@ -61,17 +62,17 @@ export const RoomCard: React.FC<RoomCardProps> = ({
   return (
     <div
       onClick={() => onSelectRoom?.(room)}
-      className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-luxury-sm hover:shadow-luxury transition-all duration-200 hover:-translate-y-0.5 cursor-pointer text-charcoal-900 ${statusBorderClass}`}
+      className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-luxury-sm hover:shadow-luxury transition-all duration-200 hover:-translate-y-0.5 cursor-pointer text-[#1E293B] ${statusBorderClass}`}
     >
       {/* Top Header */}
       <div>
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-serif text-2xl font-bold tracking-tight text-charcoal-900 group-hover:text-[#DFB76C] transition-colors">
+              <span className="font-serif text-2xl font-bold tracking-tight text-[#1E293B] group-hover:text-[#DFB76C] transition-colors">
                 Room {room.roomNumber}
               </span>
-              <span className="text-[11px] font-medium text-charcoal-600 bg-white/5 px-2.5 py-0.5 rounded-full border border-ivory-300">
+              <span className="text-[11px] font-medium text-[#334155] bg-white/5 px-2.5 py-0.5 rounded-full border border-[#E5D8B0]">
                 Floor {room.floor}
               </span>
             </div>
@@ -88,7 +89,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                 e.stopPropagation();
                 setShowQuickMenu(!showQuickMenu);
               }}
-              className="w-9 h-9 flex items-center justify-center text-charcoal-600 hover:text-charcoal-900 hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center text-[#334155] hover:text-[#1E293B] hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
               title="Room actions"
             >
               <MoreVertical className="w-4 h-4" />
@@ -106,7 +107,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                 />
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="absolute right-0 top-10 z-30 w-52 rounded-xl bg-[#18181B] border border-ivory-300 shadow-luxury-lg py-2 text-xs text-charcoal-900 animate-in fade-in zoom-in-95"
+                  className="absolute right-0 top-10 z-30 w-52 rounded-xl bg-[#18181B] border border-[#E5D8B0] shadow-luxury-lg py-2 text-xs text-[#1E293B] animate-in fade-in zoom-in-95"
                 >
                   <button
                     type="button"
@@ -120,9 +121,9 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                     <span>View Details &amp; History</span>
                   </button>
 
-                  <div className="my-1.5 border-t border-ivory-300" />
+                  <div className="my-1.5 border-t border-[#E5D8B0]" />
 
-                  <div className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-charcoal-600">
+                  <div className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#334155]">
                     Housekeeping State
                   </div>
                   {(['CLEAN', 'INSPECTED', 'CLEANING', 'DIRTY'] as HousekeepingStatus[]).map((st) => (
@@ -133,7 +134,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                         setShowQuickMenu(false);
                         onUpdateHousekeeping?.(room.id, st);
                       }}
-                      className={`w-full text-left px-3.5 py-1.5 text-xs hover:bg-ivory-100 flex items-center justify-between ${
+                      className={`w-full text-left px-3.5 py-1.5 text-xs hover:bg-[#FBF5DF] flex items-center justify-between ${
                         room.housekeepingStatus === st ? 'font-semibold text-gold-700 bg-gold-50/50' : ''
                       }`}
                     >
@@ -142,9 +143,9 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                     </button>
                   ))}
 
-                  <div className="my-1.5 border-t border-ivory-200" />
+                  <div className="my-1.5 border-t border-[#E5D8B0]/60" />
 
-                  <div className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-charcoal-600">
+                  <div className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#334155]">
                     Occupancy State
                   </div>
                   {(['AVAILABLE', 'OCCUPIED', 'RESERVED', 'OUT_OF_SERVICE'] as RoomOccupancyStatus[]).map((occ) => (
@@ -155,7 +156,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                         setShowQuickMenu(false);
                         onUpdateOccupancy?.(room.id, occ);
                       }}
-                      className={`w-full text-left px-3.5 py-1.5 text-xs hover:bg-ivory-100 flex items-center justify-between ${
+                      className={`w-full text-left px-3.5 py-1.5 text-xs hover:bg-[#FBF5DF] flex items-center justify-between ${
                         room.occupancyStatus === occ ? 'font-semibold text-gold-700 bg-gold-50/50' : ''
                       }`}
                     >
@@ -183,14 +184,14 @@ export const RoomCard: React.FC<RoomCardProps> = ({
         {room.occupancyStatus === 'OCCUPIED' && activeStay && (
           <div className="mt-3.5 p-3 rounded-xl bg-[#DFB76C]/10 border border-[#DFB76C]/30 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold text-charcoal-900 truncate">
+              <span className="font-semibold text-[#1E293B] truncate">
                 {activeStay.guestName}
               </span>
               <span className="font-mono text-[11px] font-bold tracking-wider text-[#DFB76C] bg-[#DFB76C]/20 px-2 py-0.5 rounded border border-[#DFB76C]/40 shrink-0">
                 {activeStay.accessCode}
               </span>
             </div>
-            <div className="flex items-center justify-between text-xs text-charcoal-600 mt-2">
+            <div className="flex items-center justify-between text-xs text-[#334155] mt-2">
               <span>Checkout: {activeStay.expectedCheckOutDate}</span>
               <button
                 type="button"
@@ -235,34 +236,51 @@ export const RoomCard: React.FC<RoomCardProps> = ({
         )}
 
         {/* Room Specifications */}
-        <div className="grid grid-cols-2 gap-2 text-xs text-charcoal-600 mt-4 pt-3.5 border-t border-ivory-300">
+        <div className="grid grid-cols-2 gap-2 text-xs text-[#334155] mt-4 pt-3.5 border-t border-[#E5D8B0]">
           <div className="flex items-center gap-1.5 truncate">
-            <Bed className="w-3.5 h-3.5 text-charcoal-600 shrink-0" />
+            <Bed className="w-3.5 h-3.5 text-[#334155] shrink-0" />
             <span className="truncate">{room.bedConfiguration}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Users className="w-3.5 h-3.5 text-charcoal-600 shrink-0" />
+            <Users className="w-3.5 h-3.5 text-[#334155] shrink-0" />
             <span>Up to {room.capacity} Guests</span>
           </div>
         </div>
       </div>
 
       {/* Bottom Footer Actions (Min 36-40px touch targets) */}
-      <div className="mt-4 pt-3.5 border-t border-ivory-300 flex items-center justify-between gap-2">
+      <div className="mt-4 pt-3.5 border-t border-[#E5D8B0] flex items-center justify-between gap-2">
         <div>
-          <span className="font-serif text-lg font-bold text-charcoal-900">
+          <span className="font-serif text-lg font-bold text-[#1E293B]">
             {formatCurrency(room.nightlyRate)}
           </span>
-          <span className="text-[10px] text-charcoal-600 block">/ night</span>
+          <span className="text-[10px] text-[#334155] block">/ night</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap justify-end">
+          {/* 1-Click Available / Booked Toggle for Front Desk */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              const nextStatus = room.occupancyStatus === 'AVAILABLE' ? 'OCCUPIED' : 'AVAILABLE';
+              useHotelStore.getState().updateRoomStatus(room.id, nextStatus, room.housekeepingStatus);
+            }}
+            className={`h-9 px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+              room.occupancyStatus === 'AVAILABLE'
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+                : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
+            }`}
+          >
+            {room.occupancyStatus === 'AVAILABLE' ? 'Set Booked' : 'Set Available'}
+          </button>
+
           {/* Quick Housekeeping Advance Button (h-9, 36px height) */}
           <button
             type="button"
             onClick={handleAdvanceHousekeeping}
             title={`${hkActionLabel} (Advance to ${nextHkStatus})`}
-            className="h-9 px-3 rounded-xl bg-white/10 hover:bg-[#DFB76C] hover:text-[#0A0A0A] text-charcoal-900 text-xs font-semibold border border-ivory-300 transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3 rounded-xl bg-white/10 hover:bg-[#DFB76C] hover:text-[#0A0A0A] text-[#1E293B] text-xs font-semibold border border-[#E5D8B0] transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#DFB76C] shrink-0" />
             <span>{hkActionLabel}</span>

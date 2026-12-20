@@ -75,7 +75,7 @@ export const POSPaymentModal: React.FC<POSPaymentModalProps> = ({
     >
       <div className="space-y-4">
         {/* Total Banner */}
-        <div className="p-3.5 bg-navy-950 text-white rounded-lg flex items-center justify-between border border-gold-500/30">
+        <div className="p-3.5 bg-[#1E293B] text-white rounded-lg flex items-center justify-between border border-gold-500/30">
           <div>
             <span className="text-[11px] text-ivory-300 uppercase tracking-wider block">
               Total Amount Payable
@@ -96,8 +96,8 @@ export const POSPaymentModal: React.FC<POSPaymentModalProps> = ({
             onClick={() => setSelectedMethod('credit_card')}
             className={`p-3 rounded-lg border text-center transition-all ${
               selectedMethod === 'credit_card'
-                ? 'border-gold-500 bg-gold-50/50 text-charcoal-900 font-semibold shadow-xs'
-                : 'border-ivory-300 hover:border-ivory-400 bg-white text-charcoal-700'
+                ? 'border-gold-500 bg-gold-50/50 text-[#1E293B] font-semibold shadow-xs'
+                : 'border-[#E5D8B0] hover:border-ivory-400 bg-white text-[#1E293B]'
             }`}
           >
             <CreditCard className="w-5 h-5 mx-auto mb-1 text-gold-600" />
@@ -109,8 +109,8 @@ export const POSPaymentModal: React.FC<POSPaymentModalProps> = ({
             onClick={() => setSelectedMethod('cash')}
             className={`p-3 rounded-lg border text-center transition-all ${
               selectedMethod === 'cash'
-                ? 'border-gold-500 bg-gold-50/50 text-charcoal-900 font-semibold shadow-xs'
-                : 'border-ivory-300 hover:border-ivory-400 bg-white text-charcoal-700'
+                ? 'border-gold-500 bg-gold-50/50 text-[#1E293B] font-semibold shadow-xs'
+                : 'border-[#E5D8B0] hover:border-ivory-400 bg-white text-[#1E293B]'
             }`}
           >
             <Banknote className="w-5 h-5 mx-auto mb-1 text-gold-600" />
@@ -122,8 +122,8 @@ export const POSPaymentModal: React.FC<POSPaymentModalProps> = ({
             onClick={() => setSelectedMethod('bank_transfer')}
             className={`p-3 rounded-lg border text-center transition-all ${
               selectedMethod === 'bank_transfer'
-                ? 'border-gold-500 bg-gold-50/50 text-charcoal-900 font-semibold shadow-xs'
-                : 'border-ivory-300 hover:border-ivory-400 bg-white text-charcoal-700'
+                ? 'border-gold-500 bg-gold-50/50 text-[#1E293B] font-semibold shadow-xs'
+                : 'border-[#E5D8B0] hover:border-ivory-400 bg-white text-[#1E293B]'
             }`}
           >
             <Building2 className="w-5 h-5 mx-auto mb-1 text-gold-600" />
@@ -133,26 +133,26 @@ export const POSPaymentModal: React.FC<POSPaymentModalProps> = ({
 
         {/* Method Detail */}
         {selectedMethod === 'credit_card' && (
-          <div className="p-3 bg-ivory-50 rounded-lg border border-ivory-200 space-y-2 text-xs">
-            <label className="block font-semibold text-charcoal-700">
+          <div className="p-3 bg-[#FDF8E7] rounded-lg border border-[#E5D8B0]/60 space-y-2 text-xs">
+            <label className="block font-semibold text-[#1E293B]">
               Terminal Simulation Card
             </label>
             <input
               type="text"
               value={cardNumber}
               onChange={(e) => setCardNumber(e.target.value)}
-              className="w-full px-3 py-2 border border-ivory-300 rounded bg-white text-charcoal-900 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-gold-500"
+              className="w-full px-3 py-2 border border-[#E5D8B0] rounded bg-white text-[#1E293B] font-mono text-xs focus:outline-none focus:ring-1 focus:ring-gold-500"
             />
-            <p className="text-[11px] text-charcoal-500">
+            <p className="text-[11px] text-[#475569]">
               Payment terminal ready. Authorization code will be generated upon confirmation.
             </p>
           </div>
         )}
 
         {selectedMethod === 'cash' && (
-          <div className="p-3 bg-ivory-50 rounded-lg border border-ivory-200 space-y-3 text-xs">
+          <div className="p-3 bg-[#FDF8E7] rounded-lg border border-[#E5D8B0]/60 space-y-3 text-xs">
             <div>
-              <label className="block font-semibold text-charcoal-700 mb-1">
+              <label className="block font-semibold text-[#1E293B] mb-1">
                 Cash Tendered ($)
               </label>
               <input
@@ -161,12 +161,12 @@ export const POSPaymentModal: React.FC<POSPaymentModalProps> = ({
                 step="5"
                 value={cashTendered}
                 onChange={(e) => setCashTendered(e.target.value)}
-                className="w-full px-3 py-2 border border-ivory-300 rounded bg-white text-charcoal-900 font-bold text-sm focus:outline-none focus:ring-1 focus:ring-gold-500"
+                className="w-full px-3 py-2 border border-[#E5D8B0] rounded bg-white text-[#1E293B] font-bold text-sm focus:outline-none focus:ring-1 focus:ring-gold-500"
               />
             </div>
 
-            <div className="flex justify-between items-center bg-white p-2.5 rounded border border-ivory-200 font-medium">
-              <span className="text-charcoal-600">Change Due to Customer:</span>
+            <div className="flex justify-between items-center bg-white p-2.5 rounded border border-[#E5D8B0]/60 font-medium">
+              <span className="text-[#334155]">Change Due to Customer:</span>
               <span className="font-bold text-base text-emerald-700 font-serif">
                 {formatCurrency(changeDue)}
               </span>
@@ -175,17 +175,17 @@ export const POSPaymentModal: React.FC<POSPaymentModalProps> = ({
         )}
 
         {selectedMethod === 'bank_transfer' && (
-          <div className="p-3 bg-ivory-50 rounded-lg border border-ivory-200 space-y-2 text-xs">
-            <label className="block font-semibold text-charcoal-700">
+          <div className="p-3 bg-[#FDF8E7] rounded-lg border border-[#E5D8B0]/60 space-y-2 text-xs">
+            <label className="block font-semibold text-[#1E293B]">
               Direct Wire / EFT Confirmation Reference
             </label>
             <input
               type="text"
               value={transferRef}
               onChange={(e) => setTransferRef(e.target.value)}
-              className="w-full px-3 py-2 border border-ivory-300 rounded bg-white text-charcoal-900 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-gold-500"
+              className="w-full px-3 py-2 border border-[#E5D8B0] rounded bg-white text-[#1E293B] font-mono text-xs focus:outline-none focus:ring-1 focus:ring-gold-500"
             />
-            <p className="text-[11px] text-charcoal-500">
+            <p className="text-[11px] text-[#475569]">
               Ensure remittance advice is verified prior to completing order ticket.
             </p>
           </div>

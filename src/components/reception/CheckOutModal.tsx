@@ -146,20 +146,20 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
             <div className="w-14 h-14 mx-auto rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-200 mb-3">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h3 className="font-serif text-xl font-bold text-charcoal-900">
+            <h3 className="font-serif text-xl font-bold text-[#1E293B]">
               Check-Out Completed &amp; Folio Settled
             </h3>
-            <p className="text-xs text-charcoal-500 mt-1">
+            <p className="text-xs text-[#475569] mt-1">
               Final Receipt Reference: <strong>{successReceipt.receiptId}</strong>
             </p>
           </div>
 
           {/* Printable Letterhead Receipt */}
-          <div className="p-6 rounded-2xl bg-white border border-ivory-300 shadow-luxury text-charcoal-900 space-y-4">
+          <div className="p-6 rounded-2xl bg-white border border-[#E5D8B0] shadow-luxury text-[#1E293B] space-y-4">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-ivory-200 pb-4">
+            <div className="flex items-center justify-between border-b border-[#E5D8B0]/60 pb-4">
               <div>
-                <h4 className="font-serif text-base font-bold tracking-wider text-charcoal-900 uppercase">
+                <h4 className="font-serif text-base font-bold tracking-wider text-[#1E293B] uppercase">
                   The Grand Paramount
                 </h4>
                 <span className="text-[10px] text-gold-700 uppercase tracking-widest font-semibold block">
@@ -167,22 +167,22 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
                 </span>
               </div>
               <div className="text-right text-xs">
-                <span className="font-mono font-bold text-charcoal-900">{successReceipt.receiptId}</span>
-                <span className="text-[11px] text-charcoal-500 block">{formatDateTime(new Date().toISOString())}</span>
+                <span className="font-mono font-bold text-[#1E293B]">{successReceipt.receiptId}</span>
+                <span className="text-[11px] text-[#475569] block">{formatDateTime(new Date().toISOString())}</span>
               </div>
             </div>
 
             {/* Guest & Room Details */}
-            <div className="grid grid-cols-2 gap-3 text-xs bg-ivory-50 p-3.5 rounded-xl border border-ivory-200">
+            <div className="grid grid-cols-2 gap-3 text-xs bg-[#FDF8E7] p-3.5 rounded-xl border border-[#E5D8B0]/60">
               <div>
                 <span className="text-charcoal-400 block text-[10px]">Guest Name</span>
-                <strong className="text-charcoal-900 font-semibold">{successReceipt.stay.guestName}</strong>
-                <span className="text-charcoal-500 block mt-0.5">Stay ID: {successReceipt.stay.id}</span>
+                <strong className="text-[#1E293B] font-semibold">{successReceipt.stay.guestName}</strong>
+                <span className="text-[#475569] block mt-0.5">Stay ID: {successReceipt.stay.id}</span>
               </div>
               <div>
                 <span className="text-charcoal-400 block text-[10px]">Room &amp; Dates</span>
-                <strong className="text-charcoal-900 font-semibold">Room {successReceipt.stay.roomNumber}</strong>
-                <span className="text-charcoal-500 block mt-0.5">
+                <strong className="text-[#1E293B] font-semibold">Room {successReceipt.stay.roomNumber}</strong>
+                <span className="text-[#475569] block mt-0.5">
                   Check-in: {formatDateTime(successReceipt.stay.checkInTime)}
                 </span>
               </div>
@@ -190,14 +190,14 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
 
             {/* Itemized Transactions */}
             <div className="space-y-1.5 text-xs">
-              <span className="text-[11px] font-semibold text-charcoal-600 uppercase tracking-wider block">
+              <span className="text-[11px] font-semibold text-[#334155] uppercase tracking-wider block">
                 Itemized Departmental Breakdown
               </span>
-              <div className="divide-y divide-ivory-200 border border-ivory-200 rounded-xl overflow-hidden">
+              <div className="divide-y divide-ivory-200 border border-[#E5D8B0]/60 rounded-xl overflow-hidden">
                 {successReceipt.folio.transactions.slice(0, 8).map((tx) => (
                   <div key={tx.id} className="p-2.5 flex items-center justify-between bg-white text-xs">
                     <div>
-                      <span className="font-medium text-charcoal-900 block">{tx.description}</span>
+                      <span className="font-medium text-[#1E293B] block">{tx.description}</span>
                       <span className="text-[10px] text-charcoal-400 uppercase tracking-wider">
                         {tx.department} &bull; {tx.transactionType}
                       </span>
@@ -208,7 +208,7 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
                           ? 'text-emerald-700'
                           : tx.transactionType === 'discount'
                           ? 'text-sky-700'
-                          : 'text-charcoal-900'
+                          : 'text-[#1E293B]'
                       }`}
                     >
                       {tx.transactionType === 'payment' ? '-' : ''}
@@ -220,25 +220,25 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
             </div>
 
             {/* Settlement Totals */}
-            <div className="p-4 rounded-xl bg-ivory-100 border border-ivory-200 space-y-1.5 text-xs">
-              <div className="flex justify-between text-charcoal-600">
+            <div className="p-4 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0]/60 space-y-1.5 text-xs">
+              <div className="flex justify-between text-[#334155]">
                 <span>Total Net Charges:</span>
                 <strong>{formatCurrency(folioSummary.totalCharges)}</strong>
               </div>
-              <div className="flex justify-between text-charcoal-600">
+              <div className="flex justify-between text-[#334155]">
                 <span>Total Payments Credited:</span>
                 <span className="text-emerald-700 font-semibold">
                   {formatCurrency(folioSummary.totalPayments + folioSummary.outstandingBalance)}
                 </span>
               </div>
-              <div className="flex justify-between font-bold text-sm text-charcoal-900 pt-2 border-t border-ivory-300">
+              <div className="flex justify-between font-bold text-sm text-[#1E293B] pt-2 border-t border-[#E5D8B0]">
                 <span>Final Outstanding Balance:</span>
                 <span className="text-emerald-800 font-bold">₦0.00 (PAID IN FULL)</span>
               </div>
             </div>
 
             {/* Invariant Post-Conditions Check */}
-            <div className="grid grid-cols-2 gap-2 text-[11px] text-charcoal-600 bg-emerald-50/60 p-3 rounded-xl border border-emerald-200">
+            <div className="grid grid-cols-2 gap-2 text-[11px] text-[#334155] bg-emerald-50/60 p-3 rounded-xl border border-emerald-200">
               <div className="flex items-center gap-1.5 text-emerald-800">
                 <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                 <span>Access Code: <strong>EXPIRED</strong></span>
@@ -277,12 +277,12 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
 
           {/* 1. Select Active Stay */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-700 block">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#1E293B] block">
               1. Select Checked-In Guest / Room
             </label>
 
             {checkedInStays.length === 0 ? (
-              <div className="p-6 rounded-xl bg-ivory-100 border border-ivory-300 text-xs text-charcoal-500 text-center">
+              <div className="p-6 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] text-xs text-[#475569] text-center">
                 There are currently no active stays checked in to the hotel.
               </div>
             ) : (
@@ -294,7 +294,7 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
                   prefixIcon={<Search className="w-4 h-4 text-gold-600" />}
                 />
 
-                <div className="space-y-2 border border-ivory-200 rounded-xl p-2 bg-ivory-50/50">
+                <div className="space-y-2 border border-[#E5D8B0]/60 rounded-xl p-2 bg-[#FDF8E7]/50">
                   {filteredStays.slice(0, 5).map((stay) => {
                     const isSelected = stay.id === selectedStayId;
                     const stayFolio = folios[stay.id];
@@ -307,12 +307,12 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
                         className={`p-3 rounded-xl border text-xs cursor-pointer transition-all flex items-center justify-between ${
                           isSelected
                             ? 'border-[#D4AF37] bg-gold-50/90 shadow-xs ring-1 ring-[#D4AF37]'
-                            : 'border-ivory-300 bg-white hover:border-ivory-400'
+                            : 'border-[#E5D8B0] bg-white hover:border-ivory-400'
                         }`}
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-serif font-bold text-charcoal-900">
+                            <span className="font-serif font-bold text-[#1E293B]">
                               Room {stay.roomNumber}
                             </span>
                             <strong className="text-charcoal-800">{stay.guestName}</strong>
@@ -320,13 +320,13 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
                               {stay.accessCode}
                             </span>
                           </div>
-                          <span className="text-[11px] text-charcoal-500 mt-0.5 block">
+                          <span className="text-[11px] text-[#475569] mt-0.5 block">
                             Expected Out: {stay.expectedCheckOutDate} &bull; Stay: {stay.id}
                           </span>
                         </div>
 
                         <div className="text-right">
-                          <span className="text-[11px] text-charcoal-500 block">Balance:</span>
+                          <span className="text-[11px] text-[#475569] block">Balance:</span>
                           <strong
                             className={`text-xs font-bold ${
                               summary.outstandingBalance > 0 ? 'text-amber-800' : 'text-emerald-700'
@@ -345,37 +345,37 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
 
           {/* 2. Itemized Folio Inspection */}
           {selectedStay && currentFolio && (
-            <div className="space-y-4 pt-3 border-t border-ivory-200 text-xs">
-              <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-700 block">
+            <div className="space-y-4 pt-3 border-t border-[#E5D8B0]/60 text-xs">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#1E293B] block">
                 2. Consolidated Stay Folio Inspection
               </label>
 
               {/* Departmental Breakdown Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="p-3 rounded-xl border border-ivory-200 bg-white">
+                <div className="p-3 rounded-xl border border-[#E5D8B0]/60 bg-white">
                   <span className="text-charcoal-400 block text-[10px]">Accommodation</span>
-                  <strong className="text-sm font-semibold text-charcoal-900">
+                  <strong className="text-sm font-semibold text-[#1E293B]">
                     {formatCurrency(folioSummary.accommodationCharges)}
                   </strong>
                 </div>
 
-                <div className="p-3 rounded-xl border border-ivory-200 bg-white">
+                <div className="p-3 rounded-xl border border-[#E5D8B0]/60 bg-white">
                   <span className="text-charcoal-400 block text-[10px]">Dining (Room Serv.)</span>
-                  <strong className="text-sm font-semibold text-charcoal-900">
+                  <strong className="text-sm font-semibold text-[#1E293B]">
                     {formatCurrency(folioSummary.diningCharges)}
                   </strong>
                 </div>
 
-                <div className="p-3 rounded-xl border border-ivory-200 bg-white">
+                <div className="p-3 rounded-xl border border-[#E5D8B0]/60 bg-white">
                   <span className="text-charcoal-400 block text-[10px]">Lounge Bar</span>
-                  <strong className="text-sm font-semibold text-charcoal-900">
+                  <strong className="text-sm font-semibold text-[#1E293B]">
                     {formatCurrency(folioSummary.loungeCharges)}
                   </strong>
                 </div>
 
-                <div className="p-3 rounded-xl border border-ivory-200 bg-white">
+                <div className="p-3 rounded-xl border border-[#E5D8B0]/60 bg-white">
                   <span className="text-charcoal-400 block text-[10px]">Taxes &amp; Fees</span>
-                  <strong className="text-sm font-semibold text-charcoal-900">
+                  <strong className="text-sm font-semibold text-[#1E293B]">
                     {formatCurrency(folioSummary.taxes)}
                   </strong>
                 </div>
@@ -383,14 +383,14 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
 
               {/* Recent Folio Transactions */}
               <div>
-                <span className="text-[11px] font-semibold text-charcoal-600 uppercase tracking-wider block mb-1.5">
+                <span className="text-[11px] font-semibold text-[#334155] uppercase tracking-wider block mb-1.5">
                   Ledger Transactions ({currentFolio.transactions.length})
                 </span>
-                <div className="divide-y divide-ivory-200 border border-ivory-200 rounded-xl overflow-hidden">
+                <div className="divide-y divide-ivory-200 border border-[#E5D8B0]/60 rounded-xl overflow-hidden">
                   {currentFolio.transactions.slice(0, 6).map((tx) => (
                     <div key={tx.id} className="p-2.5 flex items-center justify-between bg-white text-xs">
                       <div>
-                        <span className="font-medium text-charcoal-900 block truncate max-w-[280px]">
+                        <span className="font-medium text-[#1E293B] block truncate max-w-[280px]">
                           {tx.description}
                         </span>
                         <span className="text-[10px] text-charcoal-400">
@@ -403,7 +403,7 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
                             ? 'text-emerald-700'
                             : tx.transactionType === 'discount'
                             ? 'text-sky-700'
-                            : 'text-charcoal-900'
+                            : 'text-[#1E293B]'
                         }`}
                       >
                         {tx.transactionType === 'payment' ? '-' : ''}
@@ -417,17 +417,17 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
               {/* Outstanding Balance Banner */}
               <div className="p-4 rounded-xl bg-gold-50/80 border border-gold-300 flex items-center justify-between">
                 <div>
-                  <span className="text-xs text-charcoal-600 block">Total Payments Credited:</span>
+                  <span className="text-xs text-[#334155] block">Total Payments Credited:</span>
                   <span className="font-semibold text-emerald-700 text-xs">
                     {formatCurrency(folioSummary.totalPayments)}
                   </span>
                 </div>
 
                 <div className="text-right">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-700 block">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#1E293B] block">
                     Outstanding Balance Due
                   </span>
-                  <span className="font-serif text-2xl font-bold text-charcoal-900">
+                  <span className="font-serif text-2xl font-bold text-[#1E293B]">
                     {formatCurrency(folioSummary.outstandingBalance)}
                   </span>
                 </div>
@@ -435,8 +435,8 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
 
               {/* 3. Final Settlement Method */}
               {folioSummary.outstandingBalance > 0 && (
-                <div className="space-y-2 pt-2 border-t border-ivory-200">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-700 block">
+                <div className="space-y-2 pt-2 border-t border-[#E5D8B0]/60">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#1E293B] block">
                     3. Final Payment Settlement Method
                   </label>
                   <Select
@@ -454,7 +454,7 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
           )}
 
           {/* Modal Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-ivory-200">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E5D8B0]/60">
             <Button variant="ghost" size="sm" onClick={onClose}>
               Cancel
             </Button>

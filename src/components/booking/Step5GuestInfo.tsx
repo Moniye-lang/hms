@@ -40,12 +40,12 @@ export const Step5GuestInfo: React.FC<Step5GuestInfoProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-ivory-300 space-y-6">
+    <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#E5D8B0] space-y-6">
       <div>
-        <h2 className="font-serif text-2xl font-bold text-charcoal-900">
+        <h2 className="font-serif text-2xl font-bold text-[#1E293B]">
           Step 5: Primary Guest Information
         </h2>
-        <p className="text-xs text-charcoal-500 mt-1">
+        <p className="text-xs text-[#475569] mt-1">
           Please provide the registered guest information for booking confirmation and arrival registry.
         </p>
       </div>
@@ -53,13 +53,13 @@ export const Step5GuestInfo: React.FC<Step5GuestInfoProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-2">
         {/* Title */}
         <div className="space-y-1.5 sm:col-span-1">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#1E293B]">
             Title
           </label>
           <select
             value={data.title}
             onChange={(e) => onChange('title', e.target.value)}
-            className="w-full px-3 py-2.5 text-xs rounded-xl border border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
+            className="w-full px-3 py-2.5 text-xs rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
           >
             <option value="Mr.">Mr.</option>
             <option value="Ms.">Ms.</option>
@@ -71,7 +71,7 @@ export const Step5GuestInfo: React.FC<Step5GuestInfoProps> = ({
 
         {/* First Name */}
         <div className="space-y-1.5 sm:col-span-1.5 sm:col-span-1">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#1E293B]">
             First Name *
           </label>
           <input
@@ -80,13 +80,13 @@ export const Step5GuestInfo: React.FC<Step5GuestInfoProps> = ({
             placeholder="e.g. Victoria"
             value={data.firstName}
             onChange={(e) => onChange('firstName', e.target.value)}
-            className="w-full px-3 py-2.5 text-xs rounded-xl border border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
+            className="w-full px-3 py-2.5 text-xs rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
           />
         </div>
 
         {/* Last Name */}
         <div className="space-y-1.5 sm:col-span-2">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#1E293B]">
             Last Name *
           </label>
           <input
@@ -95,7 +95,7 @@ export const Step5GuestInfo: React.FC<Step5GuestInfoProps> = ({
             placeholder="e.g. Hawthorne"
             value={data.lastName}
             onChange={(e) => onChange('lastName', e.target.value)}
-            className="w-full px-3 py-2.5 text-xs rounded-xl border border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
+            className="w-full px-3 py-2.5 text-xs rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
           />
         </div>
       </div>
@@ -103,7 +103,7 @@ export const Step5GuestInfo: React.FC<Step5GuestInfoProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Email */}
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700 flex items-center gap-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#1E293B] flex items-center gap-1.5">
             <Mail className="w-3.5 h-3.5 text-gold-600" />
             Email Address *
           </label>
@@ -113,14 +113,14 @@ export const Step5GuestInfo: React.FC<Step5GuestInfoProps> = ({
             placeholder="e.g. victoria.h@luxurytravel.com"
             value={data.email}
             onChange={(e) => onChange('email', e.target.value)}
-            className="w-full px-3 py-2.5 text-xs rounded-xl border border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
+            className="w-full px-3 py-2.5 text-xs rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
           />
           <span className="text-[11px] text-charcoal-400">Confirmation dispatch and access code sent here</span>
         </div>
 
         {/* Phone */}
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700 flex items-center gap-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#1E293B] flex items-center gap-1.5">
             <Phone className="w-3.5 h-3.5 text-gold-600" />
             Mobile Telephone *
           </label>
@@ -130,7 +130,7 @@ export const Step5GuestInfo: React.FC<Step5GuestInfoProps> = ({
             placeholder="e.g. +1 (555) 789-0123"
             value={data.phone}
             onChange={(e) => onChange('phone', e.target.value)}
-            className="w-full px-3 py-2.5 text-xs rounded-xl border border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
+            className="w-full px-3 py-2.5 text-xs rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
           />
           <span className="text-[11px] text-charcoal-400">For arrival concierge and chauffeur coordination</span>
         </div>
@@ -138,7 +138,7 @@ export const Step5GuestInfo: React.FC<Step5GuestInfoProps> = ({
 
       {/* Special Requests */}
       <div className="space-y-1.5">
-        <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700 flex items-center gap-1.5">
+        <label className="block text-xs font-semibold uppercase tracking-wider text-[#1E293B] flex items-center gap-1.5">
           <FileText className="w-3.5 h-3.5 text-gold-600" />
           Special Requests &amp; Dietary Preferences (Optional)
         </label>
@@ -147,7 +147,7 @@ export const Step5GuestInfo: React.FC<Step5GuestInfoProps> = ({
           placeholder="e.g. High floor preferred, extra hypoallergenic feather pillows, late checkout request..."
           value={data.specialRequests}
           onChange={(e) => onChange('specialRequests', e.target.value)}
-          className="w-full px-3 py-2 text-xs rounded-xl border border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
+          className="w-full px-3 py-2 text-xs rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
         />
         <span className="text-[11px] text-charcoal-400">Subject to availability upon arrival</span>
       </div>

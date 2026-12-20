@@ -46,12 +46,12 @@ export const Step7Payment: React.FC<Step7PaymentProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-ivory-300 space-y-6">
+    <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#E5D8B0] space-y-6">
       <div>
-        <h2 className="font-serif text-2xl font-bold text-charcoal-900">
+        <h2 className="font-serif text-2xl font-bold text-[#1E293B]">
           Step 7: Simulated Payment Settlement
         </h2>
-        <p className="text-xs text-charcoal-500 mt-1">
+        <p className="text-xs text-[#475569] mt-1">
           Complete simulated payment authorization. No real external credentials or financial gateways are engaged.
         </p>
       </div>
@@ -64,13 +64,13 @@ export const Step7Payment: React.FC<Step7PaymentProps> = ({
           className={`p-4 rounded-xl border text-left flex items-center gap-3 transition-all ${
             paymentType === 'credit_card'
               ? 'border-gold-500 bg-gold-50/30 ring-2 ring-gold-400 font-semibold'
-              : 'border-ivory-300 bg-white hover:bg-ivory-50'
+              : 'border-[#E5D8B0] bg-white hover:bg-[#FDF8E7]'
           }`}
         >
-          <CreditCard className={`w-5 h-5 ${paymentType === 'credit_card' ? 'text-gold-700' : 'text-charcoal-500'}`} />
+          <CreditCard className={`w-5 h-5 ${paymentType === 'credit_card' ? 'text-gold-700' : 'text-[#475569]'}`} />
           <div>
-            <span className="block text-xs text-charcoal-900">Credit / Debit Card</span>
-            <span className="block text-[10px] text-charcoal-500">Amex, Visa, Mastercard</span>
+            <span className="block text-xs text-[#1E293B]">Credit / Debit Card</span>
+            <span className="block text-[10px] text-[#475569]">Amex, Visa, Mastercard</span>
           </div>
         </button>
 
@@ -80,13 +80,13 @@ export const Step7Payment: React.FC<Step7PaymentProps> = ({
           className={`p-4 rounded-xl border text-left flex items-center gap-3 transition-all ${
             paymentType === 'bank_transfer'
               ? 'border-gold-500 bg-gold-50/30 ring-2 ring-gold-400 font-semibold'
-              : 'border-ivory-300 bg-white hover:bg-ivory-50'
+              : 'border-[#E5D8B0] bg-white hover:bg-[#FDF8E7]'
           }`}
         >
-          <Building2 className={`w-5 h-5 ${paymentType === 'bank_transfer' ? 'text-gold-700' : 'text-charcoal-500'}`} />
+          <Building2 className={`w-5 h-5 ${paymentType === 'bank_transfer' ? 'text-gold-700' : 'text-[#475569]'}`} />
           <div>
-            <span className="block text-xs text-charcoal-900">Wire / Bank Transfer</span>
-            <span className="block text-[10px] text-charcoal-500">Swift / ACH Settlement</span>
+            <span className="block text-xs text-[#1E293B]">Wire / Bank Transfer</span>
+            <span className="block text-[10px] text-[#475569]">Swift / ACH Settlement</span>
           </div>
         </button>
 
@@ -96,28 +96,28 @@ export const Step7Payment: React.FC<Step7PaymentProps> = ({
           className={`p-4 rounded-xl border text-left flex items-center gap-3 transition-all ${
             paymentType === 'online'
               ? 'border-gold-500 bg-gold-50/30 ring-2 ring-gold-400 font-semibold'
-              : 'border-ivory-300 bg-white hover:bg-ivory-50'
+              : 'border-[#E5D8B0] bg-white hover:bg-[#FDF8E7]'
           }`}
         >
-          <Globe className={`w-5 h-5 ${paymentType === 'online' ? 'text-gold-700' : 'text-charcoal-500'}`} />
+          <Globe className={`w-5 h-5 ${paymentType === 'online' ? 'text-gold-700' : 'text-[#475569]'}`} />
           <div>
-            <span className="block text-xs text-charcoal-900">Online Express Pay</span>
-            <span className="block text-[10px] text-charcoal-500">Instant Digital Folio</span>
+            <span className="block text-xs text-[#1E293B]">Online Express Pay</span>
+            <span className="block text-[10px] text-[#475569]">Instant Digital Folio</span>
           </div>
         </button>
       </div>
 
       <form onSubmit={handleSimulatePayment} className="space-y-4 pt-2">
         {paymentType === 'credit_card' && (
-          <div className="p-5 rounded-2xl bg-ivory-50 border border-ivory-300 space-y-4">
+          <div className="p-5 rounded-2xl bg-[#FDF8E7] border border-[#E5D8B0] space-y-4">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-charcoal-800">Simulated Card Details</span>
-              <span className="text-[11px] text-charcoal-500">Pre-populated demo credentials</span>
+              <span className="text-[11px] text-[#475569]">Pre-populated demo credentials</span>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-[11px] font-semibold text-charcoal-600 uppercase mb-1">
+                <label className="block text-[11px] font-semibold text-[#334155] uppercase mb-1">
                   Card Number
                 </label>
                 <input
@@ -125,13 +125,13 @@ export const Step7Payment: React.FC<Step7PaymentProps> = ({
                   required
                   value={cardNumber}
                   onChange={(e) => setCardNumber(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-charcoal-300 bg-white text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-charcoal-300 bg-white text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-charcoal-600 uppercase mb-1">
+                  <label className="block text-[11px] font-semibold text-[#334155] uppercase mb-1">
                     Expiration Date
                   </label>
                   <input
@@ -139,11 +139,11 @@ export const Step7Payment: React.FC<Step7PaymentProps> = ({
                     required
                     value={cardExpiry}
                     onChange={(e) => setCardExpiry(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-charcoal-300 bg-white text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500"
+                    className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-charcoal-300 bg-white text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-charcoal-600 uppercase mb-1">
+                  <label className="block text-[11px] font-semibold text-[#334155] uppercase mb-1">
                     Security Code (CVC)
                   </label>
                   <input
@@ -151,13 +151,13 @@ export const Step7Payment: React.FC<Step7PaymentProps> = ({
                     required
                     value={cardCvc}
                     onChange={(e) => setCardCvc(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-charcoal-300 bg-white text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500"
+                    className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-charcoal-300 bg-white text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-charcoal-600 uppercase mb-1">
+                <label className="block text-[11px] font-semibold text-[#334155] uppercase mb-1">
                   Cardholder Name
                 </label>
                 <input
@@ -165,7 +165,7 @@ export const Step7Payment: React.FC<Step7PaymentProps> = ({
                   required
                   value={cardHolder}
                   onChange={(e) => setCardHolder(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-charcoal-300 bg-white text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-charcoal-300 bg-white text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500"
                 />
               </div>
             </div>
@@ -173,28 +173,28 @@ export const Step7Payment: React.FC<Step7PaymentProps> = ({
         )}
 
         {paymentType === 'bank_transfer' && (
-          <div className="p-5 rounded-2xl bg-ivory-50 border border-ivory-300 text-xs space-y-2">
-            <span className="font-semibold text-charcoal-900 block">Paramount Treasury Wire Coordinates:</span>
-            <p className="font-mono text-charcoal-700">Bank: J.P. Morgan Chase Private Wealth • Routing: 021000021</p>
-            <p className="font-mono text-charcoal-700">Account: 9482-0192-3341 (The Grand Paramount Hotel &amp; Suites LLC)</p>
-            <p className="text-charcoal-500">Immediate simulated transfer credit will be posted to your reservation folio.</p>
+          <div className="p-5 rounded-2xl bg-[#FDF8E7] border border-[#E5D8B0] text-xs space-y-2">
+            <span className="font-semibold text-[#1E293B] block">Paramount Treasury Wire Coordinates:</span>
+            <p className="font-mono text-[#1E293B]">Bank: J.P. Morgan Chase Private Wealth • Routing: 021000021</p>
+            <p className="font-mono text-[#1E293B]">Account: 9482-0192-3341 (The Grand Paramount Hotel &amp; Suites LLC)</p>
+            <p className="text-[#475569]">Immediate simulated transfer credit will be posted to your reservation folio.</p>
           </div>
         )}
 
         {paymentType === 'online' && (
-          <div className="p-5 rounded-2xl bg-ivory-50 border border-ivory-300 text-xs space-y-2">
-            <span className="font-semibold text-charcoal-900 block">Paramount Express Digital Wallet:</span>
-            <p className="text-charcoal-700">One-click simulated settlement using encrypted guest demo tokens.</p>
+          <div className="p-5 rounded-2xl bg-[#FDF8E7] border border-[#E5D8B0] text-xs space-y-2">
+            <span className="font-semibold text-[#1E293B] block">Paramount Express Digital Wallet:</span>
+            <p className="text-[#1E293B]">One-click simulated settlement using encrypted guest demo tokens.</p>
             <p className="text-emerald-700 font-medium">Pre-authorized zero-latency confirmation.</p>
           </div>
         )}
 
         {/* Security & Sandbox Guarantee Banner */}
-        <div className="p-4 rounded-xl bg-gold-50/40 border border-gold-300 text-xs text-charcoal-700 flex items-center gap-3">
+        <div className="p-4 rounded-xl bg-gold-50/40 border border-gold-300 text-xs text-[#1E293B] flex items-center gap-3">
           <ShieldCheck className="w-5 h-5 text-gold-700 shrink-0" />
           <div>
-            <p className="font-semibold text-charcoal-900">Sandbox Demonstration Mode Active</p>
-            <p className="text-[11px] text-charcoal-600">
+            <p className="font-semibold text-[#1E293B]">Sandbox Demonstration Mode Active</p>
+            <p className="text-[11px] text-[#334155]">
               No real monetary charge will be billed. State is saved locally in the centralized Zustand hotel database.
             </p>
           </div>
@@ -202,7 +202,7 @@ export const Step7Payment: React.FC<Step7PaymentProps> = ({
 
         {/* Processing State Overlay */}
         {isProcessing ? (
-          <div className="p-6 rounded-2xl bg-navy-950 text-ivory-100 text-center space-y-3">
+          <div className="p-6 rounded-2xl bg-[#1E293B] text-ivory-100 text-center space-y-3">
             <Loader2 className="w-8 h-8 text-gold-400 animate-spin mx-auto" />
             <h3 className="font-serif text-lg font-bold">Simulating Payment Processing</h3>
             <p className="text-xs text-gold-300 font-mono animate-pulse">{processingStatus}</p>

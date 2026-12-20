@@ -168,9 +168,9 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="min-h-screen bg-ivory-100 flex flex-col">
+    <div className="min-h-screen bg-[#FBF5DF] flex flex-col">
       {/* Header Banner */}
-      <div className="bg-white border-b border-ivory-300 shadow-sm sticky top-16 z-20">
+      <div className="bg-white border-b border-[#E5D8B0] shadow-sm sticky top-16 z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -178,18 +178,18 @@ export default function AdminPage() {
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-charcoal-900">
+                <h1 className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#1E293B]">
                   Staff Directory, RBAC &amp; Audit Trail
                 </h1>
-                <p className="text-xs text-charcoal-500">
+                <p className="text-xs text-[#475569]">
                   Granular role-based access control, 10 seed staff profiles &amp; immutable event logging
                 </p>
               </div>
             </div>
 
             {/* Current Active Role Indicator */}
-            <div className="flex items-center gap-2.5 bg-ivory-200/80 px-3.5 py-2 rounded-xl border border-ivory-300 text-xs">
-              <span className="text-charcoal-500 font-medium">Logged in as:</span>
+            <div className="flex items-center gap-2.5 bg-ivory-200/80 px-3.5 py-2 rounded-xl border border-[#E5D8B0] text-xs">
+              <span className="text-[#475569] font-medium">Logged in as:</span>
               <span className="font-bold text-navy-900">{currentUser.name}</span>
               <Badge variant={getRoleBadgeVariant(currentRole)}>
                 {getRoleLabel(currentRole)}
@@ -198,14 +198,14 @@ export default function AdminPage() {
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex items-center gap-2 mt-5 border-t border-ivory-200 pt-3">
+          <div className="flex items-center gap-2 mt-5 border-t border-[#E5D8B0]/60 pt-3">
             <button
               type="button"
               onClick={() => setActiveTab('directory')}
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'directory'
                   ? 'bg-navy-900 text-white shadow-sm'
-                  : 'text-charcoal-600 hover:bg-ivory-200 hover:text-charcoal-900'
+                  : 'text-[#334155] hover:bg-ivory-200 hover:text-[#1E293B]'
               }`}
             >
               <Users className="w-4 h-4 text-gold-400" />
@@ -218,7 +218,7 @@ export default function AdminPage() {
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'rbac'
                   ? 'bg-navy-900 text-white shadow-sm'
-                  : 'text-charcoal-600 hover:bg-ivory-200 hover:text-charcoal-900'
+                  : 'text-[#334155] hover:bg-ivory-200 hover:text-[#1E293B]'
               }`}
             >
               <Lock className="w-4 h-4 text-gold-400" />
@@ -231,7 +231,7 @@ export default function AdminPage() {
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'audit'
                   ? 'bg-navy-900 text-white shadow-sm'
-                  : 'text-charcoal-600 hover:bg-ivory-200 hover:text-charcoal-900'
+                  : 'text-[#334155] hover:bg-ivory-200 hover:text-[#1E293B]'
               }`}
             >
               <FileText className="w-4 h-4 text-gold-400" />
@@ -247,7 +247,7 @@ export default function AdminPage() {
         {activeTab === 'directory' && (
           <div className="space-y-4">
             {/* Filter Bar */}
-            <div className="bg-white p-4 rounded-xl border border-ivory-300 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="bg-white p-4 rounded-xl border border-[#E5D8B0] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="relative w-full sm:w-80">
                 <Search className="w-4 h-4 text-charcoal-400 absolute left-3 top-2.5" />
                 <input
@@ -255,18 +255,18 @@ export default function AdminPage() {
                   placeholder="Search staff by name, email, or role..."
                   value={staffSearch}
                   onChange={(e) => setStaffSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-ivory-50 border border-ivory-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-gold-500 text-charcoal-800"
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-[#FDF8E7] border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-1 focus:ring-gold-500 text-charcoal-800"
                 />
               </div>
 
               <div className="flex items-center gap-2 w-full sm:w-auto">
-                <span className="text-xs text-charcoal-500 font-medium whitespace-nowrap">
+                <span className="text-xs text-[#475569] font-medium whitespace-nowrap">
                   Department:
                 </span>
                 <select
                   value={departmentFilter}
                   onChange={(e) => setDepartmentFilter(e.target.value)}
-                  className="px-3 py-2 text-xs bg-ivory-50 border border-ivory-300 rounded-lg text-charcoal-800 focus:outline-none focus:ring-1 focus:ring-gold-500 cursor-pointer"
+                  className="px-3 py-2 text-xs bg-[#FDF8E7] border border-[#E5D8B0] rounded-lg text-charcoal-800 focus:outline-none focus:ring-1 focus:ring-gold-500 cursor-pointer"
                 >
                   <option value="all">All Departments</option>
                   <option value="management">Management</option>
@@ -285,7 +285,7 @@ export default function AdminPage() {
               {filteredStaff.map((staff) => (
                 <div
                   key={staff.id}
-                  className="bg-white rounded-xl border border-ivory-300 shadow-sm p-4 hover:shadow-md hover:border-gold-300 transition-all flex flex-col justify-between"
+                  className="bg-white rounded-xl border border-[#E5D8B0] shadow-sm p-4 hover:shadow-md hover:border-gold-300 transition-all flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-3">
@@ -298,10 +298,10 @@ export default function AdminPage() {
                             .join('')}
                         </div>
                         <div>
-                          <h3 className="text-sm font-bold text-charcoal-900 leading-tight">
+                          <h3 className="text-sm font-bold text-[#1E293B] leading-tight">
                             {staff.name}
                           </h3>
-                          <p className="text-[11px] text-charcoal-500 capitalize">
+                          <p className="text-[11px] text-[#475569] capitalize">
                             {getDepartmentLabel(staff.department)}
                           </p>
                         </div>
@@ -321,7 +321,7 @@ export default function AdminPage() {
                       </button>
                     </div>
 
-                    <div className="space-y-1.5 py-2 border-t border-ivory-200 text-xs text-charcoal-600">
+                    <div className="space-y-1.5 py-2 border-t border-[#E5D8B0]/60 text-xs text-[#334155]">
                       <div className="flex items-center gap-2">
                         <Mail className="w-3.5 h-3.5 text-charcoal-400 shrink-0" />
                         <span className="truncate">{staff.email}</span>
@@ -333,7 +333,7 @@ export default function AdminPage() {
                     </div>
 
                     <div className="mt-2.5 pt-2 border-t border-ivory-100 flex items-center justify-between">
-                      <span className="text-[11px] text-charcoal-500 font-medium">
+                      <span className="text-[11px] text-[#475569] font-medium">
                         Role: <Badge variant={getRoleBadgeVariant(staff.role)}>{getRoleLabel(staff.role)}</Badge>
                       </span>
                       <span className="text-[11px] text-gold-700 font-medium">
@@ -342,7 +342,7 @@ export default function AdminPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-ivory-200 flex items-center gap-2">
+                  <div className="mt-4 pt-3 border-t border-[#E5D8B0]/60 flex items-center gap-2">
                     <Button
                       variant="outline"
                       size="sm"
@@ -374,13 +374,13 @@ export default function AdminPage() {
         {/* TAB 2: RBAC PERMISSION MATRIX */}
         {activeTab === 'rbac' && (
           <div className="space-y-4">
-            <div className="bg-white p-5 rounded-xl border border-ivory-300 shadow-sm">
+            <div className="bg-white p-5 rounded-xl border border-[#E5D8B0] shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 className="text-base font-bold text-charcoal-900 font-serif">
+                  <h2 className="text-base font-bold text-[#1E293B] font-serif">
                     Granular 9-Role Permission Matrix
                   </h2>
-                  <p className="text-xs text-charcoal-500">
+                  <p className="text-xs text-[#475569]">
                     Defines strict capability boundaries across executive, front desk, restaurant, lounge, finance, and guest roles.
                   </p>
                 </div>
@@ -413,11 +413,11 @@ export default function AdminPage() {
                     {ALL_PERMISSIONS.map((perm, idx) => (
                       <tr
                         key={perm.key}
-                        className={idx % 2 === 0 ? 'bg-white' : 'bg-ivory-50/50'}
+                        className={idx % 2 === 0 ? 'bg-white' : 'bg-[#FDF8E7]/50'}
                       >
-                        <td className="py-2.5 px-3 font-medium text-charcoal-900">
+                        <td className="py-2.5 px-3 font-medium text-[#1E293B]">
                           <div>
-                            <span className="block font-semibold text-charcoal-900">
+                            <span className="block font-semibold text-[#1E293B]">
                               {perm.label}
                             </span>
                             <span className="text-[10px] text-charcoal-400 uppercase tracking-wider">
@@ -460,7 +460,7 @@ export default function AdminPage() {
         {activeTab === 'audit' && (
           <div className="space-y-4">
             {/* Filter controls */}
-            <div className="bg-white p-4 rounded-xl border border-ivory-300 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+            <div className="bg-white p-4 rounded-xl border border-[#E5D8B0] shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
               <div className="relative w-full md:w-80">
                 <Search className="w-4 h-4 text-charcoal-400 absolute left-3 top-2.5" />
                 <input
@@ -468,7 +468,7 @@ export default function AdminPage() {
                   placeholder="Search logs by action, user, or target..."
                   value={auditSearch}
                   onChange={(e) => setAuditSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-ivory-50 border border-ivory-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-gold-500 text-charcoal-800"
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-[#FDF8E7] border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-1 focus:ring-gold-500 text-charcoal-800"
                 />
               </div>
 
@@ -476,7 +476,7 @@ export default function AdminPage() {
                 <select
                   value={actionFilter}
                   onChange={(e) => setActionFilter(e.target.value)}
-                  className="px-3 py-2 text-xs bg-ivory-50 border border-ivory-300 rounded-lg text-charcoal-800 focus:outline-none focus:ring-1 focus:ring-gold-500 cursor-pointer"
+                  className="px-3 py-2 text-xs bg-[#FDF8E7] border border-[#E5D8B0] rounded-lg text-charcoal-800 focus:outline-none focus:ring-1 focus:ring-gold-500 cursor-pointer"
                 >
                   <option value="all">All Actions ({uniqueAuditActions.length})</option>
                   {uniqueAuditActions.map((act) => (
@@ -489,7 +489,7 @@ export default function AdminPage() {
                 <select
                   value={auditDeptFilter}
                   onChange={(e) => setAuditDeptFilter(e.target.value)}
-                  className="px-3 py-2 text-xs bg-ivory-50 border border-ivory-300 rounded-lg text-charcoal-800 focus:outline-none focus:ring-1 focus:ring-gold-500 cursor-pointer"
+                  className="px-3 py-2 text-xs bg-[#FDF8E7] border border-[#E5D8B0] rounded-lg text-charcoal-800 focus:outline-none focus:ring-1 focus:ring-gold-500 cursor-pointer"
                 >
                   <option value="all">All Departments</option>
                   <option value="front_desk">Front Desk</option>
@@ -500,14 +500,14 @@ export default function AdminPage() {
                   <option value="housekeeping">Housekeeping</option>
                 </select>
 
-                <div className="text-xs text-charcoal-500 font-medium px-2 py-1 bg-ivory-200 rounded">
+                <div className="text-xs text-[#475569] font-medium px-2 py-1 bg-ivory-200 rounded">
                   Showing {filteredAuditLogs.length} of {auditLogs.length}
                 </div>
               </div>
             </div>
 
             {/* Audit Logs Table */}
-            <div className="bg-white rounded-xl border border-ivory-300 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-xl border border-[#E5D8B0] shadow-sm overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -529,14 +529,14 @@ export default function AdminPage() {
                   ) : (
                     filteredAuditLogs.map((entry) => (
                       <TableRow key={entry.id}>
-                        <TableCell className="font-mono text-[11px] whitespace-nowrap text-charcoal-600">
+                        <TableCell className="font-mono text-[11px] whitespace-nowrap text-[#334155]">
                           {formatDateTime(entry.timestamp)}
                         </TableCell>
                         <TableCell>
-                          <div className="text-xs font-semibold text-charcoal-900">
+                          <div className="text-xs font-semibold text-[#1E293B]">
                             {entry.userName}
                           </div>
-                          <span className="text-[10px] text-charcoal-500">
+                          <span className="text-[10px] text-[#475569]">
                             {getRoleLabel(entry.role)}
                           </span>
                         </TableCell>
@@ -545,13 +545,13 @@ export default function AdminPage() {
                             {entry.action}
                           </span>
                         </TableCell>
-                        <TableCell className="capitalize text-xs text-charcoal-600">
+                        <TableCell className="capitalize text-xs text-[#334155]">
                           {entry.department}
                         </TableCell>
-                        <TableCell className="text-xs text-charcoal-700 leading-snug">
+                        <TableCell className="text-xs text-[#1E293B] leading-snug">
                           {entry.details}
                         </TableCell>
-                        <TableCell className="font-mono text-[11px] text-charcoal-500">
+                        <TableCell className="font-mono text-[11px] text-[#475569]">
                           {entry.targetId || '—'}
                         </TableCell>
                       </TableRow>
@@ -578,18 +578,18 @@ export default function AdminPage() {
           }
         >
           <div className="space-y-4 text-xs py-2">
-            <div className="grid grid-cols-2 gap-3 bg-ivory-50 p-3 rounded-lg border border-ivory-200">
+            <div className="grid grid-cols-2 gap-3 bg-[#FDF8E7] p-3 rounded-lg border border-[#E5D8B0]/60">
               <div>
                 <span className="text-charcoal-400 block text-[10px] uppercase">Email</span>
-                <span className="font-semibold text-charcoal-900">{selectedStaff.email}</span>
+                <span className="font-semibold text-[#1E293B]">{selectedStaff.email}</span>
               </div>
               <div>
                 <span className="text-charcoal-400 block text-[10px] uppercase">Phone</span>
-                <span className="font-semibold text-charcoal-900">{selectedStaff.phone}</span>
+                <span className="font-semibold text-[#1E293B]">{selectedStaff.phone}</span>
               </div>
               <div>
                 <span className="text-charcoal-400 block text-[10px] uppercase">Department</span>
-                <span className="font-semibold text-charcoal-900 capitalize">{selectedStaff.department}</span>
+                <span className="font-semibold text-[#1E293B] capitalize">{selectedStaff.department}</span>
               </div>
               <div>
                 <span className="text-charcoal-400 block text-[10px] uppercase">Status</span>
@@ -600,7 +600,7 @@ export default function AdminPage() {
             </div>
 
             <div>
-              <h4 className="font-semibold text-charcoal-900 mb-2">
+              <h4 className="font-semibold text-[#1E293B] mb-2">
                 Assigned Permissions ({selectedStaff.permissions.length}):
               </h4>
               <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto">

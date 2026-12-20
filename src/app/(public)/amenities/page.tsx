@@ -1,196 +1,231 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { Card, CardContent } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import {
-  Car,
-  Waves,
-  Compass,
-  Briefcase,
-  Sparkles,
-  Wifi,
-  Clock,
-  UtensilsCrossed,
-  ShieldCheck,
-  ArrowRight,
-  CheckCircle,
-} from 'lucide-react';
+import Image from 'next/image';
+import { motion } from 'framer-motion';
+import { ArrowRight, Sparkles } from 'lucide-react';
 
-interface AmenityDetail {
-  id: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  image: string;
-  highlights: string[];
-  hours: string;
-  location: string;
-}
+type FilterTab = 'All Spaces' | 'Pool & Fitness' | 'Dining & Lounge';
 
-const LUXURY_AMENITIES: AmenityDetail[] = [
+const FILTER_TABS: FilterTab[] = ['All Spaces', 'Pool & Fitness', 'Dining & Lounge'];
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const AMENITY_CARDS = [
   {
     id: 'pool',
-    title: 'Courtyard Infinity Pool & Sun Deck',
-    subtitle: 'Serene Outdoor Swimming Pool Surrounded by Lush Gardens',
+    filterGroup: 'Pool & Fitness' as const,
+    eyebrow: 'COURTYARD & TERRACE',
+    title: 'The Courtyard Pool & Sun Deck',
     description:
-      'Unwind beside our calm courtyard pool with shaded cabanas, teak loungers, and attentive poolside beverage service from morning until dusk.',
-    image: '/images/hero-hotel.jpg',
-    highlights: ['Shaded Private Cabanas', 'Poolside Refreshment Service', 'Fresh Cotton Towels'],
-    hours: '6:30 AM – 9:30 PM Daily',
-    location: 'Central Courtyard Terrace',
-  },
-  {
-    id: 'lounge',
-    title: 'The Paramount Lounge & Bar',
-    subtitle: 'Intimate Evening Cocktails, Artisanal Mocktails & Small Plates',
-    description:
-      'A warm, low-lit sanctuary for unhurried conversation, signature botanical cocktails, curated spirits, and late-evening plates.',
-    image: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=900&q=80',
-    highlights: ['Craft Cocktails & Mocktails', 'Quiet Booth & Terrace Seating', 'Direct Room Charge Billing'],
-    hours: '12:00 PM – 1:00 AM Daily',
-    location: 'Ground Wing Lounge',
+      'Set at the quiet center of our Elewuro, Akobo, Ibadan grounds, the courtyard pool offers shaded teak loungers and unhurried poolside refreshment from morning through dusk.',
+    metaLeftLabel: 'Daily Hours',
+    metaLeftValue: '24 Hours',
+    metaRightLabel: 'Guest Privilege',
+    metaRightValue: 'Complimentary Towel Service',
+    ctaLabel: 'Reserve a Suite',
+    href: '/booking',
+    image: '/IMG_0743.JPG',
   },
   {
     id: 'dining',
-    title: 'The Paramount Restaurant & In-Room Dining',
-    subtitle: 'Contemporary Nigerian & Continental Cuisine Prepared Fresh to Order',
+    filterGroup: 'Dining & Lounge' as const,
+    eyebrow: 'THE RESTAURANT',
+    title: 'Seasonal Nigerian & Continental Dining',
     description:
-      'From morning breakfast spreads to candlelit dinners, enjoy seasonal West African and international dishes in our dining room or delivered directly to your room.',
-    image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
-    highlights: ['Nigerian & Continental Signatures', '30-Minute In-Room Delivery', 'Digital Portal Ordering'],
-    hours: '6:30 AM – 11:00 PM Daily',
-    location: 'Main Dining Room & All 17 Units',
+      'Enjoy freshly prepared Nigerian classics — including our Paramount Special Suya and grilled fish — alongside continental breakfast and all-day in-room dining.',
+    metaLeftLabel: 'Daily Hours',
+    metaLeftValue: '24 Hours',
+    metaRightLabel: 'In-Room Dining',
+    metaRightValue: 'Available to All Rooms',
+    ctaLabel: 'Explore Dining & Menu',
+    href: '/dining',
+    image: '/IMG_0781.JPG',
   },
   {
-    id: 'gym',
-    title: 'Private Fitness Studio & Gym',
-    subtitle: 'Modern Cardio, Free Weights & Recovery Space for Residents',
+    id: 'lounge',
+    filterGroup: 'Dining & Lounge' as const,
+    eyebrow: 'EVENING LOUNGE',
+    title: 'The Paramount Lounge & Grill',
     description:
-      'Stay consistent with your wellness routine in our air-conditioned fitness studio equipped with treadmills, rowers, strength racks, and chilled towels.',
-    image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80',
-    highlights: ['Cardio & Strength Equipment', 'Chilled Towels & Hydration Bar', 'Resident Keycard Access'],
-    hours: '5:30 AM – 10:30 PM Daily',
-    location: 'Garden Wing, Ground Floor',
+      'An intimate, warmly lit evening space for handcrafted cocktails, curated spirits, and charcoal-grilled small plates — settled effortlessly on your stay passkey.',
+    metaLeftLabel: 'Service Hours',
+    metaLeftValue: '24 Hours',
+    metaRightLabel: 'Stay Billing',
+    metaRightValue: 'Single-Passkey Tab',
+    ctaLabel: 'Explore Dining & Menu',
+    href: '/dining',
+    image: '/IMG_0789.JPG',
+  },
+  {
+    id: 'fitness',
+    filterGroup: 'Pool & Fitness' as const,
+    eyebrow: 'WELLNESS STUDIO',
+    title: 'Private Resident Fitness Studio',
+    description:
+      'An air-conditioned resident gym reserved exclusively for in-house guests, outfitted with cardiovascular stations, free weights, and fresh towels.',
+    metaLeftLabel: 'Access',
+    metaLeftValue: 'In-House Guests',
+    metaRightLabel: 'Entry',
+    metaRightValue: 'Digital Room Passkey',
+    ctaLabel: 'Reserve a Suite',
+    href: '/booking',
+    image:
+      'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80',
+
   },
 ];
 
 export default function AmenitiesPage() {
+  const [activeTab, setActiveTab] = useState<FilterTab>('All Spaces');
+
+  const visibleCards =
+    activeTab === 'All Spaces'
+      ? AMENITY_CARDS
+      : AMENITY_CARDS.filter((c) => c.filterGroup === activeTab);
+
   return (
-    <div className="flex-1 py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-      {/* Header Banner */}
-      <div className="mb-14 text-center max-w-3xl mx-auto">
-        <Badge variant="gold" size="md" className="mb-3">
-          <Sparkles className="w-3.5 h-3.5 mr-1 text-gold-600" />
-          The Paramount Standard
-        </Badge>
-        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-charcoal-900 tracking-tight">
-          Curated Amenities &amp; Privileges
-        </h1>
-        <p className="mt-3 text-sm text-charcoal-600 leading-relaxed font-light">
-          Designed to cater to heads of state, discerning travelers, and connoisseurs of timeless hospitality. Every convenience is orchestrated with discrete precision.
-        </p>
-      </div>
+    <div className="min-h-screen bg-[#FDF8E7] text-[#1E293B]">
+      <div className="flex-1 py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        {/* Hero & Segmented Filter Tabs */}
+        <div className="mb-12 text-center max-w-3xl mx-auto space-y-3">
+          <h1 className="text-3xl sm:text-5xl font-bold text-[#1E293B] tracking-tight">
+            Curated Amenities &amp; Privileges
+          </h1>
 
-      {/* Amenities Showcase List */}
-      <div className="space-y-12">
-        {LUXURY_AMENITIES.map((amenity, index) => {
-          const isEven = index % 2 === 0;
+          <p className="text-sm sm:text-base text-[#334155] leading-relaxed font-light">
+            Every facility at Paramount Place is designed for quiet comfort, unhurried dining, and effortless stay billing.
+          </p>
 
-          return (
-            <div
-              key={amenity.id}
-              className="bg-white rounded-3xl overflow-hidden border border-ivory-300 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-0"
-            >
-              {/* Image side */}
-              <div
-                className={`lg:col-span-5 relative aspect-[16/10] lg:aspect-auto bg-navy-950 overflow-hidden ${
-                  isEven ? 'lg:order-1' : 'lg:order-2'
-                }`}
-              >
-                <img
-                  src={amenity.image}
-                  alt={amenity.title}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 text-ivory-100 flex items-center justify-between text-xs">
-                  <span className="font-semibold text-gold-400">{amenity.location}</span>
-                  <span className="bg-navy-900/80 px-2.5 py-1 rounded-md text-[11px] border border-white/10">
-                    {amenity.hours}
-                  </span>
-                </div>
-              </div>
-
-              {/* Text side */}
-              <div
-                className={`lg:col-span-7 p-8 sm:p-10 flex flex-col justify-between space-y-6 ${
-                  isEven ? 'lg:order-2' : 'lg:order-1'
-                }`}
-              >
-                <div className="space-y-4">
-                  <div>
-                    <span className="text-[10px] font-mono font-bold text-gold-700 uppercase tracking-widest">
-                      Signature Privilege
-                    </span>
-                    <h2 className="font-serif text-2xl sm:text-3xl font-bold text-charcoal-900 mt-1">
-                      {amenity.title}
-                    </h2>
-                    <p className="text-xs font-semibold text-gold-800 mt-0.5">
-                      {amenity.subtitle}
-                    </p>
-                  </div>
-
-                  <p className="text-xs sm:text-sm text-charcoal-600 leading-relaxed font-light">
-                    {amenity.description}
-                  </p>
-
-                  <div className="pt-2 border-t border-ivory-200">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-charcoal-800 mb-2">
-                      Key Distinctions
-                    </p>
-                    <ul className="space-y-1.5 text-xs text-charcoal-700">
-                      {amenity.highlights.map((h, i) => (
-                        <li key={i} className="flex items-center gap-2">
-                          <CheckCircle className="w-3.5 h-3.5 text-gold-600 shrink-0" />
-                          <span>{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                <div className="pt-2 flex items-center gap-4 text-xs">
-                  <Link href="/booking">
-                    <Button variant="primary" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
-                      Reserve a Suite with Amenities Included
-                    </Button>
-                  </Link>
-                </div>
-              </div>
+          {/* Segmented Pill Switcher */}
+          <div className="pt-3 flex justify-center">
+            <div className="inline-flex items-center p-1.5 rounded-full bg-white border border-[#EAE6DF]">
+              {FILTER_TABS.map((tab) => {
+                const isActive = activeTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setActiveTab(tab)}
+                    className={`relative px-5 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${isActive ? 'text-[#FDF8E7]' : 'text-[#334155] hover:text-[#1E293B]'
+                      }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="amenityFilterPill"
+                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-full bg-[#1E293B]"
+                      />
+                    )}
+                    <span className="relative z-10">{tab}</span>
+                  </button>
+                );
+              })}
             </div>
-          );
-        })}
-      </div>
+          </div>
+        </div>
 
-      {/* Bottom CTA Banner */}
-      <div className="mt-16 bg-navy-950 rounded-3xl p-8 sm:p-12 text-center text-ivory-100 border border-gold-500/30 space-y-4">
-        <h3 className="font-serif text-2xl sm:text-3xl font-bold text-white">
-          Experience Calm Hospitality in Oyo State
-        </h3>
-        <p className="text-xs sm:text-sm text-ivory-300 max-w-xl mx-auto font-light leading-relaxed">
-          All 24 suites enjoy full complimentary access to our rooftop mineral pool, Club Lounge privileges, and dedicated Clefs d’Or concierge guidance.
-        </p>
-        <div className="pt-2">
-          <Link href="/booking">
-            <Button variant="primary" size="lg" className="bg-gold-500 hover:bg-gold-400 text-charcoal-950 font-bold px-8">
-              Explore 8-Step Reservation Flow
-            </Button>
+        {/* Uniform Alternating Split Cards */}
+        <div className="space-y-[24px]">
+          {visibleCards.map((card, idx) => {
+            const isTextLeft = idx % 2 === 1;
+            return (
+              <motion.article
+                key={card.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.65, ease: EASE }}
+                className="group grid grid-cols-1 lg:grid-cols-2 rounded-[16px] border border-[#EAE6DF] bg-white overflow-hidden"
+              >
+                {/* Photo Half (50% flush) */}
+                <div
+                  className={`relative min-h-[280px] lg:min-h-[380px] overflow-hidden bg-[#FBF5DF] ${isTextLeft ? 'lg:order-2' : 'lg:order-1'
+                    }`}
+                >
+                  <Image
+                    src={card.image}
+                    alt={card.title}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 570px"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+                  />
+                </div>
+
+                {/* Text Half (50% padded 48px) */}
+                <div
+                  className={`p-8 md:p-[48px] flex flex-col justify-between gap-6 ${isTextLeft ? 'lg:order-1' : 'lg:order-2'
+                    }`}
+                >
+                  <div className="space-y-3">
+                    <span className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-[#A17C47]">
+                      {card.eyebrow}
+                    </span>
+                    <h2 className="text-[24px] md:text-[28px] font-bold leading-[1.2] text-[#1E293B]">
+                      {card.title}
+                    </h2>
+                    <p className="text-[15px] leading-[1.65] text-[#475569]">
+                      {card.description}
+                    </p>
+                  </div>
+
+                  <div className="pt-5 border-t border-[#F0EDE6] space-y-5">
+                    <div className="grid grid-cols-2 gap-4 text-xs">
+                      <div>
+                        <span className="block text-[#64748B] font-medium">
+                          {card.metaLeftLabel}
+                        </span>
+                        <span className="block font-semibold text-[#1E293B] mt-0.5">
+                          {card.metaLeftValue}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[#64748B] font-medium">
+                          {card.metaRightLabel}
+                        </span>
+                        <span className="block font-semibold text-[#1E293B] mt-0.5">
+                          {card.metaRightValue}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <Link
+                        href={card.href}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1E293B] hover:bg-[#334155] text-[#FDF8E7] text-xs font-semibold transition-colors"
+                      >
+                        <span>{card.ctaLabel}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </motion.article>
+            );
+          })}
+        </div>
+
+        {/* Bottom Navy Banner */}
+        <div className="mt-12 rounded-[16px] bg-[#1E293B] text-[#FDF8E7] p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="space-y-1.5 text-center md:text-left">
+            <h2 className="text-2xl md:text-[28px] font-bold tracking-tight text-white">
+              Every Stay Includes Full Property Access
+            </h2>
+            <p className="text-[15px] text-[#FDF8E7]/80">
+              Free swimming, complimentary breakfast, free Wi-Fi, resident fitness studio, free streaming platforms (Netflix, Prime &amp; more), and complimentary free laundry come standard with every stay.
+            </p>
+          </div>
+          <Link
+            href="/rooms"
+            className="shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#D4AF37] hover:bg-[#E5C158] text-[#1E293B] text-xs font-bold uppercase tracking-wider transition-colors"
+          >
+            <span>Explore Rooms &amp; Rates</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>
     </div>
   );
 }
+

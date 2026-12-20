@@ -3,11 +3,21 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { PublicNav } from '@/components/layout/PublicNav';
 import { PublicFooter } from '@/components/layout/PublicFooter';
 import { ExpandingHero } from '@/components/home/ExpandingHero';
 import { FeaturedRoomsCarousel } from '@/components/home/FeaturedRoomsCarousel';
+
+const LodgerFeaturesSection = dynamic(
+  () => import('@/components/home/LodgerFeaturesSection').then((m) => m.LodgerFeaturesSection),
+  { ssr: true }
+);
+const PricingSection = dynamic(
+  () => import('@/components/home/PricingSection').then((m) => m.PricingSection),
+  { ssr: true }
+);
 import { Button } from '@/components/ui/Button';
 import {
   Calendar,
@@ -30,43 +40,42 @@ const HOTEL_SPACES = [
     id: 'pool',
     icon: Waves,
     title: 'Courtyard Pool',
-    hours: '6:30 AM – 9:30 PM',
+    hours: '24 Hours',
     description:
       'A calm outdoor swimming pool framed by shaded loungers and poolside refreshment service.',
-    image: '/images/hero-hotel.jpg',
+    image: '/IMG_08231.webp',
     href: '/amenities',
   },
   {
     id: 'restaurant',
     icon: UtensilsCrossed,
     title: 'The Restaurant',
-    hours: '6:30 AM – 11:00 PM',
+    hours: '24 Hours',
     description:
       'Freshly prepared Nigerian and continental dishes served in our dining room or delivered to your suite.',
     image:
-      'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+      '/IMG_0781.JPG',
     href: '/dining',
   },
   {
     id: 'lounge',
     icon: Wine,
     title: 'The Lounge',
-    hours: '12:00 PM – 1:00 AM',
+    hours: '24 Hours',
     description:
       'An unhurried evening sanctuary for botanical cocktails, fine spirits, and curated small plates.',
     image:
-      'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=900&q=80',
+      '/IMG_0789.JPG',
     href: '/dining',
   },
   {
     id: 'gym',
     icon: Sparkles,
     title: 'Fitness Studio',
-    hours: '5:30 AM – 10:30 PM',
+    hours: '',
     description:
       'Private air-conditioned gym with cardio machines, free weights, and chilled recovery towels.',
-    image:
-      'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80',
+    image: '/IMG_0792.JPG',
     href: '/amenities',
   },
 ];
@@ -87,7 +96,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-charcoal-900">
+    <div className="min-h-screen flex flex-col bg-[#FDF8E7] text-charcoal-800">
       <PublicNav />
 
       {/* 1. Scroll-Driven Curtain-Opening Hero */}
@@ -95,13 +104,13 @@ export default function HomePage() {
 
       {/* 2. Calm Availability Search Bar */}
       <section className="relative z-20 -mt-10 px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="max-w-5xl mx-auto bg-white rounded-2xl border border-ivory-300 shadow-luxury-lg p-6 sm:p-8">
+        <div className="max-w-5xl mx-auto bg-[#FBF5DF] rounded-2xl border border-[#E5D8B0] shadow-luxury-lg p-6 sm:p-8">
           <form
             onSubmit={handleAvailabilitySearch}
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-end"
           >
             <div className="space-y-1.5">
-              <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-charcoal-600">
+              <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#334155]">
                 <Calendar className="w-3.5 h-3.5 text-gold-600" />
                 Check-In
               </label>
@@ -110,12 +119,12 @@ export default function HomePage() {
                 value={searchCheckIn}
                 min={getTodayDateString()}
                 onChange={(e) => setSearchCheckIn(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-ivory-400 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-400"
+                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-ivory-400 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-400"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-charcoal-600">
+              <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#334155]">
                 <Calendar className="w-3.5 h-3.5 text-gold-600" />
                 Check-Out
               </label>
@@ -124,25 +133,25 @@ export default function HomePage() {
                 value={searchCheckOut}
                 min={searchCheckIn}
                 onChange={(e) => setSearchCheckOut(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-ivory-400 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-400"
+                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-ivory-400 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-400"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-charcoal-600">
+              <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#334155]">
                 <Users className="w-3.5 h-3.5 text-gold-600" />
                 Guests
               </label>
               <select
                 value={searchGuests}
                 onChange={(e) => setSearchGuests(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-ivory-400 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-400"
+                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-ivory-400 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-400"
               >
                 <option value="1">1 Guest</option>
                 <option value="2">2 Guests</option>
                 <option value="3">3 Guests</option>
                 <option value="4">4 Guests</option>
-                <option value="5">5+ Guests (Apartment)</option>
+                <option value="5">5+ Guests (Suite)</option>
               </select>
             </div>
 
@@ -151,7 +160,7 @@ export default function HomePage() {
               variant="primary"
               size="lg"
               leftIcon={<Search className="w-4 h-4" />}
-              className="w-full bg-navy-950 hover:bg-navy-900 text-ivory-50 font-semibold py-3 rounded-lg"
+              className="w-full bg-[#1E293B] hover:bg-[#293548] text-[#F7F4EE] font-semibold py-3 rounded-lg"
             >
               Check Availability
             </Button>
@@ -162,55 +171,99 @@ export default function HomePage() {
       {/* 3. Infinite Scrolling 6-Card Half-Image Showcase */}
       <FeaturedRoomsCarousel />
 
-      {/* 3.5. Why Paramount Section */}
-      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#FAF8F5] border-b border-ivory-300">
+      {/* 3.25. Features for Lodgers */}
+      <LodgerFeaturesSection />
+
+      {/* 3.5. Why Paramount Section — Asymmetric Bento Grid */}
+      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#FDF8E7] border-b border-[#E5D8B0]">
         <div className="max-w-7xl mx-auto">
           <div className="max-w-2xl mb-14 space-y-2">
             <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.22em] text-gold-700 block">
               The Paramount Standard
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold text-charcoal-900 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-[#1E293B] tracking-tight">
               Why Paramount Place
             </h2>
-            <p className="text-sm sm:text-base text-charcoal-600 font-light leading-relaxed">
+            <p className="text-sm sm:text-base text-[#334155] font-light leading-relaxed">
               Thoughtful hospitality in Ibadan — built around calm spaces, transparent billing, and attentive service.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {[
               {
                 num: '01',
                 title: 'Intimate Scale',
-                desc: '14 curated rooms (101–204) and 3 private apartments — quiet, uncrowded, and personally attended.',
+                desc: 'Curated rooms and suites — quiet, uncrowded, and personally attended.',
+                span: 'lg:col-span-7',
+                dark: false,
               },
               {
                 num: '02',
                 title: 'Seamless Stay Access',
                 desc: 'A single consolidated stay account with a unique 6-character passkey for dining, lounge, and checkout.',
+                span: 'lg:col-span-5',
+                dark: false,
               },
               {
                 num: '03',
                 title: 'Paramount Special Kitchen',
                 desc: 'Freshly prepared Nigerian classics — Suya, Asun, Grilled Fish, and BBQ — alongside continental favorites.',
+                span: 'lg:col-span-7',
+                dark: true,
               },
               {
                 num: '04',
                 title: 'Unhurried Grounds',
-                desc: 'Courtyard swimming pool, evening lounge, and private fitness studio in a serene Bodija address.',
+                desc: 'Courtyard swimming pool, evening lounge, and private fitness studio in a serene Akobo address.',
+                span: 'lg:col-span-5',
+                dark: false,
               },
             ].map((item) => (
               <div
                 key={item.num}
-                className="p-6 sm:p-7 rounded-2xl bg-white border border-ivory-300 shadow-luxury-sm hover:shadow-luxury transition-all space-y-3"
+                className={`${item.span} group relative overflow-hidden p-8 sm:p-10 rounded-lg border transition-all duration-300 hover:-translate-y-1 ${item.dark
+                  ? 'bg-[#1E293B] border-[#1E293B] text-[#FDF8E7] hover:border-[#E5C158]'
+                  : 'bg-[#FBF5DF] border-[#E5D8B0] text-[#1E293B] hover:border-[#8E7322]'
+                  }`}
               >
-                <span className="inline-block text-xs font-bold text-gold-700 tracking-widest">
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none select-none absolute top-4 right-6 font-serif text-6xl sm:text-7xl font-bold leading-none ${item.dark ? 'text-[#FDF8E7]/10' : 'text-[#1E293B]/10'
+                    }`}
+                >
                   {item.num}
                 </span>
-                <h3 className="text-lg font-bold text-charcoal-900">{item.title}</h3>
-                <p className="text-xs sm:text-[13px] text-charcoal-600 leading-relaxed font-light">
-                  {item.desc}
-                </p>
+
+                <div className="relative z-10 flex flex-col justify-between h-full space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`text-xs font-semibold uppercase tracking-[0.2em] ${item.dark ? 'text-[#E5C158]' : 'text-gold-700'
+                        }`}
+                    >
+                      {item.num}
+                    </span>
+                    <ArrowRight
+                      className={`w-4 h-4 opacity-0 -translate-x-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0 ${item.dark ? 'text-[#E5C158]' : 'text-[#1E293B]'
+                        }`}
+                    />
+                  </div>
+
+                  <div className="space-y-2 max-w-xl">
+                    <h3
+                      className={`text-xl sm:text-2xl font-bold tracking-tight ${item.dark ? 'text-[#FDF8E7]' : 'text-[#1E293B]'
+                        }`}
+                    >
+                      {item.title}
+                    </h3>
+                    <p
+                      className={`text-sm leading-relaxed font-light ${item.dark ? 'text-[#FDF8E7]/85' : 'text-[#334155]'
+                        }`}
+                    >
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
@@ -218,56 +271,55 @@ export default function HomePage() {
       </section>
 
       {/* 4. Calm Amenities & Spaces (Pool, Restaurant, Lounge, Gym) */}
-      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white border-b border-ivory-300">
+      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#FBF5DF] border-b border-[#E5D8B0]">
         <div className="max-w-7xl mx-auto">
           <div className="max-w-2xl mb-14 space-y-2">
             <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.22em] text-gold-700 block">
               Curated Hotel Spaces
             </span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-charcoal-900 tracking-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#1E293B] tracking-tight">
               Pool, Lounge, Dining &amp; Fitness
             </h2>
-            <p className="text-sm sm:text-base text-charcoal-600 font-light leading-relaxed">
+            <p className="text-sm sm:text-base text-[#334155] font-light leading-relaxed">
               Every facility at Paramount Place is designed for quiet comfort — with direct room-charge convenience through your stay account.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {HOTEL_SPACES.map((space) => {
               const Icon = space.icon;
               return (
                 <Link
                   key={space.id}
                   href={space.href}
-                  className="group flex flex-col sm:flex-row overflow-hidden rounded-2xl border border-ivory-300 bg-[#FAF8F5] hover:shadow-luxury-lg transition-all duration-300"
+                  className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-[#E5D8B0] block"
                 >
-                  <div className="w-full sm:w-1/2 h-52 sm:h-auto relative overflow-hidden bg-ivory-200 flex-shrink-0">
-                    <Image
-                      src={space.image}
-                      alt={space.title}
-                      fill
-                      sizes="(max-width: 640px) 100vw, 320px"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="w-full sm:w-1/2 p-6 sm:p-7 flex flex-col justify-between gap-4">
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <div className="w-9 h-9 rounded-lg bg-ivory-200 text-gold-700 flex items-center justify-center">
-                          <Icon className="w-4 h-4" />
-                        </div>
-                        <span className="text-[11px] font-mono text-charcoal-500">
+                  <Image
+                    src={space.image}
+                    alt={space.title}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1E293B]/95 via-[#1E293B]/35 to-transparent" />
+                  <div className="absolute bottom-0 inset-x-0 p-6 flex flex-col justify-end gap-2.5 text-[#FDF8E7]">
+                    <div className="flex items-center justify-between">
+                      <div className="w-8 h-8 rounded-lg bg-[#FDF8E7]/15 backdrop-blur-sm text-[#E5C158] flex items-center justify-center">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      {space.hours && (
+                        <span className="text-[11px] font-mono text-[#FDF8E7]/80">
                           {space.hours}
                         </span>
-                      </div>
-                      <h3 className="font-serif text-xl font-bold text-charcoal-900">
-                        {space.title}
-                      </h3>
-                      <p className="text-xs sm:text-[13px] text-charcoal-600 leading-relaxed">
-                        {space.description}
-                      </p>
+                      )}
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy-950 group-hover:text-gold-700 transition-colors">
+                    <h3 className="font-serif text-xl font-bold text-[#FDF8E7]">
+                      {space.title}
+                    </h3>
+                    <p className="text-xs text-[#FDF8E7]/85 leading-relaxed line-clamp-2">
+                      {space.description}
+                    </p>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5C158] pt-1">
                       <span>Explore</span>
                       <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                     </span>
@@ -280,70 +332,65 @@ export default function HomePage() {
       </section>
 
       {/* 5. Location & Quiet Invitation — Oyo State, Nigeria */}
-      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#FAF8F5]">
+      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#FDF8E7]">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
             <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.22em] text-gold-700 block">
               Ibadan · Oyo State
             </span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-charcoal-900 tracking-tight leading-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#1E293B] tracking-tight leading-tight">
               A Calm Address in Oyo State
             </h2>
-            <p className="text-sm sm:text-base text-charcoal-600 font-light leading-relaxed">
-              Newly opened in Bodija, Ibadan, Paramount Place brings together 14 well-proportioned rooms (Rooms 101 to 204) and 3 private apartments around a serene courtyard pool.
+            <p className="text-sm sm:text-base text-[#334155] font-light leading-relaxed">
+              Newly opened in Elewuro, Akobo, Ibadan, Paramount Place brings together well-proportioned rooms and suites around a serene courtyard pool.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="p-4 rounded-xl bg-white border border-ivory-300 space-y-1">
-                <div className="flex items-center gap-2 text-xs font-semibold text-charcoal-900">
-                  <MapPin className="w-4 h-4 text-gold-600" />
+            <div className="border-y border-[#E5D8B0] divide-y divide-[#E5D8B0] pt-1">
+              <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <div className="flex items-center gap-2.5 text-sm font-semibold text-[#1E293B]">
+                  <MapPin className="w-4 h-4 text-gold-600 shrink-0" />
                   <span>Address</span>
                 </div>
-                <p className="text-xs text-charcoal-600 leading-relaxed">
-                  14 Paramount Way, Bodija, Ibadan, Oyo State, Nigeria
+                <p className="text-sm text-[#334155]">
+                  Elewuro, Akobo, Ibadan, Oyo State, Nigeria
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-white border border-ivory-300 space-y-1">
-                <div className="flex items-center gap-2 text-xs font-semibold text-charcoal-900">
-                  <Clock className="w-4 h-4 text-gold-600" />
+              <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <div className="flex items-center gap-2.5 text-sm font-semibold text-[#1E293B]">
+                  <Clock className="w-4 h-4 text-gold-600 shrink-0" />
                   <span>Check-In &amp; Reception</span>
                 </div>
-                <p className="text-xs text-charcoal-600 leading-relaxed">
-                  24-Hour Front Desk · Check-in 2:00 PM · Check-out 12:00 PM
+                <p className="text-sm text-[#334155]">
+                  24-Hour Front Desk · Check-in 12:00 PM – 12:00 AM · Check-out 12:00 PM
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-white border border-ivory-300 space-y-1">
-                <div className="flex items-center gap-2 text-xs font-semibold text-charcoal-900">
-                  <Phone className="w-4 h-4 text-gold-600" />
+              <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <div className="flex items-center gap-2.5 text-sm font-semibold text-[#1E293B]">
+                  <Phone className="w-4 h-4 text-gold-600 shrink-0" />
                   <span>Reservations Desk</span>
                 </div>
-                <p className="text-xs text-charcoal-600">+234 809 000 1400</p>
+                <p className="text-sm text-[#334155]">+234 809 000 1400</p>
               </div>
-              <div className="p-4 rounded-xl bg-white border border-ivory-300 space-y-1">
-                <div className="flex items-center gap-2 text-xs font-semibold text-charcoal-900">
-                  <Mail className="w-4 h-4 text-gold-600" />
+              <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <div className="flex items-center gap-2.5 text-sm font-semibold text-[#1E293B]">
+                  <Mail className="w-4 h-4 text-gold-600 shrink-0" />
                   <span>Concierge Email</span>
                 </div>
-                <p className="text-xs text-charcoal-600">concierge@paramountplace.ng</p>
+                <p className="text-sm text-[#334155]">concierge@paramountplace.ng</p>
               </div>
             </div>
 
             <div className="pt-2 flex flex-wrap gap-3">
               <Link href="/booking">
-                <Button variant="primary" size="lg" className="bg-navy-950 hover:bg-navy-900 text-ivory-50">
-                  Reserve a Room or Apartment
-                </Button>
-              </Link>
-              <Link href="/guest/dashboard">
-                <Button variant="outline" size="lg">
-                  Open Guest Portal
+                <Button variant="primary" size="lg" className="bg-[#1E293B] hover:bg-navy-900 text-ivory-50">
+                  Reserve a Room or Suite
                 </Button>
               </Link>
             </div>
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-ivory-300 shadow-luxury-lg">
+            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#E5D8B0] shadow-luxury-lg">
               <Image
                 src="/images/hero-hotel.jpg"
                 alt="Paramount Place Courtyard Pool, Oyo State"
@@ -355,6 +402,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <PricingSection />
 
       <PublicFooter />
     </div>

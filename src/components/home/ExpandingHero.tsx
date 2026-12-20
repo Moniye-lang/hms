@@ -1,10 +1,27 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
-import { ArrowUpRight, ChevronDown, Calendar } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Calendar, Star } from 'lucide-react';
+
+const HERO_SLIDES = [
+  {
+    id: 'day',
+    label: 'Day',
+    desktopSrc: '/IMG_0738.JPG',
+    mobileSrc: '/hotel-phone-size-1080x1440.webp',
+    alt: 'Paramount Place by Day — Elewuro, Akobo, Ibadan',
+  },
+  {
+    id: 'night',
+    label: 'Night',
+    desktopSrc: '/IMG_0836.webp',
+    mobileSrc: '/hotel-night-phone-1080x1440.webp',
+    alt: 'Paramount Place by Night — Elewuro, Akobo, Ibadan',
+  },
+];
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -22,7 +39,7 @@ interface FloaterItem {
 const FLOATERS: FloaterItem[] = [
   {
     id: 'fl-1',
-    src: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=600&q=80',
+    src: '/IMG_0674.JPG',
     title: 'Standard Deluxe Room',
     top: '13%',
     left: '7%',
@@ -32,7 +49,7 @@ const FLOATERS: FloaterItem[] = [
   },
   {
     id: 'fl-2',
-    src: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=600&q=80',
+    src: '/IMG_0777.JPG',
     title: 'Executive Suite Salon',
     top: '11%',
     left: '74%',
@@ -42,7 +59,7 @@ const FLOATERS: FloaterItem[] = [
   },
   {
     id: 'fl-3',
-    src: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80',
+    src: '/IMG_0781.JPG',
     title: 'Paramount Restaurant',
     top: '62%',
     left: '6%',
@@ -52,7 +69,7 @@ const FLOATERS: FloaterItem[] = [
   },
   {
     id: 'fl-4',
-    src: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=600&q=80',
+    src: '/IMG_0796.JPG',
     title: 'Evening Lounge',
     top: '20%',
     left: '44%',
@@ -62,7 +79,7 @@ const FLOATERS: FloaterItem[] = [
   },
   {
     id: 'fl-5',
-    src: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80',
+    src: '/IMG_0792.JPG',
     title: 'Private Fitness Studio',
     top: '68%',
     left: '43%',
@@ -72,8 +89,8 @@ const FLOATERS: FloaterItem[] = [
   },
   {
     id: 'fl-6',
-    src: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=600&q=80',
-    title: 'Private Residence Apartment',
+    src: '/IMG_0697.JPG',
+    title: 'Signature Residence Suite',
     top: '60%',
     left: '76%',
     width: 'clamp(125px, 14vw, 210px)',
@@ -101,7 +118,7 @@ const Floater = React.memo(
         transition={{ duration: 0.8, delay: 0.08 + index * 0.06, ease: EASE }}
       >
         <div className={`${item.floatAnim} group pointer-events-auto`}>
-          <div className="overflow-hidden rounded-xl bg-ivory-50 p-1.5 shadow-[0_18px_40px_-12px_rgba(15,23,42,0.16)] border border-ivory-300/90 hover:border-gold-400 transition-all duration-300">
+          <div className="overflow-hidden rounded-xl bg-[#FDF8E7] p-1.5 shadow-[0_18px_40px_-12px_rgba(15,23,42,0.16)] border border-[#E5D8B0]/90 hover:border-gold-400 transition-all duration-300">
             <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-ivory-200">
               {!loaded && (
                 <div className="absolute inset-0 bg-gradient-to-r from-ivory-200 via-ivory-100 to-ivory-200 animate-pulse" />
@@ -127,7 +144,16 @@ Floater.displayName = 'Floater';
 
 export function ExpandingHero() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [mainImageLoaded, setMainImageLoaded] = useState(false);
+  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        setActiveSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+      }
+    }, 6000);
+    return () => clearInterval(timer);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -167,38 +193,75 @@ export function ExpandingHero() {
     <div
       ref={containerRef}
       id="top"
-      className="relative h-[205vh] sm:h-[245vh] w-full max-w-full bg-[#FAF8F5] overflow-x-clip"
+      className="relative h-[205vh] sm:h-[245vh] w-full max-w-full bg-[#FDF8E7] overflow-x-clip"
     >
-      <div className="sticky top-0 h-[100dvh] max-h-[100dvh] w-full max-w-full overflow-hidden flex items-center justify-center bg-[#FAF8F5]">
-        {/* Mobile Ambient Backdrop */}
-        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden block md:hidden">
-          <Image
-            src="/images/hero-hotel.jpg"
-            alt="Paramount Place Courtyard Pool in Ibadan, Oyo State"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center opacity-25 scale-105 blur-[1px]"
+      <div className="sticky top-0 h-[100dvh] max-h-[100dvh] w-full max-w-full overflow-hidden flex items-center justify-center bg-[#FDF8E7]">
+        {/* Decorative Background: Lightweight Radial Glows, Diamond Pattern, Frame & Watermark */}
+        <div className="absolute inset-0 z-[1] pointer-events-none overflow-hidden">
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 8% 8%, rgba(212,175,55,0.20) 0%, transparent 42%), radial-gradient(circle at 92% 92%, rgba(229,193,88,0.22) 0%, transparent 44%), radial-gradient(ellipse at 50% 42%, rgba(30,41,59,0.06) 0%, transparent 48%)',
+            }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#FAF8F5]/70 via-[#FAF8F5]/50 to-[#FAF8F5]/95" />
+          <div
+            className="absolute inset-0 opacity-[0.55]"
+            style={{
+              backgroundImage:
+                'linear-gradient(45deg, rgba(180,138,30,0.10) 1px, transparent 1px), linear-gradient(-45deg, rgba(180,138,30,0.10) 1px, transparent 1px)',
+              backgroundSize: '56px 56px',
+              maskImage: 'radial-gradient(ellipse at center, black 30%, transparent 78%)',
+              WebkitMaskImage: 'radial-gradient(ellipse at center, black 30%, transparent 78%)',
+            }}
+          />
+          <div className="absolute inset-3 sm:inset-6 rounded-2xl border border-[#B48A1E]/30" />
+          <div className="absolute inset-5 sm:inset-9 rounded-xl border border-[#B48A1E]/15" />
+          <span className="absolute bottom-[6%] left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] sm:text-xs font-semibold uppercase tracking-[0.5em] text-[#8E7322]/70">
+            IBADAN · OYO STATE · NIGERIA
+          </span>
+          <span className="absolute top-[6%] left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] sm:text-xs font-semibold uppercase tracking-[0.5em] text-[#8E7322]/70">
+            HOTEL &amp; SUITES
+          </span>
+        </div>
+
+        {/* Faint Image Backdrop (Mobile & Desktop via <picture> — downloads only active breakpoint) */}
+        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+          {HERO_SLIDES.map((slide, idx) => (
+            <picture
+              key={`bg-${slide.id}`}
+              className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${
+                idx === activeSlideIdx ? 'opacity-[0.28]' : 'opacity-0'
+              }`}
+            >
+              <source media="(max-width: 639px)" srcSet={slide.mobileSrc} />
+              <img
+                src={slide.desktopSrc}
+                alt={slide.alt}
+                decoding="async"
+                className="w-full h-full object-fill object-center"
+              />
+            </picture>
+          ))}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#FDF8E7]/60 via-[#FDF8E7]/35 to-[#FDF8E7]/80" />
         </div>
 
         {/* 1. Split Wordmark */}
         <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none overflow-hidden select-none px-4 w-full max-w-full">
-          <div className="flex items-baseline justify-center flex-nowrap transform-gpu gap-2 sm:gap-4">
+          <div className="flex items-baseline justify-center flex-nowrap transform-gpu gap-1.5 sm:gap-4">
             <motion.span
               aria-hidden="true"
               style={{ opacity: titleOpacity, x: titleXLeft }}
-              className="select-none font-serif text-[11vw] sm:text-[9.5vw] font-bold lowercase leading-[0.85] tracking-[-0.03em] text-navy-950 whitespace-nowrap will-change-transform"
+              className="select-none font-serif text-[7vw] sm:text-[7.5vw] font-bold uppercase leading-[0.9] tracking-[0.02em] text-navy-950 whitespace-nowrap will-change-transform"
             >
-              Paramount
+              PARAMOUNT
             </motion.span>
             <motion.span
               aria-hidden="true"
               style={{ opacity: titleOpacity, x: titleXRight }}
-              className="select-none font-serif text-[11vw] sm:text-[9.5vw] font-normal italic lowercase leading-[0.85] tracking-[-0.02em] text-gold-600 relative flex items-baseline whitespace-nowrap will-change-transform"
+              className="select-none font-serif text-[7vw] sm:text-[7.5vw] font-medium italic uppercase leading-[0.9] tracking-[0.02em] text-gold-600 relative flex items-baseline whitespace-nowrap will-change-transform"
             >
-              Place
+              PLACE
               <span className="inline-block w-2.5 h-2.5 sm:w-4 sm:h-4 rounded-full bg-gold-500 ml-1 sm:ml-2 align-baseline" />
             </motion.span>
           </div>
@@ -212,7 +275,7 @@ export function ExpandingHero() {
           ))}
         </div>
 
-        {/* 3. Expanding Center Pool & Terrace Image (GPU-accelerated scale) */}
+        {/* 3. Expanding Center Day & Night Carousel Portal (GPU-accelerated scale) */}
         <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none overflow-hidden w-full max-w-full">
           <motion.div
             style={{
@@ -220,25 +283,29 @@ export function ExpandingHero() {
               opacity: imgOpacity,
               borderRadius: imgRadius,
             }}
-            className="relative w-full h-full overflow-hidden shadow-[0_30px_90px_-20px_rgba(15,23,42,0.45)] max-w-full transform-gpu will-change-transform bg-navy-950"
+            className="relative w-full h-full overflow-hidden shadow-[0_30px_90px_-20px_rgba(30,41,59,0.35)] max-w-full transform-gpu will-change-transform bg-[#1E293B]"
           >
-            {!mainImageLoaded && (
-              <div className="absolute inset-0 bg-gradient-to-tr from-navy-950 via-navy-900 to-charcoal-900 animate-pulse" />
-            )}
-            <Image
-              src="/images/hero-hotel.jpg"
-              alt="Paramount Place Courtyard Pool in Oyo State"
-              fill
-              priority
-              sizes="100vw"
-              className={`object-cover object-center scale-105 transition-opacity duration-500 ${mainImageLoaded ? 'opacity-100' : 'opacity-0'
+            {HERO_SLIDES.map((slide, idx) => (
+              <picture
+                key={slide.id}
+                className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${
+                  idx === activeSlideIdx ? 'opacity-100' : 'opacity-0'
                 }`}
-              onLoad={() => setMainImageLoaded(true)}
-            />
+              >
+                <source media="(max-width: 639px)" srcSet={slide.mobileSrc} />
+                <img
+                  src={slide.desktopSrc}
+                  alt={slide.alt}
+                  fetchPriority={idx === 0 ? 'high' : 'low'}
+                  decoding={idx === 0 ? 'sync' : 'async'}
+                  className="w-full h-full object-fill object-center"
+                />
+              </picture>
+            ))}
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/25" />
             <motion.div
               style={{ opacity: overlayOpacity }}
-              className="absolute inset-0 bg-navy-950 will-change-transform"
+              className="absolute inset-0 bg-[#1E293B] will-change-transform"
             />
           </motion.div>
         </div>
@@ -249,22 +316,37 @@ export function ExpandingHero() {
           className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center px-4 sm:px-6 text-center max-w-full overflow-hidden transform-gpu will-change-transform"
         >
           <div className="space-y-4 sm:space-y-5 max-w-3xl mx-auto pointer-events-auto py-4">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-navy-950/85 text-gold-300 border border-gold-400/35 rounded-full text-[11px] font-sans font-semibold uppercase tracking-[0.2em] backdrop-blur-md">
-              <span>Ibadan · Oyo State, Nigeria</span>
+            <div className="flex flex-col items-center gap-2.5">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#1E293B]/85 text-[#E5C158] border border-gold-400/35 rounded-full text-[11px] font-sans font-semibold uppercase tracking-[0.2em] backdrop-blur-md">
+                <span>Elewuro, Akobo, Ibadan · Oyo State</span>
+              </div>
+              <div className="flex items-center justify-center gap-1.5" aria-label="4-Star Hotel">
+                {[0, 1, 2, 3].map((i) => (
+                  <Star
+                    key={i}
+                    className="w-4 h-4 sm:w-5 sm:h-5 fill-[#E5C158] text-[#E5C158] drop-shadow"
+                  />
+                ))}
+              </div>
             </div>
 
-            <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-[1.08] drop-shadow-xl">
-              Paramount Place
+            <h1 className="font-cinzel text-3xl sm:text-7xl md:text-8xl font-bold uppercase tracking-[0.04em] sm:tracking-[0.08em] text-[#E5C158] leading-[1.04] drop-shadow-xl">
+              Paramount
+              <span className="mt-2 flex items-center justify-center gap-3 sm:gap-4 text-base sm:text-3xl md:text-4xl tracking-[0.25em] sm:tracking-[0.35em] text-white/95 font-semibold">
+                <span className="h-[1px] w-6 sm:w-16 bg-[#E5C158]/80" />
+                Place
+                <span className="h-[1px] w-6 sm:w-16 bg-[#E5D8B0]/80" />
+              </span>
             </h1>
 
             <p className="font-sans text-ivory-100/90 text-sm sm:text-base md:text-lg max-w-xl mx-auto font-light leading-relaxed">
-              A quiet new sanctuary of modern hospitality — 14 curated rooms, 3 private apartments, poolside dining, lounge, and fitness studio.
+              A quiet new sanctuary of modern hospitality — curated rooms and suites, poolside dining, lounge, and fitness studio.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2 w-full max-w-xs sm:max-w-none mx-auto">
               <Link
                 href="/booking"
-                className="w-full sm:w-auto px-7 py-3.5 bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs uppercase tracking-[0.18em] font-bold rounded-lg transition-all shadow-lg flex items-center justify-center gap-2 active:scale-95"
+                className="w-full sm:w-auto px-7 py-3.5 bg-[#D4AF37] hover:bg-[#E5C158] text-[#1E293B] text-xs uppercase tracking-[0.18em] font-bold rounded-lg transition-all shadow-lg flex items-center justify-center gap-2 active:scale-95"
               >
                 <Calendar className="w-4 h-4" />
                 <span>Reserve Your Stay</span>
@@ -274,7 +356,7 @@ export function ExpandingHero() {
                 href="/rooms"
                 className="w-full sm:w-auto px-6 py-3.5 bg-white/10 hover:bg-white text-white hover:text-navy-950 border border-white/35 text-xs uppercase tracking-[0.18em] font-semibold rounded-lg transition-all backdrop-blur-md active:scale-95 text-center"
               >
-                <span>Explore Rooms &amp; Apartments</span>
+                <span>Explore Rooms &amp; Suites</span>
               </Link>
             </div>
           </div>
@@ -286,7 +368,7 @@ export function ExpandingHero() {
           className="absolute bottom-5 sm:bottom-8 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-1.5 cursor-pointer pointer-events-auto"
           onClick={handleScrollToExpand}
         >
-          <span className="font-sans text-[10px] uppercase tracking-[0.26em] font-semibold text-navy-900 bg-white/90 px-3.5 py-1 rounded-full border border-ivory-300 shadow-sm hover:bg-white transition-colors">
+          <span className="font-sans text-[10px] uppercase tracking-[0.26em] font-semibold text-navy-900 bg-white/90 px-3.5 py-1 rounded-full border border-[#E5D8B0] shadow-sm hover:bg-white transition-colors">
             Scroll to enter
           </span>
           <ChevronDown className="w-4 h-4 text-gold-600 animate-bounce" />

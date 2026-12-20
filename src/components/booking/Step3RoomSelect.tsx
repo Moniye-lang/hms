@@ -48,13 +48,13 @@ export const Step3RoomSelect: React.FC<Step3RoomSelectProps> = ({
   const availableCount = roomsWithAvailability.filter((r) => r.isAvailable).length;
 
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-ivory-300 space-y-6">
+    <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#E5D8B0] space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="font-serif text-2xl font-bold text-charcoal-900">
+          <h2 className="font-serif text-2xl font-bold text-[#1E293B]">
             Step 3: Select Your Suite
           </h2>
-          <p className="text-xs text-charcoal-500 mt-1">
+          <p className="text-xs text-[#475569] mt-1">
             Displaying suites with capacity &ge; {totalGuests} guests. Collision prevention verifies dates against active reservations.
           </p>
         </div>
@@ -78,10 +78,10 @@ export const Step3RoomSelect: React.FC<Step3RoomSelectProps> = ({
               }}
               className={`rounded-2xl border transition-all p-5 flex flex-col justify-between ${
                 !isAvailable
-                  ? 'border-ivory-300 bg-ivory-100/60 opacity-60 cursor-not-allowed'
+                  ? 'border-[#E5D8B0] bg-[#FBF5DF]/60 opacity-60 cursor-not-allowed'
                   : isSelected
                   ? 'border-gold-500 ring-2 ring-gold-400 bg-gold-50/20 shadow-md cursor-pointer'
-                  : 'border-ivory-300 bg-white hover:border-gold-400 hover:shadow-sm cursor-pointer'
+                  : 'border-[#E5D8B0] bg-white hover:border-gold-400 hover:shadow-sm cursor-pointer'
               }`}
             >
               <div>
@@ -90,7 +90,7 @@ export const Step3RoomSelect: React.FC<Step3RoomSelectProps> = ({
                     <span className="text-[10px] font-mono font-bold text-gold-700 bg-gold-100 px-2 py-0.5 rounded">
                       Suite {room.roomNumber}
                     </span>
-                    <h3 className="font-serif text-lg font-bold text-charcoal-900 mt-1">
+                    <h3 className="font-serif text-lg font-bold text-[#1E293B] mt-1">
                       {room.category}
                     </h3>
                   </div>
@@ -106,11 +106,11 @@ export const Step3RoomSelect: React.FC<Step3RoomSelectProps> = ({
                   )}
                 </div>
 
-                <p className="text-xs text-charcoal-600 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-[#334155] line-clamp-2 leading-relaxed">
                   {room.description}
                 </p>
 
-                <div className="flex items-center gap-4 text-xs text-charcoal-500 mt-3 pt-2 border-t border-ivory-200">
+                <div className="flex items-center gap-4 text-xs text-[#475569] mt-3 pt-2 border-t border-[#E5D8B0]/60">
                   <span className="flex items-center gap-1">
                     <BedDouble className="w-3.5 h-3.5 text-gold-600" />
                     {room.bedConfiguration}
@@ -122,13 +122,13 @@ export const Step3RoomSelect: React.FC<Step3RoomSelectProps> = ({
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-ivory-200 mt-4 flex items-center justify-between">
+              <div className="pt-4 border-t border-[#E5D8B0]/60 mt-4 flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] text-charcoal-500 block">Nightly / Stay</span>
+                  <span className="text-[11px] text-[#475569] block">Nightly / Stay</span>
                   <span className="font-serif text-lg font-bold text-gold-700">
                     {formatCurrency(room.nightlyRate)}
                   </span>
-                  <span className="text-xs text-charcoal-500 font-medium">
+                  <span className="text-xs text-[#475569] font-medium">
                     {' '}({formatCurrency(roomTotal)} for {nights}n)
                   </span>
                 </div>

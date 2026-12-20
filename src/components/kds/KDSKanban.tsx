@@ -132,18 +132,18 @@ export const KDSKanban: React.FC<KDSKanbanProps> = ({ department }) => {
   return (
     <div className="flex flex-col space-y-4">
       {/* Top Filter and Metrics Bar */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-ivory-300 shadow-xs">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-[#E5D8B0] shadow-xs">
         {/* Left: Metrics badges */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <h3 className="font-serif font-bold text-sm text-charcoal-900">
+            <h3 className="font-serif font-bold text-sm text-[#1E293B]">
               {department === 'restaurant' ? 'Kitchen Display System (KDS)' : 'Bar Order Display System'}
             </h3>
           </div>
 
           <div className="hidden md:flex items-center gap-2 text-xs">
-            <span className="bg-ivory-100 text-charcoal-700 px-2 py-0.5 rounded border border-ivory-300 font-medium">
+            <span className="bg-[#FBF5DF] text-[#1E293B] px-2 py-0.5 rounded border border-[#E5D8B0] font-medium">
               {activeOrdersCount} Active Tickets
             </span>
             {urgentOrdersCount > 0 && (
@@ -156,7 +156,7 @@ export const KDSKanban: React.FC<KDSKanbanProps> = ({ department }) => {
 
         {/* Right: Destination Filter */}
         <div className="flex items-center gap-1.5 self-end sm:self-auto">
-          <span className="text-xs text-charcoal-500 flex items-center gap-1 mr-1">
+          <span className="text-xs text-[#475569] flex items-center gap-1 mr-1">
             <Filter className="w-3 h-3" /> Filter:
           </span>
           <button
@@ -165,7 +165,7 @@ export const KDSKanban: React.FC<KDSKanbanProps> = ({ department }) => {
             className={`px-2.5 py-1 rounded text-xs font-medium transition-all ${
               destinationFilter === 'all'
                 ? 'bg-charcoal-900 text-gold-400 font-semibold'
-                : 'bg-ivory-200 text-charcoal-600 hover:bg-ivory-300'
+                : 'bg-ivory-200 text-[#334155] hover:bg-ivory-300'
             }`}
           >
             All Destinations
@@ -176,7 +176,7 @@ export const KDSKanban: React.FC<KDSKanbanProps> = ({ department }) => {
             className={`px-2.5 py-1 rounded text-xs font-medium transition-all ${
               destinationFilter === 'room'
                 ? 'bg-charcoal-900 text-gold-400 font-semibold'
-                : 'bg-ivory-200 text-charcoal-600 hover:bg-ivory-300'
+                : 'bg-ivory-200 text-[#334155] hover:bg-ivory-300'
             }`}
           >
             In-Room
@@ -187,7 +187,7 @@ export const KDSKanban: React.FC<KDSKanbanProps> = ({ department }) => {
             className={`px-2.5 py-1 rounded text-xs font-medium transition-all ${
               destinationFilter === 'table' || destinationFilter === 'lounge_seat'
                 ? 'bg-charcoal-900 text-gold-400 font-semibold'
-                : 'bg-ivory-200 text-charcoal-600 hover:bg-ivory-300'
+                : 'bg-ivory-200 text-[#334155] hover:bg-ivory-300'
             }`}
           >
             {department === 'lounge' ? 'Bar / Seating' : 'Dining Tables'}
@@ -198,7 +198,7 @@ export const KDSKanban: React.FC<KDSKanbanProps> = ({ department }) => {
             className={`px-2.5 py-1 rounded text-xs font-medium transition-all ${
               destinationFilter === 'pickup'
                 ? 'bg-charcoal-900 text-gold-400 font-semibold'
-                : 'bg-ivory-200 text-charcoal-600 hover:bg-ivory-300'
+                : 'bg-ivory-200 text-[#334155] hover:bg-ivory-300'
             }`}
           >
             Pickup
@@ -217,10 +217,10 @@ export const KDSKanban: React.FC<KDSKanbanProps> = ({ department }) => {
               className={`flex flex-col rounded-xl border p-3 min-h-[620px] max-h-[750px] ${col.bgClass}`}
             >
               {/* Column Header */}
-              <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-ivory-300/80">
+              <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#E5D8B0]/80">
                 <div className="flex items-center gap-1.5">
                   {col.icon}
-                  <span className="font-serif font-bold text-xs text-charcoal-900">
+                  <span className="font-serif font-bold text-xs text-[#1E293B]">
                     {col.label}
                   </span>
                 </div>
@@ -234,7 +234,7 @@ export const KDSKanban: React.FC<KDSKanbanProps> = ({ department }) => {
               {/* Column Order Cards Scroll Area */}
               <div className="flex-1 overflow-y-auto space-y-3 pr-1">
                 {colOrders.length === 0 ? (
-                  <div className="h-40 flex flex-col items-center justify-center text-center text-charcoal-400 border border-dashed border-ivory-300 rounded-lg p-4">
+                  <div className="h-40 flex flex-col items-center justify-center text-center text-charcoal-400 border border-dashed border-[#E5D8B0] rounded-lg p-4">
                     <CheckCircle2 className="w-5 h-5 mb-1 opacity-40 text-charcoal-400" />
                     <span className="text-xs">No orders in this stage</span>
                   </div>

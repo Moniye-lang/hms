@@ -83,7 +83,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ isOpen, 
         return <CreditCard className="w-4 h-4 text-emerald-600" />;
       case 'system':
       default:
-        return <Clock className="w-4 h-4 text-charcoal-500" />;
+        return <Clock className="w-4 h-4 text-[#475569]" />;
     }
   };
 
@@ -107,13 +107,13 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ isOpen, 
     <div className="fixed inset-0 z-50 overflow-hidden animate-in fade-in duration-200">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-navy-950/40 backdrop-blur-sm transition-opacity"
+        className="absolute inset-0 bg-[#1E293B]/40 backdrop-blur-sm transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-white shadow-2xl border-l border-ivory-300 flex flex-col">
+        <div className="w-screen max-w-md bg-white shadow-2xl border-l border-[#E5D8B0] flex flex-col">
           {/* Drawer Header */}
           <div className="p-4 sm:p-5 bg-navy-900 text-white border-b border-navy-800">
             <div className="flex items-center justify-between mb-2">
@@ -172,13 +172,13 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ isOpen, 
           </div>
 
           {/* Search & Category Filter Pills */}
-          <div className="p-3 bg-ivory-100/90 border-b border-ivory-200 space-y-2">
+          <div className="p-3 bg-[#FBF5DF]/90 border-b border-[#E5D8B0]/60 space-y-2">
             <input
               type="text"
               placeholder="Search notifications..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs bg-white border border-ivory-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-gold-500 text-charcoal-800 placeholder-charcoal-400"
+              className="w-full px-3 py-1.5 text-xs bg-white border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-1 focus:ring-gold-500 text-charcoal-800 placeholder-charcoal-400"
             />
 
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-[11px]">
@@ -188,7 +188,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ isOpen, 
                 className={`px-2.5 py-1 rounded-full whitespace-nowrap transition-colors cursor-pointer ${
                   activeCategory === 'all'
                     ? 'bg-navy-900 text-white font-medium'
-                    : 'bg-white text-charcoal-600 hover:bg-ivory-200 border border-ivory-300'
+                    : 'bg-white text-[#334155] hover:bg-ivory-200 border border-[#E5D8B0]'
                 }`}
               >
                 All
@@ -199,7 +199,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ isOpen, 
                 className={`px-2.5 py-1 rounded-full whitespace-nowrap transition-colors cursor-pointer ${
                   activeCategory === 'unread'
                     ? 'bg-gold-600 text-white font-medium'
-                    : 'bg-white text-charcoal-600 hover:bg-ivory-200 border border-ivory-300'
+                    : 'bg-white text-[#334155] hover:bg-ivory-200 border border-[#E5D8B0]'
                 }`}
               >
                 Unread ({unreadCount})
@@ -210,7 +210,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ isOpen, 
                 className={`px-2.5 py-1 rounded-full whitespace-nowrap transition-colors cursor-pointer ${
                   activeCategory === 'booking'
                     ? 'bg-navy-900 text-white font-medium'
-                    : 'bg-white text-charcoal-600 hover:bg-ivory-200 border border-ivory-300'
+                    : 'bg-white text-[#334155] hover:bg-ivory-200 border border-[#E5D8B0]'
                 }`}
               >
                 Bookings
@@ -221,7 +221,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ isOpen, 
                 className={`px-2.5 py-1 rounded-full whitespace-nowrap transition-colors cursor-pointer ${
                   activeCategory === 'checkin_checkout'
                     ? 'bg-navy-900 text-white font-medium'
-                    : 'bg-white text-charcoal-600 hover:bg-ivory-200 border border-ivory-300'
+                    : 'bg-white text-[#334155] hover:bg-ivory-200 border border-[#E5D8B0]'
                 }`}
               >
                 Stays
@@ -232,7 +232,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ isOpen, 
                 className={`px-2.5 py-1 rounded-full whitespace-nowrap transition-colors cursor-pointer ${
                   activeCategory === 'orders'
                     ? 'bg-navy-900 text-white font-medium'
-                    : 'bg-white text-charcoal-600 hover:bg-ivory-200 border border-ivory-300'
+                    : 'bg-white text-[#334155] hover:bg-ivory-200 border border-[#E5D8B0]'
                 }`}
               >
                 Orders
@@ -243,7 +243,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ isOpen, 
                 className={`px-2.5 py-1 rounded-full whitespace-nowrap transition-colors cursor-pointer ${
                   activeCategory === 'inventory'
                     ? 'bg-navy-900 text-white font-medium'
-                    : 'bg-white text-charcoal-600 hover:bg-ivory-200 border border-ivory-300'
+                    : 'bg-white text-[#334155] hover:bg-ivory-200 border border-[#E5D8B0]'
                 }`}
               >
                 Inventory
@@ -258,7 +258,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ isOpen, 
                 <div className="w-12 h-12 mx-auto rounded-full bg-ivory-200 text-charcoal-400 flex items-center justify-center mb-3">
                   <Bell className="w-6 h-6" />
                 </div>
-                <h3 className="text-sm font-semibold text-charcoal-700">No notifications found</h3>
+                <h3 className="text-sm font-semibold text-[#1E293B]">No notifications found</h3>
                 <p className="text-xs text-charcoal-400 mt-1 max-w-xs mx-auto">
                   {searchQuery || activeCategory !== 'all'
                     ? 'Try adjusting your filters or search terms.'
@@ -272,18 +272,18 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ isOpen, 
                   onClick={() => !notif.isRead && markNotificationAsRead(notif.id)}
                   className={`p-4 transition-colors cursor-pointer flex items-start gap-3.5 ${
                     notif.isRead
-                      ? 'bg-white hover:bg-ivory-50/80'
+                      ? 'bg-white hover:bg-[#FDF8E7]/80'
                       : 'bg-gold-50/40 hover:bg-gold-50/70 border-l-4 border-gold-500'
                   }`}
                 >
-                  <div className="mt-0.5 shrink-0 p-2 rounded-lg bg-ivory-100 border border-ivory-200">
+                  <div className="mt-0.5 shrink-0 p-2 rounded-lg bg-[#FBF5DF] border border-[#E5D8B0]/60">
                     {getNotificationIcon(notif.type)}
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <div className="flex items-center gap-2 truncate">
-                        <span className="text-xs font-semibold text-charcoal-900 truncate">
+                        <span className="text-xs font-semibold text-[#1E293B] truncate">
                           {notif.title}
                         </span>
                         {!notif.isRead && (
@@ -295,7 +295,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ isOpen, 
                       </span>
                     </div>
 
-                    <p className="text-xs text-charcoal-600 leading-relaxed mb-2">
+                    <p className="text-xs text-[#334155] leading-relaxed mb-2">
                       {notif.message}
                     </p>
 
@@ -324,7 +324,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ isOpen, 
           </div>
 
           {/* Drawer Footer */}
-          <div className="p-3 bg-ivory-100 border-t border-ivory-200 flex items-center justify-between text-xs text-charcoal-500">
+          <div className="p-3 bg-[#FBF5DF] border-t border-[#E5D8B0]/60 flex items-center justify-between text-xs text-[#475569]">
             <span>The Grand Paramount Notification Hub</span>
             <button
               type="button"

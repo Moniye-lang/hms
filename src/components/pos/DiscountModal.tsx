@@ -81,7 +81,7 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({
       <div className="space-y-4">
         {/* Preset options */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-500 mb-2">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-2">
             Standard Authorized Discounts
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -97,11 +97,11 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({
                   onClick={() => handleSelectPreset(preset)}
                   className={`p-3 rounded-lg border text-left transition-all ${
                     isSelected
-                      ? 'border-gold-500 bg-gold-50/50 text-charcoal-900 shadow-sm'
-                      : 'border-ivory-300 hover:border-ivory-400 bg-white text-charcoal-700'
+                      ? 'border-gold-500 bg-gold-50/50 text-[#1E293B] shadow-sm'
+                      : 'border-[#E5D8B0] hover:border-ivory-400 bg-white text-[#1E293B]'
                   }`}
                 >
-                  <div className="font-medium text-xs text-charcoal-900">{preset.label}</div>
+                  <div className="font-medium text-xs text-[#1E293B]">{preset.label}</div>
                   <div className="text-xs text-gold-700 font-semibold mt-0.5">
                     -{preset.value}% off
                   </div>
@@ -112,19 +112,19 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({
         </div>
 
         {/* Custom Discount override */}
-        <div className="pt-2 border-t border-ivory-200">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-500 mb-2">
+        <div className="pt-2 border-t border-[#E5D8B0]/60">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-2">
             Custom Override
           </label>
           <div className="flex items-center gap-3">
-            <div className="flex rounded-lg border border-ivory-300 overflow-hidden bg-ivory-100 p-0.5">
+            <div className="flex rounded-lg border border-[#E5D8B0] overflow-hidden bg-[#FBF5DF] p-0.5">
               <button
                 type="button"
                 onClick={() => setDiscountType('percent')}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
                   discountType === 'percent'
-                    ? 'bg-white text-charcoal-900 shadow-xs'
-                    : 'text-charcoal-600 hover:text-charcoal-900'
+                    ? 'bg-white text-[#1E293B] shadow-xs'
+                    : 'text-[#334155] hover:text-[#1E293B]'
                 }`}
               >
                 % Percent
@@ -134,8 +134,8 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({
                 onClick={() => setDiscountType('fixed')}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
                   discountType === 'fixed'
-                    ? 'bg-white text-charcoal-900 shadow-xs'
-                    : 'text-charcoal-600 hover:text-charcoal-900'
+                    ? 'bg-white text-[#1E293B] shadow-xs'
+                    : 'text-[#334155] hover:text-[#1E293B]'
                 }`}
               >
                 ₦ Fixed
@@ -156,7 +156,7 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({
                     discountType === 'percent' ? `Custom Override (${val}%)` : `Custom Override ($${val})`
                   );
                 }}
-                className="w-full px-3 py-2 text-sm border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+                className="w-full px-3 py-2 text-sm border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
               />
               <span className="absolute right-3 top-2.5 text-xs text-charcoal-400">
                 {discountType === 'percent' ? '%' : 'USD'}
@@ -167,7 +167,7 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({
 
         {/* Authorization Note */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-500 mb-1">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1">
             Manager Authorization / Reason Note
           </label>
           <input
@@ -175,18 +175,18 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({
             value={authNote}
             onChange={(e) => setAuthNote(e.target.value)}
             placeholder="e.g. Authorized by GM John Doe / Guest VIP Table"
-            className="w-full px-3 py-2 text-xs border border-ivory-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+            className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
           />
         </div>
 
         {/* Summary preview */}
-        <div className="bg-ivory-100 rounded-lg p-3 text-xs border border-ivory-200 flex justify-between items-center">
+        <div className="bg-[#FBF5DF] rounded-lg p-3 text-xs border border-[#E5D8B0]/60 flex justify-between items-center">
           <div>
-            <span className="text-charcoal-500">Order Subtotal:</span>{' '}
-            <span className="font-semibold text-charcoal-900">{formatCurrency(subtotal)}</span>
+            <span className="text-[#475569]">Order Subtotal:</span>{' '}
+            <span className="font-semibold text-[#1E293B]">{formatCurrency(subtotal)}</span>
           </div>
           <div className="text-right">
-            <span className="text-charcoal-500">Discount Saving:</span>{' '}
+            <span className="text-[#475569]">Discount Saving:</span>{' '}
             <span className="font-bold text-danger-600">-{formatCurrency(calculatedDiscount)}</span>
           </div>
         </div>

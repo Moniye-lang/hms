@@ -48,7 +48,7 @@ export const NotificationBell: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-          className="relative p-2 rounded-lg text-charcoal-700 hover:text-charcoal-900 hover:bg-ivory-200/80 transition-colors cursor-pointer"
+          className="relative p-2 rounded-lg text-[#1E293B] hover:text-[#1E293B] hover:bg-ivory-200/80 transition-colors cursor-pointer"
           aria-label="View notifications"
         >
           <Bell className="w-5 h-5" />
@@ -60,13 +60,13 @@ export const NotificationBell: React.FC = () => {
         </button>
 
         {isDropdownOpen && (
-          <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white shadow-luxury-lg border border-ivory-300 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="px-4 py-3 bg-ivory-100/90 border-b border-ivory-200 flex items-center justify-between">
+          <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white shadow-luxury-lg border border-[#E5D8B0] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="px-4 py-3 bg-[#FBF5DF]/90 border-b border-[#E5D8B0]/60 flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#1E293B]">
                   Operational Alerts
                 </p>
-                <p className="text-[11px] text-charcoal-500">
+                <p className="text-[11px] text-[#475569]">
                   {unreadCount} unread notification{unreadCount === 1 ? '' : 's'}
                 </p>
               </div>
@@ -102,7 +102,7 @@ export const NotificationBell: React.FC = () => {
                     key={notif.id}
                     onClick={() => !notif.isRead && markNotificationAsRead(notif.id)}
                     className={`p-3.5 transition-colors cursor-pointer flex items-start gap-3 ${
-                      notif.isRead ? 'bg-white hover:bg-ivory-50' : 'bg-gold-50/50 hover:bg-gold-50'
+                      notif.isRead ? 'bg-white hover:bg-[#FDF8E7]' : 'bg-gold-50/50 hover:bg-gold-50'
                     }`}
                   >
                     <div className="mt-0.5 shrink-0">
@@ -116,14 +116,14 @@ export const NotificationBell: React.FC = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <p className="text-xs font-semibold text-charcoal-900 truncate">
+                        <p className="text-xs font-semibold text-[#1E293B] truncate">
                           {notif.title}
                         </p>
                         <span className="text-[10px] text-charcoal-400 shrink-0 ml-2">
                           {formatTime(notif.timestamp)}
                         </span>
                       </div>
-                      <p className="text-xs text-charcoal-600 mt-0.5 leading-snug line-clamp-2">
+                      <p className="text-xs text-[#334155] mt-0.5 leading-snug line-clamp-2">
                         {notif.message}
                       </p>
                     </div>
@@ -132,7 +132,7 @@ export const NotificationBell: React.FC = () => {
               )}
             </div>
 
-            <div className="p-2.5 bg-ivory-50 border-t border-ivory-200 text-center">
+            <div className="p-2.5 bg-[#FDF8E7] border-t border-[#E5D8B0]/60 text-center">
               <button
                 type="button"
                 onClick={handleOpenDrawer}

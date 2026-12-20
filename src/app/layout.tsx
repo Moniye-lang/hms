@@ -1,20 +1,12 @@
 import type { Metadata } from 'next';
-import { Poppins } from 'next/font/google';
 import './globals.css';
 import { Header } from '@/components/layout/Header';
-import { DemoJourneyAssistant } from '@/components/demo/DemoJourneyAssistant';
-
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-poppins',
-  display: 'swap',
-});
+import { HotelStateSync } from '@/components/layout/HotelStateSync';
 
 export const metadata: Metadata = {
-  title: 'Paramount Place | Hotel & Apartments — Ibadan, Oyo State',
+  title: 'Paramount Place | Hotel & Suites — Ibadan, Oyo State',
   description:
-    'A calm sanctuary of modern Nigerian hospitality in Ibadan, Oyo State — 14 curated rooms, 3 private apartments, poolside dining, lounge, and fitness studio.',
+    'A calm sanctuary of modern Nigerian hospitality in Ibadan, Oyo State — curated rooms and suites, poolside dining, lounge, and fitness studio.',
 };
 
 export default function RootLayout({
@@ -23,11 +15,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`h-full ${poppins.variable}`}>
-      <body className="min-h-full flex flex-col bg-[#FAF8F5] text-charcoal-900 font-sans antialiased">
+    <html lang="en" className="h-full">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Poppins:wght@300;400;500;600;700&display=swap"
+        />
+      </head>
+      <body className="min-h-full flex flex-col bg-[#FDF8E7] text-[#1E293B] font-sans antialiased">
+        <HotelStateSync />
         <Header />
         <main className="flex-1 flex flex-col">{children}</main>
-        <DemoJourneyAssistant />
       </body>
     </html>
   );

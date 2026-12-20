@@ -4,366 +4,287 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useHotelStore } from '@/store';
 import { Card, CardContent } from '@/components/ui/Card';
+import { PricingSection } from '@/components/home/PricingSection';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import {
-  BedDouble,
-  Users,
-  Search,
-  SlidersHorizontal,
-  ArrowRight,
-  Sparkles,
-  Maximize2,
-  Check,
-  RotateCcw,
-  Eye,
-} from 'lucide-react';
-import { formatCurrency, getOccupancyBadgeVariant, getHousekeepingBadgeVariant } from '@/lib/formatters';
-import type { RoomCategory, Room } from '@/store/types';
+import { MediaCarousel, type MediaSlide } from '@/components/ui/MediaCarousel';
+import { ArrowRight, Eye } from 'lucide-react';
+import { formatCurrency } from '@/lib/formatters';
+import type { RoomCategory } from '@/store/types';
 
-const CATEGORIES: ('All' | RoomCategory)[] = [
-  'All',
-  'Standard Deluxe',
-  'Executive Suite',
-  'Grand Luxury Suite',
-  'Presidential Penthouse',
+interface SuiteCategoryCard {
+  id: string;
+  label: string;
+  name: string;
+  storeCategory: RoomCategory;
+  fallbackRoomId: string;
+  dimensions: string;
+  bedConfiguration: string;
+  capacity: number;
+  originalRate: number;
+  nightlyRate: number;
+  description: string;
+  amenities: string[];
+  media: MediaSlide[];
+}
+
+const SUITE_CATEGORIES: SuiteCategoryCard[] = [
+  {
+    id: 'classic',
+    label: 'Classic',
+    name: 'Classic Room',
+    storeCategory: 'Standard Deluxe',
+    fallbackRoomId: 'room-101',
+    dimensions: '32 sqm · Courtyard View',
+    bedConfiguration: '1 King Bed',
+    capacity: 2,
+    originalRate: 45000,
+    nightlyRate: 40500,
+    description:
+      'Calm limestone tones, handcrafted Nigerian Iroko millwork, blackout drapery, and a dedicated workspace for restful solo or couple stays.',
+    amenities: ['24/7 Power', 'Free Wi-Fi & Streaming', 'Complimentary Breakfast', 'Free Swimming'],
+    media: [
+      { src: '/IMG_0674.JPG', alt: 'Classic Room' },
+      { src: '/IMG_0665.JPG', alt: 'Classic Room Interior' },
+      { src: '/IMG_0680.JPG', alt: 'Courtyard Pool View' },
+      { src: '/IMG_0682.JPG', alt: 'Paramount Place Grounds' },
+      { src: '/IMG_0681.MOV', type: 'video', poster: '/IMG_0674.JPG', alt: 'Classic Room Video Tour' },
+    ],
+  },
+  {
+    id: 'deluxe',
+    label: 'Deluxe',
+    name: 'Deluxe Room',
+    storeCategory: 'Standard Deluxe',
+    fallbackRoomId: 'room-107',
+    dimensions: '40 sqm · Workstation',
+    bedConfiguration: '1 King Bed',
+    capacity: 2,
+    originalRate: 55000,
+    nightlyRate: 49500,
+    description:
+      'Spacious layout with handcrafted Iroko finishes, rainfall shower, smart TV, and priority poolside dining service.',
+    amenities: ['Expanded Space', 'Free Wi-Fi & Streaming', 'Complimentary Breakfast', 'Free Laundry'],
+    media: [
+      { src: '/IMG_0812.JPG', alt: 'Deluxe Room' },
+      { src: '/bth.png', alt: 'Deluxe Room Interior' },
+      { src: '/IMG_0813.JPG', alt: 'Deluxe Room Detail' },
+      { src: '/IMG_0682.JPG', alt: 'Courtyard Pool View' },
+      { src: '/IMG_0374.mov', type: 'video', poster: '/IMG_0812.JPG', alt: 'Deluxe Room Video Tour' },
+    ],
+  },
+  {
+    id: 'executive',
+    label: 'Executive Suite',
+    name: 'Executive Suite',
+    storeCategory: 'Executive Suite',
+    fallbackRoomId: 'room-201',
+    dimensions: '52 sqm · Private Lounge Area',
+    bedConfiguration: '1 California King',
+    capacity: 3,
+    originalRate: 65000,
+    nightlyRate: 58500,
+    description:
+      'Generous living space with private lounge seating, smart OLED TV, and complimentary morning breakfast.',
+    amenities: ['Private Lounge', 'Smart OLED TV', 'Complimentary Breakfast', 'Free Swimming'],
+    media: [
+      { src: '/IMG_0777.JPG', alt: 'Executive Suite' },
+      { src: '/IMG_0764.JPG', alt: 'Executive Suite Lounge' },
+      { src: '/IMG_0776.JPG', alt: 'Executive Suite Detail' },
+      { src: '/IMG_0714.JPG', alt: 'Courtyard Pool View' },
+      { src: '/IMG_0356.mov', type: 'video', poster: '/IMG_0777.JPG', alt: 'Executive Suite Video Tour' },
+    ],
+  },
+  {
+    id: 'balcony',
+    label: 'Balcony Suite',
+    name: 'Balcony Suite',
+    storeCategory: 'Grand Luxury Suite',
+    fallbackRoomId: 'room-204',
+    dimensions: '64 sqm · Balcony View',
+    bedConfiguration: '1 Super King Bed',
+    capacity: 4,
+    originalRate: 70000,
+    nightlyRate: 63000,
+    description:
+      'Our signature suite featuring a private outdoor balcony with serene balcony views, soaking tub, and priority early check-in.',
+    amenities: ['Balcony View', 'Private Balcony', 'Complimentary Breakfast', 'Free Swimming'],
+    media: [
+      { src: '/IMG_0697.JPG', alt: 'Balcony Suite' },
+      { src: '/IMG_0710.JPG', alt: 'Balcony Suite Living Space' },
+      { src: '/IMG_0714.JPG', alt: 'Paramount Place View' },
+      { src: '/IMG_0699.JPG', alt: 'Courtyard Pool View' },
+      { src: '/IMG_0383.mov', type: 'video', poster: '/IMG_0697.JPG', alt: 'Balcony Suite Video Tour' },
+    ],
+  },
 ];
-
-const BED_TYPES = ['All', 'King', 'Queen', 'Twin', 'California King', 'Emperor King'];
 
 export default function RoomsCatalogPage() {
   const rooms = useHotelStore((state) => state.rooms);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('all');
 
-  // Filters
-  const [selectedCategory, setSelectedCategory] = useState<'All' | RoomCategory>('All');
-  const [minCapacity, setMinCapacity] = useState<number>(0);
-  const [maxPrice, setMaxPrice] = useState<number>(350000);
-  const [selectedBedType, setSelectedBedType] = useState<string>('All');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
-
-  // Filtered rooms logic
-  const filteredRooms = useMemo(() => {
-    return rooms.filter((room) => {
-      // Category filter
-      if (selectedCategory !== 'All' && room.category !== selectedCategory) {
-        return false;
-      }
-      // Capacity filter
-      if (minCapacity > 0 && room.capacity < minCapacity) {
-        return false;
-      }
-      // Price filter
-      if (room.nightlyRate > maxPrice) {
-        return false;
-      }
-      // Bed type filter
-      if (selectedBedType !== 'All' && !room.bedConfiguration.toLowerCase().includes(selectedBedType.toLowerCase())) {
-        return false;
-      }
-      // Availability filter
-      if (onlyAvailable && room.occupancyStatus !== 'AVAILABLE') {
-        return false;
-      }
-      // Search query filter (room number, description, category, amenities)
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase().trim();
-        const matchesNumber = room.roomNumber.toLowerCase().includes(query);
-        const matchesCategory = room.category.toLowerCase().includes(query);
-        const matchesDesc = room.description.toLowerCase().includes(query);
-        const matchesAmenity = room.amenities.some((a) => a.toLowerCase().includes(query));
-        if (!matchesNumber && !matchesCategory && !matchesDesc && !matchesAmenity) {
-          return false;
-        }
-      }
-      return true;
-    });
-  }, [rooms, selectedCategory, minCapacity, maxPrice, selectedBedType, onlyAvailable, searchQuery]);
-
-  const handleResetFilters = () => {
-    setSelectedCategory('All');
-    setMinCapacity(0);
-    setMaxPrice(350000);
-    setSelectedBedType('All');
-    setSearchQuery('');
-    setOnlyAvailable(false);
-  };
+  const visibleCategories = useMemo(() => {
+    if (selectedCategoryId === 'all') return SUITE_CATEGORIES;
+    return SUITE_CATEGORIES.filter((c) => c.id === selectedCategoryId);
+  }, [selectedCategoryId]);
 
   return (
     <div className="flex-1 py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
       {/* Header Banner */}
       <div className="mb-10 text-center max-w-3xl mx-auto">
-        <Badge variant="gold" size="md" className="mb-3">
-          <Sparkles className="w-3.5 h-3.5 mr-1 text-gold-600" />
-          14 Rooms (101–204) &amp; 3 Apartments
-        </Badge>
-        <h1 className="text-3xl sm:text-5xl font-bold text-charcoal-900 tracking-tight">
-          Rooms &amp; Apartments
+        <h1 className="text-3xl sm:text-5xl font-bold text-[#1E293B] tracking-tight">
+          Rooms &amp; Suites
         </h1>
-        <p className="mt-3 text-sm text-charcoal-600 leading-relaxed font-light">
-          Fourteen calm rooms (101–204) and three private apartments in Ibadan, Oyo State — with access to our courtyard pool, restaurant, lounge, and fitness studio.
+        <p className="mt-3 text-sm text-[#334155] leading-relaxed font-light">
+          Four thoughtfully crafted categories in Elewuro, Akobo, Ibadan — each with complimentary breakfast, free swimming, free Wi-Fi, and 24/7 power.
         </p>
       </div>
 
-      {/* Filter Toolbar Card */}
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-ivory-300 mb-8 space-y-6">
-        {/* Category Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2">
-          {CATEGORIES.map((cat) => {
-            const count = cat === 'All' ? rooms.length : rooms.filter((r) => r.category === cat).length;
-            const isSelected = selectedCategory === cat;
-
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-2 border ${
-                  isSelected
-                    ? 'bg-navy-900 text-ivory-50 border-navy-900 shadow-sm'
-                    : 'bg-ivory-100 text-charcoal-700 border-ivory-300 hover:bg-ivory-200 hover:border-charcoal-300'
+      {/* Category Filter Pills */}
+      <div className="flex items-center justify-center gap-2 flex-wrap mb-10">
+        <button
+          type="button"
+          onClick={() => setSelectedCategoryId('all')}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all border cursor-pointer ${selectedCategoryId === 'all'
+            ? 'bg-navy-900 text-ivory-50 border-navy-900 shadow-sm'
+            : 'bg-[#FBF5DF] text-[#1E293B] border-[#E5D8B0] hover:bg-ivory-200'
+            }`}
+        >
+          All Categories
+        </button>
+        {SUITE_CATEGORIES.map((cat) => {
+          const isSelected = selectedCategoryId === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setSelectedCategoryId(cat.id)}
+              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all border cursor-pointer ${isSelected
+                ? 'bg-navy-900 text-ivory-50 border-navy-900 shadow-sm'
+                : 'bg-[#FBF5DF] text-[#1E293B] border-[#E5D8B0] hover:bg-ivory-200'
                 }`}
-              >
-                <span>{cat === 'Presidential Penthouse' ? 'Private Apartments' : cat}</span>
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                    isSelected ? 'bg-gold-500 text-charcoal-950 font-bold' : 'bg-ivory-300 text-charcoal-600'
-                  }`}
-                >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Detailed Filter Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pt-4 border-t border-ivory-200 items-end">
-          {/* Keyword Search */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 flex items-center gap-1.5">
-              <Search className="w-3.5 h-3.5 text-gold-600" />
-              Search Rooms &amp; Apartments
-            </label>
-            <input
-              type="text"
-              placeholder="e.g. 204, Apt 1, pool, balcony..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500"
-            />
-          </div>
-
-          {/* Guest Capacity Filter */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-gold-600" />
-              Min. Capacity
-            </label>
-            <select
-              value={minCapacity}
-              onChange={(e) => setMinCapacity(Number(e.target.value))}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500"
             >
-              <option value="0">Any Capacity</option>
-              <option value="2">2+ Guests (Couples)</option>
-              <option value="3">3+ Guests (Executive)</option>
-              <option value="4">4+ Guests (Families)</option>
-              <option value="6">6 Guests (Apartment)</option>
-            </select>
-          </div>
-
-          {/* Bed Configuration Filter */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-600 flex items-center gap-1.5">
-              <BedDouble className="w-3.5 h-3.5 text-gold-600" />
-              Bed Configuration
-            </label>
-            <select
-              value={selectedBedType}
-              onChange={(e) => setSelectedBedType(e.target.value)}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-charcoal-300 bg-ivory-50 text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-gold-500"
-            >
-              {BED_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type === 'All' ? 'All Bed Configurations' : `${type} Bed`}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Price Range Slider */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between items-center text-xs">
-              <label className="font-semibold uppercase tracking-wider text-charcoal-600">
-                Max Nightly Rate
-              </label>
-              <span className="font-serif font-bold text-gold-700">{formatCurrency(maxPrice)}</span>
-            </div>
-            <input
-              type="range"
-              min="60000"
-              max="350000"
-              step="10000"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="w-full h-2 bg-ivory-300 rounded-lg appearance-none cursor-pointer accent-gold-600"
-            />
-          </div>
-
-          {/* Available Checkbox & Reset */}
-          <div className="flex items-center justify-between sm:justify-end gap-3 pt-2">
-            <label className="flex items-center gap-2 cursor-pointer text-xs text-charcoal-700 select-none">
-              <input
-                type="checkbox"
-                checked={onlyAvailable}
-                onChange={(e) => setOnlyAvailable(e.target.checked)}
-                className="w-4 h-4 rounded text-gold-600 focus:ring-gold-500 border-charcoal-300"
-              />
-              <span className="font-medium">Available Only</span>
-            </label>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleResetFilters}
-              leftIcon={<RotateCcw className="w-3 h-3 text-charcoal-500" />}
-              className="text-xs text-charcoal-500 hover:text-charcoal-900"
-            >
-              Reset
-            </Button>
-          </div>
-        </div>
+              {cat.label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Catalog Results Header */}
-      <div className="flex items-center justify-between mb-6">
-        <p className="text-xs text-charcoal-500">
-          Showing <strong className="text-charcoal-900 font-semibold">{filteredRooms.length}</strong> of{' '}
-          {rooms.length} units (14 rooms &amp; 3 apartments)
-        </p>
-        <span className="text-[11px] text-charcoal-400">
-          Direct bookings include complimentary pool &amp; gym access
-        </span>
-      </div>
+      {/* 4 Category Cards Grid (2x2 on Desktop) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        {visibleCategories.map((cat) => {
+          const matchingRoom =
+            rooms.find(
+              (r) => r.category === cat.storeCategory && r.occupancyStatus === 'AVAILABLE'
+            ) || rooms.find((r) => r.id === cat.fallbackRoomId);
+          const targetRoomId = matchingRoom?.id || cat.fallbackRoomId;
 
-      {/* Room Cards Grid */}
-      {filteredRooms.length === 0 ? (
-        <div className="bg-white rounded-2xl p-12 text-center border border-ivory-300 max-w-lg mx-auto space-y-4">
-          <SlidersHorizontal className="w-8 h-8 text-gold-600 mx-auto" />
-          <h3 className="text-lg font-bold text-charcoal-900">
-            No rooms or apartments match your filter criteria
-          </h3>
-          <p className="text-xs text-charcoal-500">
-            Try adjusting your guest capacity, price range, or category filters to view available options.
-          </p>
-          <Button variant="outline" size="sm" onClick={handleResetFilters}>
-            Clear All Filters
-          </Button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {filteredRooms.map((room) => {
-            const isAvailable = room.occupancyStatus === 'AVAILABLE';
-
-            return (
-              <Card
-                key={room.id}
-                hoverEffect
-                className="overflow-hidden flex flex-col justify-between border-ivory-300 bg-white shadow-sm"
-              >
-                <div>
-                  {/* Photo Preview & Badges */}
-                  <div className="relative aspect-[16/10] bg-navy-950 overflow-hidden group">
-                    <img
-                      src={room.imageUrl.replace('.jpg', '.svg')}
-                      alt={`Room ${room.roomNumber} - ${room.category}`}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-                      <span className="px-2.5 py-1 rounded-md bg-navy-900/90 backdrop-blur-sm text-gold-400 font-mono text-xs font-bold border border-gold-500/40 shadow-sm">
-                        Suite {room.roomNumber}
-                      </span>
+          return (
+            <Card
+              key={cat.id}
+              hoverEffect
+              className="overflow-hidden flex flex-col justify-between border-[#E5D8B0] bg-white shadow-sm"
+            >
+              <div>
+                {/* Image & Video Carousel */}
+                <MediaCarousel
+                  slides={cat.media}
+                  aspectClassName="aspect-[16/10]"
+                  showCounter={false}
+                  overlayTopLeft={
+                    <span className="px-2.5 py-1 rounded-md bg-navy-900/90 backdrop-blur-sm text-gold-400 text-xs font-bold border border-gold-500/40 shadow-sm">
+                      {cat.label}
+                    </span>
+                  }
+                  overlayTopRight={
+                    <Badge
+                      variant="gold"
+                      size="sm"
+                      className="backdrop-blur-md bg-black/60 border-white/20 text-white font-medium"
+                    >
+                      10% Off
+                    </Badge>
+                  }
+                  overlayBottom={
+                    <div className="flex items-center justify-between text-xs text-ivory-100 bg-[#1E293B]/80 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/10">
+                      <span>{cat.dimensions}</span>
+                      <span>Up to {cat.capacity} Guests</span>
                     </div>
+                  }
+                />
 
-                    <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
-                      <Badge variant={isAvailable ? 'gold' : 'outline'} size="sm" className="backdrop-blur-md bg-black/60 border-white/20 text-white font-medium">
-                        {isAvailable ? 'Available Now' : 'Reserved'}
-                      </Badge>
-                    </div>
-
-                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-ivory-100 bg-navy-950/80 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/10">
-                      <span>Floor {room.floor}</span>
-                      <span>{room.capacity} Guests Max</span>
-                    </div>
+                <CardContent className="p-5 sm:p-6 space-y-3">
+                  <div>
+                    <h3 className="font-serif text-xl font-bold text-[#1E293B]">
+                      {cat.name}
+                    </h3>
+                    <p className="text-xs text-[#475569] mt-0.5">
+                      {cat.bedConfiguration}
+                    </p>
+                    <p className="text-xs sm:text-sm text-[#334155] mt-2 leading-relaxed">
+                      {cat.description}
+                    </p>
                   </div>
 
-                  <CardContent className="p-5 space-y-3">
-                    <div>
-                      <h3 className="font-serif text-lg font-bold text-charcoal-900">
-                        {room.category}
-                      </h3>
-                      <p className="text-xs text-charcoal-500 mt-0.5 flex items-center gap-2">
-                        <span>{room.bedConfiguration}</span>
-                      </p>
-                      <p className="text-xs text-charcoal-600 mt-2 line-clamp-2 leading-relaxed">
-                        {room.description}
-                      </p>
-                    </div>
-
-                    {/* Amenity Chips */}
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {room.amenities.slice(0, 3).map((amenity, idx) => (
-                        <span
-                          key={idx}
-                          className="px-2 py-0.5 rounded text-[10px] font-medium bg-ivory-200 text-charcoal-700"
-                        >
-                          {amenity}
-                        </span>
-                      ))}
-                      {room.amenities.length > 3 && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium text-gold-700 bg-gold-100">
-                          +{room.amenities.length - 3} more
-                        </span>
-                      )}
-                    </div>
-                  </CardContent>
-                </div>
-
-                <div className="p-5 pt-0 border-t border-ivory-200 mt-3">
-                  <div className="flex items-baseline justify-between mb-4">
-                    <span className="text-xs text-charcoal-500">Nightly Rate</span>
-                    <div className="text-right">
-                      <span className="font-serif text-2xl font-bold text-gold-700">
-                        {formatCurrency(room.nightlyRate)}
-                      </span>
-                      <span className="text-[11px] text-charcoal-500"> / night</span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <Link href={`/rooms/${room.id}`}>
-                      <Button variant="outline" size="sm" className="w-full text-xs" leftIcon={<Eye className="w-3.5 h-3.5" />}>
-                        Details
-                      </Button>
-                    </Link>
-                    <Link href={`/booking?roomId=${room.id}`}>
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        className="w-full text-xs bg-gold-600 hover:bg-gold-500 text-charcoal-950 font-bold"
-                        rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+                  {/* Amenity Chips */}
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {cat.amenities.map((amenity) => (
+                      <span
+                        key={amenity}
+                        className="px-2.5 py-1 rounded text-[11px] font-medium bg-ivory-200 text-[#1E293B]"
                       >
-                        Book Now
-                      </Button>
-                    </Link>
+                        {amenity}
+                      </span>
+                    ))}
+                  </div>
+                </CardContent>
+              </div>
+
+              <div className="p-5 sm:p-6 pt-4 border-t border-[#E5D8B0]/60">
+                <div className="flex items-baseline justify-between mb-4">
+                  <span className="text-xs text-[#475569]">Nightly Rate</span>
+                  <div className="text-right">
+                    <span className="text-xs line-through text-[#64748B] mr-2">
+                      {formatCurrency(cat.originalRate)}
+                    </span>
+                    <span className="font-serif text-2xl font-bold text-gold-700">
+                      {formatCurrency(cat.nightlyRate)}
+                    </span>
+                    <span className="text-[11px] text-[#475569]"> / night</span>
                   </div>
                 </div>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Link href={`/rooms/${targetRoomId}`}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full text-xs"
+                      leftIcon={<Eye className="w-3.5 h-3.5" />}
+                    >
+                      Details
+                    </Button>
+                  </Link>
+                  <Link href={`/booking?roomId=${targetRoomId}`}>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      className="w-full text-xs bg-gold-600 hover:bg-gold-500 text-charcoal-950 font-bold"
+                      rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+                    >
+                      Book Now
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+
+      <div className="mt-16 -mx-4 sm:-mx-6 lg:-mx-8">
+        <PricingSection />
+      </div>
     </div>
   );
 }

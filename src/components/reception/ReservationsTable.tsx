@@ -251,7 +251,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
   return (
     <div className="space-y-4">
       {/* Status Tabs Navigation */}
-      <div className="border-b border-ivory-300">
+      <div className="border-b border-[#E5D8B0]">
         <nav className="flex space-x-2 sm:space-x-6 overflow-x-auto no-scrollbar pb-1" aria-label="Reservation Status Tabs">
           {[
             { id: 'all', label: 'All Reservations', count: tabCounts.all },
@@ -268,14 +268,14 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 py-3 px-1 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer ${
                   isActive
-                    ? 'border-gold-500 text-charcoal-900 font-semibold'
-                    : 'border-transparent text-charcoal-500 hover:text-charcoal-800 hover:border-ivory-400'
+                    ? 'border-gold-500 text-[#1E293B] font-semibold'
+                    : 'border-transparent text-[#475569] hover:text-charcoal-800 hover:border-ivory-400'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                    isActive ? 'bg-[#D4AF37]/20 text-[#9E7D22]' : 'bg-ivory-200 text-charcoal-600'
+                    isActive ? 'bg-[#D4AF37]/20 text-[#9E7D22]' : 'bg-ivory-200 text-[#334155]'
                   }`}
                 >
                   {tab.count}
@@ -287,7 +287,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
       </div>
 
       {/* Filter and Search Controls */}
-      <div className="rounded-2xl border border-ivory-300 bg-white p-4 sm:p-5 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="rounded-2xl border border-[#E5D8B0] bg-white p-4 sm:p-5 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Search */}
         <div className="w-full md:w-80">
           <Input
@@ -326,7 +326,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
       </div>
 
       {/* View 1: Desktop Scannable Luxury Table (Hidden on mobile <768px) */}
-      <div className="hidden md:block rounded-2xl border border-ivory-300 bg-white shadow-sm overflow-hidden">
+      <div className="hidden md:block rounded-2xl border border-[#E5D8B0] bg-white shadow-sm overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -357,29 +357,29 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                 return (
                   <TableRow key={res.id} className="hover:bg-gold-50/30 transition-colors">
                     {/* Reference */}
-                    <TableCell className="font-mono text-xs font-semibold text-charcoal-900">
+                    <TableCell className="font-mono text-xs font-semibold text-[#1E293B]">
                       {res.reference}
                     </TableCell>
 
                     {/* Guest Info */}
                     <TableCell>
-                      <div className="font-medium text-charcoal-900 line-clamp-1">{res.guestName}</div>
+                      <div className="font-medium text-[#1E293B] line-clamp-1">{res.guestName}</div>
                       <div className="text-[11px] text-charcoal-400 truncate max-w-[170px]">{res.guestEmail}</div>
                     </TableCell>
 
                     {/* Room */}
                     <TableCell>
-                      <span className="font-serif font-bold text-sm text-charcoal-900">
+                      <span className="font-serif font-bold text-sm text-[#1E293B]">
                         Room {res.roomNumber}
                       </span>
-                      <span className="block text-[11px] text-charcoal-500 truncate max-w-[130px]">
+                      <span className="block text-[11px] text-[#475569] truncate max-w-[130px]">
                         {res.roomCategory}
                       </span>
                     </TableCell>
 
                     {/* Dates */}
                     <TableCell className="text-xs">
-                      <div className="font-medium text-charcoal-900">
+                      <div className="font-medium text-[#1E293B]">
                         {res.checkInDate} &rarr; {res.checkOutDate}
                       </div>
                       <div className="text-charcoal-400 text-[11px]">
@@ -388,13 +388,13 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                     </TableCell>
 
                     {/* Guests */}
-                    <TableCell className="text-xs text-charcoal-700">
+                    <TableCell className="text-xs text-[#1E293B]">
                       {res.numberOfGuests} {res.numberOfGuests === 1 ? 'Guest' : 'Guests'}
                     </TableCell>
 
                     {/* Payment */}
                     <TableCell>
-                      <div className="font-mono text-xs font-semibold text-charcoal-900">
+                      <div className="font-mono text-xs font-semibold text-[#1E293B]">
                         {formatCurrency(res.totalAmount)}
                       </div>
                       <Badge variant={getPaymentBadgeVariant(res.paymentStatus)} size="sm">
@@ -410,7 +410,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                     </TableCell>
 
                     {/* Booking Source */}
-                    <TableCell className="text-xs text-charcoal-600 capitalize">
+                    <TableCell className="text-xs text-[#334155] capitalize">
                       {res.bookingSource.replace(/_/g, ' ')}
                     </TableCell>
 
@@ -436,7 +436,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                             onClick={() =>
                               setActiveActionMenuId(activeActionMenuId === res.id ? null : res.id)
                             }
-                            className="w-9 h-9 flex items-center justify-center text-charcoal-400 hover:text-charcoal-900 hover:bg-ivory-200 rounded-lg transition-colors cursor-pointer"
+                            className="w-9 h-9 flex items-center justify-center text-charcoal-400 hover:text-[#1E293B] hover:bg-ivory-200 rounded-lg transition-colors cursor-pointer"
                             title="More reservation actions"
                           >
                             <MoreHorizontal className="w-4 h-4" />
@@ -448,14 +448,14 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                                 className="fixed inset-0 z-20"
                                 onClick={() => setActiveActionMenuId(null)}
                               />
-                              <div className="absolute right-0 top-10 z-30 w-52 rounded-xl bg-white border border-ivory-300 shadow-luxury-lg py-1.5 text-xs text-charcoal-700 animate-in fade-in zoom-in-95 text-left">
+                              <div className="absolute right-0 top-10 z-30 w-52 rounded-xl bg-white border border-[#E5D8B0] shadow-luxury-lg py-1.5 text-xs text-[#1E293B] animate-in fade-in zoom-in-95 text-left">
                                 <button
                                   type="button"
                                   onClick={() => {
                                     setActiveActionMenuId(null);
                                     setSelectedResForDetails(res);
                                   }}
-                                  className="w-full text-left px-3.5 py-2 hover:bg-ivory-100 flex items-center gap-2 cursor-pointer"
+                                  className="w-full text-left px-3.5 py-2 hover:bg-[#FBF5DF] flex items-center gap-2 cursor-pointer"
                                 >
                                   <Eye className="w-4 h-4 text-charcoal-400" />
                                   <span>View Details</span>
@@ -469,7 +469,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                                         setActiveActionMenuId(null);
                                         handleOpenEdit(res);
                                       }}
-                                      className="w-full text-left px-3.5 py-2 hover:bg-ivory-100 flex items-center gap-2 cursor-pointer"
+                                      className="w-full text-left px-3.5 py-2 hover:bg-[#FBF5DF] flex items-center gap-2 cursor-pointer"
                                     >
                                       <Edit className="w-4 h-4 text-charcoal-400" />
                                       <span>Modify Stay Dates</span>
@@ -481,7 +481,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                                         setActiveActionMenuId(null);
                                         handleOpenReassign(res);
                                       }}
-                                      className="w-full text-left px-3.5 py-2 hover:bg-ivory-100 flex items-center gap-2 cursor-pointer"
+                                      className="w-full text-left px-3.5 py-2 hover:bg-[#FBF5DF] flex items-center gap-2 cursor-pointer"
                                     >
                                       <RefreshCw className="w-4 h-4 text-charcoal-400" />
                                       <span>Reassign Room</span>
@@ -505,7 +505,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
 
                                 {res.status === 'confirmed' && (
                                   <>
-                                    <div className="my-1 border-t border-ivory-200" />
+                                    <div className="my-1 border-t border-[#E5D8B0]/60" />
                                     <button
                                       type="button"
                                       onClick={() => {
@@ -536,7 +536,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
       {/* View 2: Mobile Card Fallback (< 768px) */}
       <div className="block md:hidden space-y-3.5">
         {filteredReservations.length === 0 ? (
-          <div className="p-8 text-center rounded-2xl bg-white border border-ivory-300 text-charcoal-400 text-xs">
+          <div className="p-8 text-center rounded-2xl bg-white border border-[#E5D8B0] text-charcoal-400 text-xs">
             No reservations found matching the current filters.
           </div>
         ) : (
@@ -548,11 +548,11 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
             return (
               <div
                 key={res.id}
-                className="rounded-2xl border border-ivory-300 bg-white p-4 shadow-sm space-y-3 text-left"
+                className="rounded-2xl border border-[#E5D8B0] bg-white p-4 shadow-sm space-y-3 text-left"
               >
                 {/* Header: Ref & Badges */}
-                <div className="flex items-center justify-between gap-2 border-b border-ivory-200 pb-2.5">
-                  <span className="font-mono text-xs font-bold text-charcoal-900">
+                <div className="flex items-center justify-between gap-2 border-b border-[#E5D8B0]/60 pb-2.5">
+                  <span className="font-mono text-xs font-bold text-[#1E293B]">
                     {res.reference}
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -568,19 +568,19 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                 {/* Guest & Room */}
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h4 className="font-semibold text-charcoal-900 text-sm">{res.guestName}</h4>
-                    <p className="text-xs text-charcoal-500">{res.guestPhone || res.guestEmail}</p>
+                    <h4 className="font-semibold text-[#1E293B] text-sm">{res.guestName}</h4>
+                    <p className="text-xs text-[#475569]">{res.guestPhone || res.guestEmail}</p>
                   </div>
                   <div className="text-right">
-                    <span className="font-serif font-bold text-sm text-charcoal-900 block">
+                    <span className="font-serif font-bold text-sm text-[#1E293B] block">
                       Room {res.roomNumber}
                     </span>
-                    <span className="text-[11px] text-charcoal-500 block">{res.roomCategory}</span>
+                    <span className="text-[11px] text-[#475569] block">{res.roomCategory}</span>
                   </div>
                 </div>
 
                 {/* Dates & Amount */}
-                <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-ivory-100 text-xs">
+                <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-[#FBF5DF] text-xs">
                   <div>
                     <span className="text-charcoal-400 block text-[10px]">Dates ({nights} nights)</span>
                     <span className="font-medium text-charcoal-800">
@@ -589,20 +589,20 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                   </div>
                   <div className="text-right">
                     <span className="text-charcoal-400 block text-[10px]">Total Amount</span>
-                    <span className="font-mono font-bold text-charcoal-900">
+                    <span className="font-mono font-bold text-[#1E293B]">
                       {formatCurrency(res.totalAmount)}
                     </span>
                   </div>
                 </div>
 
                 {/* Actions Bar */}
-                <div className="flex items-center justify-between gap-2 pt-1 border-t border-ivory-200">
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#E5D8B0]/60">
                   <button
                     type="button"
                     onClick={() => setSelectedResForDetails(res)}
-                    className="h-9 px-3 rounded-lg text-xs font-medium text-charcoal-700 bg-ivory-100 hover:bg-ivory-200 border border-ivory-300 transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="h-9 px-3 rounded-lg text-xs font-medium text-[#1E293B] bg-[#FBF5DF] hover:bg-ivory-200 border border-[#E5D8B0] transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Eye className="w-3.5 h-3.5 text-charcoal-500" />
+                    <Eye className="w-3.5 h-3.5 text-[#475569]" />
                     <span>Details</span>
                   </button>
 
@@ -625,7 +625,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                         onClick={() =>
                           setActiveActionMenuId(activeActionMenuId === res.id ? null : res.id)
                         }
-                        className="w-9 h-9 flex items-center justify-center text-charcoal-500 hover:bg-ivory-200 rounded-lg border border-ivory-300 cursor-pointer"
+                        className="w-9 h-9 flex items-center justify-center text-[#475569] hover:bg-ivory-200 rounded-lg border border-[#E5D8B0] cursor-pointer"
                         title="Actions"
                       >
                         <MoreHorizontal className="w-4 h-4" />
@@ -637,7 +637,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                             className="fixed inset-0 z-20"
                             onClick={() => setActiveActionMenuId(null)}
                           />
-                          <div className="absolute right-0 bottom-11 z-30 w-52 rounded-xl bg-white border border-ivory-300 shadow-luxury-lg py-1.5 text-xs text-charcoal-700 animate-in fade-in zoom-in-95 text-left">
+                          <div className="absolute right-0 bottom-11 z-30 w-52 rounded-xl bg-white border border-[#E5D8B0] shadow-luxury-lg py-1.5 text-xs text-[#1E293B] animate-in fade-in zoom-in-95 text-left">
                             {res.status === 'confirmed' && (
                               <>
                                 <button
@@ -646,7 +646,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                                     setActiveActionMenuId(null);
                                     handleOpenEdit(res);
                                   }}
-                                  className="w-full text-left px-3.5 py-2 hover:bg-ivory-100 flex items-center gap-2"
+                                  className="w-full text-left px-3.5 py-2 hover:bg-[#FBF5DF] flex items-center gap-2"
                                 >
                                   <Edit className="w-4 h-4 text-charcoal-400" />
                                   <span>Modify Dates</span>
@@ -657,7 +657,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                                     setActiveActionMenuId(null);
                                     handleOpenReassign(res);
                                   }}
-                                  className="w-full text-left px-3.5 py-2 hover:bg-ivory-100 flex items-center gap-2"
+                                  className="w-full text-left px-3.5 py-2 hover:bg-[#FBF5DF] flex items-center gap-2"
                                 >
                                   <RefreshCw className="w-4 h-4 text-charcoal-400" />
                                   <span>Reassign Room</span>
@@ -681,7 +681,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
 
                             {res.status === 'confirmed' && (
                               <>
-                                <div className="my-1 border-t border-ivory-200" />
+                                <div className="my-1 border-t border-[#E5D8B0]/60" />
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -722,10 +722,10 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
         >
           <div className="space-y-4">
             {/* Status & Room Banner */}
-            <div className="p-4 rounded-xl bg-ivory-100 border border-ivory-300 flex items-center justify-between">
+            <div className="p-4 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] flex items-center justify-between">
               <div>
                 <span className="text-[11px] text-charcoal-400 uppercase tracking-wider block">Assigned Accommodation</span>
-                <span className="font-serif text-lg font-bold text-charcoal-900">
+                <span className="font-serif text-lg font-bold text-[#1E293B]">
                   Room {selectedResForDetails.roomNumber} ({selectedResForDetails.roomCategory})
                 </span>
               </div>
@@ -736,36 +736,36 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
 
             {/* Guest Info */}
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-lg border border-ivory-200 bg-white">
+              <div className="p-3 rounded-lg border border-[#E5D8B0]/60 bg-white">
                 <span className="text-charcoal-400 block mb-0.5">Primary Guest</span>
-                <strong className="text-sm font-semibold text-charcoal-900">{selectedResForDetails.guestName}</strong>
-                <span className="block text-charcoal-500 mt-1">{selectedResForDetails.guestEmail}</span>
-                <span className="block text-charcoal-500">{selectedResForDetails.guestPhone}</span>
+                <strong className="text-sm font-semibold text-[#1E293B]">{selectedResForDetails.guestName}</strong>
+                <span className="block text-[#475569] mt-1">{selectedResForDetails.guestEmail}</span>
+                <span className="block text-[#475569]">{selectedResForDetails.guestPhone}</span>
               </div>
 
-              <div className="p-3 rounded-lg border border-ivory-200 bg-white">
+              <div className="p-3 rounded-lg border border-[#E5D8B0]/60 bg-white">
                 <span className="text-charcoal-400 block mb-0.5">Stay Schedule</span>
-                <div className="font-semibold text-charcoal-900">
+                <div className="font-semibold text-[#1E293B]">
                   {selectedResForDetails.checkInDate} &rarr; {selectedResForDetails.checkOutDate}
                 </div>
-                <span className="block text-charcoal-500 mt-1">Guests: {selectedResForDetails.numberOfGuests}</span>
+                <span className="block text-[#475569] mt-1">Guests: {selectedResForDetails.numberOfGuests}</span>
               </div>
             </div>
 
             {/* Financial Ledger Summary for Reservation */}
-            <div className="p-3.5 rounded-lg border border-ivory-200 bg-white space-y-2 text-xs">
+            <div className="p-3.5 rounded-lg border border-[#E5D8B0]/60 bg-white space-y-2 text-xs">
               <span className="font-semibold text-charcoal-800 block">Financial Account</span>
-              <div className="flex justify-between text-charcoal-600">
+              <div className="flex justify-between text-[#334155]">
                 <span>Total Stated Amount:</span>
-                <strong className="text-charcoal-900">{formatCurrency(selectedResForDetails.totalAmount)}</strong>
+                <strong className="text-[#1E293B]">{formatCurrency(selectedResForDetails.totalAmount)}</strong>
               </div>
-              <div className="flex justify-between text-charcoal-600">
+              <div className="flex justify-between text-[#334155]">
                 <span>Advance Deposit Paid:</span>
                 <span className="font-semibold text-emerald-700">{formatCurrency(selectedResForDetails.depositPaid)}</span>
               </div>
-              <div className="flex justify-between text-charcoal-600 pt-1 border-t border-ivory-200">
+              <div className="flex justify-between text-[#334155] pt-1 border-t border-[#E5D8B0]/60">
                 <span>Remaining Balance at Check-in:</span>
-                <strong className="font-bold text-charcoal-900">
+                <strong className="font-bold text-[#1E293B]">
                   {formatCurrency(Math.max(0, selectedResForDetails.totalAmount - selectedResForDetails.depositPaid))}
                 </strong>
               </div>
@@ -786,9 +786,9 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
 
             {/* Special Requests */}
             {selectedResForDetails.specialRequests && (
-              <div className="p-3 rounded-lg bg-ivory-50 border border-ivory-200 text-xs">
-                <span className="font-medium text-charcoal-700 block mb-1">Special Guest Requests:</span>
-                <p className="text-charcoal-600 italic">&ldquo;{selectedResForDetails.specialRequests}&rdquo;</p>
+              <div className="p-3 rounded-lg bg-[#FDF8E7] border border-[#E5D8B0]/60 text-xs">
+                <span className="font-medium text-[#1E293B] block mb-1">Special Guest Requests:</span>
+                <p className="text-[#334155] italic">&ldquo;{selectedResForDetails.specialRequests}&rdquo;</p>
               </div>
             )}
           </div>
@@ -861,7 +861,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
               />
             </div>
 
-            <p className="text-xs text-charcoal-500">
+            <p className="text-xs text-[#475569]">
               Assigned room <strong>Room {selectedResForEdit.roomNumber}</strong> will be checked for collisions before saving.
             </p>
           </div>
@@ -921,7 +921,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                 }))}
             />
 
-            <p className="text-xs text-charcoal-500">
+            <p className="text-xs text-[#475569]">
               Collision prevention ensures the selected room has no conflicting bookings for the stay period.
             </p>
           </div>
@@ -947,7 +947,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
           }
         >
           <div className="space-y-4">
-            <div className="p-3 rounded-lg bg-ivory-100 border border-ivory-300 text-xs space-y-1">
+            <div className="p-3 rounded-lg bg-[#FBF5DF] border border-[#E5D8B0] text-xs space-y-1">
               <div className="flex justify-between">
                 <span>Total Amount:</span>
                 <strong>{formatCurrency(selectedResForDeposit.totalAmount)}</strong>
@@ -956,7 +956,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                 <span>Already Paid:</span>
                 <span className="text-emerald-700 font-semibold">{formatCurrency(selectedResForDeposit.depositPaid)}</span>
               </div>
-              <div className="flex justify-between font-bold pt-1 border-t border-ivory-200">
+              <div className="flex justify-between font-bold pt-1 border-t border-[#E5D8B0]/60">
                 <span>Remaining:</span>
                 <span>{formatCurrency(Math.max(0, selectedResForDeposit.totalAmount - selectedResForDeposit.depositPaid))}</span>
               </div>
@@ -1011,7 +1011,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
             </>
           }
         >
-          <div className="space-y-3 text-xs text-charcoal-700">
+          <div className="space-y-3 text-xs text-[#1E293B]">
             <p>
               Cancelling will release Room <strong>{selectedResForCancel.roomNumber}</strong> back to the available pool.
             </p>

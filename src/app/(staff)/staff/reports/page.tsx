@@ -304,9 +304,9 @@ export default function ReportsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-charcoal-900 flex flex-col">
+    <div className="min-h-screen bg-[#FAF8F5] text-[#1E293B] flex flex-col">
       {/* Top Banner */}
-      <div className="bg-white border-b border-ivory-300 shadow-sm">
+      <div className="bg-white border-b border-[#E5D8B0] shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
@@ -314,10 +314,10 @@ export default function ReportsPage() {
                 <TrendingUp className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="font-serif text-2xl font-bold tracking-tight text-charcoal-900">
+                <h1 className="font-serif text-2xl font-bold tracking-tight text-[#1E293B]">
                   Reports &amp; Financial Analytics
                 </h1>
-                <p className="text-xs text-charcoal-600">
+                <p className="text-xs text-[#334155]">
                   Authoritative unified ledger intelligence, occupancy metrics, ADR &amp; RevPAR KPIs
                 </p>
               </div>
@@ -326,7 +326,7 @@ export default function ReportsPage() {
             {/* Filter and Export Controls */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               {/* Date Filter */}
-              <div className="inline-flex rounded-xl border border-ivory-300 bg-white/5 p-1 text-xs">
+              <div className="inline-flex rounded-xl border border-[#E5D8B0] bg-white/5 p-1 text-xs">
                 {(['all', 'today', '7d', '30d'] as DateFilter[]).map((range) => (
                   <button
                     key={range}
@@ -335,7 +335,7 @@ export default function ReportsPage() {
                     className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
                       dateRange === range
                         ? 'bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/30 shadow-sm font-semibold'
-                        : 'text-charcoal-600 hover:text-charcoal-900'
+                        : 'text-[#334155] hover:text-[#1E293B]'
                     }`}
                   >
                     {range === 'all'
@@ -353,7 +353,7 @@ export default function ReportsPage() {
               <select
                 value={departmentFilter}
                 onChange={(e) => setDepartmentFilter(e.target.value as DepartmentFilter)}
-                className="px-3 py-1.5 text-xs bg-[#18181B] border border-ivory-300 rounded-xl text-charcoal-900 focus:outline-none focus:border-[#DFB76C]/60 cursor-pointer"
+                className="px-3 py-1.5 text-xs bg-[#18181B] border border-[#E5D8B0] rounded-xl text-[#1E293B] focus:outline-none focus:border-[#DFB76C]/60 cursor-pointer"
               >
                 <option value="all">All Departments</option>
                 <option value="accommodation">Accommodation</option>
@@ -379,38 +379,38 @@ export default function ReportsPage() {
         {/* KPI Cards: Revenue & Operations */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {/* 1. Gross Revenue */}
-          <div className="rounded-2xl border border-ivory-300 bg-white p-6 shadow-luxury-sm hover:border-[#DFB76C]/50 transition-all text-charcoal-900">
+          <div className="rounded-2xl border border-[#E5D8B0] bg-white p-6 shadow-luxury-sm hover:border-[#DFB76C]/50 transition-all text-[#1E293B]">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-600">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#334155]">
                 Gross Revenue
               </span>
               <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
                 <DollarSign className="w-4 h-4" />
               </div>
             </div>
-            <p className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-charcoal-900">
+            <p className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#1E293B]">
               {formatCurrency(financialTotals.totalCharges)}
             </p>
-            <div className="mt-3 flex items-center justify-between text-[11px] text-charcoal-600 border-t border-ivory-300 pt-2.5">
+            <div className="mt-3 flex items-center justify-between text-[11px] text-[#334155] border-t border-[#E5D8B0] pt-2.5">
               <span>Net Rev: <strong className="text-[#DFB76C]">{formatCurrency(financialTotals.netRevenue)}</strong></span>
               <span className="text-emerald-400 font-medium">Discounts: {formatCurrency(financialTotals.discounts)}</span>
             </div>
           </div>
 
           {/* 2. Occupancy Rate */}
-          <div className="rounded-2xl border border-ivory-300 bg-white p-6 shadow-luxury-sm hover:border-[#DFB76C]/50 transition-all text-charcoal-900">
+          <div className="rounded-2xl border border-[#E5D8B0] bg-white p-6 shadow-luxury-sm hover:border-[#DFB76C]/50 transition-all text-[#1E293B]">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-600">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#334155]">
                 Occupancy Rate
               </span>
               <div className="w-8 h-8 rounded-xl bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/20 flex items-center justify-center">
                 <Percent className="w-4 h-4" />
               </div>
             </div>
-            <p className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-charcoal-900">
+            <p className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#1E293B]">
               {operationalKPIs.occupancyRate.toFixed(1)}%
             </p>
-            <div className="mt-3 flex items-center justify-between text-[11px] text-charcoal-600 border-t border-ivory-300 pt-2.5">
+            <div className="mt-3 flex items-center justify-between text-[11px] text-[#334155] border-t border-[#E5D8B0] pt-2.5">
               <span>
                 {operationalKPIs.occupiedRooms} / {operationalKPIs.totalRooms} Rooms Occupied
               </span>
@@ -421,38 +421,38 @@ export default function ReportsPage() {
           </div>
 
           {/* 3. Average Daily Rate (ADR) */}
-          <div className="rounded-2xl border border-ivory-300 bg-white p-6 shadow-luxury-sm hover:border-[#DFB76C]/50 transition-all text-charcoal-900">
+          <div className="rounded-2xl border border-[#E5D8B0] bg-white p-6 shadow-luxury-sm hover:border-[#DFB76C]/50 transition-all text-[#1E293B]">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-600">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#334155]">
                 Average Daily Rate (ADR)
               </span>
               <div className="w-8 h-8 rounded-xl bg-[#DFB76C]/10 text-[#DFB76C] border border-[#DFB76C]/20 flex items-center justify-center">
                 <TrendingUp className="w-4 h-4" />
               </div>
             </div>
-            <p className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-charcoal-900">
+            <p className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#1E293B]">
               {formatCurrency(operationalKPIs.adr)}
             </p>
-            <div className="mt-3 flex items-center justify-between text-[11px] text-charcoal-600 border-t border-ivory-300 pt-2.5">
+            <div className="mt-3 flex items-center justify-between text-[11px] text-[#334155] border-t border-[#E5D8B0] pt-2.5">
               <span>Room Rev: <strong className="text-[#DFB76C]">{formatCurrency(financialTotals.accommodation)}</strong></span>
-              <span className="text-charcoal-600/80">per occupied room</span>
+              <span className="text-[#334155]/80">per occupied room</span>
             </div>
           </div>
 
           {/* 4. Revenue Per Available Room (RevPAR) */}
-          <div className="rounded-2xl border border-ivory-300 bg-white p-6 shadow-luxury-sm hover:border-[#DFB76C]/50 transition-all text-charcoal-900">
+          <div className="rounded-2xl border border-[#E5D8B0] bg-white p-6 shadow-luxury-sm hover:border-[#DFB76C]/50 transition-all text-[#1E293B]">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-600">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#334155]">
                 RevPAR
               </span>
               <div className="w-8 h-8 rounded-xl bg-[#DFB76C]/10 text-[#DFB76C] border border-[#DFB76C]/20 flex items-center justify-center">
                 <BedDouble className="w-4 h-4" />
               </div>
             </div>
-            <p className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-charcoal-900">
+            <p className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#1E293B]">
               {formatCurrency(operationalKPIs.revPar)}
             </p>
-            <div className="mt-3 flex items-center justify-between text-[11px] text-charcoal-600 border-t border-ivory-300 pt-2.5">
+            <div className="mt-3 flex items-center justify-between text-[11px] text-[#334155] border-t border-[#E5D8B0] pt-2.5">
               <span>Inventory: {operationalKPIs.totalRooms} rooms</span>
               <span className="text-emerald-400 font-medium">Yield index</span>
             </div>
@@ -462,14 +462,14 @@ export default function ReportsPage() {
         {/* Section: Department Breakdown & Payment Methods Distribution */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Department Revenue Breakdown (2 Columns) */}
-          <Card className="lg:col-span-2 border-ivory-300 shadow-sm bg-white">
-            <CardHeader className="border-b border-ivory-200 pb-3">
-              <CardTitle className="text-sm font-bold text-charcoal-900 flex items-center justify-between">
+          <Card className="lg:col-span-2 border-[#E5D8B0] shadow-sm bg-white">
+            <CardHeader className="border-b border-[#E5D8B0]/60 pb-3">
+              <CardTitle className="text-sm font-bold text-[#1E293B] flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <Building2 className="w-4 h-4 text-gold-600" />
                   Departmental Revenue Breakdown
                 </span>
-                <span className="text-xs font-normal text-charcoal-500">
+                <span className="text-xs font-normal text-[#475569]">
                   Total: {formatCurrency(financialTotals.totalCharges)}
                 </span>
               </CardTitle>
@@ -501,9 +501,9 @@ export default function ReportsPage() {
                 {
                   label: 'Taxes & Regulatory Fees',
                   amount: financialTotals.taxes,
-                  icon: <Receipt className="w-4 h-4 text-charcoal-500" />,
+                  icon: <Receipt className="w-4 h-4 text-[#475569]" />,
                   color: 'bg-gradient-to-r from-stone-600 to-stone-500',
-                  textColor: 'text-charcoal-700',
+                  textColor: 'text-[#1E293B]',
                 },
               ].map((dept) => {
                 const total = financialTotals.totalCharges || 1;
@@ -520,7 +520,7 @@ export default function ReportsPage() {
                         <span className={`font-semibold ${dept.textColor}`}>
                           {formatCurrency(dept.amount)}
                         </span>
-                        <span className="text-charcoal-600 w-12 text-right">
+                        <span className="text-[#334155] w-12 text-right">
                           {percentage.toFixed(1)}%
                         </span>
                       </div>
@@ -536,25 +536,25 @@ export default function ReportsPage() {
                 );
               })}
 
-              <div className="grid grid-cols-3 gap-3 pt-4 border-t border-ivory-200 text-center">
-                <div className="bg-ivory-50 p-2.5 rounded-lg border border-ivory-200">
-                  <span className="text-[10px] uppercase font-semibold text-charcoal-500 block">
+              <div className="grid grid-cols-3 gap-3 pt-4 border-t border-[#E5D8B0]/60 text-center">
+                <div className="bg-[#FDF8E7] p-2.5 rounded-lg border border-[#E5D8B0]/60">
+                  <span className="text-[10px] uppercase font-semibold text-[#475569] block">
                     Total Payments
                   </span>
                   <span className="text-sm font-bold text-emerald-700">
                     {formatCurrency(financialTotals.payments)}
                   </span>
                 </div>
-                <div className="bg-ivory-50 p-2.5 rounded-lg border border-ivory-200">
-                  <span className="text-[10px] uppercase font-semibold text-charcoal-500 block">
+                <div className="bg-[#FDF8E7] p-2.5 rounded-lg border border-[#E5D8B0]/60">
+                  <span className="text-[10px] uppercase font-semibold text-[#475569] block">
                     Total Refunds
                   </span>
                   <span className="text-sm font-bold text-rose-700">
                     {formatCurrency(financialTotals.refunds)}
                   </span>
                 </div>
-                <div className="bg-ivory-50 p-2.5 rounded-lg border border-ivory-200">
-                  <span className="text-[10px] uppercase font-semibold text-charcoal-500 block">
+                <div className="bg-[#FDF8E7] p-2.5 rounded-lg border border-[#E5D8B0]/60">
+                  <span className="text-[10px] uppercase font-semibold text-[#475569] block">
                     Open Balance
                   </span>
                   <span className="text-sm font-bold text-amber-700">
@@ -566,14 +566,14 @@ export default function ReportsPage() {
           </Card>
 
           {/* Payment Methods Distribution (1 Column) */}
-          <Card className="border-ivory-300 shadow-sm bg-white">
-            <CardHeader className="border-b border-ivory-200 pb-3">
-              <CardTitle className="text-sm font-bold text-charcoal-900 flex items-center justify-between">
+          <Card className="border-[#E5D8B0] shadow-sm bg-white">
+            <CardHeader className="border-b border-[#E5D8B0]/60 pb-3">
+              <CardTitle className="text-sm font-bold text-[#1E293B] flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <CreditCard className="w-4 h-4 text-gold-600" />
                   Payment Distribution
                 </span>
-                <span className="text-xs font-normal text-charcoal-500">
+                <span className="text-xs font-normal text-[#475569]">
                   {formatCurrency(financialTotals.payments)}
                 </span>
               </CardTitle>
@@ -593,15 +593,15 @@ export default function ReportsPage() {
                 return (
                   <div
                     key={pm.method}
-                    className="p-2.5 rounded-lg bg-ivory-50 border border-ivory-200 text-xs flex items-center justify-between gap-2"
+                    className="p-2.5 rounded-lg bg-[#FDF8E7] border border-[#E5D8B0]/60 text-xs flex items-center justify-between gap-2"
                   >
                     <div>
                       <p className="font-semibold text-charcoal-800">{pm.label}</p>
-                      <p className="text-[11px] text-charcoal-500">{stat.count} transaction{stat.count === 1 ? '' : 's'}</p>
+                      <p className="text-[11px] text-[#475569]">{stat.count} transaction{stat.count === 1 ? '' : 's'}</p>
                     </div>
                     <div className="text-right">
-                      <p className="font-bold text-charcoal-900">{formatCurrency(stat.total)}</p>
-                      <p className="text-[10px] text-charcoal-600">{percentage.toFixed(1)}%</p>
+                      <p className="font-bold text-[#1E293B]">{formatCurrency(stat.total)}</p>
+                      <p className="text-[10px] text-[#334155]">{percentage.toFixed(1)}%</p>
                     </div>
                   </div>
                 );
@@ -613,9 +613,9 @@ export default function ReportsPage() {
         {/* Section: Room Tier Occupancy & Best-Selling Menu Items */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Room Categories Performance */}
-          <Card className="border-ivory-300 shadow-sm bg-white">
-            <CardHeader className="border-b border-ivory-200 pb-3">
-              <CardTitle className="text-sm font-bold text-charcoal-900 flex items-center gap-2">
+          <Card className="border-[#E5D8B0] shadow-sm bg-white">
+            <CardHeader className="border-b border-[#E5D8B0]/60 pb-3">
+              <CardTitle className="text-sm font-bold text-[#1E293B] flex items-center gap-2">
                 <BedDouble className="w-4 h-4 text-gold-600" />
                 Room Tier Utilization &amp; Occupancy
               </CardTitle>
@@ -627,7 +627,7 @@ export default function ReportsPage() {
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-charcoal-800">{cat.category}</span>
                       <div className="flex items-center gap-2">
-                        <span className="text-charcoal-600">
+                        <span className="text-[#334155]">
                           {cat.occupied} of {cat.total} rooms occupied
                         </span>
                         <Badge
@@ -651,9 +651,9 @@ export default function ReportsPage() {
           </Card>
 
           {/* Best-Selling F&B Items */}
-          <Card className="border-ivory-300 shadow-sm bg-white">
-            <CardHeader className="border-b border-ivory-200 pb-3">
-              <CardTitle className="text-sm font-bold text-charcoal-900 flex items-center gap-2">
+          <Card className="border-[#E5D8B0] shadow-sm bg-white">
+            <CardHeader className="border-b border-[#E5D8B0]/60 pb-3">
+              <CardTitle className="text-sm font-bold text-[#1E293B] flex items-center gap-2">
                 <UtensilsCrossed className="w-4 h-4 text-gold-600" />
                 Top-Selling Food &amp; Beverage Items
               </CardTitle>
@@ -663,15 +663,15 @@ export default function ReportsPage() {
                 {bestSellers.map((item, idx) => (
                   <div
                     key={item.name}
-                    className="flex items-center justify-between p-2.5 rounded-lg bg-ivory-50 border border-ivory-200 text-xs"
+                    className="flex items-center justify-between p-2.5 rounded-lg bg-[#FDF8E7] border border-[#E5D8B0]/60 text-xs"
                   >
                     <div className="flex items-center gap-3">
                       <span className="w-5 h-5 rounded-full bg-navy-900 text-gold-400 font-bold flex items-center justify-center text-[10px]">
                         {idx + 1}
                       </span>
                       <div>
-                        <p className="font-semibold text-charcoal-900">{item.name}</p>
-                        <p className="text-[11px] text-charcoal-500 capitalize">
+                        <p className="font-semibold text-[#1E293B]">{item.name}</p>
+                        <p className="text-[11px] text-[#475569] capitalize">
                           {item.department} &bull; {item.count} sold
                         </p>
                       </div>
@@ -687,9 +687,9 @@ export default function ReportsPage() {
         </div>
 
         {/* Section: Active Guest Stays & Open Folio Balances */}
-        <Card className="border-ivory-300 shadow-sm bg-white">
-          <CardHeader className="border-b border-ivory-200 pb-3">
-            <CardTitle className="text-sm font-bold text-charcoal-900 flex items-center justify-between">
+        <Card className="border-[#E5D8B0] shadow-sm bg-white">
+          <CardHeader className="border-b border-[#E5D8B0]/60 pb-3">
+            <CardTitle className="text-sm font-bold text-[#1E293B] flex items-center justify-between">
               <span className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-gold-600" />
                 Active Guest Stays &amp; Consolidated Folio Balances ({activeStayFolios.length})
@@ -703,7 +703,7 @@ export default function ReportsPage() {
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-ivory-50/80">
+                  <TableRow className="bg-[#FDF8E7]/80">
                     <TableHead className="text-xs font-semibold">Room</TableHead>
                     <TableHead className="text-xs font-semibold">Guest</TableHead>
                     <TableHead className="text-xs font-semibold">Stay Dates</TableHead>
@@ -717,15 +717,15 @@ export default function ReportsPage() {
                 </TableHeader>
                 <TableBody>
                   {activeStayFolios.map(({ stay, summary }) => (
-                    <TableRow key={stay.id} className="hover:bg-ivory-50/60">
+                    <TableRow key={stay.id} className="hover:bg-[#FDF8E7]/60">
                       <TableCell className="text-xs font-bold text-navy-900">
                         Room {stay.roomNumber}
                       </TableCell>
                       <TableCell className="text-xs">
-                        <span className="font-medium text-charcoal-900 block">{stay.guestName}</span>
-                        <span className="text-[10px] text-charcoal-600">Code: {stay.accessCode}</span>
+                        <span className="font-medium text-[#1E293B] block">{stay.guestName}</span>
+                        <span className="text-[10px] text-[#334155]">Code: {stay.accessCode}</span>
                       </TableCell>
-                      <TableCell className="text-xs text-charcoal-600 whitespace-nowrap">
+                      <TableCell className="text-xs text-[#334155] whitespace-nowrap">
                         {formatDate(stay.checkInTime)} &rarr; {formatDate(stay.expectedCheckOutDate)}
                       </TableCell>
                       <TableCell className="text-xs text-right font-medium text-charcoal-800">
@@ -737,7 +737,7 @@ export default function ReportsPage() {
                       <TableCell className="text-xs text-right font-medium text-charcoal-800">
                         {formatCurrency(summary.loungeCharges)}
                       </TableCell>
-                      <TableCell className="text-xs text-right font-semibold text-charcoal-900">
+                      <TableCell className="text-xs text-right font-semibold text-[#1E293B]">
                         {formatCurrency(summary.totalCharges)}
                       </TableCell>
                       <TableCell className="text-xs text-right font-medium text-emerald-700">

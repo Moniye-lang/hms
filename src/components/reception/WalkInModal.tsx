@@ -293,10 +293,10 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
           </div>
 
           <div>
-            <h3 className="font-serif text-xl font-bold text-charcoal-900">
+            <h3 className="font-serif text-xl font-bold text-[#1E293B]">
               Walk-In Booking Confirmed!
             </h3>
-            <p className="text-xs text-charcoal-500 mt-1">
+            <p className="text-xs text-[#475569] mt-1">
               Reservation <strong>{successResult.reservation.reference}</strong> has been created for{' '}
               <strong>{successResult.reservation.guestName}</strong> in Room{' '}
               <strong>{successResult.reservation.roomNumber}</strong>.
@@ -332,7 +332,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-ivory-300 flex justify-between text-xs text-ivory-300">
+              <div className="pt-2 border-t border-[#E5D8B0] flex justify-between text-xs text-ivory-300">
                 <span>Room {successResult.reservation.roomNumber}</span>
                 <span>Checkout: {successResult.reservation.checkOutDate}</span>
               </div>
@@ -359,7 +359,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-[#DFB76C] text-[#0A0A0A] font-bold text-xs inline-flex items-center justify-center shrink-0">1</span>
-              <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+              <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-[#1E293B]">
                 Guest Information
               </h4>
             </div>
@@ -405,10 +405,10 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
           </div>
 
           {/* Section 2: Stay Schedule */}
-          <div className="space-y-3 pt-3 border-t border-ivory-200">
+          <div className="space-y-3 pt-3 border-t border-[#E5D8B0]/60">
             <div className="flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-[#DFB76C] text-[#0A0A0A] font-bold text-xs inline-flex items-center justify-center shrink-0">2</span>
-              <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+              <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-[#1E293B]">
                 Stay Dates &amp; Occupancy
               </h4>
             </div>
@@ -444,15 +444,15 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
           </div>
 
           {/* Section 3: Room Selection (Live Availability with Category Filter & Full Catalog Access) */}
-          <div className="space-y-3 pt-3 border-t border-ivory-200">
+          <div className="space-y-3 pt-3 border-t border-[#E5D8B0]/60">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-[#DFB76C] text-[#0A0A0A] font-bold text-xs inline-flex items-center justify-center shrink-0">3</span>
-                <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-[#1E293B]">
                   Room Selection (Live Availability)
                 </h4>
               </div>
-              <span className="text-xs text-charcoal-500">
+              <span className="text-xs text-[#475569]">
                 <strong className="text-emerald-700 font-semibold">{availableRooms.length}</strong> available
               </span>
             </div>
@@ -478,8 +478,8 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                     onClick={() => setCategoryFilter(cat.value)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                       isActive
-                        ? 'bg-navy-950 text-gold-400 border border-gold-500/50 shadow-xs'
-                        : 'bg-ivory-100 text-charcoal-600 hover:bg-ivory-200 border border-ivory-300'
+                        ? 'bg-[#1E293B] text-gold-400 border border-gold-500/50 shadow-xs'
+                        : 'bg-[#FBF5DF] text-[#334155] hover:bg-ivory-200 border border-[#E5D8B0]'
                     }`}
                   >
                     <span>{cat.label}</span>
@@ -487,7 +487,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                       className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                         isActive
                           ? 'bg-gold-500/20 text-gold-300'
-                          : 'bg-charcoal-200/60 text-charcoal-600'
+                          : 'bg-charcoal-200/60 text-[#334155]'
                       }`}
                     >
                       {count}
@@ -503,7 +503,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                 <span>No rooms available for the selected dates. Please adjust dates or checkout departures.</span>
               </div>
             ) : filteredAvailableRooms.length === 0 ? (
-              <div className="p-4 rounded-xl bg-ivory-100 border border-ivory-300 text-xs text-charcoal-600 flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] text-xs text-[#334155] flex items-center justify-between">
                 <span>No available suites in this category for the selected dates.</span>
                 <button
                   type="button"
@@ -524,12 +524,12 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                       className={`p-3.5 rounded-xl border text-left cursor-pointer transition-all ${
                         isSelected
                           ? 'border-[#D4AF37] bg-gold-50/90 shadow-sm ring-2 ring-[#D4AF37]/50'
-                          : 'border-ivory-300 bg-white hover:border-[#D4AF37]/50 hover:bg-gold-50/30'
+                          : 'border-[#E5D8B0] bg-white hover:border-[#D4AF37]/50 hover:bg-gold-50/30'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="font-serif font-bold text-charcoal-900">
+                          <span className="font-serif font-bold text-[#1E293B]">
                             Room {room.roomNumber}
                           </span>
                           <Badge variant={getHousekeepingBadgeVariant(room.housekeepingStatus)} size="sm">
@@ -540,10 +540,10 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                           {formatCurrency(room.nightlyRate)}/night
                         </span>
                       </div>
-                      <div className="text-[11px] text-charcoal-500 mt-1 line-clamp-1">
+                      <div className="text-[11px] text-[#475569] mt-1 line-clamp-1">
                         {room.category} &bull; Floor {room.floor}
                       </div>
-                      <div className="text-[10px] text-charcoal-600 mt-0.5">
+                      <div className="text-[10px] text-[#334155] mt-0.5">
                         {room.bedConfiguration} &bull; Up to {room.capacity} guests
                       </div>
                     </div>
@@ -579,24 +579,24 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
 
           {/* Section 4: Billing & Deposit */}
           {selectedRoom && (
-            <div className="space-y-3 pt-3 border-t border-ivory-200">
+            <div className="space-y-3 pt-3 border-t border-[#E5D8B0]/60">
               <div className="flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-[#DFB76C] text-[#0A0A0A] font-bold text-xs inline-flex items-center justify-center shrink-0">4</span>
-                <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-charcoal-700">
+                <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-[#1E293B]">
                   Billing &amp; Deposit
                 </h4>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-ivory-100 border border-ivory-300 text-xs space-y-1.5">
-                <div className="flex justify-between text-charcoal-600">
+              <div className="p-3.5 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] text-xs space-y-1.5">
+                <div className="flex justify-between text-[#334155]">
                   <span>Room Rate ({nights} nights @ {formatCurrency(selectedRoom.nightlyRate)}):</span>
                   <span>{formatCurrency(selectedRoom.nightlyRate * nights)}</span>
                 </div>
-                <div className="flex justify-between text-charcoal-600">
+                <div className="flex justify-between text-[#334155]">
                   <span>Occupancy Tax (8%):</span>
                   <span>{formatCurrency(Math.round(selectedRoom.nightlyRate * nights * 0.08 * 100) / 100)}</span>
                 </div>
-                <div className="flex justify-between font-serif font-bold text-sm text-charcoal-900 pt-1.5 border-t border-ivory-200">
+                <div className="flex justify-between font-serif font-bold text-sm text-[#1E293B] pt-1.5 border-t border-[#E5D8B0]/60">
                   <span>Total Estimated Folio:</span>
                   <span>{formatCurrency(totalAccommodationAmount)}</span>
                 </div>
@@ -624,7 +624,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
               </div>
 
               {/* Immediate Check-In Toggle */}
-              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-navy-950 text-white cursor-pointer mt-2 border border-[#D4AF37]/30">
+              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[#1E293B] text-white cursor-pointer mt-2 border border-[#D4AF37]/30">
                 <input
                   type="checkbox"
                   checked={checkInImmediately}
@@ -644,7 +644,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
           )}
 
           {/* Modal Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-ivory-200">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E5D8B0]/60">
             <Button variant="ghost" type="button" onClick={onClose}>
               Cancel
             </Button>
