@@ -205,12 +205,6 @@ export default function RoomsCatalogPage() {
                       10% Off
                     </Badge>
                   }
-                  overlayBottom={
-                    <div className="flex items-center justify-between text-xs text-ivory-100 bg-[#1E293B]/80 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/10">
-                      <span>{cat.dimensions}</span>
-                      <span>Up to {cat.capacity} Guests</span>
-                    </div>
-                  }
                 />
 
                 <CardContent className="p-5 sm:p-6 space-y-3">

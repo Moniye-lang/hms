@@ -2,8 +2,9 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, Eye } from 'lucide-react';
 import { formatCurrency } from '@/lib/formatters';
+import { RENTABLE_SPACES } from '@/lib/spacesData';
 
 const RATE_TIERS = [
   {
@@ -252,40 +253,45 @@ export const PricingSection: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {[
-                  { name: 'Pool Area', originalRate: 120000, rate: 108000 },
-                  { name: 'Restaurant Space', originalRate: 150000, rate: 135000 },
-                  { name: 'Rooftop Space', originalRate: 150000, rate: 135000 },
-                  { name: 'VIP Lounge Space', originalRate: 200000, rate: 180000 },
-                ].map((space) => (
+                {RENTABLE_SPACES.map((space) => (
                   <div
-                    key={space.name}
-                    className="p-4 rounded-lg bg-[#FBF5DF] border border-[#E5D8B0] flex items-center justify-between gap-2"
+                    key={space.id}
+                    className="p-4 rounded-lg bg-[#FBF5DF] border border-[#E5D8B0] flex flex-col justify-between gap-3"
                   >
-                    <span className="text-sm font-bold text-[#1E293B]">{space.name}</span>
-                    <div className="text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <span className="text-xs line-through text-[#64748B]">
-                          {formatCurrency(space.originalRate)}
-                        </span>
-                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#D4AF37]/20 text-[#B48A1E]">
-                          10% Off
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-sm font-bold text-[#1E293B]">{space.name}</span>
+                      <div className="text-right shrink-0">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <span className="text-xs line-through text-[#64748B]">
+                            {formatCurrency(space.originalRate)}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#D4AF37]/20 text-[#B48A1E]">
+                            10% Off
+                          </span>
+                        </div>
+                        <span className="text-base font-bold text-[#1E293B]">
+                          {formatCurrency(space.rate)}
                         </span>
                       </div>
-                      <span className="text-base font-bold text-[#1E293B]">
-                        {formatCurrency(space.rate)}
-                      </span>
                     </div>
+
+                    <Link
+                      href={`/spaces?space=${space.id}`}
+                      className="w-full py-2 px-3 rounded-lg bg-[#FDF8E7] hover:bg-[#1E293B] text-[#1E293B] hover:text-[#FDF8E7] border border-[#E5D8B0] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>View Photos &amp; Details</span>
+                    </Link>
                   </div>
                 ))}
               </div>
             </div>
 
             <Link
-              href="/contact"
+              href="/spaces"
               className="w-full py-2.5 px-4 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#1E293B] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
             >
-              <span>Inquire About Space Hire</span>
+              <span>Book Space Hire</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

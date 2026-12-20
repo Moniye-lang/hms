@@ -230,9 +230,8 @@ export function ExpandingHero() {
           {HERO_SLIDES.map((slide, idx) => (
             <picture
               key={`bg-${slide.id}`}
-              className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${
-                idx === activeSlideIdx ? 'opacity-[0.28]' : 'opacity-0'
-              }`}
+              className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${idx === activeSlideIdx ? 'opacity-[0.28]' : 'opacity-0'
+                }`}
             >
               <source media="(max-width: 639px)" srcSet={slide.mobileSrc} />
               <img
@@ -288,9 +287,8 @@ export function ExpandingHero() {
             {HERO_SLIDES.map((slide, idx) => (
               <picture
                 key={slide.id}
-                className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${
-                  idx === activeSlideIdx ? 'opacity-100' : 'opacity-0'
-                }`}
+                className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${idx === activeSlideIdx ? 'opacity-100' : 'opacity-0'
+                  }`}
               >
                 <source media="(max-width: 639px)" srcSet={slide.mobileSrc} />
                 <img

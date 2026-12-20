@@ -365,15 +365,38 @@ const CATEGORIES: GalleryCategory[] = [
 
 const PAGE_SIZE = 8;
 
+function disperseMedia(items: GalleryItem[]): GalleryItem[] {
+  const photos = items.filter((item) => !item.videoSrc);
+  const videos = items.filter((item) => Boolean(item.videoSrc));
+  if (photos.length === 0 || videos.length === 0) return items;
+
+  const result: GalleryItem[] = [];
+  const step = Math.max(2, Math.floor(photos.length / videos.length));
+  let vIdx = 0;
+
+  for (let i = 0; i < photos.length; i++) {
+    result.push(photos[i]);
+    if ((i + 1) % step === 0 && vIdx < videos.length) {
+      result.push(videos[vIdx++]);
+    }
+  }
+  while (vIdx < videos.length) {
+    result.push(videos[vIdx++]);
+  }
+  return result;
+}
+
 export default function GalleryPage() {
   const [selectedCategory, setSelectedCategory] = useState<GalleryCategory>('All');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const filteredItems =
+  const rawFiltered =
     selectedCategory === 'All'
       ? GALLERY_ITEMS
       : GALLERY_ITEMS.filter((item) => item.category === selectedCategory);
+
+  const filteredItems = disperseMedia(rawFiltered);
 
   const visibleItems = filteredItems.slice(0, visibleCount);
   const remainingCount = Math.max(0, filteredItems.length - visibleCount);

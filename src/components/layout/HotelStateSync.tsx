@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useHotelStore } from '@/store';
 import type { HotelState } from '@/store/types';
 
-const SYNC_ROUTE_PREFIXES = ['/admin', '/room-staff', '/stock-staff', '/staff', '/booking', '/guest'];
+const SYNC_ROUTE_PREFIXES = ['/admin', '/room-staff', '/stock-staff', '/staff', '/booking', '/spaces', '/guest'];
 
 function extractSyncedData(state: HotelState) {
   return {

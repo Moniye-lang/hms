@@ -392,7 +392,7 @@ export default function HomePage() {
           <div className="lg:col-span-6">
             <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#E5D8B0] shadow-luxury-lg">
               <Image
-                src="/images/hero-hotel.jpg"
+                src="/hotel-night-phone-1080x1440.webp"
                 alt="Paramount Place Courtyard Pool, Oyo State"
                 fill
                 sizes="(max-width: 1024px) 100vw, 600px"
