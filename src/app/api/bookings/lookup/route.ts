@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
 import { generateManageToken, hashToken } from '@/server/auth';
 import { checkRateLimit } from '@/server/rateLimit';
-import { emailProvider } from '@/server/email';
+import { emailProvider, getPublicBaseUrl } from '@/server/email';
 
 export async function POST(req: Request) {
   const ip = req.headers.get('x-forwarded-for') || 'local';
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
     const freshToken = generateManageToken();
     booking.manageTokenHash = hashToken(freshToken);
     await db.persistAsync();
-    const baseUrl = process.env.ALLOWED_ORIGIN || 'http://localhost:3000';
+    const baseUrl = getPublicBaseUrl(req);
     await emailProvider.send({
       to: booking.guestEmail,
       template: 'checkin_link',

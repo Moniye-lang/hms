@@ -777,7 +777,7 @@ function BookingEngineContent() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Alexander"
+                    placeholder="e.g. Tunde"
                     value={guestInfo.firstName}
                     onChange={(e) => handleGuestInfoChange('firstName', e.target.value)}
                     className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
@@ -799,7 +799,7 @@ function BookingEngineContent() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Vance"
+                    placeholder="e.g. Adeyemi"
                     value={guestInfo.lastName}
                     onChange={(e) => handleGuestInfoChange('lastName', e.target.value)}
                     className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
@@ -821,7 +821,7 @@ function BookingEngineContent() {
                   <input
                     type="email"
                     required
-                    placeholder="e.g. alexander.vance@luxury.com"
+                    placeholder="e.g. tunde.adeyemi@gmail.com"
                     value={guestInfo.email}
                     onChange={(e) => handleGuestInfoChange('email', e.target.value)}
                     className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
@@ -843,7 +843,7 @@ function BookingEngineContent() {
                   <input
                     type="tel"
                     required
-                    placeholder="e.g. +1 (555) 234-5678"
+                    placeholder="e.g. +234 803 123 4567"
                     value={guestInfo.phone}
                     onChange={(e) => handleGuestInfoChange('phone', e.target.value)}
                     className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${

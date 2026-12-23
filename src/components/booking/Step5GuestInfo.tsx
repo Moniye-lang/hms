@@ -77,7 +77,7 @@ export const Step5GuestInfo: React.FC<Step5GuestInfoProps> = ({
           <input
             type="text"
             required
-            placeholder="e.g. Victoria"
+            placeholder="e.g. Adaeze"
             value={data.firstName}
             onChange={(e) => onChange('firstName', e.target.value)}
             className="w-full px-3 py-2.5 text-xs rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
@@ -92,7 +92,7 @@ export const Step5GuestInfo: React.FC<Step5GuestInfoProps> = ({
           <input
             type="text"
             required
-            placeholder="e.g. Hawthorne"
+            placeholder="e.g. Okafor"
             value={data.lastName}
             onChange={(e) => onChange('lastName', e.target.value)}
             className="w-full px-3 py-2.5 text-xs rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
@@ -110,7 +110,7 @@ export const Step5GuestInfo: React.FC<Step5GuestInfoProps> = ({
           <input
             type="email"
             required
-            placeholder="e.g. victoria.h@luxurytravel.com"
+            placeholder="e.g. adaeze.okafor@gmail.com"
             value={data.email}
             onChange={(e) => onChange('email', e.target.value)}
             className="w-full px-3 py-2.5 text-xs rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
@@ -127,7 +127,7 @@ export const Step5GuestInfo: React.FC<Step5GuestInfoProps> = ({
           <input
             type="tel"
             required
-            placeholder="e.g. +1 (555) 789-0123"
+            placeholder="e.g. +234 803 123 4567"
             value={data.phone}
             onChange={(e) => onChange('phone', e.target.value)}
             className="w-full px-3 py-2.5 text-xs rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"

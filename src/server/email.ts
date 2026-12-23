@@ -55,6 +55,42 @@ export const emailProvider: EmailProvider = {
   },
 };
 
+export function getPublicBaseUrl(req?: Request): string {
+  const configured = process.env.ALLOWED_ORIGIN?.trim().replace(/\/+$/, '');
+  if (configured && !configured.includes('localhost') && !configured.includes('127.0.0.1')) {
+    return configured;
+  }
+
+  if (req) {
+    const origin = req.headers.get('origin')?.trim().replace(/\/+$/, '');
+    if (origin && !origin.includes('localhost') && !origin.includes('127.0.0.1')) {
+      return origin;
+    }
+
+    const forwardedHost = req.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+    const host = forwardedHost || req.headers.get('host')?.trim();
+    const proto = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() || 'https';
+    if (host && !host.includes('localhost') && !host.includes('127.0.0.1')) {
+      return `${proto}://${host}`;
+    }
+
+    try {
+      const urlOrigin = new URL(req.url).origin;
+      if (urlOrigin && urlOrigin !== 'null') {
+        return urlOrigin;
+      }
+    } catch {
+      // ignore invalid URL
+    }
+  }
+
+  if (process.env.VERCEL_URL?.trim()) {
+    return `https://${process.env.VERCEL_URL.trim().replace(/^https?:\/\//, '').replace(/\/+$/, '')}`;
+  }
+
+  return configured || 'http://localhost:3000';
+}
+
 export function buildBookingConfirmationEmail(params: {
   to: string;
   guestName: string;

@@ -174,7 +174,7 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({
             type="text"
             value={authNote}
             onChange={(e) => setAuthNote(e.target.value)}
-            placeholder="e.g. Authorized by GM John Doe / Guest VIP Table"
+            placeholder="e.g. Authorized by Manager / Guest VIP Table"
             className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
           />
         </div>

@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { db, calculateAvailabilityForType } from '@/server/db';
 import { generateManageToken, hashToken } from '@/server/auth';
 import { paymentStub } from '@/server/paymentStub';
-import { emailProvider, buildBookingConfirmationEmail } from '@/server/email';
+import { emailProvider, buildBookingConfirmationEmail, getPublicBaseUrl } from '@/server/email';
 import { checkRateLimit } from '@/server/rateLimit';
 
 export async function POST(req: Request) {
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
     db.logAudit('guest', 'BOOKING_CREATED', booking.reference);
 
     const rt = db.roomTypes.find((t) => t.id === roomTypeId)!;
-    const baseUrl = process.env.ALLOWED_ORIGIN || 'http://localhost:3000';
+    const baseUrl = getPublicBaseUrl(req);
     await emailProvider.send(
       buildBookingConfirmationEmail({
         to: booking.guestEmail,

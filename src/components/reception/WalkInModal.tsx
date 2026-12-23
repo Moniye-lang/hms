@@ -381,7 +381,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
               />
               <Input
                 label="Phone Number *"
-                placeholder="+1 (555) 489-3321"
+                placeholder="+234 803 123 4567"
                 value={guestPhone}
                 onChange={(e) => setGuestPhone(e.target.value)}
                 required
