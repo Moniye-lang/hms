@@ -26,6 +26,7 @@ interface Step8ConfirmationProps {
   reservation: Reservation;
   room: Room;
   accessCode: string;
+  manageUrl?: string;
   onBookAnother?: () => void;
 }
 
@@ -33,6 +34,7 @@ export const Step8Confirmation: React.FC<Step8ConfirmationProps> = ({
   reservation,
   room,
   accessCode,
+  manageUrl,
   onBookAnother,
 }) => {
   const router = useRouter();
@@ -71,7 +73,7 @@ export const Step8Confirmation: React.FC<Step8ConfirmationProps> = ({
           We Await Your Splendid Arrival
         </h1>
         <p className="text-xs sm:text-sm text-[#334155] max-w-lg mx-auto">
-          Thank you, <strong className="text-[#1E293B]">{reservation.guestName}</strong>. Your luxury residence at The Grand Paramount Hotel &amp; Suites has been confirmed.
+          Thank you, <strong className="text-[#1E293B]">{reservation.guestName}</strong>. Your stay at Paramount Place Hotel &amp; Suites has been confirmed.
         </p>
       </div>
 
@@ -142,7 +144,7 @@ export const Step8Confirmation: React.FC<Step8ConfirmationProps> = ({
           <div>
             <span className="text-charcoal-400 block font-medium">Check-Out</span>
             <span className="font-semibold text-[#1E293B]">{formatDate(reservation.checkOutDate)}</span>
-            <span className="text-[#475569] block text-[11px]">11:00 AM</span>
+            <span className="text-[#475569] block text-[11px]">12:00 PM</span>
           </div>
           <div>
             <span className="text-charcoal-400 block font-medium">Deposit Credited</span>
@@ -153,16 +155,28 @@ export const Step8Confirmation: React.FC<Step8ConfirmationProps> = ({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-        <Button
-          variant="outline"
-          size="md"
-          onClick={handlePrint}
-          leftIcon={<Printer className="w-4 h-4" />}
-          className="w-full sm:w-auto"
-        >
-          Print Confirmation
-        </Button>
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <Button
+            variant="outline"
+            size="md"
+            onClick={handlePrint}
+            leftIcon={<Printer className="w-4 h-4" />}
+            className="w-full sm:w-auto"
+          >
+            Print Confirmation
+          </Button>
+          <Link href={manageUrl || '/manage'} className="w-full sm:w-auto">
+            <Button
+              variant="outline"
+              size="md"
+              leftIcon={<ExternalLink className="w-4 h-4" />}
+              className="w-full sm:w-auto border-[#E5D8B0] hover:border-gold-400"
+            >
+              Manage Booking
+            </Button>
+          </Link>
+        </div>
 
         <div className="flex items-center gap-3 w-full sm:w-auto">
           {onBookAnother ? (

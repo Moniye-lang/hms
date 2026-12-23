@@ -36,7 +36,7 @@ const SUITES_SHOWCASE: Array<{
       dimensions: '32 sqm · King Bed · Courtyard View',
       originalRate: 45000,
       rate: 40500,
-      desc: 'Calm limestone tones, handcrafted Nigerian Iroko millwork, blackout drapery, and a dedicated workspace for restful solo or couple stays.',
+      desc: 'Calm limestone tones, blackout drapery, and comfortable bedding for restful solo or couple stays.',
       media: [
         { src: '/IMG_0674.JPG', alt: 'Classic Room' },
         { src: '/IMG_0735.JPG', alt: 'Classic Room Interior' },
@@ -49,7 +49,7 @@ const SUITES_SHOWCASE: Array<{
       id: 'deluxe',
       label: 'Deluxe',
       name: 'Deluxe Room',
-      dimensions: '40 sqm · King Bed · Workstation',
+      dimensions: '40 sqm · King Bed',
       originalRate: 55000,
       rate: 49500,
       desc: 'Spacious layout with bespoke finishes, rainfall shower, smart entertainment, and priority poolside dining service.',
@@ -421,13 +421,13 @@ export default function AboutPage() {
 
             <div className="grid grid-cols-3 gap-4 py-5 border-y border-[#E5D8B0] -mt-4">
               {[
-                { n: 24, s: '/7', l: 'Power & Security' },
-                { n: 10, s: '%', l: 'Launch Discount' },
-                { n: 4, s: '', l: 'Suite Categories' },
+                { value: '24/7', l: 'Power & Security' },
+                { value: '10%', l: 'Launch Discount' },
+                { value: '4', l: 'Suite Categories' },
               ].map((stat) => (
                 <div key={stat.l}>
                   <div className="text-3xl sm:text-4xl font-bold text-[#1E293B]">
-                    <CountUpNumber target={stat.n} suffix={stat.s} />
+                    {stat.value}
                   </div>
                   <span className="text-xs text-[#475569]">{stat.l}</span>
                 </div>

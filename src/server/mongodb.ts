@@ -1,6 +1,6 @@
 import { MongoClient, type Db } from 'mongodb';
 
-const DEFAULT_DB_NAME = 'paramount_place';
+const DEFAULT_DB_NAME = 'paramount_hotel';
 
 declare global {
   // eslint-disable-next-line no-var

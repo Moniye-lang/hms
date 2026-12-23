@@ -41,11 +41,11 @@ export default function ContactPage() {
           Contact Paramount Place
         </h1>
         <p className="text-xs sm:text-sm text-[#334155] leading-relaxed font-light">
-          Reach our front desk for room reservations, event space hire, poolside passes, dining inquiries, or directions in Ibadan.
+          Reach our front desk for room reservations, poolside passes, dining inquiries, or directions in Ibadan.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         {/* Left 7 Cols: Nigerian Contact Form */}
         <div className="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-[#E5D8B0] shadow-sm space-y-6">
           <div>
@@ -146,7 +146,6 @@ export default function ContactPage() {
                     className="w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
                   >
                     <option value="reservations">Room &amp; Suite Reservations</option>
-                    <option value="space_hire">Event Space Hire (Pool, Rooftop, VIP Lounge)</option>
                     <option value="pool_pass">Swimming Pool Passes</option>
                     <option value="dining">Restaurant &amp; Lounge</option>
                     <option value="general">General Front Desk Inquiry</option>

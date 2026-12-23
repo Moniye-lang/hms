@@ -266,7 +266,7 @@ export default function RoomDetailsPage() {
               {room.description}
             </p>
             <p className="text-sm text-[#334155] leading-relaxed font-light">
-              Tailored with warm timber millwork, curated artwork, and calm ivory finishes, this room offers a quiet sanctuary for both restorative rest and focused work in Oyo State.
+              Tailored with warm modern finishes, curated artwork, and calm ivory tones, this room offers a quiet sanctuary for restorative rest in Oyo State.
             </p>
           </div>
 

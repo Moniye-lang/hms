@@ -8,7 +8,7 @@ export const SEED_ROOM_TYPES = [
   {
     id: 'rt-standard',
     name: 'Classic',
-    description: 'Calm sanctuary in Akobo, Ibadan with warm oak millwork and courtyard light.',
+    description: 'Calm sanctuary in Akobo, Ibadan with warm modern finishes and courtyard light.',
     basePrice: 40500,
     capacity: 2,
     bedType: '1 King Bed',
@@ -21,8 +21,8 @@ export const SEED_ROOM_TYPES = [
     description: 'Spacious room with dedicated lounge seating and ergonomic study desk.',
     basePrice: 49500,
     capacity: 2,
-    bedType: '1 King Bed & Workstation',
-    amenities: ['Workstation', 'Free Wi-Fi', 'Free Streaming Platforms', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
+    bedType: '1 King Bed',
+    amenities: ['Free Wi-Fi', 'Free Streaming Platforms', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     images: ['/IMG_0812.JPG'],
   },
   {

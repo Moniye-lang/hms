@@ -72,7 +72,7 @@ const BOOKING_TIERS = [
     originalRate: 55000,
     rate: 49500,
     capacity: 2,
-    bedConfiguration: '1 King Bed & Workstation',
+    bedConfiguration: '1 King Bed',
     image: '/IMG_0812.JPG',
     match: (r: { nightlyRate: number }) => r.nightlyRate > 45000 && r.nightlyRate <= 55000,
   },
@@ -286,12 +286,8 @@ function BookingEngineContent() {
     const cost = a.priceType === 'per_night_guest' ? a.price * nights * totalGuests : a.price;
     return sum + cost;
   }, 0);
-  const taxableTotal = roomSubtotal + addonsTotal;
-  const tax = Math.round(taxableTotal * 0.1 * 100) / 100;
-  const grandTotal = taxableTotal + tax;
-  const depositAmount = Math.min(500, Math.round(grandTotal * 0.25));
-  const amountDueNow = depositChoice === 'full' ? grandTotal : depositAmount;
-  const balanceDueLater = Math.max(0, grandTotal - amountDueNow);
+  const grandTotal = roomSubtotal + addonsTotal;
+  const amountDueNow = grandTotal;
 
   // Comprehensive Form Validation
   const validateForm = (): boolean => {
@@ -392,7 +388,9 @@ function BookingEngineContent() {
 
         setConfirmedReservation(newRes);
         setIssuedAccessCode(accessCode);
-        setManageBookingUrl(data.manageUrl || '');
+        setManageBookingUrl(
+          data.manageUrl || (data.manageToken ? `/manage?token=${data.manageToken}` : '')
+        );
         setIsSubmitting(false);
         setIsConfirmed(true);
 
@@ -411,6 +409,7 @@ function BookingEngineContent() {
     setIsConfirmed(false);
     setConfirmedReservation(null);
     setIssuedAccessCode('');
+    setManageBookingUrl('');
     setFormErrors({});
   };
 
@@ -422,6 +421,7 @@ function BookingEngineContent() {
           reservation={confirmedReservation}
           room={selectedRoom}
           accessCode={issuedAccessCode}
+          manageUrl={manageBookingUrl}
           onBookAnother={handleResetForm}
         />
       </div>
@@ -666,7 +666,7 @@ function BookingEngineContent() {
                             <h3 className="text-sm sm:text-base font-bold text-[#1E293B]">
                               {tier.name}
                             </h3>
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#D4AF37]/20 text-[#B48A1E]">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#1E293B] text-[#E5C158]">
                               10% Off
                             </span>
                           </div>
@@ -904,7 +904,7 @@ function BookingEngineContent() {
                     </span>
                   </div>
                   <p className="text-sm text-[#475569] mt-1">
-                    100% room rate, add-ons, and taxes settled upfront via bank transfer.
+                    100% room rate and selected add-ons settled upfront via bank transfer. All rates are tax-inclusive.
                   </p>
                 </div>
               </div>
@@ -936,7 +936,7 @@ function BookingEngineContent() {
                     <span>Bank Transfer Details</span>
                   </span>
                   <Badge variant="gold" size="sm">
-                    Sandbox Demo Mode
+                    NGN Transfer
                   </Badge>
                 </div>
 
@@ -1052,11 +1052,6 @@ function BookingEngineContent() {
                     </div>
                   );
                 })}
-
-                <div className="flex justify-between text-ivory-300">
-                  <span>Occupancy Tax (10%):</span>
-                  <span>{formatCurrency(tax)}</span>
-                </div>
 
                 <div className="pt-2 border-t border-navy-800 flex justify-between items-baseline">
                   <span className="font-semibold text-ivory-100">Grand Total:</span>

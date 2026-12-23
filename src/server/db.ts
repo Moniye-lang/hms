@@ -7,8 +7,8 @@ import { getMongoDb, isMongoConfigured } from './mongodb';
 
 const DATA_FILE_PATH = path.join(process.cwd(), 'data', 'paramount-db.json');
 const IS_TEST_ENV = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST);
-const MONGO_BACKEND_COLLECTION = 'booking_backend';
-const MONGO_BOOKINGS_COLLECTION = 'bookings';
+const MONGO_BACKEND_COLLECTION = 'hotel_booking_backend';
+const MONGO_BOOKINGS_COLLECTION = 'hotel_bookings';
 const MONGO_DOC_ID = 'main';
 
 export type DbRoomStatus = 'available' | 'occupied' | 'cleaning' | 'maintenance';

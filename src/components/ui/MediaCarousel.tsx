@@ -123,14 +123,14 @@ export const MediaCarousel: React.FC<MediaCarouselProps> = ({
         </div>
       )}
 
-      {/* Prev / Next Arrows */}
+      {/* Prev / Next Arrows (44x44px minimum mobile tap area) */}
       {hasMultiple && (
         <>
           <button
             type="button"
             onClick={goPrev}
             aria-label="Previous slide"
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-[#1E293B]/75 hover:bg-[#1E293B] text-[#FDF8E7] border border-white/20 flex items-center justify-center shadow-md transition-all opacity-90 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+            className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#1E293B]/80 hover:bg-[#1E293B] text-[#FDF8E7] border border-white/25 flex items-center justify-center shadow-md transition-all opacity-95 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -138,7 +138,7 @@ export const MediaCarousel: React.FC<MediaCarouselProps> = ({
             type="button"
             onClick={goNext}
             aria-label="Next slide"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-[#1E293B]/75 hover:bg-[#1E293B] text-[#FDF8E7] border border-white/20 flex items-center justify-center shadow-md transition-all opacity-90 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#1E293B]/80 hover:bg-[#1E293B] text-[#FDF8E7] border border-white/25 flex items-center justify-center shadow-md transition-all opacity-95 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
           >
             <ArrowRight className="w-4 h-4" />
           </button>
@@ -147,14 +147,14 @@ export const MediaCarousel: React.FC<MediaCarouselProps> = ({
 
       {/* Bottom Overlay + Slide Dots */}
       {overlayBottom && !isVideo && (
-        <div className="absolute bottom-9 left-3 right-3 z-10 pointer-events-none">
+        <div className="absolute bottom-11 left-3 right-3 z-10 pointer-events-none">
           {overlayBottom}
         </div>
       )}
 
       {hasMultiple && (
         <div
-          className={`absolute ${isVideo ? 'top-3 left-1/2 -translate-x-1/2' : 'bottom-2.5 left-1/2 -translate-x-1/2'} z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1E293B]/70 backdrop-blur-sm border border-white/15`}
+          className={`absolute ${isVideo ? 'top-2.5 left-1/2 -translate-x-1/2' : 'bottom-2 left-1/2 -translate-x-1/2'} z-20 flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#1E293B]/75 backdrop-blur-sm border border-white/15`}
         >
           {safeSlides.map((slide, idx) => {
             const slideIsVideo = isVideoSrc(slide.src, slide.type);
@@ -169,17 +169,21 @@ export const MediaCarousel: React.FC<MediaCarouselProps> = ({
                   setIndex(idx);
                 }}
                 aria-label={`Go to ${slideIsVideo ? 'video' : 'image'} slide ${idx + 1}`}
-                className={`transition-all cursor-pointer flex items-center justify-center ${
-                  slideIsVideo
-                    ? active
-                      ? 'px-1.5 h-4 rounded-full bg-[#E5C158] text-[#1E293B] text-[9px] font-bold'
-                      : 'px-1.5 h-4 rounded-full bg-white/25 hover:bg-white/50 text-white text-[9px] font-bold'
-                    : active
-                      ? 'w-4 h-1.5 rounded-full bg-[#E5C158]'
-                      : 'w-1.5 h-1.5 rounded-full bg-white/50 hover:bg-white/80'
-                }`}
+                className="min-w-[26px] min-h-[28px] flex items-center justify-center cursor-pointer"
               >
-                {slideIsVideo ? '▶' : null}
+                <span
+                  className={`transition-all flex items-center justify-center ${
+                    slideIsVideo
+                      ? active
+                        ? 'px-1.5 h-4 rounded-full bg-[#E5C158] text-[#1E293B] text-[9px] font-bold'
+                        : 'px-1.5 h-4 rounded-full bg-white/25 hover:bg-white/50 text-white text-[9px] font-bold'
+                      : active
+                        ? 'w-4 h-1.5 rounded-full bg-[#E5C158]'
+                        : 'w-1.5 h-1.5 rounded-full bg-white/55 hover:bg-white/85'
+                  }`}
+                >
+                  {slideIsVideo ? '▶' : null}
+                </span>
               </button>
             );
           })}

@@ -26,7 +26,7 @@ const SHOWCASE_CARDS: ShowcaseRoomCard[] = [
     tag: 'Classic · 10% Off',
     title: 'Classic Room',
     subtitle:
-      'Calm limestone tones, handcrafted Nigerian Iroko millwork, blackout drapery, and a serene workspace for restful stays.',
+      'Calm limestone tones, blackout drapery, and comfortable bedding for restful stays.',
     originalPrice: 45000,
     price: 40500,
     capacity: 2,
@@ -40,7 +40,7 @@ const SHOWCASE_CARDS: ShowcaseRoomCard[] = [
     tag: 'Deluxe · 10% Off',
     title: 'Deluxe Room',
     subtitle:
-      'Spacious layout with handcrafted Iroko finishes, rainfall shower, smart TV, workstation, and priority poolside dining.',
+      'Spacious layout with modern finishes, rainfall shower, smart TV, and priority poolside dining.',
     originalPrice: 55000,
     price: 49500,
     capacity: 2,

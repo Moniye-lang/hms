@@ -1,33 +1,31 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { Button } from '@/components/ui/Button';
 import {
   MapPin,
   Phone,
   Mail,
   Clock,
   Sparkles,
-  CheckCircle2,
 } from 'lucide-react';
 
+const FOOTER_LINKS = [
+  { label: 'Home', href: '/' },
+  { label: 'About', href: '/about' },
+  { label: 'Rooms & Suites', href: '/rooms' },
+  { label: 'Restaurant & Lounge', href: '/dining' },
+  { label: 'Gallery', href: '/gallery' },
+  { label: 'Amenities', href: '/amenities' },
+  { label: 'Find Booking', href: '/manage' },
+  { label: 'Contact', href: '/contact' },
+];
+
 export const PublicFooter: React.FC = () => {
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [isSubscribed, setIsSubscribed] = useState(false);
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (newsletterEmail.trim().includes('@')) {
-      setIsSubscribed(true);
-      setNewsletterEmail('');
-    }
-  };
-
   return (
-    <footer className="bg-[#1E293B] text-ivory-200 border-t border-gold-500/20 pt-16 pb-12 mt-auto">
+    <footer className="bg-[#1E293B] text-ivory-200 border-t border-gold-500/20 pt-14 pb-10 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/10">
           {/* Brand & Identity */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
@@ -52,52 +50,19 @@ export const PublicFooter: React.FC = () => {
             </div>
           </div>
 
-          {/* Quick Links */}
+          {/* Navigation — Exact Same Labels as Top Navbar */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-[#E5C158]">
               Explore Paramount Place
             </h4>
-            <ul className="space-y-2 text-xs text-[#FDF8E7]/85">
-              <li>
-                <Link href="/about" className="hover:text-[#E5C158] transition-colors">
-                  About Paramount Place
-                </Link>
-              </li>
-              <li>
-                <Link href="/rooms" className="hover:text-[#E5C158] transition-colors">
-                  Rooms &amp; Suites
-                </Link>
-              </li>
-              <li>
-                <Link href="/dining" className="hover:text-[#E5C158] transition-colors">
-                  Restaurant &amp; Lounge
-                </Link>
-              </li>
-              <li>
-                <Link href="/gallery" className="hover:text-[#E5C158] transition-colors">
-                  Gallery
-                </Link>
-              </li>
-              <li>
-                <Link href="/amenities" className="hover:text-[#E5C158] transition-colors">
-                  Amenities &amp; Pool
-                </Link>
-              </li>
-              <li>
-                <Link href="/booking" className="hover:text-[#D4AF37] transition-colors font-semibold text-[#E5C158]">
-                  Book a Room or Suite
-                </Link>
-              </li>
-              <li>
-                <Link href="/manage" className="hover:text-[#E5C158] transition-colors">
-                  Find My Booking
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-[#E5C158] transition-colors">
-                  Contact &amp; Directions
-                </Link>
-              </li>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs text-[#FDF8E7]/85">
+              {FOOTER_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="hover:text-[#E5C158] transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -125,64 +90,24 @@ export const PublicFooter: React.FC = () => {
               </div>
             </div>
           </div>
-
-          {/* Updates & Offers */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-[#E5C158]">
-              Offers &amp; Updates
-            </h4>
-            <p className="text-xs text-[#FDF8E7]/80 leading-relaxed font-light">
-              Receive updates on room discounts, poolside events, and dining specials at Paramount Place, Ibadan.
-            </p>
-            {isSubscribed ? (
-              <div className="p-3 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Thank you for subscribing to Paramount Place updates.</span>
-              </div>
-            ) : (
-              <form onSubmit={handleSubscribe} className="space-y-2">
-                <div className="flex gap-2">
-                  <input
-                    type="email"
-                    required
-                    placeholder="Enter your email address..."
-                    value={newsletterEmail}
-                    onChange={(e) => setNewsletterEmail(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg bg-navy-900 border border-white/15 text-white placeholder-white/50 focus:outline-none focus:border-[#E5C158]"
-                  />
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="sm"
-                    className="bg-[#D4AF37] hover:bg-[#E5C158] text-[#1E293B] font-bold px-3.5 shrink-0"
-                  >
-                    Join
-                  </Button>
-                </div>
-                <span className="text-[11px] text-[#FDF8E7]/60 block">
-                  No spam — only Paramount Place updates and offers.
-                </span>
-              </form>
-            )}
-          </div>
         </div>
 
         {/* Bottom Legal Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#FDF8E7]/70">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#FDF8E7]/70">
           <p>
             © {new Date().getFullYear()} Paramount Place Hotel &amp; Suites, Elewuro, Akobo, Ibadan. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
-            <Link href="/booking" className="hover:text-[#E5C158] transition-colors">
-              Reservations
+            <Link href="/rooms" className="hover:text-[#E5C158] transition-colors">
+              Rooms &amp; Suites
             </Link>
             <span>&middot;</span>
             <Link href="/manage" className="hover:text-[#E5C158] transition-colors">
-              Manage Booking
+              Find Booking
             </Link>
             <span>&middot;</span>
             <Link href="/contact" className="hover:text-[#E5C158] transition-colors">
-              Contact Us
+              Contact
             </Link>
           </div>
         </div>

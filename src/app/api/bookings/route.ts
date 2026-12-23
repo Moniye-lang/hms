@@ -95,7 +95,12 @@ export async function POST(req: Request) {
   }
 
   return NextResponse.json(
-    { booking: result.booking, manageToken: result.manageToken, paymentRef: result.paymentRef },
+    {
+      booking: result.booking,
+      manageToken: result.manageToken,
+      manageUrl: `/manage?token=${result.manageToken}`,
+      paymentRef: result.paymentRef,
+    },
     { status: 201 }
   );
 }

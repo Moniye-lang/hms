@@ -41,7 +41,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     originalRate: 45000,
     nightlyRate: 40500,
     description:
-      'Calm limestone tones, handcrafted Nigerian Iroko millwork, blackout drapery, and a dedicated workspace for restful solo or couple stays.',
+      'Calm limestone tones, blackout drapery, and comfortable bedding for restful solo or couple stays.',
     amenities: ['24/7 Power', 'Free Wi-Fi & Streaming', 'Complimentary Breakfast', 'Free Swimming'],
     media: [
       { src: '/IMG_0674.JPG', alt: 'Classic Room' },
@@ -57,13 +57,13 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     name: 'Deluxe Room',
     storeCategory: 'Standard Deluxe',
     fallbackRoomId: 'room-107',
-    dimensions: '40 sqm · Workstation',
+    dimensions: '40 sqm · Deluxe Layout',
     bedConfiguration: '1 King Bed',
     capacity: 2,
     originalRate: 55000,
     nightlyRate: 49500,
     description:
-      'Spacious layout with handcrafted Iroko finishes, rainfall shower, smart TV, and priority poolside dining service.',
+      'Spacious layout with modern finishes, rainfall shower, smart TV, and priority poolside dining service.',
     amenities: ['Expanded Space', 'Free Wi-Fi & Streaming', 'Complimentary Breakfast', 'Free Laundry'],
     media: [
       { src: '/IMG_0812.JPG', alt: 'Deluxe Room' },
@@ -197,13 +197,9 @@ export default function RoomsCatalogPage() {
                     </span>
                   }
                   overlayTopRight={
-                    <Badge
-                      variant="gold"
-                      size="sm"
-                      className="backdrop-blur-md bg-black/60 border-white/20 text-white font-medium"
-                    >
+                    <span className="px-2.5 py-1 rounded-full bg-[#1E293B]/95 text-[#E5C158] border border-[#E5C158]/45 text-xs font-bold uppercase tracking-wider shadow-md">
                       10% Off
-                    </Badge>
+                    </span>
                   }
                 />
 

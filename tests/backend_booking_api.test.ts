@@ -159,4 +159,35 @@ describe('Backend Booking, Availability, Token & Check-In API', () => {
     );
     expect(loginRes.status).toBe(200);
   });
+
+  it('returns accurate 10%-off rates for all 4 room categories and a direct manageUrl', async () => {
+    const expectedRates: Record<string, number> = {
+      'rt-standard': 40500,
+      'rt-executive': 49500,
+      'rt-grand': 58500,
+      'rt-apartment': 63000,
+    };
+
+    for (const [roomTypeId, nightlyRate] of Object.entries(expectedRates)) {
+      const res = await createBooking(
+        new Request('http://localhost:3000/api/bookings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            roomTypeId,
+            checkIn: '2027-02-10',
+            checkOut: '2027-02-12',
+            guestsCount: 2,
+            guestName: 'Test Guest',
+            guestEmail: `guest-${roomTypeId}@example.com`,
+            guestPhone: '+2348031234567',
+          }),
+        })
+      );
+      expect(res.status).toBe(201);
+      const data = await res.json();
+      expect(data.booking.totalPrice).toBe(nightlyRate * 2);
+      expect(data.manageUrl).toBe(`/manage?token=${data.manageToken}`);
+    }
+  });
 });
