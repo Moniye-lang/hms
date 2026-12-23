@@ -15,7 +15,43 @@ export const devEmailOutbox: EmailMessage[] = [];
 export const emailProvider: EmailProvider = {
   async send(message: EmailMessage) {
     devEmailOutbox.push(message);
-    return { messageId: `dev-msg-${Date.now()}` };
+
+    const apiKey = process.env.RESEND_API_KEY?.trim();
+    const isTest = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST);
+
+    if (!apiKey || isTest) {
+      return { messageId: `dev-msg-${Date.now()}` };
+    }
+
+    const from =
+      process.env.EMAIL_FROM?.trim() || 'Paramount Place <onboarding@resend.dev>';
+
+    try {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          to: [message.to],
+          subject: message.subject,
+          html: message.html,
+        }),
+      });
+
+      const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
+      if (!res.ok) {
+        console.error('[Resend] Failed to send email:', res.status, data.message || data);
+        return { messageId: `resend-err-${Date.now()}` };
+      }
+
+      return { messageId: data.id || `resend-msg-${Date.now()}` };
+    } catch (err) {
+      console.error('[Resend] Network error sending email:', err);
+      return { messageId: `resend-err-${Date.now()}` };
+    }
   },
 };
 

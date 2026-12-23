@@ -81,12 +81,12 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
             <div>
               <span className="text-charcoal-400 block">Check-In</span>
               <strong className="text-charcoal-800">{formatDate(checkInDate)}</strong>
-              <span className="text-[10px] text-[#475569] block">12:00 PM – 12:00 AM</span>
+              <span className="text-[10px] text-[#475569] block">From 12:00 PM</span>
             </div>
             <div>
               <span className="text-charcoal-400 block">Check-Out</span>
               <strong className="text-charcoal-800">{formatDate(checkOutDate)}</strong>
-              <span className="text-[10px] text-[#475569] block">Until 11:00 AM</span>
+              <span className="text-[10px] text-[#475569] block">Until 12:00 PM</span>
             </div>
             <div>
               <span className="text-charcoal-400 block">Total Nights</span>

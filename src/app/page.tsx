@@ -361,7 +361,7 @@ export default function HomePage() {
                   <span>Check-In &amp; Reception</span>
                 </div>
                 <p className="text-sm text-[#334155]">
-                  24-Hour Front Desk · Check-in 12:00 PM – 12:00 AM · Check-out 12:00 PM
+                  24-Hour Front Desk · Check-in 12:00 PM · Check-out 12:00 PM
                 </p>
               </div>
               <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">

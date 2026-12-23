@@ -119,7 +119,7 @@ const TESTIMONIALS = [
 const FAQS = [
   {
     q: 'What are the standard check-in and check-out times?',
-    a: 'Check-in is open from 12:00 PM to 12:00 AM (midnight) and check-out is at 12:00 PM noon. Early check-in or late check-out can be arranged subject to room availability.',
+    a: 'Check-in is from 12:00 PM and check-out is at 12:00 PM (12:00 PM – 12:00 PM). Early check-in or late check-out can be arranged subject to room availability.',
   },
   {
     q: 'What complimentary features are included for lodgers?',

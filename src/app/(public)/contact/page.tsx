@@ -22,11 +22,29 @@ export default function ContactPage() {
   });
 
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.name && formData.email && formData.message) {
+    if (!formData.name || !formData.email || !formData.message) return;
+    setIsSending(true);
+    setSubmitError('');
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Could not send message.');
+      }
       setIsSubmitted(true);
+    } catch (err: any) {
+      setSubmitError(err.message || 'Unable to send message right now.');
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -167,15 +185,22 @@ export default function ContactPage() {
                 />
               </div>
 
+              {submitError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                  {submitError}
+                </div>
+              )}
+
               <div className="pt-2 flex justify-end">
                 <Button
                   type="submit"
                   variant="primary"
                   size="md"
+                  disabled={isSending}
                   rightIcon={<Send className="w-3.5 h-3.5" />}
-                  className="bg-[#1E293B] hover:bg-[#334155] text-[#FDF8E7] font-bold px-6 min-h-[44px]"
+                  className="bg-[#1E293B] hover:bg-[#334155] text-[#FDF8E7] font-bold px-6 min-h-[44px] disabled:opacity-60"
                 >
-                  Send Message
+                  {isSending ? 'Sending...' : 'Send Message'}
                 </Button>
               </div>
             </form>
@@ -219,8 +244,8 @@ export default function ContactPage() {
                 <Clock className="w-4 h-4 text-gold-700 shrink-0 mt-1" />
                 <div>
                   <strong className="text-[#1E293B] block font-semibold">Check-In &amp; Check-Out</strong>
-                  <span className="text-[#334155] block">Check-In: 12:00 PM – 12:00 AM</span>
-                  <span className="text-[#475569] text-xs block">Check-Out: 12:00 PM Noon &middot; 24-Hour Reception</span>
+                  <span className="text-[#334155] block">Check-In &amp; Check-Out: 12:00 PM – 12:00 PM</span>
+                  <span className="text-[#475569] text-xs block">24-Hour Reception</span>
                 </div>
               </div>
             </div>

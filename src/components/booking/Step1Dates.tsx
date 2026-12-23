@@ -58,7 +58,7 @@ export const Step1Dates: React.FC<Step1DatesProps> = ({
             onChange={(e) => handleCheckInChange(e.target.value)}
             className="w-full px-4 py-3 text-sm font-medium rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
           />
-          <span className="text-[11px] text-charcoal-400">Check-in: 12:00 PM – 12:00 AM</span>
+          <span className="text-[11px] text-charcoal-400">Check-in from 12:00 PM</span>
         </div>
 
         <div className="space-y-2">
@@ -74,7 +74,7 @@ export const Step1Dates: React.FC<Step1DatesProps> = ({
             onChange={(e) => onDatesChange(checkInDate, e.target.value)}
             className="w-full px-4 py-3 text-sm font-medium rounded-xl border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm"
           />
-          <span className="text-[11px] text-charcoal-400">Check-out until 11:00 AM EST</span>
+          <span className="text-[11px] text-charcoal-400">Check-out by 12:00 PM</span>
         </div>
       </div>
 

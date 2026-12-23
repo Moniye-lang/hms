@@ -505,7 +505,7 @@ function BookingEngineContent() {
                       className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500"
                     />
                   </div>
-                  <span className="text-xs text-[#64748B] block">Check-in: 12:00 PM – 12:00 AM</span>
+                  <span className="text-xs text-[#64748B] block">Check-in from 12:00 PM</span>
                 </div>
 
                 {/* Check-Out Date */}

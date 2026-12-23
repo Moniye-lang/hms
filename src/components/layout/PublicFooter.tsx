@@ -86,7 +86,7 @@ export const PublicFooter: React.FC = () => {
               </div>
               <div className="flex items-start gap-2.5">
                 <Clock className="w-4 h-4 text-[#E5C158] shrink-0 mt-0.5" />
-                <span>Check-in: 12:00 PM – 12:00 AM &middot; Check-out: 12:00 PM</span>
+                <span>Check-in: 12:00 PM &middot; Check-out: 12:00 PM</span>
               </div>
             </div>
           </div>

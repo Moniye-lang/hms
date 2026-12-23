@@ -139,7 +139,7 @@ export const Step8Confirmation: React.FC<Step8ConfirmationProps> = ({
           <div>
             <span className="text-charcoal-400 block font-medium">Check-In</span>
             <span className="font-semibold text-[#1E293B]">{formatDate(reservation.checkInDate)}</span>
-            <span className="text-[#475569] block text-[11px]">12:00 PM – 12:00 AM</span>
+            <span className="text-[#475569] block text-[11px]">12:00 PM</span>
           </div>
           <div>
             <span className="text-charcoal-400 block font-medium">Check-Out</span>

@@ -186,61 +186,60 @@ export const PricingSection: React.FC = () => {
         </div>
 
         {/* Swimming Passes */}
-        <div className="mt-12 max-w-2xl">
-          <div className="rounded-xl p-6 sm:p-7 bg-[#FDF8E7] border border-[#E5D8B0] flex flex-col justify-between space-y-6">
-            <div className="space-y-4">
-              <div>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-700 block">
-                  Day Access · 10% Off
-                </span>
-                <h3 className="text-xl font-bold text-[#1E293B] mt-1">Swimming Pool Passes</h3>
-                <p className="text-xs text-[#334155] mt-1">
-                  Open to day visitors and guests — includes courtyard pool access and fresh towels.
-                </p>
-              </div>
-
-              <div className="divide-y divide-[#E5D8B0] border-y border-[#E5D8B0]">
-                <div className="py-3.5 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="block text-sm font-bold text-[#1E293B]">Adults</span>
-                    <span className="text-xs text-[#475569]">Full day pool access</span>
-                  </div>
-                  <div className="text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <span className="text-xs line-through text-[#64748B]">{formatCurrency(5000)}</span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#1E293B] text-[#E5C158]">
-                        10% Off
-                      </span>
-                    </div>
-                    <span className="text-lg font-bold text-[#1E293B]">{formatCurrency(4500)}</span>
-                  </div>
-                </div>
-
-                <div className="py-3.5 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="block text-sm font-bold text-[#1E293B]">Kids</span>
-                    <span className="text-xs text-[#475569]">Supervised pool access</span>
-                  </div>
-                  <div className="text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <span className="text-xs line-through text-[#64748B]">{formatCurrency(3000)}</span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#1E293B] text-[#E5C158]">
-                        10% Off
-                      </span>
-                    </div>
-                    <span className="text-lg font-bold text-[#1E293B]">{formatCurrency(2700)}</span>
-                  </div>
-                </div>
+        <div className="mt-10">
+          <div className="rounded-xl p-6 sm:p-8 bg-[#FDF8E7] border border-[#E5D8B0] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <div className="lg:col-span-5 space-y-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-700 block">
+                Day Access · 10% Off
+              </span>
+              <h3 className="text-2xl font-bold text-[#1E293B]">Swimming Pool Passes</h3>
+              <p className="text-sm text-[#334155] leading-relaxed">
+                Open to day visitors and guests — includes courtyard pool access and fresh towels.
+              </p>
+              <div className="pt-1">
+                <Link
+                  href="/contact"
+                  className="inline-flex w-full sm:w-auto py-2.5 px-6 rounded-lg bg-[#1E293B] hover:bg-[#334155] text-[#FDF8E7] text-xs font-bold uppercase tracking-wider items-center justify-center gap-2 transition-colors"
+                >
+                  <span>Book Pool Pass</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
             </div>
 
-            <Link
-              href="/contact"
-              className="w-full py-2.5 px-4 rounded-lg bg-[#1E293B] hover:bg-[#334155] text-[#FDF8E7] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
-            >
-              <span>Book Pool Pass</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="rounded-xl p-5 bg-[#FBF5DF] border border-[#E5D8B0] flex flex-col justify-between gap-3">
+                <div>
+                  <span className="block text-base font-bold text-[#1E293B]">Adults</span>
+                  <span className="text-xs text-[#475569]">Full day pool access</span>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span className="text-xs line-through text-[#64748B]">{formatCurrency(5000)}</span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#1E293B] text-[#E5C158]">
+                      10% Off
+                    </span>
+                  </div>
+                  <span className="text-2xl font-bold text-[#1E293B]">{formatCurrency(4500)}</span>
+                </div>
+              </div>
+
+              <div className="rounded-xl p-5 bg-[#FBF5DF] border border-[#E5D8B0] flex flex-col justify-between gap-3">
+                <div>
+                  <span className="block text-base font-bold text-[#1E293B]">Kids</span>
+                  <span className="text-xs text-[#475569]">Supervised pool access</span>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span className="text-xs line-through text-[#64748B]">{formatCurrency(3000)}</span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#1E293B] text-[#E5C158]">
+                      10% Off
+                    </span>
+                  </div>
+                  <span className="text-2xl font-bold text-[#1E293B]">{formatCurrency(2700)}</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
