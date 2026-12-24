@@ -414,17 +414,17 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                   toggleFloor(floorNumber);
                 }
               }}
-              className="flex items-center justify-between p-4 sm:p-5 bg-[#18181B] hover:bg-white/5 border-b border-[#E5D8B0] cursor-pointer transition-colors text-[#1E293B]"
+              className="flex items-center justify-between p-4 sm:p-5 bg-[#1E293B] hover:bg-[#26354D] border-b border-[#E5D8B0] cursor-pointer transition-colors text-white"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/30 flex items-center justify-center font-serif text-sm font-bold shadow-xs">
+                <div className="w-8 h-8 rounded-xl bg-[#0F172A] text-[#E5C158] border border-[#D4AF37]/50 flex items-center justify-center font-serif text-sm font-bold shadow-xs">
                   {floorNumber}
                 </div>
                 <div>
-                  <h3 className="font-serif text-lg font-bold tracking-tight text-[#1E293B]">
+                  <h3 className="font-serif text-lg font-bold tracking-tight text-white">
                     Floor {floorNumber}
                   </h3>
-                  <span className="text-xs text-[#334155]">
+                  <span className="text-xs text-[#CBD5E1] font-medium">
                     {floorRooms.length} {floorRooms.length === 1 ? 'room' : 'rooms'} listed
                   </span>
                 </div>
@@ -432,15 +432,15 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
 
               <div className="flex items-center gap-4">
                 <div className="hidden sm:flex items-center gap-3 text-xs">
-                  <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded-full font-medium">
+                  <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full font-semibold">
                     Available: {floorRooms.filter((r) => r.occupancyStatus === 'AVAILABLE').length}
                   </span>
-                  <span className="bg-[#DFB76C]/10 text-[#DFB76C] border border-[#DFB76C]/20 px-2.5 py-0.5 rounded-full font-medium">
+                  <span className="bg-[#D4AF37]/20 text-[#E5C158] border border-[#D4AF37]/40 px-2.5 py-0.5 rounded-full font-semibold">
                     Occupied: {floorRooms.filter((r) => r.occupancyStatus === 'OCCUPIED').length}
                   </span>
                 </div>
 
-                <div className="w-8 h-8 rounded-lg bg-[#F4F1EA] border border-[#E5D8B0] flex items-center justify-center text-[#334155] hover:text-[#1E293B]">
+                <div className="w-8 h-8 rounded-lg bg-[#FDF8E7] border border-[#E5D8B0] flex items-center justify-center text-[#1E293B]">
                   {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
                 </div>
               </div>

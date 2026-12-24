@@ -40,7 +40,7 @@ const SHOWCASE_CARDS: ShowcaseRoomCard[] = [
     tag: 'Deluxe · 10% Off',
     title: 'Deluxe Room',
     subtitle:
-      'Spacious layout with modern finishes, rainfall shower, smart TV, and priority poolside dining.',
+      'Spacious layout with modern finishes, comfortable seating, and smart TV.',
     originalPrice: 55000,
     price: 49500,
     capacity: 2,
@@ -54,7 +54,7 @@ const SHOWCASE_CARDS: ShowcaseRoomCard[] = [
     tag: 'Executive · 10% Off',
     title: 'Executive Suite',
     subtitle:
-      'Generous living space with private lounge seating, smart OLED TV, and complimentary morning breakfast.',
+      'Generous suite layout with elevated comfort, smart TV, and complimentary breakfast.',
     originalPrice: 65000,
     price: 58500,
     capacity: 3,
@@ -68,7 +68,7 @@ const SHOWCASE_CARDS: ShowcaseRoomCard[] = [
     tag: 'Balcony View · 10% Off',
     title: 'Balcony Suite',
     subtitle:
-      'Our signature suite featuring a private outdoor balcony with scenic balcony views, soaking tub, and priority early check-in.',
+      'Our signature suite featuring a private outdoor balcony with scenic balcony views and generous living space.',
     originalPrice: 70000,
     price: 63000,
     capacity: 4,

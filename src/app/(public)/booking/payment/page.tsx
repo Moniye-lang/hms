@@ -174,6 +174,17 @@ export default function BookingPaymentPage() {
       );
       sessionStorage.removeItem('paramount_booking_draft');
 
+      // Instantly notify any open /room-staff tab in the same browser
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const bc = new BroadcastChannel('paramount-new-booking');
+          bc.postMessage({ reference });
+          bc.close();
+        }
+      } catch {
+        // ignore if unsupported
+      }
+
       const nextParams = new URLSearchParams();
       if (data.manageToken) nextParams.set('token', data.manageToken);
       nextParams.set('ref', reference);

@@ -52,7 +52,7 @@ const SUITES_SHOWCASE: Array<{
       dimensions: '40 sqm · King Bed',
       originalRate: 55000,
       rate: 49500,
-      desc: 'Spacious layout with bespoke finishes, rainfall shower, smart entertainment, and priority poolside dining service.',
+      desc: 'Spacious layout with modern finishes, comfortable seating, and smart entertainment.',
       media: [
         { src: '/IMG_0812.JPG', alt: 'Deluxe Room' },
         { src: '/IMG_0764.JPG', alt: 'Deluxe Room Interior' },
@@ -65,10 +65,10 @@ const SUITES_SHOWCASE: Array<{
       id: 'executive',
       label: 'Executive Suite',
       name: 'Executive Suite',
-      dimensions: '52 sqm · King Bed · Private Lounge Area',
+      dimensions: '52 sqm · King Bed · Spacious Suite',
       originalRate: 65000,
       rate: 58500,
-      desc: 'Generous living space with private lounge seating, smart OLED TV, and complimentary morning breakfast.',
+      desc: 'Generous suite layout with elevated comfort, smart TV, and complimentary breakfast.',
       media: [
         { src: '/IMG_0777.JPG', alt: 'Executive Suite' },
         { src: '/IMG_0764.JPG', alt: 'Executive Suite Lounge' },

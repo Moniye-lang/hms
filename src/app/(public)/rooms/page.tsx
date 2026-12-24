@@ -63,7 +63,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     originalRate: 55000,
     nightlyRate: 49500,
     description:
-      'Spacious layout with modern finishes, rainfall shower, smart TV, and priority poolside dining service.',
+      'Spacious layout with modern finishes, comfortable seating, and smart TV for relaxed stays.',
     amenities: ['Expanded Space', 'Free Wi-Fi & Streaming', 'Complimentary Breakfast', 'Free Laundry'],
     media: [
       { src: '/IMG_0812.JPG', alt: 'Deluxe Room' },
@@ -79,14 +79,14 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     name: 'Executive Suite',
     storeCategory: 'Executive Suite',
     fallbackRoomId: 'room-201',
-    dimensions: '52 sqm · Private Lounge Area',
+    dimensions: '52 sqm · King Bed',
     bedConfiguration: '1 California King',
     capacity: 3,
     originalRate: 65000,
     nightlyRate: 58500,
     description:
-      'Generous living space with private lounge seating, smart OLED TV, and complimentary morning breakfast.',
-    amenities: ['Private Lounge', 'Smart OLED TV', 'Complimentary Breakfast', 'Free Swimming'],
+      'Generous suite layout with elevated comfort, smart TV, and complimentary breakfast.',
+    amenities: ['Spacious Suite', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming'],
     media: [
       { src: '/IMG_0777.JPG', alt: 'Executive Suite' },
       { src: '/IMG_0764.JPG', alt: 'Executive Suite Lounge' },
@@ -107,7 +107,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     originalRate: 70000,
     nightlyRate: 63000,
     description:
-      'Our signature suite featuring a private outdoor balcony with serene balcony views, soaking tub, and priority early check-in.',
+      'Our signature suite featuring a private outdoor balcony with serene balcony views and generous living space.',
     amenities: ['Balcony View', 'Private Balcony', 'Complimentary Breakfast', 'Free Swimming'],
     media: [
       { src: '/IMG_0697.JPG', alt: 'Balcony Suite' },
