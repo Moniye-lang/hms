@@ -91,6 +91,165 @@ export function getPublicBaseUrl(req?: Request): string {
   return configured || 'http://localhost:3000';
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatNaira(amount: number): string {
+  return `₦${Number(amount || 0).toLocaleString('en-NG', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function renderEmailLayout(options: {
+  eyebrow: string;
+  heading: string;
+  introHtml: string;
+  reference?: string;
+  details?: Array<{ label: string; value: string; highlight?: boolean }>;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  footerNote?: string;
+}): string {
+  const detailsRows = (options.details || [])
+    .map(
+      (row) => `
+      <tr>
+        <td style="padding:11px 0;border-bottom:1px solid #E5D8B0;font-size:13px;color:#475569;font-weight:500;">
+          ${escapeHtml(row.label)}
+        </td>
+        <td align="right" style="padding:11px 0;border-bottom:1px solid #E5D8B0;font-size:14px;color:${
+          row.highlight ? '#8E7322' : '#1E293B'
+        };font-weight:${row.highlight ? '700' : '600'};">
+          ${escapeHtml(row.value)}
+        </td>
+      </tr>`
+    )
+    .join('');
+
+  const referenceBlock = options.reference
+    ? `
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0;background:#1E293B;border-radius:12px;border:1px solid #D4AF37;">
+        <tr>
+          <td align="center" style="padding:18px 20px;">
+            <div style="font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:#E5C158;font-weight:700;margin-bottom:6px;">
+              Booking Reference
+            </div>
+            <div style="font-family:'Courier New',Courier,monospace;font-size:26px;letter-spacing:4px;font-weight:700;color:#FFFFFF;">
+              ${escapeHtml(options.reference)}
+            </div>
+          </td>
+        </tr>
+      </table>`
+    : '';
+
+  const ctaBlock =
+    options.ctaLabel && options.ctaUrl
+      ? `
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 8px 0;">
+        <tr>
+          <td align="center">
+            <a href="${escapeHtml(options.ctaUrl)}" target="_blank" style="display:inline-block;background:#1E293B;color:#E5C158;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;padding:15px 30px;border-radius:10px;border:1px solid #D4AF37;">
+              ${escapeHtml(options.ctaLabel)} &rarr;
+            </a>
+          </td>
+        </tr>
+      </table>`
+      : '';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>${escapeHtml(options.heading)} | Paramount Place</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F5EDD1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1E293B;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F5EDD1;padding:28px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background-color:#FDF8E7;border-radius:16px;overflow:hidden;border:1px solid #E5D8B0;box-shadow:0 8px 30px rgba(30,41,59,0.08);">
+          <!-- Luxury Navy Header -->
+          <tr>
+            <td align="center" style="background-color:#1E293B;padding:30px 24px 26px 24px;border-bottom:3px solid #D4AF37;">
+              <div style="color:#E5C158;font-size:13px;letter-spacing:4px;margin-bottom:8px;">&#9733; &#9733; &#9733; &#9733;</div>
+              <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;letter-spacing:2.5px;color:#FFFFFF;text-transform:uppercase;">
+                Paramount Place
+              </div>
+              <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#CBD5E1;margin-top:6px;">
+                Hotel &amp; Suites &middot; Elewuro, Akobo, Ibadan
+              </div>
+            </td>
+          </tr>
+
+          <!-- Main Body -->
+          <tr>
+            <td style="padding:30px 28px 24px 28px;background-color:#FFFFFF;">
+              <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#8E7322;margin-bottom:6px;">
+                ${escapeHtml(options.eyebrow)}
+              </div>
+              <h1 style="margin:0 0 14px 0;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.3;color:#1E293B;">
+                ${escapeHtml(options.heading)}
+              </h1>
+              <div style="font-size:14px;line-height:1.65;color:#334155;">
+                ${options.introHtml}
+              </div>
+
+              ${referenceBlock}
+
+              ${
+                detailsRows
+                  ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0 8px 0;border-top:1px solid #E5D8B0;">
+                      ${detailsRows}
+                    </table>`
+                  : ''
+              }
+
+              ${ctaBlock}
+
+              ${
+                options.footerNote
+                  ? `<p style="margin:20px 0 0 0;font-size:12px;line-height:1.6;color:#64748B;text-align:center;">
+                      ${escapeHtml(options.footerNote)}
+                    </p>`
+                  : ''
+              }
+            </td>
+          </tr>
+
+          <!-- Complimentary Perks Strip -->
+          <tr>
+            <td style="background-color:#FBF5DF;padding:16px 24px;border-top:1px solid #E5D8B0;text-align:center;">
+              <div style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#8E7322;margin-bottom:4px;">
+                Included For All Lodgers
+              </div>
+              <div style="font-size:12px;color:#334155;line-height:1.6;">
+                Complimentary Breakfast &middot; Free Swimming &middot; Free Wi-Fi &amp; Streaming &middot; Free Laundry &middot; 24/7 Power
+              </div>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" style="background-color:#1E293B;padding:18px 24px;color:#94A3B8;font-size:11px;line-height:1.6;">
+              <strong style="color:#FDF8E7;">Paramount Place Hotel &amp; Suites</strong><br/>
+              Elewuro, Akobo, Ibadan, Oyo State, Nigeria<br/>
+              Check-In &amp; Check-Out: 12:00 PM &ndash; 12:00 PM &middot; 24-Hour Front Desk
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
 export function buildBookingConfirmationEmail(params: {
   to: string;
   guestName: string;
@@ -105,10 +264,44 @@ export function buildBookingConfirmationEmail(params: {
     to: params.to,
     template: 'confirmation',
     subject: `Booking Confirmed — ${params.reference} | Paramount Place`,
-    html: `<p>Dear ${params.guestName},</p>
-<p>Your reservation <strong>${params.reference}</strong> for <strong>${params.roomTypeName}</strong> (${params.checkIn} to ${params.checkOut}) is confirmed.</p>
-<p>Total: ₦${params.totalPrice.toLocaleString('en-US')}</p>
-<p><a href="${params.manageUrl}">Manage your booking</a></p>`,
+    html: renderEmailLayout({
+      eyebrow: 'Reservation Confirmed',
+      heading: 'We Look Forward to Welcoming You',
+      introHtml: `Dear <strong>${escapeHtml(params.guestName)}</strong>,<br/><br/>Thank you for choosing <strong>Paramount Place Hotel &amp; Suites</strong>. Your reservation has been confirmed — please keep your booking reference below for check-in or bank transfer narration.`,
+      reference: params.reference,
+      details: [
+        { label: 'Suite Category', value: params.roomTypeName },
+        { label: 'Check-In', value: `${params.checkIn} (12:00 PM)` },
+        { label: 'Check-Out', value: `${params.checkOut} (12:00 PM)` },
+        { label: 'Total Amount', value: formatNaira(params.totalPrice), highlight: true },
+      ],
+      ctaLabel: 'Manage Your Booking',
+      ctaUrl: params.manageUrl,
+      footerNote:
+        'Need to change dates or cancel? Use the button above anytime. Free cancellation applies up to 48 hours before check-in.',
+    }),
+  };
+}
+
+export function buildManageLinkEmail(params: {
+  to: string;
+  guestName: string;
+  reference: string;
+  manageUrl: string;
+}): EmailMessage {
+  return {
+    to: params.to,
+    template: 'checkin_link',
+    subject: `Manage Your Booking — ${params.reference} | Paramount Place`,
+    html: renderEmailLayout({
+      eyebrow: 'Reservation Access',
+      heading: 'Your Secure Manage Booking Link',
+      introHtml: `Dear <strong>${escapeHtml(params.guestName)}</strong>,<br/><br/>Here is your fresh link to view, modify, or cancel your reservation at <strong>Paramount Place Hotel &amp; Suites</strong>.`,
+      reference: params.reference,
+      ctaLabel: 'Open My Reservation',
+      ctaUrl: params.manageUrl,
+      footerNote: 'If you did not request this link, you can safely ignore this email.',
+    }),
   };
 }
 
@@ -122,9 +315,15 @@ export function buildCheckinLinkEmail(params: {
     to: params.to,
     template: 'checkin_link',
     subject: `Digital Check-In Ready — ${params.reference} | Paramount Place`,
-    html: `<p>Dear ${params.guestName},</p>
-<p>Your digital check-in window is now open for reservation <strong>${params.reference}</strong>.</p>
-<p><a href="${params.checkinUrl}">Complete Digital Check-In</a></p>`,
+    html: renderEmailLayout({
+      eyebrow: 'Pre-Arrival Check-In',
+      heading: 'Your Digital Check-In Window Is Open',
+      introHtml: `Dear <strong>${escapeHtml(params.guestName)}</strong>,<br/><br/>Complete your digital check-in ahead of arrival so your suite is ready the moment you step into our Ibadan reception.`,
+      reference: params.reference,
+      ctaLabel: 'Complete Digital Check-In',
+      ctaUrl: params.checkinUrl,
+      footerNote: 'Check-in starts at 12:00 PM. Our 24-hour front desk is always available to assist.',
+    }),
   };
 }
 
@@ -138,8 +337,17 @@ export function buildCancellationEmail(params: {
     to: params.to,
     template: 'cancellation',
     subject: `Reservation Cancelled — ${params.reference} | Paramount Place`,
-    html: `<p>Dear ${params.guestName},</p>
-<p>Your reservation <strong>${params.reference}</strong> has been cancelled. Applicable refund: ₦${params.refundAmount.toLocaleString('en-US')}.</p>`,
+    html: renderEmailLayout({
+      eyebrow: 'Cancellation Confirmation',
+      heading: 'Your Reservation Has Been Cancelled',
+      introHtml: `Dear <strong>${escapeHtml(params.guestName)}</strong>,<br/><br/>As requested, your reservation at <strong>Paramount Place Hotel &amp; Suites</strong> has been cancelled. We hope to welcome you on a future visit to Ibadan.`,
+      reference: params.reference,
+      details: [
+        { label: 'Status', value: 'Cancelled' },
+        { label: 'Applicable Refund', value: formatNaira(params.refundAmount), highlight: true },
+      ],
+      footerNote: 'Questions about your refund? Reply to this email or contact our 24-hour front desk.',
+    }),
   };
 }
 
@@ -155,7 +363,17 @@ export function buildModificationEmail(params: {
     to: params.to,
     template: 'modification',
     subject: `Reservation Updated — ${params.reference} | Paramount Place`,
-    html: `<p>Dear ${params.guestName},</p>
-<p>Your reservation <strong>${params.reference}</strong> has been updated to ${params.checkIn} – ${params.checkOut}. New total: ₦${params.totalPrice.toLocaleString('en-US')}.</p>`,
+    html: renderEmailLayout({
+      eyebrow: 'Reservation Updated',
+      heading: 'Your Stay Dates Have Been Updated',
+      introHtml: `Dear <strong>${escapeHtml(params.guestName)}</strong>,<br/><br/>Your reservation at <strong>Paramount Place Hotel &amp; Suites</strong> has been updated with your new stay dates below.`,
+      reference: params.reference,
+      details: [
+        { label: 'New Check-In', value: `${params.checkIn} (12:00 PM)` },
+        { label: 'New Check-Out', value: `${params.checkOut} (12:00 PM)` },
+        { label: 'Updated Total', value: formatNaira(params.totalPrice), highlight: true },
+      ],
+      footerNote: 'We look forward to hosting you at Elewuro, Akobo, Ibadan.',
+    }),
   };
 }

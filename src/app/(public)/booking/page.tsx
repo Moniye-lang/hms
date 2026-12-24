@@ -212,55 +212,52 @@ function BookingEngineContent() {
     });
   }, [candidateRooms, checkInDate, checkOutDate, reservations]);
 
-  // Build the 4 canonical booking tiers with live availability
+  // Build the 4 canonical booking tiers with all available rooms per tier
   const tiersWithAvailability = useMemo(() => {
     return BOOKING_TIERS.map((tier) => {
-      const matchingAvailable = roomsWithAvailability.find(
-        (item) => item.isAvailable && tier.match(item.room)
-      );
-      const fallbackRoom = rooms.find((r) => tier.match(r)) || rooms[0];
+      const availableRooms = roomsWithAvailability
+        .filter((item) => item.isAvailable && tier.match(item.room))
+        .map((item) => item.room);
       return {
         tier,
-        assignedRoom: matchingAvailable?.room || fallbackRoom || null,
-        isAvailable: Boolean(matchingAvailable) && tier.capacity >= totalGuests,
+        availableRooms,
+        assignedRoom: availableRooms[0] || null,
+        isAvailable: availableRooms.length > 0 && tier.capacity >= totalGuests,
       };
     });
-  }, [roomsWithAvailability, rooms, totalGuests]);
+  }, [roomsWithAvailability, totalGuests]);
 
   const activeTierEntry = useMemo(() => {
+    if (!selectedRoomId) return null;
     return (
-      tiersWithAvailability.find(
-        (entry) => entry.assignedRoom && entry.assignedRoom.id === selectedRoomId
-      ) ||
-      tiersWithAvailability.find((entry) => entry.isAvailable) ||
-      tiersWithAvailability[0]
+      tiersWithAvailability.find((entry) =>
+        entry.availableRooms.some((r) => r.id === selectedRoomId)
+      ) || null
     );
   }, [tiersWithAvailability, selectedRoomId]);
 
   const availableCount = tiersWithAvailability.filter((t) => t.isAvailable).length;
 
-  // Selected Room Details
+  // Selected Room Details (null until user chooses a room or passes ?roomId=)
   const selectedRoom = useMemo(() => {
-    const base = rooms.find((r) => r.id === selectedRoomId) || activeTierEntry?.assignedRoom || null;
-    if (!base || !activeTierEntry) return base;
+    if (!selectedRoomId || !activeTierEntry) return null;
+    const base = rooms.find((r) => r.id === selectedRoomId) || null;
+    if (!base) return null;
     return {
       ...base,
       nightlyRate: activeTierEntry.tier.rate,
     };
   }, [rooms, selectedRoomId, activeTierEntry]);
 
-  // Default select first available tier if none selected or selected becomes invalid
+  // Clear selection if the chosen room is no longer available for updated dates/guests
   useEffect(() => {
-    if (tiersWithAvailability.length > 0) {
-      const isCurrentlyValid = tiersWithAvailability.some(
-        (entry) => entry.assignedRoom?.id === selectedRoomId && entry.isAvailable
-      );
-      if (!isCurrentlyValid) {
-        const firstAvailable = tiersWithAvailability.find((entry) => entry.isAvailable);
-        if (firstAvailable?.assignedRoom) {
-          setSelectedRoomId(firstAvailable.assignedRoom.id);
-        }
-      }
+    if (!selectedRoomId) return;
+    const isStillValid = tiersWithAvailability.some(
+      (entry) =>
+        entry.isAvailable && entry.availableRooms.some((r) => r.id === selectedRoomId)
+    );
+    if (!isStillValid) {
+      setSelectedRoomId('');
     }
   }, [tiersWithAvailability, selectedRoomId]);
 
@@ -630,10 +627,8 @@ function BookingEngineContent() {
 
               {/* 4 Suite Category Cards (Matches Rooms & Suites + Pricing Section) */}
               <div className="divide-y divide-[#E5D8B0]/70 border border-[#E5D8B0] rounded-xl overflow-hidden bg-white mt-4">
-                {tiersWithAvailability.map(({ tier, assignedRoom, isAvailable }) => {
-                  const isSelected = Boolean(
-                    assignedRoom && activeTierEntry?.tier.id === tier.id
-                  );
+                {tiersWithAvailability.map(({ tier, availableRooms, assignedRoom, isAvailable }) => {
+                  const isSelected = Boolean(activeTierEntry?.tier.id === tier.id);
                   const tierTotal = tier.rate * nights;
 
                   return (
@@ -641,11 +636,13 @@ function BookingEngineContent() {
                       key={tier.id}
                       onClick={() => {
                         if (isAvailable && assignedRoom) {
-                          setSelectedRoomId(assignedRoom.id);
+                          if (!isSelected) {
+                            setSelectedRoomId(assignedRoom.id);
+                          }
                           if (formErrors.room) setFormErrors((prev) => ({ ...prev, room: '' }));
                         }
                       }}
-                      className={`p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+                      className={`p-4 flex flex-col gap-3 transition-colors ${
                         !isAvailable
                           ? 'bg-[#FBF5DF]/60 opacity-55 cursor-not-allowed'
                           : isSelected
@@ -653,67 +650,99 @@ function BookingEngineContent() {
                           : 'hover:bg-[#FDF8E7] cursor-pointer'
                       }`}
                     >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-20 h-14 rounded-lg overflow-hidden bg-[#1E293B] border border-[#E5D8B0] shrink-0">
-                          <img
-                            src={tier.image}
-                            alt={tier.name}
-                            className="w-full h-full object-cover"
-                          />
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <div className="w-20 h-14 rounded-lg overflow-hidden bg-[#1E293B] border border-[#E5D8B0] shrink-0">
+                            <img
+                              src={tier.image}
+                              alt={tier.name}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0 space-y-0.5">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h3 className="text-sm sm:text-base font-bold text-[#1E293B]">
+                                {tier.name}
+                              </h3>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#1E293B] text-[#E5C158]">
+                                10% Off
+                              </span>
+                            </div>
+                            <p className="text-xs text-[#475569]">
+                              {tier.bedConfiguration} &bull; Up to {tier.capacity} guests
+                            </p>
+                          </div>
                         </div>
-                        <div className="min-w-0 space-y-0.5">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-sm sm:text-base font-bold text-[#1E293B]">
-                              {tier.name}
-                            </h3>
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#1E293B] text-[#E5C158]">
-                              10% Off
+
+                        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E5D8B0]/60">
+                          <div className="text-left sm:text-right min-w-0">
+                            <span className="text-[11px] line-through text-[#64748B] block">
+                              {formatCurrency(tier.originalRate)}
+                            </span>
+                            <div className="flex items-baseline sm:justify-end gap-1 flex-wrap">
+                              <span className="text-sm sm:text-base font-bold text-[#1E293B]">
+                                {formatCurrency(tier.rate)}
+                              </span>
+                              <span className="text-xs font-normal text-[#475569]">/night</span>
+                            </div>
+                            <span className="text-xs text-[#475569] block">
+                              {formatCurrency(tierTotal)} total ({nights} {nights === 1 ? 'night' : 'nights'})
                             </span>
                           </div>
-                          <p className="text-xs text-[#475569]">
-                            {tier.bedConfiguration} &bull; Up to {tier.capacity} guests
-                          </p>
+
+                          {isAvailable && assignedRoom ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedRoomId(isSelected ? '' : assignedRoom.id);
+                                if (formErrors.room) setFormErrors((prev) => ({ ...prev, room: '' }));
+                              }}
+                              className={`min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
+                                isSelected
+                                  ? 'bg-[#1E293B] text-[#E5C158] shadow-xs'
+                                  : 'bg-[#FBF5DF] border border-[#E5D8B0] text-[#1E293B] hover:bg-[#1E293B] hover:text-[#FDF8E7]'
+                              }`}
+                            >
+                              {isSelected ? 'Selected' : 'Select'}
+                            </button>
+                          ) : (
+                            <span className="text-xs text-rose-600 font-semibold px-2 shrink-0">
+                              {tier.capacity < totalGuests ? `Max ${tier.capacity} guests` : 'Reserved'}
+                            </span>
+                          )}
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E5D8B0]/60">
-                        <div className="text-left sm:text-right min-w-0">
-                          <span className="text-[11px] line-through text-[#64748B] block">
-                            {formatCurrency(tier.originalRate)}
+                      {/* Specific Room Picker when this category is selected */}
+                      {isSelected && availableRooms.length > 0 && (
+                        <div
+                          className="pt-3 border-t border-[#E5D8B0]/70 flex flex-wrap items-center gap-2"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#475569] mr-1">
+                            Pick Room:
                           </span>
-                          <div className="flex items-baseline sm:justify-end gap-1 flex-wrap">
-                            <span className="text-sm sm:text-base font-bold text-[#1E293B]">
-                              {formatCurrency(tier.rate)}
-                            </span>
-                            <span className="text-xs font-normal text-[#475569]">/night</span>
-                          </div>
-                          <span className="text-xs text-[#475569] block">
-                            {formatCurrency(tierTotal)} total ({nights} {nights === 1 ? 'night' : 'nights'})
-                          </span>
+                          {availableRooms.map((rm) => {
+                            const rmSelected = rm.id === selectedRoomId;
+                            const displayLabel = rm.roomNumber.replace(/^Apt\s*/i, 'Balcony ');
+                            return (
+                              <button
+                                key={rm.id}
+                                type="button"
+                                onClick={() => setSelectedRoomId(rm.id)}
+                                className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                                  rmSelected
+                                    ? 'bg-[#1E293B] text-[#E5C158] border border-[#1E293B]'
+                                    : 'bg-white text-[#1E293B] border border-[#E5D8B0] hover:border-[#1E293B]'
+                                }`}
+                              >
+                                Room {displayLabel}
+                              </button>
+                            );
+                          })}
                         </div>
-
-                        {isAvailable && assignedRoom ? (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedRoomId(assignedRoom.id);
-                              if (formErrors.room) setFormErrors((prev) => ({ ...prev, room: '' }));
-                            }}
-                            className={`min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
-                              isSelected
-                                ? 'bg-[#1E293B] text-[#E5C158] shadow-xs'
-                                : 'bg-[#FBF5DF] border border-[#E5D8B0] text-[#1E293B] hover:bg-[#1E293B] hover:text-[#FDF8E7]'
-                            }`}
-                          >
-                            {isSelected ? 'Selected' : 'Select'}
-                          </button>
-                        ) : (
-                          <span className="text-xs text-rose-600 font-semibold px-2 shrink-0">
-                            {tier.capacity < totalGuests ? `Max ${tier.capacity} guests` : 'Reserved'}
-                          </span>
-                        )}
-                      </div>
+                      )}
                     </div>
                   );
                 })}
