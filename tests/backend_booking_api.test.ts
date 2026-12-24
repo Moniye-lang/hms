@@ -5,6 +5,7 @@ import { GET as getAvailability } from '@/app/api/availability/route';
 import { POST as createBooking } from '@/app/api/bookings/route';
 import { GET as getPendingBookings } from '@/app/api/bookings/pending/route';
 import { POST as decideBooking } from '@/app/api/bookings/[id]/decision/route';
+import { PATCH as patchRoomStatus } from '@/app/api/rooms/[id]/route';
 import { devEmailOutbox } from '@/server/email';
 import { GET as manageBooking } from '@/app/api/bookings/manage/route';
 import { POST as lookupBooking } from '@/app/api/bookings/lookup/route';
@@ -46,9 +47,9 @@ describe('Backend Booking, Availability, Token & Check-In API', () => {
   });
 
   it('prevents double-booking under concurrent POST /api/bookings requests', async () => {
-    // Grand Luxury Suite has 2 rooms (203, 204). Leave only 1 available by setting 203 to maintenance.
-    const r203 = db.rooms.find((r) => r.id === 'room-203')!;
-    r203.status = 'maintenance';
+    // Executive Suite (rt-grand) has 3 rooms (101, 201, 202). Leave only 1 available by setting 101 & 201 to maintenance.
+    db.rooms.find((r) => r.id === 'room-101')!.status = 'maintenance';
+    db.rooms.find((r) => r.id === 'room-201')!.status = 'maintenance';
 
     const makeReq = (email: string) =>
       new Request('http://localhost:3000/api/bookings', {
@@ -204,7 +205,7 @@ describe('Backend Booking, Availability, Token & Check-In API', () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           roomTypeId: 'rt-executive',
-          roomNumber: '108',
+          roomNumber: '208',
           checkIn: '2027-03-10',
           checkOut: '2027-03-11',
           guestsCount: 2,
@@ -247,7 +248,7 @@ describe('Backend Booking, Availability, Token & Check-In API', () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           roomTypeId: 'rt-standard',
-          roomNumber: '101',
+          roomNumber: '102',
           checkIn: '2027-03-12',
           checkOut: '2027-03-13',
           guestsCount: 1,
@@ -273,5 +274,67 @@ describe('Backend Booking, Availability, Token & Check-In API', () => {
     expect(devEmailOutbox.length).toBe(2);
     expect(devEmailOutbox[1].subject).toContain('Could Not Be Confirmed');
     expect(devEmailOutbox[1].html).toContain('Escalation Phone');
+  });
+
+  it('syncs room occupied/reserved status from staff to block booking and frees it on release', async () => {
+    // Staff marks Room 208 (Deluxe) as OCCUPIED via PATCH /api/rooms/room-208
+    const occupyRes = await patchRoomStatus(
+      new Request('http://localhost:3000/api/rooms/room-208', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ occupancyStatus: 'OCCUPIED' }),
+      }),
+      { params: { id: 'room-208' } }
+    );
+    expect(occupyRes.status).toBe(200);
+
+    // Attempting to book Room 208 while OCCUPIED returns 409 conflict
+    const blockedRes = await createBooking(
+      new Request('http://localhost:3000/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomTypeId: 'rt-executive',
+          roomNumber: '208',
+          checkIn: '2027-04-01',
+          checkOut: '2027-04-02',
+          guestsCount: 2,
+          guestName: 'Blocked Guest',
+          guestEmail: 'blocked@example.com',
+          guestPhone: '+2348030000001',
+        }),
+      })
+    );
+    expect(blockedRes.status).toBe(409);
+
+    // Staff marks Room 208 AVAILABLE again -> booking succeeds and sets room status to reserved
+    const freeRes = await patchRoomStatus(
+      new Request('http://localhost:3000/api/rooms/room-208', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ occupancyStatus: 'AVAILABLE' }),
+      }),
+      { params: { id: 'room-208' } }
+    );
+    expect(freeRes.status).toBe(200);
+
+    const okRes = await createBooking(
+      new Request('http://localhost:3000/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomTypeId: 'rt-executive',
+          roomNumber: '208',
+          checkIn: '2027-04-01',
+          checkOut: '2027-04-02',
+          guestsCount: 2,
+          guestName: 'Valid Guest',
+          guestEmail: 'valid@example.com',
+          guestPhone: '+2348030000002',
+        }),
+      })
+    );
+    expect(okRes.status).toBe(201);
+    expect(db.rooms.find((r) => r.id === 'room-208')?.status).toBe('reserved');
   });
 });

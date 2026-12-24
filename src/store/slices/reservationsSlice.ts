@@ -39,6 +39,11 @@ export const createReservationsSlice: StateCreator<HotelState, [], [], Reservati
 
     set((state) => ({
       reservations: [newReservation, ...state.reservations],
+      rooms: state.rooms.map((room) =>
+        room.id === newReservation.roomId || room.roomNumber === newReservation.roomNumber
+          ? { ...room, occupancyStatus: 'RESERVED' }
+          : room
+      ),
     }));
 
     const user = get().currentUser;
@@ -98,6 +103,12 @@ export const createReservationsSlice: StateCreator<HotelState, [], [], Reservati
     set((state) => ({
       reservations: state.reservations.map((r) =>
         r.id === reservationId ? { ...r, status: 'cancelled' } : r
+      ),
+      rooms: state.rooms.map((room) =>
+        (room.id === res.roomId || room.roomNumber === res.roomNumber) &&
+        room.occupancyStatus === 'RESERVED'
+          ? { ...room, occupancyStatus: 'AVAILABLE' }
+          : room
       ),
     }));
 

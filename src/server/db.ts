@@ -11,7 +11,7 @@ const MONGO_BACKEND_COLLECTION = 'hotel_booking_backend';
 const MONGO_BOOKINGS_COLLECTION = 'hotel_bookings';
 const MONGO_DOC_ID = 'main';
 
-export type DbRoomStatus = 'available' | 'occupied' | 'cleaning' | 'maintenance';
+export type DbRoomStatus = 'available' | 'reserved' | 'occupied' | 'cleaning' | 'maintenance';
 export type DbBookingStatus =
   | 'pending'
   | 'confirmed'
@@ -95,22 +95,44 @@ export interface DbAuditLog {
 
 function createInitialRooms(): DbRoom[] {
   const rooms: DbRoom[] = [];
-  for (let n = 101; n <= 107; n++) {
-    rooms.push({ id: `room-${n}`, roomNumber: String(n), roomTypeId: 'rt-standard', status: 'available' });
+  // Executive Suite (₦58,500): 101, 201, 202
+  for (const n of ['101', '201', '202']) {
+    rooms.push({ id: `room-${n}`, roomNumber: n, roomTypeId: 'rt-grand', status: 'available' });
   }
-  for (let n = 108; n <= 110; n++) {
-    rooms.push({ id: `room-${n}`, roomNumber: String(n), roomTypeId: 'rt-executive', status: 'available' });
+  // Classic (₦40,500): 102–107, 203–207
+  for (const n of ['102', '103', '104', '105', '106', '107', '203', '204', '205', '206', '207']) {
+    rooms.push({ id: `room-${n}`, roomNumber: n, roomTypeId: 'rt-standard', status: 'available' });
   }
-  for (let n = 201; n <= 202; n++) {
-    rooms.push({ id: `room-${n}`, roomNumber: String(n), roomTypeId: 'rt-executive', status: 'available' });
+  // Deluxe (₦49,500): 208, 209, 210
+  for (const n of ['208', '209', '210']) {
+    rooms.push({ id: `room-${n}`, roomNumber: n, roomTypeId: 'rt-executive', status: 'available' });
   }
-  for (let n = 203; n <= 204; n++) {
-    rooms.push({ id: `room-${n}`, roomNumber: String(n), roomTypeId: 'rt-grand', status: 'available' });
-  }
-  for (let n = 1; n <= 3; n++) {
-    rooms.push({ id: `room-apt-${n}`, roomNumber: `Apt ${n}`, roomTypeId: 'rt-apartment', status: 'available' });
+  // Balcony Suite (₦63,000): 301, 302, 303
+  for (const n of ['301', '302', '303']) {
+    rooms.push({ id: `room-${n}`, roomNumber: n, roomTypeId: 'rt-apartment', status: 'available' });
   }
   return rooms;
+}
+
+function normalizeRoomsToCanonical(rawRooms: DbRoom[]): DbRoom[] {
+  const canonical = createInitialRooms();
+  const prevById = new Map<string, DbRoom>();
+  for (const r of rawRooms) {
+    prevById.set(r.id, r);
+  }
+  const hasLegacyLayout =
+    rawRooms.some((r) => r.id.startsWith('room-apt-')) ||
+    prevById.get('room-101')?.roomTypeId !== 'rt-grand' ||
+    !prevById.has('room-208');
+
+  if (!hasLegacyLayout && rawRooms.length === canonical.length) {
+    return rawRooms;
+  }
+
+  return canonical.map((c) => {
+    const prev = prevById.get(c.id);
+    return prev && prev.roomTypeId === c.roomTypeId ? { ...c, status: prev.status } : c;
+  });
 }
 
 class BackendStore {
@@ -131,7 +153,9 @@ class BackendStore {
 
   private applySnapshot(parsed: Record<string, unknown>) {
     if (Array.isArray(parsed.roomTypes)) this.roomTypes = parsed.roomTypes as DbRoomType[];
-    if (Array.isArray(parsed.rooms)) this.rooms = parsed.rooms as DbRoom[];
+    if (Array.isArray(parsed.rooms)) {
+      this.rooms = normalizeRoomsToCanonical(parsed.rooms as DbRoom[]);
+    }
     if (Array.isArray(parsed.rateRules)) this.rateRules = parsed.rateRules as DbRateRule[];
     if (Array.isArray(parsed.bookings)) this.bookings = parsed.bookings as DbBooking[];
     if (Array.isArray(parsed.checkinDetails)) this.checkinDetails = parsed.checkinDetails as DbCheckinDetail[];
@@ -316,19 +340,30 @@ export function calculateAvailabilityForType(params: {
   const pricePerNight = matchingRules.find((r) => r.priceOverride !== undefined)?.priceOverride ?? rt.basePrice;
   const totalPrice = pricePerNight * nights;
 
-  // Count physical rooms of this type not in maintenance
-  const totalUnits = db.rooms.filter((r) => r.roomTypeId === rt.id && r.status !== 'maintenance').length;
-
-  // Count overlapping active bookings for this roomType
-  const overlappingBookings = db.bookings.filter(
-    (b) =>
-      b.roomTypeId === rt.id &&
-      b.status !== 'cancelled' &&
-      b.status !== 'checked_out' &&
-      b.checkIn < params.checkOut &&
-      b.checkOut > params.checkIn
+  // Count physical rooms of this type currently available (excludes occupied, reserved, maintenance)
+  const totalUnits = db.rooms.filter(
+    (r) => r.roomTypeId === rt.id && r.status === 'available'
   ).length;
 
-  const availableCount = Math.max(0, totalUnits - overlappingBookings);
+  // Count overlapping active bookings for this roomType that do NOT already hold a non-available physical room
+  const overlappingUnassigned = db.bookings.filter((b) => {
+    if (
+      b.roomTypeId !== rt.id ||
+      b.status === 'cancelled' ||
+      b.status === 'checked_out' ||
+      !(b.checkIn < params.checkOut && b.checkOut > params.checkIn)
+    ) {
+      return false;
+    }
+    if (b.roomId) {
+      const assigned = db.rooms.find((r) => r.id === b.roomId);
+      if (assigned && assigned.status !== 'available') {
+        return false; // Already subtracted via room status
+      }
+    }
+    return true;
+  }).length;
+
+  const availableCount = Math.max(0, totalUnits - overlappingUnassigned);
   return { availableCount, pricePerNight, totalPrice, nights, blockedByRule: false };
 }

@@ -38,9 +38,13 @@ export async function POST(
     : Math.round(booking.totalPrice * ((100 - lateFeePercent) / 100));
 
   booking.status = 'cancelled';
-  if (booking.roomId) {
-    const room = db.rooms.find((r) => r.id === booking.roomId);
-    if (room && room.status === 'occupied') room.status = 'available';
+  const heldRoom = db.rooms.find(
+    (r) =>
+      (booking.roomId && r.id === booking.roomId) ||
+      (booking.roomNumber && r.roomNumber === booking.roomNumber)
+  );
+  if (heldRoom && (heldRoom.status === 'occupied' || heldRoom.status === 'reserved')) {
+    heldRoom.status = 'available';
   }
 
   // Revoke any active digital keys

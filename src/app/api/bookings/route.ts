@@ -50,6 +50,23 @@ export async function POST(req: Request) {
       return { error: 'No rooms available for the selected dates and room type', status: 409 as const };
     }
 
+    // Match the guest's chosen room (if provided) and verify it is currently available
+    let assignedRoom = null;
+    if (typeof roomNumber === 'string' && roomNumber.trim()) {
+      assignedRoom =
+        db.rooms.find(
+          (r) =>
+            r.roomNumber.toLowerCase() === roomNumber.trim().toLowerCase() ||
+            r.id.toLowerCase() === roomNumber.trim().toLowerCase()
+        ) || null;
+      if (assignedRoom && assignedRoom.status !== 'available') {
+        return {
+          error: `Room ${assignedRoom.roomNumber} is currently ${assignedRoom.status}. Please select another room.`,
+          status: 409 as const,
+        };
+      }
+    }
+
     const reference = `HX-${Math.floor(10000 + Math.random() * 90000)}`;
     const rawManageToken = generateManageToken();
     const manageTokenHash = hashToken(rawManageToken);
@@ -57,6 +74,10 @@ export async function POST(req: Request) {
     const payment = await paymentStub.authorize(calc.totalPrice, 'NGN', reference);
     if (!payment.success) {
       return { error: 'Payment authorization failed', status: 402 as const };
+    }
+
+    if (assignedRoom) {
+      assignedRoom.status = 'reserved';
     }
 
     const booking = {
@@ -67,8 +88,12 @@ export async function POST(req: Request) {
       guestPhone: guestPhone.trim(),
       specialRequests: specialRequests?.trim() || undefined,
       roomTypeId,
-      roomId: null,
-      roomNumber: typeof roomNumber === 'string' && roomNumber.trim() ? roomNumber.trim() : undefined,
+      roomId: assignedRoom ? assignedRoom.id : null,
+      roomNumber: assignedRoom
+        ? assignedRoom.roomNumber
+        : typeof roomNumber === 'string' && roomNumber.trim()
+        ? roomNumber.trim()
+        : undefined,
       checkIn,
       checkOut,
       guestsCount: Number(guestsCount),

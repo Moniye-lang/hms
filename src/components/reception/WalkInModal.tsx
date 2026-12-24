@@ -461,10 +461,10 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
             <div className="flex flex-wrap items-center gap-1.5">
               {[
                 { label: 'All Suites', value: 'ALL' },
-                { label: 'Standard Deluxe', value: 'Standard Deluxe' },
+                { label: 'Classic', value: 'Classic' },
+                { label: 'Deluxe', value: 'Deluxe' },
                 { label: 'Executive Suite', value: 'Executive Suite' },
-                { label: 'Grand Luxury', value: 'Grand Luxury Suite' },
-                { label: 'Presidential', value: 'Presidential Penthouse' },
+                { label: 'Balcony Suite', value: 'Balcony Suite' },
               ].map((cat) => {
                 const count =
                   cat.value === 'ALL'

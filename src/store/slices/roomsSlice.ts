@@ -16,6 +16,8 @@ export const createRoomsSlice: StateCreator<HotelState, [], [], RoomsSlice> = (s
   rooms: initialRooms,
 
   updateRoomStatus: (roomId: string, occupancy: RoomOccupancyStatus, housekeeping?: HousekeepingStatus) => {
+    const matched = get().rooms.find((r) => r.id === roomId || r.roomNumber === roomId);
+
     set((state) => ({
       rooms: state.rooms.map((room) => {
         if (room.id !== roomId && room.roomNumber !== roomId) return room;
@@ -26,6 +28,18 @@ export const createRoomsSlice: StateCreator<HotelState, [], [], RoomsSlice> = (s
         };
       }),
     }));
+
+    // Sync immediately to backend MongoDB booking room status so /booking reflects it across all devices
+    if (typeof window !== 'undefined') {
+      const targetKey = matched?.id || roomId;
+      void fetch(`/api/rooms/${encodeURIComponent(targetKey)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ occupancyStatus: occupancy }),
+      }).catch(() => {
+        // Ignore transient network errors; HotelStateSync also persists state
+      });
+    }
 
     const user = get().currentUser;
     get().recordAudit({

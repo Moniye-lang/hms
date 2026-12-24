@@ -299,8 +299,11 @@ describe('Tier 2: F01-F05 Foundation & Architecture Boundaries (25 Tests)', () =
       expect(rooms).toHaveLength(17);
 
       const categoryCounts: Record<RoomCategory, number> = {
-        'Standard Deluxe': 0,
+        Classic: 0,
+        Deluxe: 0,
         'Executive Suite': 0,
+        'Balcony Suite': 0,
+        'Standard Deluxe': 0,
         'Grand Luxury Suite': 0,
         'Presidential Penthouse': 0,
       };

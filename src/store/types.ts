@@ -41,8 +41,11 @@ export type RolePermission =
   | 'guest_self_service';
 
 export type RoomCategory =
-  | 'Standard Deluxe'
+  | 'Classic'
+  | 'Deluxe'
   | 'Executive Suite'
+  | 'Balcony Suite'
+  | 'Standard Deluxe'
   | 'Grand Luxury Suite'
   | 'Presidential Penthouse';
 

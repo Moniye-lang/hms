@@ -71,6 +71,17 @@ export async function POST(
       booking.status = 'cancelled';
       booking.rejectionReason =
         body.reason?.trim() || 'Bank transfer could not be verified by front desk.';
+
+      // Release the held room back to available immediately
+      const heldRoom = db.rooms.find(
+        (r) =>
+          (booking.roomId && r.id === booking.roomId) ||
+          (booking.roomNumber && r.roomNumber === booking.roomNumber)
+      );
+      if (heldRoom && (heldRoom.status === 'reserved' || heldRoom.status === 'occupied')) {
+        heldRoom.status = 'available';
+      }
+
       db.logAudit('room_staff', 'BOOKING_PAYMENT_REJECTED', booking.reference);
 
       await emailProvider.send(

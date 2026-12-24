@@ -65,7 +65,8 @@ const BOOKING_TIERS = [
     capacity: 2,
     bedConfiguration: '1 King Bed',
     image: '/IMG_0674.JPG',
-    match: (r: { nightlyRate: number }) => r.nightlyRate <= 45000,
+    match: (r: { category?: string; nightlyRate: number }) =>
+      r.category === 'Classic' || (!r.category && r.nightlyRate <= 45000),
   },
   {
     id: 'deluxe',
@@ -76,7 +77,8 @@ const BOOKING_TIERS = [
     capacity: 2,
     bedConfiguration: '1 King Bed',
     image: '/IMG_0812.JPG',
-    match: (r: { nightlyRate: number }) => r.nightlyRate > 45000 && r.nightlyRate <= 55000,
+    match: (r: { category?: string; nightlyRate: number }) =>
+      r.category === 'Deluxe' || (!r.category && r.nightlyRate > 45000 && r.nightlyRate <= 55000),
   },
   {
     id: 'executive',
@@ -85,9 +87,11 @@ const BOOKING_TIERS = [
     originalRate: 65000,
     rate: 58500,
     capacity: 3,
-    bedConfiguration: '1 California King & Lounge',
+    bedConfiguration: '1 California King',
     image: '/IMG_0777.JPG',
-    match: (r: { nightlyRate: number }) => r.nightlyRate > 55000 && r.nightlyRate <= 60500,
+    match: (r: { category?: string; nightlyRate: number }) =>
+      r.category === 'Executive Suite' ||
+      (!r.category && r.nightlyRate > 55000 && r.nightlyRate <= 60500),
   },
   {
     id: 'balcony',
@@ -98,7 +102,8 @@ const BOOKING_TIERS = [
     capacity: 4,
     bedConfiguration: '1 Super King & Balcony View',
     image: '/IMG_0697.JPG',
-    match: (r: { nightlyRate: number }) => r.nightlyRate > 60500,
+    match: (r: { category?: string; nightlyRate: number }) =>
+      r.category === 'Balcony Suite' || (!r.category && r.nightlyRate > 60500),
   },
 ] as const;
 

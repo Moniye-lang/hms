@@ -65,40 +65,10 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
   onInitiateWalkIn,
 }) => {
   // Filters state
-  const [selectedFloor, setSelectedFloor] = useState<string>('ALL');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedOccupancy, setSelectedOccupancy] = useState<string>('ALL');
   const [selectedHousekeeping, setSelectedHousekeeping] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
-
-  // Collapsed floors state (Floor 1-4)
-  const [collapsedFloors, setCollapsedFloors] = useState<Record<number, boolean>>({
-    1: false,
-    2: false,
-    3: false,
-    4: false,
-  });
-
-  const allCollapsed = useMemo(() => {
-    return [1, 2, 3, 4].every((f) => collapsedFloors[f]);
-  }, [collapsedFloors]);
-
-  const toggleAllFloors = () => {
-    const nextState = !allCollapsed;
-    setCollapsedFloors({
-      1: nextState,
-      2: nextState,
-      3: nextState,
-      4: nextState,
-    });
-  };
-
-  const toggleFloor = (floor: number) => {
-    setCollapsedFloors((prev) => ({
-      ...prev,
-      [floor]: !prev[floor],
-    }));
-  };
 
   // Selected room for Details & History Drawer
   const [activeDrawerRoom, setActiveDrawerRoom] = useState<Room | null>(null);
@@ -115,22 +85,13 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
     return map;
   }, [activeStays]);
 
-  // Categories list
+  // Categories list (matches real Paramount Place tiers)
   const categoryOptions = [
     { value: 'ALL', label: 'All Categories' },
-    { value: 'Standard Deluxe', label: 'Standard Deluxe' },
+    { value: 'Classic', label: 'Classic' },
+    { value: 'Deluxe', label: 'Deluxe' },
     { value: 'Executive Suite', label: 'Executive Suite' },
-    { value: 'Grand Luxury Suite', label: 'Grand Luxury Suite' },
-    { value: 'Presidential Penthouse', label: 'Presidential Penthouse' },
-  ];
-
-  // Floor options
-  const floorOptions = [
-    { value: 'ALL', label: 'All Floors' },
-    { value: '1', label: 'Floor 1' },
-    { value: '2', label: 'Floor 2' },
-    { value: '3', label: 'Floor 3' },
-    { value: '4', label: 'Floor 4' },
+    { value: 'Balcony Suite', label: 'Balcony Suite' },
   ];
 
   // Occupancy options
@@ -152,61 +113,48 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
     { value: 'CLEANING', label: 'Cleaning' },
   ];
 
-  // Filtered rooms
+  // Filtered rooms (sorted cleanly by room number — no floor grouping)
   const filteredRooms = useMemo(() => {
-    return rooms.filter((room) => {
-      // Floor filter
-      if (selectedFloor !== 'ALL' && room.floor.toString() !== selectedFloor) {
-        return false;
-      }
-      // Category filter
-      if (selectedCategory !== 'ALL' && room.category !== selectedCategory) {
-        return false;
-      }
-      // Occupancy filter
-      if (selectedOccupancy !== 'ALL' && room.occupancyStatus !== selectedOccupancy) {
-        return false;
-      }
-      // Housekeeping filter
-      if (selectedHousekeeping === 'NEEDS_CLEANING') {
-        if (room.housekeepingStatus !== 'DIRTY' && room.housekeepingStatus !== 'CLEANING') {
+    return rooms
+      .filter((room) => {
+        if (selectedCategory !== 'ALL' && room.category !== selectedCategory) {
           return false;
         }
-      } else if (selectedHousekeeping !== 'ALL' && room.housekeepingStatus !== selectedHousekeeping) {
-        return false;
-      }
-      // Search query (room number, category, or guest name if occupied)
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const matchesRoom = room.roomNumber.toLowerCase().includes(q) || room.category.toLowerCase().includes(q);
-        const stay = activeStaysByRoom.get(room.id) || activeStaysByRoom.get(room.roomNumber);
-        const matchesGuest = stay && stay.guestName.toLowerCase().includes(q);
-        if (!matchesRoom && !matchesGuest) {
+        if (selectedOccupancy !== 'ALL' && room.occupancyStatus !== selectedOccupancy) {
           return false;
         }
-      }
+        if (selectedHousekeeping === 'NEEDS_CLEANING') {
+          if (room.housekeepingStatus !== 'DIRTY' && room.housekeepingStatus !== 'CLEANING') {
+            return false;
+          }
+        } else if (
+          selectedHousekeeping !== 'ALL' &&
+          room.housekeepingStatus !== selectedHousekeeping
+        ) {
+          return false;
+        }
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase().trim();
+          const matchesRoom =
+            room.roomNumber.toLowerCase().includes(q) || room.category.toLowerCase().includes(q);
+          const stay = activeStaysByRoom.get(room.id) || activeStaysByRoom.get(room.roomNumber);
+          const matchesGuest = stay && stay.guestName.toLowerCase().includes(q);
+          if (!matchesRoom && !matchesGuest) {
+            return false;
+          }
+        }
 
-      return true;
-    });
+        return true;
+      })
+      .sort((a, b) => a.roomNumber.localeCompare(b.roomNumber, undefined, { numeric: true }));
   }, [
     rooms,
-    selectedFloor,
     selectedCategory,
     selectedOccupancy,
     selectedHousekeeping,
     searchQuery,
     activeStaysByRoom,
   ]);
-
-  // Group rooms by floor (1 to 4)
-  const roomsByFloor = useMemo(() => {
-    const grouped: Record<number, Room[]> = { 1: [], 2: [], 3: [], 4: [] };
-    for (const r of filteredRooms) {
-      if (!grouped[r.floor]) grouped[r.floor] = [];
-      grouped[r.floor].push(r);
-    }
-    return grouped;
-  }, [filteredRooms]);
 
   // Refresh drawer room data if updated in state
   const drawerRoom = useMemo(() => {
@@ -240,51 +188,52 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
   }, [drawerRoom, auditLogs]);
 
   const hasActiveFilters =
-    selectedFloor !== 'ALL' ||
     selectedCategory !== 'ALL' ||
     selectedOccupancy !== 'ALL' ||
     selectedHousekeeping !== 'ALL' ||
     searchQuery.trim() !== '';
 
+  const availableCount = filteredRooms.filter((r) => r.occupancyStatus === 'AVAILABLE').length;
+  const reservedCount = filteredRooms.filter((r) => r.occupancyStatus === 'RESERVED').length;
+  const occupiedCount = filteredRooms.filter((r) => r.occupancyStatus === 'OCCUPIED').length;
+
   return (
     <div className="space-y-6">
-      {/* Luxury Filter & Search Control Center */}
+      {/* Filter & Search Control Center */}
       <div className="rounded-2xl border border-[#E5D8B0] bg-white p-4 sm:p-5 shadow-luxury-sm space-y-4 text-[#1E293B]">
-        {/* Top Row: Search and Floor/Actions */}
+        {/* Top Row: Search + Live Status Counts + Reset */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
-          {/* Search Input with Gold Focus Ring */}
           <div className="w-full md:w-80">
             <Input
-              placeholder="Search Room # or In-House Guest..."
+              placeholder="Search Room # or Guest..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              prefixIcon={<Search className="w-4 h-4 text-[#DFB76C]" />}
-              className="bg-[#18181B] border-[#E5D8B0] text-white placeholder:text-[#475569]"
+              prefixIcon={<Search className="w-4 h-4 text-gold-700" />}
+              className="bg-[#FDF8E7] border-[#E5D8B0] text-[#1E293B] placeholder:text-[#64748B]"
             />
           </div>
 
-          {/* Quick Collapse / Expand All toggle */}
-          <div className="flex items-center gap-2 self-start md:self-auto">
-            <button
-              type="button"
-              onClick={toggleAllFloors}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-[#1E293B] border border-[#E5D8B0] transition-colors cursor-pointer"
-            >
-              <Layers className="w-3.5 h-3.5 text-[#DFB76C]" />
-              <span>{allCollapsed ? 'Expand All Floors' : 'Collapse All Floors'}</span>
-            </button>
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-auto text-xs">
+            <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full font-semibold">
+              Available: {availableCount}
+            </span>
+            <span className="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full font-semibold">
+              Reserved: {reservedCount}
+            </span>
+            <span className="bg-[#1E293B] text-[#E5C158] px-3 py-1 rounded-full font-semibold">
+              Occupied: {occupiedCount}
+            </span>
 
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={() => {
-                  setSelectedFloor('ALL');
                   setSelectedCategory('ALL');
                   setSelectedOccupancy('ALL');
                   setSelectedHousekeeping('ALL');
                   setSearchQuery('');
                 }}
-                className="text-xs text-[#DFB76C] hover:text-[#D4AF37] underline font-semibold px-2 py-1 cursor-pointer"
+                className="text-xs text-gold-700 hover:text-[#1E293B] underline font-semibold px-2 py-1 cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -292,50 +241,25 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
           </div>
         </div>
 
-        {/* 2-Tier Streamlined Filter Controls */}
-        {/* Tier 1: Category Quick Pills */}
-        <div className="space-y-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#334155]">
-            Room Category
-          </span>
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1">
-            {categoryOptions.map((opt) => {
-              const isActive = selectedCategory === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setSelectedCategory(opt.value)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${isActive
-                    ? 'bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/50 shadow-sm font-semibold'
-                    : 'bg-white text-[#334155] border border-[#E5D8B0] hover:bg-[#F4F1EA] hover:text-[#1E293B]'
-                    }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Tier 2: Floor Selector Pills + Compact Status Dropdowns */}
+        {/* Category Pills + Occupancy & Housekeeping Filters */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-2 border-t border-[#E5D8B0] items-end">
           <div className="lg:col-span-6 space-y-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#334155]">
-              Floor Selection
+              Room Category
             </span>
             <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1">
-              {floorOptions.map((opt) => {
-                const isActive = selectedFloor === opt.value;
+              {categoryOptions.map((opt) => {
+                const isActive = selectedCategory === opt.value;
                 return (
                   <button
                     key={opt.value}
                     type="button"
-                    onClick={() => setSelectedFloor(opt.value)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${isActive
-                      ? 'bg-[#DFB76C] text-[#0A0A0A] font-bold shadow-sm'
-                      : 'bg-white text-[#334155] border border-[#E5D8B0] hover:bg-[#F4F1EA] hover:text-[#1E293B]'
-                      }`}
+                    onClick={() => setSelectedCategory(opt.value)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
+                      isActive
+                        ? 'bg-[#1E293B] text-[#E5C158] border border-[#D4AF37]/60 shadow-sm font-semibold'
+                        : 'bg-[#FDF8E7] text-[#334155] border border-[#E5D8B0] hover:bg-[#FBF5DF] hover:text-[#1E293B]'
+                    }`}
                   >
                     {opt.label}
                   </button>
@@ -351,10 +275,10 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
             <select
               value={selectedOccupancy}
               onChange={(e) => setSelectedOccupancy(e.target.value as any)}
-              className="w-full h-9 px-3 rounded-xl bg-[#18181B] border border-[#E5D8B0] text-xs text-[#1E293B] font-medium focus:outline-none focus:border-[#DFB76C]/60 cursor-pointer"
+              className="w-full h-9 px-3 rounded-xl bg-[#FDF8E7] border border-[#E5D8B0] text-xs text-[#1E293B] font-semibold focus:outline-none focus:border-[#D4AF37] cursor-pointer"
             >
               {occupancyOptions.map((opt) => (
-                <option key={opt.value} value={opt.value} className="bg-[#18181B] text-white">
+                <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
               ))}
@@ -368,10 +292,10 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
             <select
               value={selectedHousekeeping}
               onChange={(e) => setSelectedHousekeeping(e.target.value as any)}
-              className="w-full h-9 px-3 rounded-xl bg-[#18181B] border border-[#E5D8B0] text-xs text-[#1E293B] font-medium focus:outline-none focus:border-[#DFB76C]/60 cursor-pointer"
+              className="w-full h-9 px-3 rounded-xl bg-[#FDF8E7] border border-[#E5D8B0] text-xs text-[#1E293B] font-semibold focus:outline-none focus:border-[#D4AF37] cursor-pointer"
             >
               {housekeepingOptions.map((opt) => (
-                <option key={opt.value} value={opt.value} className="bg-[#18181B] text-white">
+                <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
               ))}
@@ -385,96 +309,36 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
             Showing <strong className="text-[#1E293B] font-semibold">{filteredRooms.length}</strong> of{' '}
             {rooms.length} rooms
           </div>
-          <div className="text-[#334155]/80">
-            Grid view: 4 columns across all viewports
+          <div className="text-[#475569]">
+            Live-synced with Guest Booking &amp; MongoDB
           </div>
         </div>
       </div>
 
-      {/* Grouped Floor Sections with Collapsible Accordions */}
-      {[1, 2, 3, 4].map((floorNumber) => {
-        const floorRooms = roomsByFloor[floorNumber] || [];
-        if (floorRooms.length === 0 && selectedFloor !== 'ALL') return null;
-
-        const isCollapsed = !!collapsedFloors[floorNumber];
-
-        return (
-          <div
-            key={floorNumber}
-            className="rounded-2xl border border-[#E5D8B0] bg-white overflow-hidden shadow-luxury-sm transition-all"
-          >
-            {/* Collapsible Floor Header Bar */}
-            <div
-              onClick={() => toggleFloor(floorNumber)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  toggleFloor(floorNumber);
-                }
-              }}
-              className="flex items-center justify-between p-4 sm:p-5 bg-[#1E293B] hover:bg-[#26354D] border-b border-[#E5D8B0] cursor-pointer transition-colors text-white"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[#0F172A] text-[#E5C158] border border-[#D4AF37]/50 flex items-center justify-center font-serif text-sm font-bold shadow-xs">
-                  {floorNumber}
-                </div>
-                <div>
-                  <h3 className="font-serif text-lg font-bold tracking-tight text-white">
-                    Floor {floorNumber}
-                  </h3>
-                  <span className="text-xs text-[#CBD5E1] font-medium">
-                    {floorRooms.length} {floorRooms.length === 1 ? 'room' : 'rooms'} listed
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <div className="hidden sm:flex items-center gap-3 text-xs">
-                  <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full font-semibold">
-                    Available: {floorRooms.filter((r) => r.occupancyStatus === 'AVAILABLE').length}
-                  </span>
-                  <span className="bg-[#D4AF37]/20 text-[#E5C158] border border-[#D4AF37]/40 px-2.5 py-0.5 rounded-full font-semibold">
-                    Occupied: {floorRooms.filter((r) => r.occupancyStatus === 'OCCUPIED').length}
-                  </span>
-                </div>
-
-                <div className="w-8 h-8 rounded-lg bg-[#FDF8E7] border border-[#E5D8B0] flex items-center justify-center text-[#1E293B]">
-                  {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-                </div>
-              </div>
-            </div>
-
-            {/* Accordion Body */}
-            {!isCollapsed && (
-              <div className="p-4 sm:p-5">
-                {floorRooms.length === 0 ? (
-                  <div className="p-6 text-center rounded-xl bg-white/5 border border-dashed border-[#E5D8B0] text-xs text-[#334155]">
-                    No rooms match current filter criteria on Floor {floorNumber}.
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-                    {floorRooms.map((room) => (
-                      <RoomCard
-                        key={room.id}
-                        room={room}
-                        activeStay={activeStaysByRoom.get(room.id) || activeStaysByRoom.get(room.roomNumber)}
-                        onSelectRoom={(r) => setActiveDrawerRoom(r)}
-                        onUpdateHousekeeping={onUpdateHousekeeping}
-                        onUpdateOccupancy={onUpdateOccupancy}
-                        onInitiateCheckIn={onInitiateCheckIn}
-                        onInitiateCheckOut={onInitiateCheckOut}
-                        onInitiateWalkIn={onInitiateWalkIn}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
+      {/* Unified Room Grid (No Floor Sections) */}
+      <div className="rounded-2xl border border-[#E5D8B0] bg-white p-4 sm:p-5 shadow-luxury-sm">
+        {filteredRooms.length === 0 ? (
+          <div className="p-8 text-center rounded-xl bg-[#FDF8E7] border border-dashed border-[#E5D8B0] text-sm text-[#475569]">
+            No rooms match your current filter criteria.
           </div>
-        );
-      })}
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+            {filteredRooms.map((room) => (
+              <RoomCard
+                key={room.id}
+                room={room}
+                activeStay={activeStaysByRoom.get(room.id) || activeStaysByRoom.get(room.roomNumber)}
+                onSelectRoom={(r) => setActiveDrawerRoom(r)}
+                onUpdateHousekeeping={onUpdateHousekeeping}
+                onUpdateOccupancy={onUpdateOccupancy}
+                onInitiateCheckIn={onInitiateCheckIn}
+                onInitiateCheckOut={onInitiateCheckOut}
+                onInitiateWalkIn={onInitiateWalkIn}
+              />
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Room Details & History Slide-Over Drawer */}
       {drawerRoom && (
