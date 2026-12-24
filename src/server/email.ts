@@ -1,3 +1,29 @@
+import fs from 'fs';
+import path from 'path';
+
+const LOGO_CID = 'paramount-logo';
+let cachedLogoBase64: string | null | undefined;
+
+function getLogoBase64(): string | null {
+  if (cachedLogoBase64 !== undefined) return cachedLogoBase64;
+  try {
+    const candidates = [
+      path.join(process.cwd(), 'public', 'logo.jpg'),
+      path.join(process.cwd(), 'public', 'logo.png'),
+    ];
+    for (const filePath of candidates) {
+      if (fs.existsSync(filePath)) {
+        cachedLogoBase64 = fs.readFileSync(filePath).toString('base64');
+        return cachedLogoBase64;
+      }
+    }
+  } catch {
+    // Fallback cleanly if filesystem read is unavailable
+  }
+  cachedLogoBase64 = null;
+  return null;
+}
+
 export interface EmailMessage {
   to: string;
   subject: string;
@@ -27,18 +53,33 @@ export const emailProvider: EmailProvider = {
       process.env.EMAIL_FROM?.trim() || 'Paramount Place <onboarding@resend.dev>';
 
     try {
+      const payload: Record<string, unknown> = {
+        from,
+        to: [message.to],
+        subject: message.subject,
+        html: message.html,
+      };
+
+      if (message.html.includes(`cid:${LOGO_CID}`)) {
+        const logoBase64 = getLogoBase64();
+        if (logoBase64) {
+          payload.attachments = [
+            {
+              filename: 'paramount-logo.jpg',
+              content: logoBase64,
+              content_id: LOGO_CID,
+            },
+          ];
+        }
+      }
+
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          from,
-          to: [message.to],
-          subject: message.subject,
-          html: message.html,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
@@ -176,12 +217,15 @@ function renderEmailLayout(options: {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background-color:#FDF8E7;border-radius:16px;overflow:hidden;border:1px solid #E5D8B0;box-shadow:0 8px 30px rgba(30,41,59,0.08);">
           <!-- Luxury Navy Header -->
           <tr>
-            <td align="center" style="background-color:#1E293B;padding:30px 24px 26px 24px;border-bottom:3px solid #D4AF37;">
-              <div style="color:#E5C158;font-size:13px;letter-spacing:4px;margin-bottom:8px;">&#9733; &#9733; &#9733; &#9733;</div>
-              <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;letter-spacing:2.5px;color:#FFFFFF;text-transform:uppercase;">
+            <td align="center" style="background-color:#1E293B;padding:28px 24px 24px 24px;border-bottom:3px solid #D4AF37;">
+              <div style="margin-bottom:14px;">
+                <img src="cid:${LOGO_CID}" alt="Paramount Place" width="92" height="92" style="display:block;width:92px;height:92px;border-radius:14px;border:1.5px solid #D4AF37;background-color:#0B0D12;object-fit:contain;" />
+              </div>
+              <div style="color:#E5C158;font-size:13px;letter-spacing:4px;margin-bottom:6px;">&#9733; &#9733; &#9733; &#9733;</div>
+              <div style="font-family:Georgia,'Times New Roman',serif;font-size:23px;font-weight:700;letter-spacing:2.5px;color:#FFFFFF;text-transform:uppercase;">
                 Paramount Place
               </div>
-              <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#CBD5E1;margin-top:6px;">
+              <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#CBD5E1;margin-top:5px;">
                 Hotel &amp; Suites &middot; Elewuro, Akobo, Ibadan
               </div>
             </td>
@@ -333,6 +377,9 @@ export function buildCancellationEmail(params: {
   reference: string;
   refundAmount: number;
 }): EmailMessage {
+  const refundPhone =
+    process.env.NEXT_PUBLIC_REFUND_PHONE?.trim() || '+234 809 000 1400';
+
   return {
     to: params.to,
     template: 'cancellation',
@@ -340,13 +387,46 @@ export function buildCancellationEmail(params: {
     html: renderEmailLayout({
       eyebrow: 'Cancellation Confirmation',
       heading: 'Your Reservation Has Been Cancelled',
-      introHtml: `Dear <strong>${escapeHtml(params.guestName)}</strong>,<br/><br/>As requested, your reservation at <strong>Paramount Place Hotel &amp; Suites</strong> has been cancelled. We hope to welcome you on a future visit to Ibadan.`,
+      introHtml: `Dear <strong>${escapeHtml(params.guestName)}</strong>,<br/><br/>As requested, your reservation at <strong>Paramount Place Hotel &amp; Suites</strong> has been cancelled. Please reach out to <strong>${escapeHtml(refundPhone)}</strong> for your refund.`,
       reference: params.reference,
       details: [
         { label: 'Status', value: 'Cancelled' },
-        { label: 'Applicable Refund', value: formatNaira(params.refundAmount), highlight: true },
+        { label: 'Refund Contact', value: refundPhone, highlight: true },
       ],
-      footerNote: 'Questions about your refund? Reply to this email or contact our 24-hour front desk.',
+      footerNote: `Please reach out to ${refundPhone} with your booking reference (${params.reference}) to process your refund.`,
+    }),
+  };
+}
+
+export function buildRejectionEmail(params: {
+  to: string;
+  guestName: string;
+  reference: string;
+  roomTypeName: string;
+  totalPrice: number;
+  reason?: string;
+}): EmailMessage {
+  const escalationPhone =
+    process.env.NEXT_PUBLIC_REFUND_PHONE?.trim() || '+234 809 000 1400';
+
+  return {
+    to: params.to,
+    template: 'cancellation',
+    subject: `Reservation Could Not Be Confirmed — ${params.reference} | Paramount Place`,
+    html: renderEmailLayout({
+      eyebrow: 'Transfer Verification Update',
+      heading: 'Payment Could Not Be Confirmed',
+      introHtml: `Dear <strong>${escapeHtml(params.guestName)}</strong>,<br/><br/>Unfortunately, our front desk could not verify your bank transfer for reservation <strong>${escapeHtml(params.reference)}</strong>, so this reservation was declined.${
+        params.reason ? `<br/><br/><strong>Note:</strong> ${escapeHtml(params.reason)}` : ''
+      }<br/><br/>If you have already been debited or believe this is an error, please reach out immediately to <strong>${escapeHtml(escalationPhone)}</strong> with your booking reference and transfer receipt for further escalation.`,
+      reference: params.reference,
+      details: [
+        { label: 'Suite Category', value: params.roomTypeName },
+        { label: 'Expected Transfer Amount', value: formatNaira(params.totalPrice) },
+        { label: 'Status', value: 'Declined / Unconfirmed Transfer' },
+        { label: 'Escalation Phone', value: escalationPhone, highlight: true },
+      ],
+      footerNote: `For immediate escalation or refund assistance, call or WhatsApp ${escalationPhone} with reference ${params.reference}.`,
     }),
   };
 }
@@ -374,6 +454,33 @@ export function buildModificationEmail(params: {
         { label: 'Updated Total', value: formatNaira(params.totalPrice), highlight: true },
       ],
       footerNote: 'We look forward to hosting you at Elewuro, Akobo, Ibadan.',
+    }),
+  };
+}
+
+export function buildContactInquiryEmail(params: {
+  to: string;
+  name: string;
+  email: string;
+  phone: string;
+  department: string;
+  message: string;
+}): EmailMessage {
+  return {
+    to: params.to,
+    template: 'confirmation',
+    subject: `New Inquiry (${params.department}) — ${params.name} | Paramount Place`,
+    html: renderEmailLayout({
+      eyebrow: 'Direct Website Inquiry',
+      heading: `New Message from ${params.name}`,
+      introHtml: escapeHtml(params.message).replace(/\n/g, '<br/>'),
+      details: [
+        { label: 'Sender Name', value: params.name },
+        { label: 'Sender Email', value: params.email },
+        { label: 'Phone Number', value: params.phone },
+        { label: 'Department', value: params.department },
+      ],
+      footerNote: 'Submitted via the Paramount Place Ibadan contact form.',
     }),
   };
 }

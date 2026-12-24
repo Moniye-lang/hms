@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { emailProvider } from '@/server/email';
+import { emailProvider, buildContactInquiryEmail } from '@/server/email';
 import { checkRateLimit } from '@/server/rateLimit';
 
 export async function POST(req: Request) {
@@ -41,17 +41,16 @@ export async function POST(req: Request) {
   const hotelInbox =
     process.env.CONTACT_TO_EMAIL?.trim() || email;
 
-  const result = await emailProvider.send({
-    to: hotelInbox,
-    template: 'confirmation',
-    subject: `New Inquiry (${department}) — ${name} | Paramount Place`,
-    html: `<p><strong>New Contact Form Inquiry</strong></p>
-<p><strong>Name:</strong> ${name}<br/>
-<strong>Email:</strong> ${email}<br/>
-<strong>Phone:</strong> ${phone}<br/>
-<strong>Department:</strong> ${department}</p>
-<p><strong>Message:</strong><br/>${message.replace(/\n/g, '<br/>')}</p>`,
-  });
+  const result = await emailProvider.send(
+    buildContactInquiryEmail({
+      to: hotelInbox,
+      name,
+      email,
+      phone,
+      department,
+      message,
+    })
+  );
 
   return NextResponse.json({ ok: true, messageId: result.messageId });
 }

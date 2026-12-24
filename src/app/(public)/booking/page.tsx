@@ -38,6 +38,7 @@ import { formatCurrency, formatDate } from '@/lib/formatters';
 import {
   getTodayDateString,
   getTomorrowDateString,
+  getNextDayDateString,
   calculateNights,
   isValidDateRange,
   isRoomAvailable,
@@ -156,12 +157,29 @@ function BookingEngineContent() {
     }
   };
 
-  // Pre-populate search query parameters on mount
+  // Pre-populate from query params OR saved draft if returning from /booking/payment
   useEffect(() => {
     const qRoomId = searchParams.get('roomId');
     const qCheckIn = searchParams.get('checkIn');
     const qCheckOut = searchParams.get('checkOut');
     const qGuests = searchParams.get('guests');
+
+    if (typeof window !== 'undefined' && !qRoomId && !qCheckIn) {
+      try {
+        const rawDraft = sessionStorage.getItem('paramount_booking_draft');
+        if (rawDraft) {
+          const parsed = JSON.parse(rawDraft);
+          if (parsed.checkInDate) setCheckInDate(parsed.checkInDate);
+          if (parsed.checkOutDate) setCheckOutDate(parsed.checkOutDate);
+          if (typeof parsed.adults === 'number') setAdults(parsed.adults);
+          if (typeof parsed.childrenCount === 'number') setChildrenCount(parsed.childrenCount);
+          if (parsed.roomId) setSelectedRoomId(parsed.roomId);
+          if (parsed.guestInfo) setGuestInfo(parsed.guestInfo);
+        }
+      } catch {
+        // ignore invalid draft
+      }
+    }
 
     if (qCheckIn) setCheckInDate(qCheckIn);
     if (qCheckOut) setCheckOutDate(qCheckOut);
@@ -182,19 +200,14 @@ function BookingEngineContent() {
     }
   }, [searchParams, rooms]);
 
-  // Handle Check-in date adjustment with automatic checkout date bump
+  // Handle Check-in date adjustment — automatically sets check-out to 24 hours (1 day) after
   const handleCheckInChange = (newDate: string) => {
     setCheckInDate(newDate);
     if (formErrors.dates) setFormErrors((prev) => ({ ...prev, dates: '' }));
 
-    if (newDate >= checkOutDate) {
-      try {
-        const d = new Date(newDate);
-        d.setDate(d.getDate() + 1);
-        setCheckOutDate(d.toISOString().slice(0, 10));
-      } catch {
-        // Fallback
-      }
+    const nextDay = getNextDayDateString(newDate);
+    if (nextDay) {
+      setCheckOutDate(nextDay);
     }
   };
 
@@ -329,12 +342,11 @@ function BookingEngineContent() {
     return Object.keys(errors).length === 0;
   };
 
-  // Primary Single-Step Submission Handler
+  // Primary Form Handler -> Hand off to dedicated /booking/payment page
   const handleConfirmReservation = (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!validateForm()) {
-      // Scroll to the first error
       const firstErrEl = document.querySelector('[data-error="true"]');
       if (firstErrEl) {
         firstErrEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -342,75 +354,40 @@ function BookingEngineContent() {
       return;
     }
 
-    if (!selectedRoom) return;
+    if (!selectedRoom || !activeTierEntry) return;
 
-    setIsSubmitting(true);
-    setSubmitStageText('Verifying live availability & creating reservation...');
+    const draft = {
+      roomId: selectedRoom.id,
+      roomNumber: selectedRoom.roomNumber,
+      roomCategory: selectedRoom.category,
+      tierName: activeTierEntry.tier.name,
+      roomTypeId: activeTierEntry.tier.roomTypeId,
+      tierImage: activeTierEntry.tier.image,
+      bedConfiguration: activeTierEntry.tier.bedConfiguration,
+      capacity: activeTierEntry.tier.capacity,
+      nightlyRate: activeTierEntry.tier.rate,
+      checkInDate,
+      checkOutDate,
+      nights,
+      adults,
+      childrenCount,
+      totalGuests,
+      roomSubtotal,
+      addons: selectedAddons.map((a) => ({
+        id: a.id,
+        name: a.name,
+        cost: a.priceType === 'per_night_guest' ? a.price * nights * totalGuests : a.price,
+      })),
+      addonsTotal,
+      grandTotal,
+      guestInfo,
+    };
 
-    const roomTypeId = activeTierEntry?.tier.roomTypeId || 'rt-standard';
-    const fullGuestName = `${guestInfo.title} ${guestInfo.firstName} ${guestInfo.lastName}`.trim();
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('paramount_booking_draft', JSON.stringify(draft));
+    }
 
-    fetch('/api/bookings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        roomTypeId,
-        checkIn: checkInDate,
-        checkOut: checkOutDate,
-        guestsCount: totalGuests,
-        guestName: fullGuestName,
-        guestEmail: guestInfo.email,
-        guestPhone: guestInfo.phone,
-        specialRequests: guestInfo.specialRequests || undefined,
-      }),
-    })
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || 'Unable to complete booking.');
-        }
-        return data;
-      })
-      .then((data) => {
-        const accessCode = generateUniqueAccessCode(reservations);
-        const reference = data.booking?.reference || `HX-${Date.now().toString().slice(-5)}`;
-        const newRes = createReservation({
-          reference,
-          guestId: `guest-${Date.now().toString().slice(-4)}`,
-          guestName: fullGuestName,
-          guestEmail: guestInfo.email,
-          guestPhone: guestInfo.phone,
-          roomId: selectedRoom.id,
-          roomNumber: selectedRoom.roomNumber,
-          roomCategory: selectedRoom.category,
-          checkInDate,
-          checkOutDate,
-          numberOfGuests: totalGuests,
-          totalAmount: data.booking?.totalPrice ?? grandTotal,
-          depositPaid: data.booking?.totalPrice ?? amountDueNow,
-          paymentStatus: 'paid',
-          status: 'pending',
-          bookingSource: 'direct_web',
-          specialRequests: guestInfo.specialRequests,
-          accessCode,
-        });
-
-        setConfirmedReservation(newRes);
-        setIssuedAccessCode(accessCode);
-        setManageBookingUrl(
-          data.manageUrl || (data.manageToken ? `/manage?token=${data.manageToken}` : '')
-        );
-        setIsSubmitting(false);
-        setIsConfirmed(true);
-
-        if (typeof window !== 'undefined') {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      })
-      .catch((err: any) => {
-        setIsSubmitting(false);
-        setFormErrors({ room: err.message || 'Booking failed. Please try again.' });
-      });
+    router.push('/booking/payment');
   };
 
   // Reset to form to make another reservation
@@ -913,167 +890,6 @@ function BookingEngineContent() {
                 </div>
               </div>
             </section>
-
-            {/* ======================================================== */}
-            {/* SECTION 5: PAYMENT & DEPOSIT ALLOCATION */}
-            {/* ======================================================== */}
-            <section className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#E5D8B0] space-y-5">
-              <div className="flex items-center gap-2.5 pb-4 border-b border-[#E5D8B0]/60">
-                <div className="w-8 h-8 rounded-xl bg-[#1E293B] text-gold-400 flex items-center justify-center font-bold text-sm shadow-xs">
-                  5
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-[#1E293B]">
-                    Payment Method &amp; Settlement
-                  </h2>
-                  <p className="text-sm text-[#475569]">
-                    Full payment via bank transfer is required to confirm your reservation.
-                  </p>
-                </div>
-              </div>
-
-              {/* Full Payment Summary */}
-              <div className="space-y-2">
-                <label className="block text-sm font-semibold uppercase tracking-wider text-[#1E293B]">
-                  Settlement Amount
-                </label>
-                <div className="p-4 rounded-xl border border-[#D4AF37] bg-gold-50/40 ring-1 ring-[#D4AF37] shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-[#1E293B]">Full Payment Required</span>
-                    <span className="font-serif font-bold text-sm text-gold-800">
-                      {formatCurrency(grandTotal)}
-                    </span>
-                  </div>
-                  <p className="text-sm text-[#475569] mt-1">
-                    100% room rate and selected add-ons settled upfront via bank transfer. All rates are tax-inclusive.
-                  </p>
-                </div>
-              </div>
-
-              {/* Payment Method Tabs */}
-              <div className="space-y-2 pt-2">
-                <label className="block text-sm font-semibold uppercase tracking-wider text-[#1E293B]">
-                  Payment Method
-                </label>
-                <div className="p-3.5 rounded-xl border border-[#D4AF37] bg-gold-50/30 ring-1 ring-[#D4AF37] flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <Building2 className="w-4 h-4 text-gold-700" />
-                    <div>
-                      <span className="block text-sm font-semibold text-[#1E293B]">Bank Transfer Only</span>
-                      <span className="block text-sm text-[#475569]">Direct Naira (NGN) Bank Transfer</span>
-                    </div>
-                  </div>
-                  <Badge variant="gold" size="sm">
-                    Required
-                  </Badge>
-                </div>
-              </div>
-
-              {/* Bank Transfer Instructions */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-[#FDF8E7] border border-[#E5D8B0] space-y-4">
-                <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#E5D8B0]/70">
-                  <span className="text-base sm:text-lg font-bold text-[#1E293B] flex items-center gap-2">
-                    <Lock className="w-4 h-4 text-gold-700 shrink-0" />
-                    <span>Bank Transfer Details</span>
-                  </span>
-                  <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#1E293B] text-[#E5C158] whitespace-nowrap shrink-0">
-                    NGN Transfer
-                  </span>
-                </div>
-
-                <div className="space-y-3.5 text-sm sm:text-base text-[#334155]">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                    <span className="text-xs sm:text-sm font-medium text-[#475569]">Account Name</span>
-                    <strong className="text-base sm:text-lg font-bold text-[#1E293B]">
-                      Paramount Place Hospitality Ltd
-                    </strong>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                    <span className="text-xs sm:text-sm font-medium text-[#475569]">Bank</span>
-                    <span className="text-base sm:text-lg font-semibold text-[#1E293B]">
-                      Zenith Bank Plc
-                    </span>
-                  </div>
-
-                  {/* Copyable Account Number */}
-                  <div className="p-3.5 rounded-xl bg-white border border-[#E5D8B0] flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <span className="block text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                        Account Number
-                      </span>
-                      <span className="font-mono text-lg sm:text-xl font-bold tracking-wider text-[#1E293B]">
-                        1019283746
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyTransferField('account', '1019283746')}
-                      className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
-                        copiedField === 'account'
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-[#1E293B] hover:bg-[#334155] text-[#E5C158]'
-                      }`}
-                    >
-                      {copiedField === 'account' ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Copy</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  {/* Copyable Transfer Amount */}
-                  <div className="p-3.5 rounded-xl bg-white border border-[#E5D8B0] flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <span className="block text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                        Amount to Transfer
-                      </span>
-                      <span className="font-mono text-lg sm:text-xl font-bold text-gold-800">
-                        {formatCurrency(grandTotal)}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={grandTotal <= 0}
-                      onClick={() =>
-                        handleCopyTransferField('amount', String(Math.round(grandTotal)))
-                      }
-                      className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 disabled:opacity-40 ${
-                        copiedField === 'amount'
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-[#1E293B] hover:bg-[#334155] text-[#E5C158]'
-                      }`}
-                    >
-                      {copiedField === 'amount' ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Copy</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="text-sm text-[#475569] flex items-start gap-2 pt-2 border-t border-[#E5D8B0]/70">
-                  <Info className="w-4 h-4 text-gold-700 shrink-0 mt-0.5" />
-                  <span>
-                    Please transfer the exact amount above. Confirmation instantly issues your booking reference and access code.
-                  </span>
-                </div>
-              </div>
-            </section>
           </div>
 
           {/* ======================================================== */}
@@ -1213,7 +1029,7 @@ function BookingEngineContent() {
                     </>
                   ) : (
                     <>
-                      <span>Confirm &amp; Reserve Room</span>
+                      <span>Proceed to Payment</span>
                       <span>&bull;</span>
                       <span className="font-mono">{formatCurrency(amountDueNow)}</span>
                       <ArrowRight className="w-4 h-4" />
@@ -1222,18 +1038,18 @@ function BookingEngineContent() {
                 </button>
 
                 {/* Trust Badges */}
-                <div className="space-y-1.5 text-center text-sm text-ivory-400 pt-1">
+                <div className="space-y-1.5 text-center text-xs text-ivory-400 pt-1">
                   <div className="flex items-center justify-center gap-3">
                     <span className="flex items-center gap-1">
-                      <ShieldCheck className="w-3 h-3 text-gold-400" />
-                      Dynamic Keycard Issued
+                      <ShieldCheck className="w-3.5 h-3.5 text-gold-400" />
+                      Verified Bank Transfer
                     </span>
                     <span className="flex items-center gap-1">
-                      <Lock className="w-3 h-3 text-gold-400" />
-                      256-Bit SSL Demo
+                      <Lock className="w-3.5 h-3.5 text-gold-400" />
+                      Direct Booking
                     </span>
                   </div>
-                  <p>Immediate digital receipt &amp; instant access to Guest Mobile Portal</p>
+                  <p>Review your summary &amp; bank transfer details on the next step</p>
                 </div>
               </div>
             </div>

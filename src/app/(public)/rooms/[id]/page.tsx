@@ -36,6 +36,7 @@ import {
   calculateNights,
   getTodayDateString,
   getTomorrowDateString,
+  getNextDayDateString,
   isValidDateRange,
 } from '@/lib/dateUtils';
 
@@ -333,7 +334,12 @@ export default function RoomDetailsPage() {
                   required
                   value={widgetCheckIn}
                   min={getTodayDateString()}
-                  onChange={(e) => setWidgetCheckIn(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setWidgetCheckIn(val);
+                    const nextDay = getNextDayDateString(val);
+                    if (nextDay) setWidgetCheckOut(nextDay);
+                  }}
                   className="w-full px-3 py-2 text-xs rounded-lg border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500"
                 />
               </div>
@@ -347,7 +353,7 @@ export default function RoomDetailsPage() {
                   type="date"
                   required
                   value={widgetCheckOut}
-                  min={widgetCheckIn || getTomorrowDateString()}
+                  min={getNextDayDateString(widgetCheckIn) || getTomorrowDateString()}
                   onChange={(e) => setWidgetCheckOut(e.target.value)}
                   className="w-full px-3 py-2 text-xs rounded-lg border border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-500"
                 />

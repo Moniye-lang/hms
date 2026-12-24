@@ -3,7 +3,6 @@ import { NextResponse } from 'next/server';
 import { db, calculateAvailabilityForType } from '@/server/db';
 import { generateManageToken, hashToken } from '@/server/auth';
 import { paymentStub } from '@/server/paymentStub';
-import { emailProvider, buildBookingConfirmationEmail, getPublicBaseUrl } from '@/server/email';
 import { checkRateLimit } from '@/server/rateLimit';
 
 export async function POST(req: Request) {
@@ -20,7 +19,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
 
-  const { roomTypeId, checkIn, checkOut, guestsCount, guestName, guestEmail, guestPhone, specialRequests } = body || {};
+  const {
+    roomTypeId,
+    roomNumber,
+    checkIn,
+    checkOut,
+    guestsCount,
+    guestName,
+    guestEmail,
+    guestPhone,
+    specialRequests,
+  } = body || {};
   if (
     !roomTypeId ||
     !checkIn ||
@@ -59,34 +68,21 @@ export async function POST(req: Request) {
       specialRequests: specialRequests?.trim() || undefined,
       roomTypeId,
       roomId: null,
+      roomNumber: typeof roomNumber === 'string' && roomNumber.trim() ? roomNumber.trim() : undefined,
       checkIn,
       checkOut,
       guestsCount: Number(guestsCount),
       totalPrice: calc.totalPrice,
-      status: 'confirmed' as const,
+      status: 'pending' as const,
       manageTokenHash,
+      manageToken: rawManageToken,
       createdAt: new Date().toISOString(),
     };
 
     db.bookings.push(booking);
-    db.logAudit('guest', 'BOOKING_CREATED', booking.reference);
+    db.logAudit('guest', 'BOOKING_SUBMITTED_PENDING_PAYMENT', booking.reference);
 
-    const rt = db.roomTypes.find((t) => t.id === roomTypeId)!;
-    const baseUrl = getPublicBaseUrl(req);
-    await emailProvider.send(
-      buildBookingConfirmationEmail({
-        to: booking.guestEmail,
-        guestName: booking.guestName,
-        reference: booking.reference,
-        roomTypeName: rt.name,
-        checkIn: booking.checkIn,
-        checkOut: booking.checkOut,
-        totalPrice: booking.totalPrice,
-        manageUrl: `${baseUrl}/manage?token=${rawManageToken}`,
-      })
-    );
-
-    const { manageTokenHash: _hidden, ...safeBooking } = booking;
+    const { manageTokenHash: _hidden, manageToken: _hiddenRaw, ...safeBooking } = booking;
     return { booking: safeBooking, manageToken: rawManageToken, paymentRef: payment.providerRef, status: 201 as const };
   });
 

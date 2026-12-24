@@ -57,12 +57,15 @@ export interface DbBooking {
   specialRequests?: string;
   roomTypeId: string;
   roomId: string | null;
+  roomNumber?: string;
   checkIn: string;
   checkOut: string;
   guestsCount: number;
   totalPrice: number;
   status: DbBookingStatus;
   manageTokenHash: string;
+  manageToken?: string;
+  rejectionReason?: string;
   createdAt: string;
 }
 

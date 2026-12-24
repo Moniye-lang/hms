@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { formatCurrency } from '@/lib/formatters';
+import { getNextDayDateString } from '@/lib/dateUtils';
 import { useHotelStore } from '@/store';
 import {
   Search,
@@ -202,9 +203,11 @@ export default function ManageBookingPage() {
       setError(data.error || 'Could not cancel booking');
       return;
     }
+    const refundPhone =
+      process.env.NEXT_PUBLIC_REFUND_PHONE?.trim() || '+234 809 000 1400';
     setBookingData((prev: any) => ({ ...prev, booking: data.booking, digitalKey: null }));
     setConfirmCancel(false);
-    setActionMessage(`Booking cancelled. Refund: ${formatCurrency(data.refundAmount)}`);
+    setActionMessage(`Booking cancelled. Please reach out to ${refundPhone} for refund.`);
   };
 
   return (
@@ -319,7 +322,12 @@ export default function ManageBookingPage() {
                   <input
                     type="date"
                     value={newCheckIn}
-                    onChange={(e) => setNewCheckIn(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setNewCheckIn(val);
+                      const nextDay = getNextDayDateString(val);
+                      if (nextDay) setNewCheckOut(nextDay);
+                    }}
                     className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-sm text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
                   />
                 </div>
@@ -330,6 +338,7 @@ export default function ManageBookingPage() {
                   <input
                     type="date"
                     value={newCheckOut}
+                    min={getNextDayDateString(newCheckIn) || newCheckIn}
                     onChange={(e) => setNewCheckOut(e.target.value)}
                     className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-sm text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
                   />

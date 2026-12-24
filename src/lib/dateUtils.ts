@@ -5,6 +5,17 @@
 import type { Reservation } from '@/store/types';
 
 /**
+ * Returns YYYY-MM-DD strictly 24 hours (1 calendar day) after the given date string.
+ */
+export function getNextDayDateString(dateStr: string): string {
+  if (!dateStr) return '';
+  const d = new Date(`${dateStr}T12:00:00Z`);
+  if (isNaN(d.getTime())) return '';
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
  * Calculates number of nights between checkIn and checkOut dates.
  * Enforces minimum 1 night.
  */

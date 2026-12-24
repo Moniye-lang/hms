@@ -3,6 +3,9 @@ import { db } from '@/server/db';
 import { resetRateLimitsForTest } from '@/server/rateLimit';
 import { GET as getAvailability } from '@/app/api/availability/route';
 import { POST as createBooking } from '@/app/api/bookings/route';
+import { GET as getPendingBookings } from '@/app/api/bookings/pending/route';
+import { POST as decideBooking } from '@/app/api/bookings/[id]/decision/route';
+import { devEmailOutbox } from '@/server/email';
 import { GET as manageBooking } from '@/app/api/bookings/manage/route';
 import { POST as lookupBooking } from '@/app/api/bookings/lookup/route';
 import { PATCH as modifyBooking } from '@/app/api/bookings/[id]/route';
@@ -189,5 +192,86 @@ describe('Backend Booking, Availability, Token & Check-In API', () => {
       expect(data.booking.totalPrice).toBe(nightlyRate * 2);
       expect(data.manageUrl).toBe(`/manage?token=${data.manageToken}`);
     }
+  });
+
+  it('holds new bookings as pending until room staff accepts or rejects and sends the matching email', async () => {
+    devEmailOutbox.length = 0;
+
+    // 1. Guest clicks "I have transferred" -> booking is pending, no email sent yet
+    const createRes = await createBooking(
+      new Request('http://localhost:3000/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomTypeId: 'rt-executive',
+          roomNumber: '108',
+          checkIn: '2027-03-10',
+          checkOut: '2027-03-11',
+          guestsCount: 2,
+          guestName: 'Tunde Adeyemi',
+          guestEmail: 'tunde@example.com',
+          guestPhone: '+2348031234567',
+        }),
+      })
+    );
+    expect(createRes.status).toBe(201);
+    const { booking: b1 } = await createRes.json();
+    expect(b1.status).toBe('pending');
+    expect(devEmailOutbox.length).toBe(0);
+
+    // 2. Worker page sees it in GET /api/bookings/pending
+    const pendingRes = await getPendingBookings();
+    const pendingData = await pendingRes.json();
+    expect(pendingData.pending.some((p: any) => p.id === b1.id)).toBe(true);
+
+    // 3. Worker confirms transfer -> status becomes confirmed + confirmation email sent
+    const acceptRes = await decideBooking(
+      new Request(`http://localhost:3000/api/bookings/${b1.id}/decision`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision: 'accept' }),
+      }),
+      { params: { id: b1.id } }
+    );
+    expect(acceptRes.status).toBe(200);
+    const acceptData = await acceptRes.json();
+    expect(acceptData.booking.status).toBe('confirmed');
+    expect(acceptData.emailSent).toBe('confirmation');
+    expect(devEmailOutbox.length).toBe(1);
+    expect(devEmailOutbox[0].subject).toContain('Booking Confirmed');
+
+    // 4. Second booking rejected by worker -> status becomes cancelled + rejection email with escalation number sent
+    const createRes2 = await createBooking(
+      new Request('http://localhost:3000/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomTypeId: 'rt-standard',
+          roomNumber: '101',
+          checkIn: '2027-03-12',
+          checkOut: '2027-03-13',
+          guestsCount: 1,
+          guestName: 'Adaeze Okafor',
+          guestEmail: 'adaeze@example.com',
+          guestPhone: '+2348091112222',
+        }),
+      })
+    );
+    const { booking: b2 } = await createRes2.json();
+    const rejectRes = await decideBooking(
+      new Request(`http://localhost:3000/api/bookings/${b2.id}/decision`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision: 'reject' }),
+      }),
+      { params: { id: b2.id } }
+    );
+    expect(rejectRes.status).toBe(200);
+    const rejectData = await rejectRes.json();
+    expect(rejectData.booking.status).toBe('cancelled');
+    expect(rejectData.emailSent).toBe('rejection');
+    expect(devEmailOutbox.length).toBe(2);
+    expect(devEmailOutbox[1].subject).toContain('Could Not Be Confirmed');
+    expect(devEmailOutbox[1].html).toContain('Escalation Phone');
   });
 });

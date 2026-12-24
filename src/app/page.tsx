@@ -33,7 +33,7 @@ import {
   UtensilsCrossed,
   Sparkles,
 } from 'lucide-react';
-import { getTodayDateString, getTomorrowDateString } from '@/lib/dateUtils';
+import { getTodayDateString, getTomorrowDateString, getNextDayDateString } from '@/lib/dateUtils';
 
 const HOTEL_SPACES = [
   {
@@ -118,7 +118,12 @@ export default function HomePage() {
                 type="date"
                 value={searchCheckIn}
                 min={getTodayDateString()}
-                onChange={(e) => setSearchCheckIn(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSearchCheckIn(val);
+                  const nextDay = getNextDayDateString(val);
+                  if (nextDay) setSearchCheckOut(nextDay);
+                }}
                 className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-ivory-400 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-400"
               />
             </div>
@@ -131,7 +136,7 @@ export default function HomePage() {
               <input
                 type="date"
                 value={searchCheckOut}
-                min={searchCheckIn}
+                min={getNextDayDateString(searchCheckIn) || searchCheckIn}
                 onChange={(e) => setSearchCheckOut(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-ivory-400 bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-gold-400"
               />

@@ -21,12 +21,15 @@ export async function GET(req: Request) {
   const digitalKey = db.digitalKeys.find((k) => k.bookingId === booking.id && !k.revokedAt) || null;
   const checkinDetail = db.checkinDetails.find((c) => c.bookingId === booking.id) || null;
 
-  const { manageTokenHash: _hidden, ...safeBooking } = booking;
-  return NextResponse.json({
-    booking: safeBooking,
-    roomType,
-    room,
-    digitalKey,
-    checkinDetail,
-  });
+  const { manageTokenHash: _hidden, manageToken: _hiddenRaw, ...safeBooking } = booking;
+  return NextResponse.json(
+    {
+      booking: safeBooking,
+      roomType,
+      room,
+      digitalKey,
+      checkinDetail,
+    },
+    { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+  );
 }
