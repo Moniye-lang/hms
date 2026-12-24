@@ -26,6 +26,7 @@ import {
   Clock,
   Lock,
   Check,
+  Copy,
   Loader2,
   ShieldAlert,
   ArrowRight,
@@ -143,6 +144,17 @@ function BookingEngineContent() {
   const [confirmedReservation, setConfirmedReservation] = useState<Reservation | null>(null);
   const [issuedAccessCode, setIssuedAccessCode] = useState<string>('');
   const [manageBookingUrl, setManageBookingUrl] = useState<string>('');
+  const [copiedField, setCopiedField] = useState<'account' | 'amount' | null>(null);
+
+  const handleCopyTransferField = (field: 'account' | 'amount', value: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(value).catch(() => {});
+      setCopiedField(field);
+      setTimeout(() => {
+        setCopiedField((prev) => (prev === field ? null : prev));
+      }, 2000);
+    }
+  };
 
   // Pre-populate search query parameters on mount
   useEffect(() => {
@@ -377,7 +389,7 @@ function BookingEngineContent() {
           totalAmount: data.booking?.totalPrice ?? grandTotal,
           depositPaid: data.booking?.totalPrice ?? amountDueNow,
           paymentStatus: 'paid',
-          status: 'confirmed',
+          status: 'pending',
           bookingSource: 'direct_web',
           specialRequests: guestInfo.specialRequests,
           accessCode,
@@ -958,36 +970,106 @@ function BookingEngineContent() {
               </div>
 
               {/* Bank Transfer Instructions */}
-              <div className="p-4 rounded-xl bg-[#FDF8E7] border border-[#E5D8B0] space-y-3">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-semibold text-charcoal-800 flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5 text-gold-600" />
+              <div className="p-5 sm:p-6 rounded-2xl bg-[#FDF8E7] border border-[#E5D8B0] space-y-4">
+                <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#E5D8B0]/70">
+                  <span className="text-base sm:text-lg font-bold text-[#1E293B] flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-gold-700 shrink-0" />
                     <span>Bank Transfer Details</span>
                   </span>
-                  <Badge variant="gold" size="sm">
+                  <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#1E293B] text-[#E5C158] whitespace-nowrap shrink-0">
                     NGN Transfer
-                  </Badge>
+                  </span>
                 </div>
 
-                <div className="text-sm text-[#334155] space-y-1.5">
-                  <div className="flex justify-between">
-                    <span>Account Name:</span>
-                    <strong className="text-[#1E293B]">Paramount Place Hospitality Ltd</strong>
+                <div className="space-y-3.5 text-sm sm:text-base text-[#334155]">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                    <span className="text-xs sm:text-sm font-medium text-[#475569]">Account Name</span>
+                    <strong className="text-base sm:text-lg font-bold text-[#1E293B]">
+                      Paramount Place Hospitality Ltd
+                    </strong>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Bank:</span>
-                    <span className="font-medium text-[#1E293B]">Zenith Bank Plc</span>
+
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                    <span className="text-xs sm:text-sm font-medium text-[#475569]">Bank</span>
+                    <span className="text-base sm:text-lg font-semibold text-[#1E293B]">
+                      Zenith Bank Plc
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Account Number:</span>
-                    <span className="font-mono font-semibold text-[#1E293B]">1019283746</span>
+
+                  {/* Copyable Account Number */}
+                  <div className="p-3.5 rounded-xl bg-white border border-[#E5D8B0] flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="block text-xs font-semibold uppercase tracking-wider text-[#475569]">
+                        Account Number
+                      </span>
+                      <span className="font-mono text-lg sm:text-xl font-bold tracking-wider text-[#1E293B]">
+                        1019283746
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyTransferField('account', '1019283746')}
+                      className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
+                        copiedField === 'account'
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-[#1E293B] hover:bg-[#334155] text-[#E5C158]'
+                      }`}
+                    >
+                      {copiedField === 'account' ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Copyable Transfer Amount */}
+                  <div className="p-3.5 rounded-xl bg-white border border-[#E5D8B0] flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="block text-xs font-semibold uppercase tracking-wider text-[#475569]">
+                        Amount to Transfer
+                      </span>
+                      <span className="font-mono text-lg sm:text-xl font-bold text-gold-800">
+                        {formatCurrency(grandTotal)}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={grandTotal <= 0}
+                      onClick={() =>
+                        handleCopyTransferField('amount', String(Math.round(grandTotal)))
+                      }
+                      className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 disabled:opacity-40 ${
+                        copiedField === 'amount'
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-[#1E293B] hover:bg-[#334155] text-[#E5C158]'
+                      }`}
+                    >
+                      {copiedField === 'amount' ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
 
-                <div className="text-sm text-[#475569] flex items-center gap-1.5 pt-1 border-t border-[#E5D8B0]/60">
-                  <Info className="w-3.5 h-3.5 text-charcoal-400 shrink-0" />
+                <div className="text-sm text-[#475569] flex items-start gap-2 pt-2 border-t border-[#E5D8B0]/70">
+                  <Info className="w-4 h-4 text-gold-700 shrink-0 mt-0.5" />
                   <span>
-                    Please transfer the amount above. Confirmation instantly issues your booking reference and access code.
+                    Please transfer the exact amount above. Confirmation instantly issues your booking reference and access code.
                   </span>
                 </div>
               </div>

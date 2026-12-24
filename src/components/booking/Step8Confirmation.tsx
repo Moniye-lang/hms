@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useHotelStore } from '@/store';
@@ -40,6 +40,81 @@ export const Step8Confirmation: React.FC<Step8ConfirmationProps> = ({
   const router = useRouter();
   const setRole = useHotelStore((state) => state.setRole);
   const [copied, setCopied] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(true);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setShowConfetti(false);
+      return;
+    }
+
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const colors = ['#D4AF37', '#E5C158', '#1E293B', '#10B981', '#F59E0B', '#FDF8E7'];
+    const particles = Array.from({ length: 110 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * canvas.height * 0.45,
+      w: 6 + Math.random() * 6,
+      h: 8 + Math.random() * 6,
+      vx: (Math.random() - 0.5) * 4,
+      vy: 2.5 + Math.random() * 4.5,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.18,
+      color: colors[Math.floor(Math.random() * colors.length)],
+    }));
+
+    const startTime = performance.now();
+    const duration = 4200;
+    let rafId = 0;
+
+    const render = (now: number) => {
+      const elapsed = now - startTime;
+      if (elapsed >= duration) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        setShowConfetti(false);
+        return;
+      }
+
+      const fade = elapsed > duration - 900 ? Math.max(0, (duration - elapsed) / 900) : 1;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.globalAlpha = fade;
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.angle += p.spin;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+
+      rafId = requestAnimationFrame(render);
+    };
+
+    rafId = requestAnimationFrame(render);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+    };
+  }, []);
 
   const handleCopyCode = () => {
     if (navigator?.clipboard) {
@@ -62,8 +137,33 @@ export const Step8Confirmation: React.FC<Step8ConfirmationProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-10 shadow-xl border border-gold-500/30 space-y-8 max-w-3xl mx-auto">
-      {/* Top Success Crest */}
+    <>
+      {showConfetti && (
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className="fixed inset-0 z-50 pointer-events-none"
+        />
+      )}
+
+      <div className="bg-white rounded-2xl p-6 sm:p-10 shadow-xl border border-gold-500/30 space-y-8 max-w-3xl mx-auto">
+        {/* Celebratory Success Banner */}
+        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-left">
+          <div className="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <Sparkles className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-emerald-950">
+              Booking Successful! Your Room Is Reserved
+            </p>
+            <p className="text-xs text-emerald-800">
+              Confirmation details and your manage-booking link have been sent to{' '}
+              <strong className="font-semibold">{reservation.guestEmail}</strong>.
+            </p>
+          </div>
+        </div>
+
+        {/* Top Success Crest */}
       <div className="text-center space-y-3">
         <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto border-2 border-emerald-400 shadow-md">
           <CheckCircle2 className="w-9 h-9 stroke-[2.5]" />
@@ -208,5 +308,6 @@ export const Step8Confirmation: React.FC<Step8ConfirmationProps> = ({
         </div>
       </div>
     </div>
+    </>
   );
 };

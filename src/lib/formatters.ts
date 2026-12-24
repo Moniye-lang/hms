@@ -205,6 +205,8 @@ export function getPaymentBadgeVariant(status: PaymentStatus): 'success' | 'warn
  */
 export function getReservationBadgeVariant(status: ReservationStatus): 'success' | 'warning' | 'info' | 'danger' | 'gold' | 'outline' {
   switch (status) {
+    case 'pending':
+      return 'warning';
     case 'checked_in':
       return 'gold';
     case 'confirmed':

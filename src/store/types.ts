@@ -74,6 +74,7 @@ export interface Room {
 }
 
 export type ReservationStatus =
+  | 'pending'
   | 'confirmed'
   | 'checked_in'
   | 'checked_out'
@@ -431,6 +432,8 @@ export interface HotelState {
   reservations: Reservation[];
   activeStays: Stay[];
   createReservation: (data: Omit<Reservation, 'id' | 'createdAt'>) => Reservation;
+  acceptReservation: (reservationId: string) => void;
+  declineReservation: (reservationId: string) => void;
   checkInGuest: (reservationId: string, assignedRoomId: string) => { stay: Stay; accessCode: string };
   checkOutGuest: (stayId: string, finalPaymentMethod: PaymentMethod) => { folio: GuestFolio; receiptId: string };
 

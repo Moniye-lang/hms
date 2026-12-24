@@ -19,6 +19,8 @@ export interface ReservationsSlice {
   reservations: Reservation[];
   activeStays: Stay[];
   createReservation: (data: Omit<Reservation, 'id' | 'createdAt'>) => Reservation;
+  acceptReservation: (reservationId: string) => void;
+  declineReservation: (reservationId: string) => void;
   checkInGuest: (reservationId: string, assignedRoomId: string) => { stay: Stay; accessCode: string };
   checkOutGuest: (stayId: string, finalPaymentMethod: PaymentMethod) => { folio: GuestFolio; receiptId: string };
 }
@@ -52,12 +54,63 @@ export const createReservationsSlice: StateCreator<HotelState, [], [], Reservati
 
     get().addNotification({
       type: 'booking',
-      title: 'New Reservation Confirmed',
+      title: newReservation.status === 'pending' ? 'New Reservation Awaiting Acceptance' : 'New Reservation Confirmed',
       message: `Reservation ${newReservation.reference} created for ${newReservation.guestName}.`,
-      priority: 'medium',
+      priority: newReservation.status === 'pending' ? 'high' : 'medium',
     });
 
     return newReservation;
+  },
+
+  acceptReservation: (reservationId: string) => {
+    const res = get().reservations.find((r) => r.id === reservationId);
+    if (!res) return;
+
+    set((state) => ({
+      reservations: state.reservations.map((r) =>
+        r.id === reservationId ? { ...r, status: 'confirmed' } : r
+      ),
+    }));
+
+    const user = get().currentUser;
+    get().recordAudit({
+      userId: user.id,
+      userName: user.name,
+      role: user.role,
+      action: 'RESERVATION_ACCEPTED',
+      department: 'front_desk',
+      details: `Accepted reservation ${res.reference} for ${res.guestName} (Room ${res.roomNumber})`,
+      targetId: reservationId,
+    });
+
+    get().addNotification({
+      type: 'booking',
+      title: 'Reservation Accepted',
+      message: `Room staff accepted ${res.reference} (${res.guestName}, Room ${res.roomNumber}).`,
+      priority: 'medium',
+    });
+  },
+
+  declineReservation: (reservationId: string) => {
+    const res = get().reservations.find((r) => r.id === reservationId);
+    if (!res) return;
+
+    set((state) => ({
+      reservations: state.reservations.map((r) =>
+        r.id === reservationId ? { ...r, status: 'cancelled' } : r
+      ),
+    }));
+
+    const user = get().currentUser;
+    get().recordAudit({
+      userId: user.id,
+      userName: user.name,
+      role: user.role,
+      action: 'RESERVATION_DECLINED',
+      department: 'front_desk',
+      details: `Declined reservation ${res.reference} for ${res.guestName} (Room ${res.roomNumber})`,
+      targetId: reservationId,
+    });
   },
 
   checkInGuest: (reservationId: string, assignedRoomId: string) => {
