@@ -69,14 +69,11 @@ export const RoomCard: React.FC<RoomCardProps> = ({
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-serif text-2xl font-bold tracking-tight text-[#1E293B] group-hover:text-[#DFB76C] transition-colors">
+              <span className="font-sans text-xl font-bold tracking-tight text-[#1E293B] group-hover:text-gold-700 transition-colors">
                 Room {room.roomNumber}
               </span>
-              <span className="text-[11px] font-medium text-[#334155] bg-white/5 px-2.5 py-0.5 rounded-full border border-[#E5D8B0]">
-                Floor {room.floor}
-              </span>
             </div>
-            <p className="text-xs font-medium text-[#DFB76C] mt-1 line-clamp-1">
+            <p className="text-xs font-semibold text-gold-700 mt-1 line-clamp-1">
               {room.category}
             </p>
           </div>
@@ -107,7 +104,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                 />
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="absolute right-0 top-10 z-30 w-52 rounded-xl bg-[#18181B] border border-[#E5D8B0] shadow-luxury-lg py-2 text-xs text-[#1E293B] animate-in fade-in zoom-in-95"
+                  className="absolute right-0 top-10 z-30 w-52 rounded-xl bg-white border border-[#E5D8B0] shadow-xl py-2 text-xs text-[#1E293B] animate-in fade-in zoom-in-95"
                 >
                   <button
                     type="button"
@@ -115,9 +112,9 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                       setShowQuickMenu(false);
                       onSelectRoom?.(room);
                     }}
-                    className="w-full text-left px-3.5 py-2 hover:bg-white/10 flex items-center gap-2"
+                    className="w-full text-left px-3.5 py-2 hover:bg-[#FBF5DF] flex items-center gap-2 font-medium text-[#1E293B]"
                   >
-                    <Eye className="w-4 h-4 text-[#DFB76C]" />
+                    <Eye className="w-4 h-4 text-gold-700" />
                     <span>View Details &amp; History</span>
                   </button>
 

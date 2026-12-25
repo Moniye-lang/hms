@@ -53,6 +53,20 @@ export async function PATCH(
     const room = db.rooms.find((r) => r.id === params.id || r.roomNumber === params.id);
     if (!room) return null;
     room.status = nextStatus;
+
+    // When staff explicitly marks a room AVAILABLE, clear any stale active booking holding that room
+    if (nextStatus === 'available') {
+      for (const b of db.bookings) {
+        const matchesRoom =
+          b.roomId === room.id ||
+          (b.roomNumber && b.roomNumber.toLowerCase() === room.roomNumber.toLowerCase()) ||
+          (!b.roomId && b.roomTypeId === room.roomTypeId);
+        if (matchesRoom && (b.status === 'pending' || b.status === 'confirmed')) {
+          b.status = 'checked_out';
+        }
+      }
+    }
+
     db.logAudit('room_staff', 'ROOM_STATUS_SYNCED', `Room ${room.roomNumber} -> ${nextStatus}`);
     return room;
   });

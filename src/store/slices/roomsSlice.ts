@@ -17,6 +17,8 @@ export const createRoomsSlice: StateCreator<HotelState, [], [], RoomsSlice> = (s
 
   updateRoomStatus: (roomId: string, occupancy: RoomOccupancyStatus, housekeeping?: HousekeepingStatus) => {
     const matched = get().rooms.find((r) => r.id === roomId || r.roomNumber === roomId);
+    const matchedId = matched?.id || roomId;
+    const matchedNum = matched?.roomNumber || roomId;
 
     set((state) => ({
       rooms: state.rooms.map((room) => {
@@ -27,18 +29,37 @@ export const createRoomsSlice: StateCreator<HotelState, [], [], RoomsSlice> = (s
           housekeepingStatus: housekeeping ?? room.housekeepingStatus,
         };
       }),
+      // When staff explicitly frees a room to AVAILABLE, clear any stale pending/confirmed reservations holding it
+      reservations:
+        occupancy === 'AVAILABLE'
+          ? state.reservations.map((res) =>
+              (res.roomId === matchedId || res.roomNumber === matchedNum) &&
+              (res.status === 'pending' || res.status === 'confirmed')
+                ? { ...res, status: 'checked_out' }
+                : res
+            )
+          : state.reservations,
     }));
 
-    // Sync immediately to backend MongoDB booking room status so /booking reflects it across all devices
+    // Sync immediately to backend MongoDB booking room status + notify other open tabs
     if (typeof window !== 'undefined') {
-      const targetKey = matched?.id || roomId;
-      void fetch(`/api/rooms/${encodeURIComponent(targetKey)}`, {
+      void fetch(`/api/rooms/${encodeURIComponent(matchedId)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ occupancyStatus: occupancy }),
       }).catch(() => {
         // Ignore transient network errors; HotelStateSync also persists state
       });
+
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const bc = new BroadcastChannel('paramount-room-sync');
+          bc.postMessage({ roomId: matchedId, occupancy });
+          bc.close();
+        }
+      } catch {
+        // ignore if unsupported
+      }
     }
 
     const user = get().currentUser;

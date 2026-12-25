@@ -459,6 +459,8 @@ export interface HotelState {
   // Inventory & Recipes
   inventory: InventoryItem[];
   inventoryMovements: InventoryMovement[];
+  addInventoryItem: (item: Omit<InventoryItem, 'id' | 'lastRestocked'>) => InventoryItem;
+  removeInventoryItem: (itemId: string) => void;
   deductInventoryForOrder: (orderId: string, department: 'restaurant' | 'lounge') => boolean;
   restockItem: (itemId: string, quantity: number, cost: number, supplier: string) => void;
   logWastage: (itemId: string, quantity: number, reason: string) => void;

@@ -34,7 +34,12 @@ export default function AdminInventoryPage() {
       <div className="rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] p-4 sm:p-6">
         {/* Mobile Stock Cards */}
         <div className="md:hidden space-y-3">
-          {inventory.map((item) => {
+          {inventory.length === 0 ? (
+            <div className="p-6 rounded-xl bg-[#FDF8E7] border border-dashed border-[#E5D8B0] text-center text-xs text-[#475569]">
+              No stock items recorded yet. Add real inventory in the Stock Staff Portal.
+            </div>
+          ) : (
+            inventory.map((item) => {
             const isLow = item.currentStock <= ((item as any).minStockLevel ?? (item as any).minimumThreshold ?? 10);
             return (
               <div
@@ -66,7 +71,8 @@ export default function AdminInventoryPage() {
                 </div>
               </div>
             );
-          })}
+          })
+          )}
         </div>
 
         {/* Desktop Stock Table */}
@@ -82,7 +88,14 @@ export default function AdminInventoryPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5D8B0]/60">
-              {inventory.map((item) => {
+              {inventory.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-10 text-center text-sm text-[#475569]">
+                    No stock items recorded yet. Add real inventory in the Stock Staff Portal.
+                  </td>
+                </tr>
+              ) : (
+                inventory.map((item) => {
                 const isLow = item.currentStock <= ((item as any).minStockLevel ?? (item as any).minimumThreshold ?? 10);
                 return (
                   <tr key={item.id}>
@@ -107,7 +120,8 @@ export default function AdminInventoryPage() {
                     </td>
                   </tr>
                 );
-              })}
+              })
+              )}
             </tbody>
           </table>
         </div>

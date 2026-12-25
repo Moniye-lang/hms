@@ -2,6 +2,36 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { getMongoDb, isMongoConfigured } from '@/server/mongodb';
+import { db as bookingDb, type DbRoomStatus } from '@/server/db';
+
+function mapOccupancyToDbStatus(occ?: string): DbRoomStatus | null {
+  const s = (occ || '').toUpperCase();
+  if (s === 'AVAILABLE') return 'available';
+  if (s === 'RESERVED') return 'reserved';
+  if (s === 'OCCUPIED') return 'occupied';
+  if (s === 'OUT_OF_SERVICE') return 'maintenance';
+  return null;
+}
+
+async function mirrorRoomStatusesToBookingDb(roomsPayload: unknown): Promise<void> {
+  if (!Array.isArray(roomsPayload)) return;
+  await bookingDb.ensureLoaded(true);
+  let changed = false;
+  for (const item of roomsPayload as Array<{ id?: string; roomNumber?: string; occupancyStatus?: string }>) {
+    const nextStatus = mapOccupancyToDbStatus(item.occupancyStatus);
+    if (!nextStatus) continue;
+    const target = bookingDb.rooms.find(
+      (r) => (item.id && r.id === item.id) || (item.roomNumber && r.roomNumber === item.roomNumber)
+    );
+    if (target && target.status !== nextStatus) {
+      target.status = nextStatus;
+      changed = true;
+    }
+  }
+  if (changed) {
+    await bookingDb.persistAsync();
+  }
+}
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const STATE_FILE_PATH = path.join(DATA_DIR, 'hotel-operations.json');
@@ -110,6 +140,8 @@ export async function POST(request: Request) {
             { upsert: true }
           );
 
+          await mirrorRoomStatusesToBookingDb(body.data.rooms);
+
           return NextResponse.json({
             ok: true,
             updatedAt,
@@ -128,6 +160,7 @@ export async function POST(request: Request) {
     };
 
     writeLocalState({ updatedAt, data: mergedData });
+    await mirrorRoomStatusesToBookingDb(body.data.rooms);
 
     return NextResponse.json({
       ok: true,

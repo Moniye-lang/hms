@@ -19,6 +19,8 @@ import {
 export interface InventorySlice {
   inventory: InventoryItem[];
   inventoryMovements: InventoryMovement[];
+  addInventoryItem: (item: Omit<InventoryItem, 'id' | 'lastRestocked'>) => InventoryItem;
+  removeInventoryItem: (itemId: string) => void;
   deductInventoryForOrder: (orderId: string, department: 'restaurant' | 'lounge') => boolean;
   restockItem: (itemId: string, quantity: number, cost: number, supplier: string) => void;
   logWastage: (itemId: string, quantity: number, reason: string) => void;
@@ -30,6 +32,65 @@ const allMenuItems: MenuItem[] = [...initialRestaurantMenuItems, ...initialLoung
 export const createInventorySlice: StateCreator<HotelState, [], [], InventorySlice> = (set, get) => ({
   inventory: initialInventoryItems,
   inventoryMovements: [],
+
+  addInventoryItem: (itemData: Omit<InventoryItem, 'id' | 'lastRestocked'>) => {
+    const nowIso = new Date().toISOString();
+    const user = get().currentUser;
+    const id = `stk-${Date.now().toString().slice(-6)}`;
+    const newItem: InventoryItem = {
+      ...itemData,
+      id,
+      lastRestocked: nowIso,
+    };
+
+    const openingMovement: InventoryMovement = {
+      id: `mov-${Date.now()}`,
+      inventoryItemId: id,
+      itemName: newItem.name,
+      type: 'restock',
+      quantityChange: newItem.currentStock,
+      balanceAfter: newItem.currentStock,
+      reason: `Initial stock added (${newItem.supplier || 'Direct Purchase'})`,
+      timestamp: nowIso,
+      performedBy: user.name,
+    };
+
+    set((state) => ({
+      inventory: [newItem, ...state.inventory],
+      inventoryMovements: [openingMovement, ...state.inventoryMovements],
+    }));
+
+    get().recordAudit({
+      userId: user.id,
+      userName: user.name,
+      role: user.role,
+      action: 'INVENTORY_ITEM_CREATED',
+      department: 'management',
+      details: `Added stock item ${newItem.name} (${newItem.currentStock} ${newItem.unit})`,
+      targetId: id,
+    });
+
+    return newItem;
+  },
+
+  removeInventoryItem: (itemId: string) => {
+    const target = get().inventory.find((i) => i.id === itemId);
+    set((state) => ({
+      inventory: state.inventory.filter((i) => i.id !== itemId),
+    }));
+    if (target) {
+      const user = get().currentUser;
+      get().recordAudit({
+        userId: user.id,
+        userName: user.name,
+        role: user.role,
+        action: 'INVENTORY_ITEM_REMOVED',
+        department: 'management',
+        details: `Removed stock item ${target.name}`,
+        targetId: itemId,
+      });
+    }
+  },
 
   deductInventoryForOrder: (orderId: string, department: 'restaurant' | 'lounge') => {
     const state = get();

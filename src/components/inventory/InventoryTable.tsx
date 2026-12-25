@@ -134,7 +134,11 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
         {filteredInventory.length === 0 ? (
           <div className="bg-white p-8 rounded-2xl border border-[#E5D8B0] text-center text-sm text-[#475569]">
             <AlertCircle className="w-6 h-6 mx-auto mb-2 opacity-50" />
-            <span>No inventory items match the selected filters.</span>
+            <span>
+              {inventory.length === 0
+                ? 'No stock items recorded yet. Click "Add Stock Item" above to start.'
+                : 'No inventory items match the selected filters.'}
+            </span>
           </div>
         ) : (
           filteredInventory.map((item) => {
@@ -238,7 +242,11 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                 <tr>
                   <td colSpan={10} className="text-center py-12 text-[#475569]">
                     <AlertCircle className="w-6 h-6 mx-auto mb-2 opacity-50" />
-                    <span>No inventory items match the selected filters.</span>
+                    <span>
+                      {inventory.length === 0
+                        ? 'No stock items recorded yet. Click "Add Stock Item" above to add your real inventory.'
+                        : 'No inventory items match the selected filters.'}
+                    </span>
                   </td>
                 </tr>
               ) : (

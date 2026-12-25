@@ -7,11 +7,10 @@ import {
   Trash2,
   Sliders,
   History,
-  Layers,
   Plus,
   Minus,
-  ShieldCheck,
   Search,
+  X,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -19,24 +18,34 @@ import { Tabs, type TabItem } from '@/components/ui/Tabs';
 import { InventoryTable, RestockModal, WastageModal } from '@/components/inventory';
 import { useHotelStore } from '@/store';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
-import type { InventoryMovementType } from '@/store/types';
+import type { InventoryCategory, InventoryMovementType } from '@/store/types';
 
 export default function InventoryPage() {
   const store = useHotelStore();
   const inventory = store.inventory;
   const movements = store.inventoryMovements;
-  const restaurantMenuItems = store.restaurantMenuItems;
-  const loungeMenuItems = store.loungeMenuItems;
+  const addInventoryItem = store.addInventoryItem;
 
   const [activeTab, setActiveTab] = useState<string>('stock');
   const [movementSearch, setMovementSearch] = useState<string>('');
   const [movementTypeFilter, setMovementTypeFilter] = useState<string>('all');
 
   // Modals state
+  const [isAddOpen, setIsAddOpen] = useState(false);
   const [isRestockOpen, setIsRestockOpen] = useState(false);
   const [isWastageOpen, setIsWastageOpen] = useState(false);
   const [selectedItemIdForModal, setSelectedItemIdForModal] = useState<string | undefined>(undefined);
   const [wastageInitialMode, setWastageInitialMode] = useState<'wastage' | 'adjustment'>('wastage');
+
+  // New stock item form
+  const [newName, setNewName] = useState('');
+  const [newCategory, setNewCategory] = useState<InventoryCategory>('beverage');
+  const [newDepartment, setNewDepartment] = useState<'restaurant' | 'lounge' | 'shared'>('shared');
+  const [newQty, setNewQty] = useState('');
+  const [newUnit, setNewUnit] = useState('pcs');
+  const [newReorder, setNewReorder] = useState('5');
+  const [newCost, setNewCost] = useState('');
+  const [newSupplier, setNewSupplier] = useState('');
 
   const lowStockItems = useMemo(
     () => inventory.filter((i) => i.currentStock <= i.reorderPoint),
@@ -49,14 +58,13 @@ export default function InventoryPage() {
   );
 
   const navTabs: TabItem[] = [
-    { id: 'stock', label: 'Inventory Stock & Reorder', icon: <Package className="w-4 h-4" /> },
+    { id: 'stock', label: 'Stock Inventory', icon: <Package className="w-4 h-4" />, count: inventory.length },
     {
       id: 'audit',
       label: 'Movement Audit Trail',
       icon: <History className="w-4 h-4" />,
       count: movements.length,
     },
-    { id: 'recipes', label: 'Recipe Deduction Matrix', icon: <Layers className="w-4 h-4" /> },
   ];
 
   const handleOpenRestock = (itemId: string) => {
@@ -68,6 +76,26 @@ export default function InventoryPage() {
     setSelectedItemIdForModal(itemId);
     setWastageInitialMode('wastage');
     setIsWastageOpen(true);
+  };
+
+  const handleAddStockItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newName.trim()) return;
+    addInventoryItem({
+      name: newName.trim(),
+      category: newCategory,
+      department: newDepartment,
+      currentStock: Math.max(0, Number(newQty) || 0),
+      unit: newUnit.trim() || 'pcs',
+      reorderPoint: Math.max(0, Number(newReorder) || 0),
+      unitCost: Math.max(0, Number(newCost) || 0),
+      supplier: newSupplier.trim() || 'Local Supplier',
+    });
+    setNewName('');
+    setNewQty('');
+    setNewCost('');
+    setNewSupplier('');
+    setIsAddOpen(false);
   };
 
   const filteredMovements = useMemo(() => {
@@ -95,7 +123,7 @@ export default function InventoryPage() {
       case 'deduction_order':
         return (
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-800 bg-blue-100 px-2.5 py-0.5 rounded-full border border-blue-200">
-            <Minus className="w-3 h-3 text-blue-700" /> Recipe Deduction
+            <Minus className="w-3 h-3 text-blue-700" /> Order Deduction
           </span>
         );
       case 'wastage':
@@ -127,56 +155,68 @@ export default function InventoryPage() {
               Central Inventory Management
             </h1>
             <Badge variant="gold" size="sm">
-              Culinary &amp; Beverage Assets
+              Live Stock Ledger
             </Badge>
           </div>
           <p className="text-xs sm:text-sm text-[#475569] max-w-2xl leading-relaxed">
-            Monitor live stock levels, log restocks or wastage, and keep the Admin dashboard synced in real time.
+            Add real hotel stock items, log restocks or wastage, and sync live counts to the Admin dashboard.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setSelectedItemIdForModal(undefined);
-              setWastageInitialMode('wastage');
-              setIsWastageOpen(true);
-            }}
-            className="min-h-[42px] px-4 rounded-xl border-[#E5D8B0] bg-white hover:bg-[#FBF5DF] text-[#1E293B] text-xs font-semibold flex items-center gap-2"
-          >
-            <Trash2 className="w-4 h-4 text-rose-600" />
-            <span>Log Wastage / Spoilage</span>
-          </Button>
-
-          <Button
             variant="primary"
             size="sm"
-            onClick={() => {
-              setSelectedItemIdForModal(undefined);
-              setIsRestockOpen(true);
-            }}
+            onClick={() => setIsAddOpen(true)}
             className="min-h-[42px] px-4 rounded-xl bg-[#1E293B] hover:bg-[#334155] text-[#E5C158] text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm"
           >
-            <PackagePlus className="w-4 h-4" />
-            <span>Restock Inventory</span>
+            <Plus className="w-4 h-4" />
+            <span>Add Stock Item</span>
           </Button>
+
+          {inventory.length > 0 && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSelectedItemIdForModal(undefined);
+                  setIsRestockOpen(true);
+                }}
+                className="min-h-[42px] px-4 rounded-xl border-[#E5D8B0] bg-white hover:bg-[#FBF5DF] text-[#1E293B] text-xs font-semibold flex items-center gap-2"
+              >
+                <PackagePlus className="w-4 h-4 text-gold-700" />
+                <span>Restock</span>
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSelectedItemIdForModal(undefined);
+                  setWastageInitialMode('wastage');
+                  setIsWastageOpen(true);
+                }}
+                className="min-h-[42px] px-4 rounded-xl border-[#E5D8B0] bg-white hover:bg-[#FBF5DF] text-[#1E293B] text-xs font-semibold flex items-center gap-2"
+              >
+                <Trash2 className="w-4 h-4 text-rose-600" />
+                <span>Log Wastage</span>
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
-      {/* 4 Summary Asset KPIs (Matches Admin & Room Staff Spacing & Typography) */}
+      {/* 4 Summary Asset KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <div className="p-5 sm:p-6 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-1.5">
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#475569] block">
-            Total Inventory SKUs
+            Total Stock Items
           </span>
           <p className="text-2xl sm:text-3xl font-bold text-[#1E293B] tracking-tight">
             {inventory.length}
           </p>
-          <span className="text-xs text-[#475569] block">
-            Restaurant &amp; Lounge catalog
-          </span>
+          <span className="text-xs text-[#475569] block">Tracked across departments</span>
         </div>
 
         <div className="p-5 sm:p-6 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-1.5">
@@ -198,9 +238,7 @@ export default function InventoryPage() {
           <p className="text-xl sm:text-2xl font-bold text-[#1E293B] tracking-tight break-words">
             {formatCurrency(totalValuation)}
           </p>
-          <span className="text-xs text-[#475569] block">
-            Current asset value (NGN)
-          </span>
+          <span className="text-xs text-[#475569] block">Current asset value (NGN)</span>
         </div>
 
         <div className="p-5 sm:p-6 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-1.5">
@@ -210,9 +248,7 @@ export default function InventoryPage() {
           <p className="text-2xl sm:text-3xl font-bold text-[#1E293B] tracking-tight">
             {movements.length}
           </p>
-          <span className="text-xs text-emerald-700 font-medium block">
-            Live audited ledger
-          </span>
+          <span className="text-xs text-emerald-700 font-medium block">Live audited ledger</span>
         </div>
       </div>
 
@@ -255,7 +291,7 @@ export default function InventoryPage() {
               >
                 <option value="all">All Movement Types</option>
                 <option value="restock">Purchases / Restock</option>
-                <option value="deduction_order">Recipe Deductions</option>
+                <option value="deduction_order">Order Deductions</option>
                 <option value="wastage">Wastage / Spoilage</option>
                 <option value="adjustment">Manual Adjustments</option>
               </select>
@@ -285,7 +321,7 @@ export default function InventoryPage() {
                           No inventory movements recorded yet.
                         </span>
                         <p className="text-xs text-[#64748B] mt-1">
-                          Movements appear here automatically when items are restocked, adjusted, or written off.
+                          Movements appear here automatically when items are added, restocked, adjusted, or written off.
                         </p>
                       </td>
                     </tr>
@@ -328,130 +364,174 @@ export default function InventoryPage() {
         </div>
       )}
 
-      {/* Tab 3: Recipe Deduction Matrix */}
-      {activeTab === 'recipes' && (
-        <div className="space-y-6">
-          <div className="bg-[#1E293B] text-[#FDF8E7] p-5 sm:p-6 rounded-2xl border border-[#D4AF37]/40 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-            <div className="space-y-1.5">
-              <h3 className="font-bold text-base sm:text-lg text-[#E5C158] flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-[#E5C158] shrink-0" />
-                <span>Automated Recipe Deduction Engine</span>
-              </h3>
-              <p className="text-xs sm:text-sm text-[#CBD5E1] max-w-2xl leading-relaxed">
-                When a restaurant order reaches <strong className="text-[#E5C158]">Delivered</strong> or a lounge order reaches <strong className="text-[#E5C158]">Served</strong>, stock quantities deduct automatically with duplicate-deduction protection.
-              </p>
+      {/* Add Stock Item Modal */}
+      {isAddOpen && (
+        <div className="fixed inset-0 z-50 bg-[#1E293B]/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-[#E5D8B0] shadow-xl max-w-lg w-full overflow-hidden">
+            <div className="bg-[#1E293B] text-[#FDF8E7] px-6 py-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-base sm:text-lg font-bold text-white">Add New Stock Item</h2>
+                <p className="text-xs text-[#CBD5E1]">
+                  Saved live to inventory and synced to Admin.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAddOpen(false)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <Badge variant="gold" size="sm">
-              Automated
-            </Badge>
-          </div>
 
-          {/* Restaurant Recipes */}
-          <div className="space-y-4">
-            <h3 className="font-bold text-base sm:text-lg text-[#1E293B]">
-              Restaurant Menu Recipes ({restaurantMenuItems.length} dishes)
-            </h3>
+            <form onSubmit={handleAddStockItem} className="p-6 space-y-4 text-sm">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                  Item Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="e.g. Bottled Water (75cl Pack), Rice (50kg), Towels"
+                  className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
+                />
+              </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {restaurantMenuItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="bg-white rounded-2xl border border-[#E5D8B0] shadow-xs p-5 flex flex-col justify-between space-y-4"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[11px] font-semibold text-gold-800 uppercase tracking-wider bg-[#FBF5DF] px-2.5 py-0.5 rounded-full border border-[#E5D8B0]">
-                        {item.category}
-                      </span>
-                      <span className="font-bold text-sm text-[#1E293B]">
-                        {formatCurrency(item.price)}
-                      </span>
-                    </div>
-
-                    <h4 className="font-bold text-sm sm:text-base text-[#1E293B]">{item.name}</h4>
-
-                    <div className="mt-3 pt-3 border-t border-[#E5D8B0]/60 space-y-2">
-                      <span className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider block">
-                        Deducted per Portion:
-                      </span>
-                      {item.recipeIngredients && item.recipeIngredients.length > 0 ? (
-                        <div className="space-y-1.5">
-                          {item.recipeIngredients.map((ing, idx) => (
-                            <div
-                              key={idx}
-                              className="flex justify-between items-center text-xs bg-[#FDF8E7] border border-[#E5D8B0]/60 px-3 py-1.5 rounded-lg"
-                            >
-                              <span className="text-[#1E293B] truncate max-w-[180px]">
-                                {ing.inventoryItemName}
-                              </span>
-                              <span className="font-mono font-bold text-[#1E293B]">
-                                {ing.quantityRequired} {ing.unit}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <span className="text-xs text-[#64748B] italic">No recipe linked</span>
-                      )}
-                    </div>
-                  </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    Category
+                  </label>
+                  <select
+                    value={newCategory}
+                    onChange={(e) => setNewCategory(e.target.value as InventoryCategory)}
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B]"
+                  >
+                    <option value="beverage">Beverage</option>
+                    <option value="spirit">Spirit</option>
+                    <option value="wine">Wine</option>
+                    <option value="produce">Produce</option>
+                    <option value="meat">Meat / Protein</option>
+                    <option value="dairy">Dairy</option>
+                    <option value="dry_goods">Dry Goods</option>
+                    <option value="amenity">Room Amenity</option>
+                  </select>
                 </div>
-              ))}
-            </div>
-          </div>
 
-          {/* Lounge Recipes */}
-          <div className="pt-6 border-t border-[#E5D8B0] space-y-4">
-            <h3 className="font-bold text-base sm:text-lg text-[#1E293B]">
-              Lounge Cocktail &amp; Small Bites Recipes ({loungeMenuItems.length} items)
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {loungeMenuItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="bg-white rounded-2xl border border-[#E5D8B0] shadow-xs p-5 flex flex-col justify-between space-y-4"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[11px] font-semibold text-gold-800 uppercase tracking-wider bg-[#FBF5DF] px-2.5 py-0.5 rounded-full border border-[#E5D8B0]">
-                        {item.category}
-                      </span>
-                      <span className="font-bold text-sm text-[#1E293B]">
-                        {formatCurrency(item.price)}
-                      </span>
-                    </div>
-
-                    <h4 className="font-bold text-sm sm:text-base text-[#1E293B]">{item.name}</h4>
-
-                    <div className="mt-3 pt-3 border-t border-[#E5D8B0]/60 space-y-2">
-                      <span className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider block">
-                        Deducted per Portion:
-                      </span>
-                      {item.recipeIngredients && item.recipeIngredients.length > 0 ? (
-                        <div className="space-y-1.5">
-                          {item.recipeIngredients.map((ing, idx) => (
-                            <div
-                              key={idx}
-                              className="flex justify-between items-center text-xs bg-[#FDF8E7] border border-[#E5D8B0]/60 px-3 py-1.5 rounded-lg"
-                            >
-                              <span className="text-[#1E293B] truncate max-w-[180px]">
-                                {ing.inventoryItemName}
-                              </span>
-                              <span className="font-mono font-bold text-[#1E293B]">
-                                {ing.quantityRequired} {ing.unit}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <span className="text-xs text-[#64748B] italic">No recipe linked</span>
-                      )}
-                    </div>
-                  </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    Department
+                  </label>
+                  <select
+                    value={newDepartment}
+                    onChange={(e) =>
+                      setNewDepartment(e.target.value as 'restaurant' | 'lounge' | 'shared')
+                    }
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B]"
+                  >
+                    <option value="shared">Shared / Hotel</option>
+                    <option value="restaurant">Restaurant</option>
+                    <option value="lounge">Lounge</option>
+                  </select>
                 </div>
-              ))}
-            </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    Opening Qty *
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    required
+                    value={newQty}
+                    onChange={(e) => setNewQty(e.target.value)}
+                    placeholder="e.g. 20"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B]"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    Unit *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newUnit}
+                    onChange={(e) => setNewUnit(e.target.value)}
+                    placeholder="packs / kg / pcs"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B]"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    Reorder At
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={newReorder}
+                    onChange={(e) => setNewReorder(e.target.value)}
+                    placeholder="5"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    Unit Cost (₦)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={newCost}
+                    onChange={(e) => setNewCost(e.target.value)}
+                    placeholder="e.g. 2500"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B]"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    Supplier
+                  </label>
+                  <input
+                    type="text"
+                    value={newSupplier}
+                    onChange={(e) => setNewSupplier(e.target.value)}
+                    placeholder="e.g. Bodija Market / Direct"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E5D8B0]">
+                <button
+                  type="button"
+                  onClick={() => setIsAddOpen(false)}
+                  className="min-h-[42px] px-4 py-2 rounded-xl border border-[#E5D8B0] text-xs font-semibold text-[#1E293B] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="min-h-[42px] px-5 py-2 rounded-xl bg-[#1E293B] hover:bg-[#334155] text-[#E5C158] text-xs font-bold uppercase tracking-wider cursor-pointer"
+                >
+                  Save Stock Item
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

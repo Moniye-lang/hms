@@ -30,6 +30,14 @@ function mapDbStatusToOccupancy(status: string): RoomOccupancyStatus {
   return 'AVAILABLE';
 }
 
+const SYNTHETIC_INVENTORY_ID_RE = /^inv-(meat|pro|dai|dry|bev|spi|win|ame|veg|sea|bar|kit)-\d{3}$/i;
+
+function stripSyntheticInventory(items?: HotelState['inventory']) {
+  if (!Array.isArray(items)) return { inventory: [] as HotelState['inventory'], stripped: false };
+  const cleaned = items.filter((item) => !SYNTHETIC_INVENTORY_ID_RE.test(item.id));
+  return { inventory: cleaned, stripped: cleaned.length !== items.length };
+}
+
 function normalizeRemoteRooms(remoteRooms?: Room[]): { rooms: Room[]; migrated: boolean } {
   if (!Array.isArray(remoteRooms) || remoteRooms.length === 0) {
     return { rooms: initialRooms, migrated: true };
@@ -73,6 +81,7 @@ export function HotelStateSync() {
   const isApplyingRemoteRef = useRef(false);
   const hasBootstrappedRef = useRef(false);
   const lastSyncedAtRef = useRef(0);
+  const lastLocalWriteAtRef = useRef(0);
   const lastSerializedRef = useRef('');
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -97,7 +106,10 @@ export function HotelStateSync() {
       }
     };
 
-    const pullFromServer = async () => {
+    const pullFromServer = async (force = false) => {
+      if (!force && Date.now() - lastLocalWriteAtRef.current < 2500) {
+        return;
+      }
       try {
         const [stateRes, roomsRes] = await Promise.all([
           fetch('/api/hotel-state', { cache: 'no-store' }),
@@ -122,8 +134,13 @@ export function HotelStateSync() {
             payload.updatedAt > lastSyncedAtRef.current
           ) {
             const norm = normalizeRemoteRooms(payload.data.rooms);
-            migratedRooms = norm.migrated;
-            nextData = { ...payload.data, rooms: norm.rooms };
+            const cleanedInv = stripSyntheticInventory(payload.data.inventory);
+            migratedRooms = norm.migrated || cleanedInv.stripped;
+            nextData = {
+              ...payload.data,
+              rooms: norm.rooms,
+              inventory: cleanedInv.inventory,
+            };
             nextUpdatedAt = payload.updatedAt;
           }
         }
@@ -202,6 +219,7 @@ export function HotelStateSync() {
       if (serialized === lastSerializedRef.current) return;
 
       lastSerializedRef.current = serialized;
+      lastLocalWriteAtRef.current = Date.now();
 
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current);
@@ -224,11 +242,24 @@ export function HotelStateSync() {
 
     window.addEventListener('focus', handleFocus);
 
+    let roomSyncChannel: BroadcastChannel | null = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        roomSyncChannel = new BroadcastChannel('paramount-room-sync');
+        roomSyncChannel.onmessage = () => {
+          setTimeout(() => void pullFromServer(true), 350);
+        };
+      }
+    } catch {
+      // ignore if unsupported
+    }
+
     return () => {
       cancelled = true;
       unsubscribe();
       clearInterval(pollInterval);
       window.removeEventListener('focus', handleFocus);
+      if (roomSyncChannel) roomSyncChannel.close();
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current);
       }

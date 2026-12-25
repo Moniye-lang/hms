@@ -229,12 +229,14 @@ function BookingEngineContent() {
     return rooms.filter((r) => r.capacity >= totalGuests);
   }, [rooms, totalGuests]);
 
-  // Compute live availability per room (must be marked AVAILABLE by staff AND have no date overlap)
+  // Compute live availability per room — 1-to-1 synced with /room-staff occupancy status
   const roomsWithAvailability = useMemo(() => {
+    const today = getTodayDateString();
+    const isFutureStay = checkInDate > today;
     return candidateRooms.map((room) => {
       const isAvailable =
         room.occupancyStatus === 'AVAILABLE' &&
-        isRoomAvailable(room.id, checkInDate, checkOutDate, reservations);
+        (!isFutureStay || isRoomAvailable(room.id, checkInDate, checkOutDate, reservations));
       return {
         room,
         isAvailable,
