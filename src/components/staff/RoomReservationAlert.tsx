@@ -150,6 +150,7 @@ export const RoomReservationAlert: React.FC = () => {
   const wavUrlsRef = useRef<string[]>([]);
   const nextReminderAtRef = useRef<number | null>(null);
   const seenKeysRef = useRef<Set<string>>(new Set());
+  const handledRefsRef = useRef<Set<string>>(new Set());
   const pendingCountRef = useRef(0);
   const pendingItemsRef = useRef<PendingBookingItem[]>([]);
   const tickCounterRef = useRef(0);
@@ -305,21 +306,23 @@ export const RoomReservationAlert: React.FC = () => {
       const res = await fetch('/api/bookings/pending', { cache: 'no-store' });
       if (!res.ok) return;
       const data = (await res.json()) as { pending?: Array<any> };
-      const mapped: PendingBookingItem[] = (data.pending || []).map((b) => ({
-        key: b.reference || b.id,
-        serverId: b.id,
-        reference: b.reference,
-        guestName: b.guestName,
-        guestEmail: b.guestEmail,
-        guestPhone: b.guestPhone,
-        roomLabel: b.roomNumber
-          ? `Room ${String(b.roomNumber).replace(/^Apt\s*/i, 'Balcony ')} · ${b.roomTypeName || 'Suite'}`
-          : b.roomTypeName || 'Suite',
-        checkInDate: b.checkIn,
-        checkOutDate: b.checkOut,
-        totalAmount: b.totalPrice,
-        specialRequests: b.specialRequests,
-      }));
+      const mapped: PendingBookingItem[] = (data.pending || [])
+        .filter((b) => !handledRefsRef.current.has(String(b.reference || b.id).toUpperCase()))
+        .map((b) => ({
+          key: String(b.reference || b.id).toUpperCase(),
+          serverId: b.id,
+          reference: b.reference,
+          guestName: b.guestName,
+          guestEmail: b.guestEmail,
+          guestPhone: b.guestPhone,
+          roomLabel: b.roomNumber
+            ? `Room ${String(b.roomNumber).replace(/^Apt\s*/i, 'Balcony ')} · ${b.roomTypeName || 'Suite'}`
+            : b.roomTypeName || 'Suite',
+          checkInDate: b.checkIn,
+          checkOutDate: b.checkOut,
+          totalAmount: b.totalPrice,
+          specialRequests: b.specialRequests,
+        }));
 
       // Detect newly arrived bookings immediately (even while tab is hidden!)
       let newestItem: PendingBookingItem | undefined;
@@ -330,12 +333,9 @@ export const RoomReservationAlert: React.FC = () => {
         }
       }
 
-      pendingCountRef.current = Math.max(mapped.length, pendingCountRef.current);
-      if (mapped.length > 0) {
-        pendingItemsRef.current = mapped;
-      }
-
       if (newestItem) {
+        pendingCountRef.current = Math.max(mapped.length, 1);
+        pendingItemsRef.current = mapped;
         nextReminderAtRef.current = Date.now() + REMINDER_INTERVAL_MS;
         setReminderCount((c) => (c === 0 ? 1 : c));
         setSecondsToNextReminder(60);
@@ -357,18 +357,21 @@ export const RoomReservationAlert: React.FC = () => {
     const byRef = new Map<string, PendingBookingItem>();
 
     for (const srv of serverPending) {
-      byRef.set(srv.reference.toUpperCase(), { ...srv });
+      const refKey = srv.reference.toUpperCase();
+      if (handledRefsRef.current.has(refKey)) continue;
+      byRef.set(refKey, { ...srv, key: refKey });
     }
 
     for (const loc of reservations) {
       if (loc.status !== 'pending') continue;
       const refKey = loc.reference.toUpperCase();
+      if (handledRefsRef.current.has(refKey)) continue;
       const existing = byRef.get(refKey);
       if (existing) {
         existing.localId = loc.id;
       } else {
         byRef.set(refKey, {
-          key: loc.reference || loc.id,
+          key: refKey,
           localId: loc.id,
           reference: loc.reference,
           guestName: loc.guestName,
@@ -395,7 +398,6 @@ export const RoomReservationAlert: React.FC = () => {
       nextReminderAtRef.current = null;
       setReminderCount(0);
       setSecondsToNextReminder(60);
-      seenKeysRef.current.clear();
       if (typeof document !== 'undefined' && originalTitleRef.current) {
         document.title = originalTitleRef.current;
       }
@@ -515,6 +517,13 @@ export const RoomReservationAlert: React.FC = () => {
   }, [fetchServerPending, startTenSecondRing]);
 
   const handleDecision = async (item: PendingBookingItem, decision: 'accept' | 'reject') => {
+    const refUpper = item.reference.toUpperCase();
+
+    // Stop ringing IMMEDIATELY and mark this reference handled so no in-flight poll can re-trigger it
+    stopRing();
+    handledRefsRef.current.add(refUpper);
+    seenKeysRef.current.add(refUpper);
+
     setBusyKey(item.key);
     setFeedback(null);
 
@@ -528,23 +537,44 @@ export const RoomReservationAlert: React.FC = () => {
 
       if (!res.ok && res.status !== 404) {
         const data = await res.json().catch(() => ({}));
+        handledRefsRef.current.delete(refUpper);
         throw new Error(data.error || 'Failed to record decision.');
       }
 
-      if (item.localId) {
+      // Update any matching local Zustand reservation by ID or Reference so it never lingers as pending
+      const localMatches = useHotelStore
+        .getState()
+        .reservations.filter(
+          (r) =>
+            r.status === 'pending' &&
+            (r.id === item.localId || r.reference.toUpperCase() === refUpper)
+        );
+      for (const match of localMatches) {
         if (decision === 'accept') {
-          acceptReservation(item.localId);
+          acceptReservation(match.id);
         } else {
-          declineReservation(item.localId);
+          declineReservation(match.id);
         }
       }
 
       setServerPending((prev) =>
-        prev.filter((p) => p.reference.toUpperCase() !== item.reference.toUpperCase())
+        prev.filter((p) => p.reference.toUpperCase() !== refUpper)
       );
 
-      if (pendingItems.length <= 1) {
+      const remaining = pendingItemsRef.current.filter(
+        (p) => p.reference.toUpperCase() !== refUpper
+      );
+      pendingItemsRef.current = remaining;
+      pendingCountRef.current = remaining.length;
+
+      if (remaining.length === 0) {
         stopRing();
+        nextReminderAtRef.current = null;
+        setReminderCount(0);
+        setSecondsToNextReminder(60);
+        if (typeof document !== 'undefined' && originalTitleRef.current) {
+          document.title = originalTitleRef.current;
+        }
       }
 
       setFeedback({
