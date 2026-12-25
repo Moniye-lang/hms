@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { getRoleLabel } from '@/lib/formatters';
+import { PortalAuthGate, PortalSignOutButton } from '@/components/auth/PortalAuthGate';
 
 interface NavItem {
   href: string;
@@ -50,8 +51,15 @@ export default function StaffLayout({
   const currentRole = useHotelStore((state) => state.currentRole);
   const currentUser = useHotelStore((state) => state.currentUser);
 
+  const requiredPortal = pathname?.startsWith('/staff/admin')
+    ? 'admin'
+    : pathname?.startsWith('/staff/inventory')
+    ? 'stock_staff'
+    : 'room_staff';
+
   return (
-    <div className="flex flex-col flex-1 min-h-[calc(100vh-4rem)] bg-[#FAF8F5] text-charcoal-900">
+    <PortalAuthGate portal={requiredPortal}>
+    <div className="flex flex-col flex-1 min-h-[calc(100vh-4rem)] bg-[#FDF8E7] text-[#1E293B] font-sans">
       {/* Staff Secondary Navigation Bar */}
       <div className="bg-white/95 backdrop-blur-md text-charcoal-900 border-b border-ivory-300 shadow-sm sticky top-16 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -95,6 +103,7 @@ export default function StaffLayout({
               <Badge variant="gold" size="sm">
                 {getRoleLabel(currentRole)}
               </Badge>
+              <PortalSignOutButton />
             </div>
           </div>
         </div>
@@ -103,5 +112,6 @@ export default function StaffLayout({
       {/* Main Page Content */}
       <div className="flex-1 flex flex-col">{children}</div>
     </div>
+    </PortalAuthGate>
   );
 }

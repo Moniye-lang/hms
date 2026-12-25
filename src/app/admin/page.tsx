@@ -15,8 +15,11 @@ export default function AdminOverviewPage() {
 
   const availableRooms = rooms.filter((r) => r.occupancyStatus === 'AVAILABLE').length;
   const bookedRooms = rooms.filter((r) => r.occupancyStatus !== 'AVAILABLE').length;
+  const activeReservations = reservations.filter(
+    (r) => r.status === 'pending' || r.status === 'confirmed' || r.status === 'checked_in'
+  );
   const lowStockCount = inventory.filter(
-    (i: any) => i.currentStock <= (i.minStockLevel ?? i.minimumThreshold ?? 10)
+    (i) => i.currentStock <= (i.reorderPoint ?? 5)
   ).length;
   const openMaintenance = maintenanceTasks.filter((t) => t.status !== 'resolved').length;
   const pendingReports = staffReports.filter((r) => r.status === 'pending').length;
@@ -39,13 +42,13 @@ export default function AdminOverviewPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         <div className="p-4 sm:p-5 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-2">
           <div className="flex items-center justify-between text-[11px] sm:text-xs font-semibold text-[#334155]">
-            <span>Available Units</span>
+            <span>Available Rooms</span>
             <BedDouble className="w-4 h-4 text-gold-700 shrink-0" />
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-[#1E293B]">
             {availableRooms} <span className="text-xs sm:text-sm font-normal text-[#334155]">/ {rooms.length}</span>
           </p>
-          <p className="text-[11px] text-[#334155]">{bookedRooms} currently booked</p>
+          <p className="text-[11px] text-[#334155]">{bookedRooms} currently occupied / reserved</p>
         </div>
 
         <div className="p-4 sm:p-5 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-2">
@@ -53,7 +56,7 @@ export default function AdminOverviewPage() {
             <span>Reservations</span>
             <Users className="w-4 h-4 text-gold-700 shrink-0" />
           </div>
-          <p className="text-2xl sm:text-3xl font-bold text-[#1E293B]">{reservations.length}</p>
+          <p className="text-2xl sm:text-3xl font-bold text-[#1E293B]">{activeReservations.length}</p>
           <p className="text-[11px] text-[#334155]">Active &amp; upcoming</p>
         </div>
 

@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { getMongoDb, isMongoConfigured } from '@/server/mongodb';
 import { db as bookingDb, type DbRoomStatus } from '@/server/db';
+import { initialRooms } from '@/store/seedData';
 
 function mapOccupancyToDbStatus(occ?: string): DbRoomStatus | null {
   const s = (occ || '').toUpperCase();
@@ -19,6 +20,110 @@ function mapDbStatusToOccupancy(status?: string): string {
   if (s === 'reserved') return 'RESERVED';
   if (s === 'maintenance') return 'OUT_OF_SERVICE';
   return 'AVAILABLE';
+}
+
+const SYNTHETIC_INV_RE = /^inv-/i;
+const SYNTHETIC_RES_RE = /^res-\d{3}$/i;
+const SYNTHETIC_STAY_RE = /^stay-\d{3}$/i;
+
+function sanitizeHotelStateData(data: Record<string, unknown> | null): {
+  data: Record<string, unknown> | null;
+  changed: boolean;
+} {
+  if (!data) return { data: null, changed: false };
+  let next = data;
+  let changed = false;
+
+  // 1. Normalize rooms strictly to the 17 canonical Paramount Place rooms
+  if (Array.isArray(data.rooms)) {
+    const rawRooms = data.rooms as Array<Record<string, unknown>>;
+    const byId = new Map<string, Record<string, unknown>>();
+    for (const r of rawRooms) {
+      byId.set(String(r.id || ''), r);
+    }
+    const isLegacyRooms =
+      rawRooms.length !== initialRooms.length ||
+      rawRooms.some((r) => {
+        const id = String(r.id || '');
+        return id.startsWith('room-apt-') || id.startsWith('room-30');
+      }) ||
+      byId.get('room-101')?.category !== 'Executive Suite' ||
+      byId.get('room-201')?.category !== 'Balcony Suite' ||
+      byId.get('room-202')?.category !== 'Balcony Suite' ||
+      !byId.has('room-208');
+
+    if (isLegacyRooms) {
+      const normalizedRooms = initialRooms.map((canonical) => {
+        const prev = byId.get(canonical.id);
+        if (prev && prev.category === canonical.category) {
+          return {
+            ...canonical,
+            occupancyStatus: prev.occupancyStatus || canonical.occupancyStatus,
+            housekeepingStatus: prev.housekeepingStatus || canonical.housekeepingStatus,
+          };
+        }
+        return canonical;
+      });
+      next = { ...next, rooms: normalizedRooms };
+      changed = true;
+    }
+  }
+
+  // 2. Strip all synthetic seed inventory items and movements
+  if (Array.isArray(data.inventory)) {
+    const cleanedInv = (data.inventory as Array<{ id?: string }>).filter(
+      (i) => !SYNTHETIC_INV_RE.test(String(i?.id || ''))
+    );
+    if (cleanedInv.length !== data.inventory.length) {
+      next = { ...next, inventory: cleanedInv };
+      changed = true;
+    }
+  }
+  if (Array.isArray(data.inventoryMovements)) {
+    const cleanedMov = (data.inventoryMovements as Array<{ inventoryItemId?: string }>).filter(
+      (m) => !SYNTHETIC_INV_RE.test(String(m?.inventoryItemId || ''))
+    );
+    if (cleanedMov.length !== data.inventoryMovements.length) {
+      next = { ...next, inventoryMovements: cleanedMov };
+      changed = true;
+    }
+  }
+
+  // 3. Strip legacy synthetic demo reservations & stays (res-001..res-022 / Alexander Vance)
+  if (Array.isArray(data.reservations)) {
+    const cleanedRes = (
+      data.reservations as Array<{ id?: string; reference?: string; guestName?: string }>
+    ).filter((r) => {
+      const id = String(r?.id || '');
+      const ref = String(r?.reference || '');
+      const name = String(r?.guestName || '');
+      return (
+        !SYNTHETIC_RES_RE.test(id) &&
+        !ref.startsWith('RES-VANCE') &&
+        !name.includes('Alexander Vance')
+      );
+    });
+    if (cleanedRes.length !== data.reservations.length) {
+      next = { ...next, reservations: cleanedRes };
+      changed = true;
+    }
+  }
+
+  if (Array.isArray(data.activeStays)) {
+    const cleanedStays = (
+      data.activeStays as Array<{ id?: string; guestName?: string }>
+    ).filter(
+      (s) =>
+        !SYNTHETIC_STAY_RE.test(String(s?.id || '')) &&
+        !String(s?.guestName || '').includes('Alexander Vance')
+    );
+    if (cleanedStays.length !== data.activeStays.length) {
+      next = { ...next, activeStays: cleanedStays };
+      changed = true;
+    }
+  }
+
+  return { data: next, changed };
 }
 
 function mergeNewerBookingDbRooms(
@@ -131,7 +236,22 @@ export async function GET() {
         const doc = await db
           .collection<HotelStateDoc>(COLLECTION_NAME)
           .findOne({ _id: DOC_ID });
-        const merged = mergeNewerBookingDbRooms(doc?.data ?? null, doc?.updatedAt ?? 0);
+        const sanitized = sanitizeHotelStateData(doc?.data ?? null);
+        let stateUpdatedAt = doc?.updatedAt ?? 0;
+
+        // Permanently persist sanitized cleanup back to MongoDB once
+        if (sanitized.changed && sanitized.data) {
+          stateUpdatedAt = Date.now();
+          await db
+            .collection<HotelStateDoc>(COLLECTION_NAME)
+            .updateOne(
+              { _id: DOC_ID },
+              { $set: { updatedAt: stateUpdatedAt, data: sanitized.data } },
+              { upsert: true }
+            );
+        }
+
+        const merged = mergeNewerBookingDbRooms(sanitized.data, stateUpdatedAt);
         return NextResponse.json(
           {
             updatedAt: merged.updatedAt,
@@ -147,7 +267,13 @@ export async function GET() {
   }
 
   const current = readLocalState();
-  const merged = mergeNewerBookingDbRooms(current.data, current.updatedAt);
+  const sanitized = sanitizeHotelStateData(current.data);
+  let stateUpdatedAt = current.updatedAt;
+  if (sanitized.changed && sanitized.data) {
+    stateUpdatedAt = Date.now();
+    writeLocalState({ updatedAt: stateUpdatedAt, data: sanitized.data });
+  }
+  const merged = mergeNewerBookingDbRooms(sanitized.data, stateUpdatedAt);
   return NextResponse.json(
     { updatedAt: merged.updatedAt, data: merged.data, storage: 'local' },
     { headers: { 'Cache-Control': 'no-store, max-age=0' } }

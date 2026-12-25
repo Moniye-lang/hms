@@ -40,7 +40,7 @@ export default function AdminInventoryPage() {
             </div>
           ) : (
             inventory.map((item) => {
-            const isLow = item.currentStock <= ((item as any).minStockLevel ?? (item as any).minimumThreshold ?? 10);
+            const isLow = item.currentStock <= (item.reorderPoint ?? 5);
             return (
               <div
                 key={item.id}
@@ -96,7 +96,7 @@ export default function AdminInventoryPage() {
                 </tr>
               ) : (
                 inventory.map((item) => {
-                const isLow = item.currentStock <= ((item as any).minStockLevel ?? (item as any).minimumThreshold ?? 10);
+                const isLow = item.currentStock <= (item.reorderPoint ?? 5);
                 return (
                   <tr key={item.id}>
                     <td className="py-3 pr-4 font-semibold text-[#1E293B]">{item.name}</td>

@@ -19,6 +19,15 @@ const REMINDER_INTERVAL_MS = 60_000; // Remind every 1 minute if unattended
 const SERVER_POLL_TICKS = 4; // Poll every 4 seconds via unthrottled Web Worker
 const BOOKING_BROADCAST_CHANNEL = 'paramount-new-booking';
 
+const REJECTION_REASONS = [
+  'Bank transfer not received / not yet reflected',
+  'Incomplete or incorrect transfer amount',
+  'Selected room is no longer available',
+  'Room is currently under maintenance',
+  'Guest contact details could not be verified',
+  'Other',
+] as const;
+
 interface PendingBookingItem {
   key: string;
   serverId?: string;
@@ -133,6 +142,9 @@ export const RoomReservationAlert: React.FC = () => {
 
   const [serverPending, setServerPending] = useState<PendingBookingItem[]>([]);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [rejectTarget, setRejectTarget] = useState<PendingBookingItem | null>(null);
+  const [selectedRejectReason, setSelectedRejectReason] = useState<string>(REJECTION_REASONS[0]);
+  const [customRejectNote, setCustomRejectNote] = useState<string>('');
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null
   );
@@ -516,7 +528,11 @@ export const RoomReservationAlert: React.FC = () => {
     return () => clearInterval(fallbackTimer);
   }, [fetchServerPending, startTenSecondRing]);
 
-  const handleDecision = async (item: PendingBookingItem, decision: 'accept' | 'reject') => {
+  const handleDecision = async (
+    item: PendingBookingItem,
+    decision: 'accept' | 'reject',
+    reason?: string
+  ) => {
     const refUpper = item.reference.toUpperCase();
 
     // Stop ringing IMMEDIATELY and mark this reference handled so no in-flight poll can re-trigger it
@@ -532,7 +548,7 @@ export const RoomReservationAlert: React.FC = () => {
       const res = await fetch(`/api/bookings/${encodeURIComponent(targetId)}/decision`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ decision }),
+        body: JSON.stringify({ decision, reason }),
       });
 
       if (!res.ok && res.status !== 404) {
@@ -582,7 +598,7 @@ export const RoomReservationAlert: React.FC = () => {
         text:
           decision === 'accept'
             ? `Payment confirmed for ${item.reference} — confirmation email sent to ${item.guestEmail}.`
-            : `Reservation ${item.reference} declined — rejection email with escalation number sent to ${item.guestEmail}.`,
+            : `Reservation ${item.reference} rejected (${reason || 'Declined'}) — rejection email with escalation number sent to ${item.guestEmail}.`,
       });
     } catch (err: any) {
       setFeedback({
@@ -761,7 +777,12 @@ export const RoomReservationAlert: React.FC = () => {
                     <button
                       type="button"
                       disabled={isBusy}
-                      onClick={() => handleDecision(item, 'reject')}
+                      onClick={() => {
+                        stopRing();
+                        setSelectedRejectReason(REJECTION_REASONS[0]);
+                        setCustomRejectNote('');
+                        setRejectTarget(item);
+                      }}
                       className="flex-1 lg:flex-none min-h-[44px] px-4 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
                     >
                       {isBusy ? (
@@ -769,7 +790,7 @@ export const RoomReservationAlert: React.FC = () => {
                       ) : (
                         <X className="w-4 h-4" />
                       )}
-                      <span>Reject Transfer</span>
+                      <span>Reject</span>
                     </button>
                     <button
                       type="button"
@@ -788,6 +809,113 @@ export const RoomReservationAlert: React.FC = () => {
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {/* Rejection Reason Modal */}
+      {rejectTarget && (
+        <div className="fixed inset-0 z-50 bg-[#1E293B]/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-[#E5D8B0] shadow-xl max-w-md w-full overflow-hidden">
+            <div className="bg-[#1E293B] text-white px-5 py-4 flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-white">Reject Reservation</h3>
+                <p className="text-xs text-[#CBD5E1]">
+                  {rejectTarget.reference} &middot; {rejectTarget.guestName} ({rejectTarget.roomLabel})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRejectTarget(null)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                aria-label="Close rejection modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const finalReason =
+                  selectedRejectReason === 'Other'
+                    ? customRejectNote.trim() || 'Reservation declined by front desk.'
+                    : customRejectNote.trim()
+                    ? `${selectedRejectReason} — ${customRejectNote.trim()}`
+                    : selectedRejectReason;
+                const target = rejectTarget;
+                setRejectTarget(null);
+                void handleDecision(target, 'reject', finalReason);
+              }}
+              className="p-5 space-y-4 text-sm"
+            >
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                  Select Reason for Rejection
+                </label>
+                <div className="space-y-2">
+                  {REJECTION_REASONS.map((reason) => {
+                    const checked = selectedRejectReason === reason;
+                    return (
+                      <label
+                        key={reason}
+                        className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs sm:text-sm cursor-pointer transition-colors ${
+                          checked
+                            ? 'bg-[#FBF5DF] border-[#D4AF37] text-[#1E293B] font-semibold'
+                            : 'bg-[#FDF8E7]/60 border-[#E5D8B0] text-[#334155] hover:bg-[#FBF5DF]'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="rejectionReason"
+                          value={reason}
+                          checked={checked}
+                          onChange={() => setSelectedRejectReason(reason)}
+                          className="accent-[#1E293B]"
+                        />
+                        <span>{reason}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                  {selectedRejectReason === 'Other'
+                    ? 'Enter Custom Reason *'
+                    : 'Additional Note for Guest (Optional)'}
+                </label>
+                <textarea
+                  rows={2}
+                  required={selectedRejectReason === 'Other'}
+                  value={customRejectNote}
+                  onChange={(e) => setCustomRejectNote(e.target.value)}
+                  placeholder={
+                    selectedRejectReason === 'Other'
+                      ? 'Explain why this reservation is being rejected...'
+                      : 'Add any extra detail to include in the rejection email...'
+                  }
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E5D8B0]">
+                <button
+                  type="button"
+                  onClick={() => setRejectTarget(null)}
+                  className="min-h-[42px] px-4 py-2 rounded-xl border border-[#E5D8B0] text-xs font-semibold text-[#1E293B] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="min-h-[42px] px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                >
+                  Reject &amp; Email Guest
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

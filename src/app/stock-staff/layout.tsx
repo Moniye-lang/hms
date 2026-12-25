@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Package, X, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
+import { PortalAuthGate, PortalSignOutButton } from '@/components/auth/PortalAuthGate';
 
 export default function StockStaffLayout({
   children,
@@ -14,6 +15,7 @@ export default function StockStaffLayout({
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
+    <PortalAuthGate portal="stock_staff">
     <div className="min-h-screen flex flex-col bg-[#FDF8E7] text-[#1E293B] font-sans">
       {/* Mobile-First Top Header */}
       <header className="sticky top-0 z-40 bg-[#FDF8E7]/95 backdrop-blur-md border-b border-[#E5D8B0] shadow-sm">
@@ -51,6 +53,7 @@ export default function StockStaffLayout({
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Public Site</span>
             </Link>
+            <PortalSignOutButton />
           </div>
 
           {/* Mobile Hamburger Button */}
@@ -121,6 +124,9 @@ export default function StockStaffLayout({
                   <ArrowLeft className="w-4 h-4" />
                   <span>Back to Public Site</span>
                 </Link>
+                <div className="pt-2 border-t border-[#E5D8B0]">
+                  <PortalSignOutButton className="w-full justify-center py-2.5" />
+                </div>
               </motion.nav>
             </>
           )}
@@ -130,5 +136,6 @@ export default function StockStaffLayout({
       {/* Main Page Content */}
       <main className="flex-1 flex flex-col">{children}</main>
     </div>
+    </PortalAuthGate>
   );
 }

@@ -408,22 +408,22 @@ export function buildRejectionEmail(params: {
 }): EmailMessage {
   const escalationPhone =
     process.env.NEXT_PUBLIC_REFUND_PHONE?.trim() || '+234 809 000 1400';
+  const reasonText =
+    params.reason?.trim() || 'Bank transfer could not be verified by front desk.';
 
   return {
     to: params.to,
     template: 'cancellation',
     subject: `Reservation Could Not Be Confirmed — ${params.reference} | Paramount Place`,
     html: renderEmailLayout({
-      eyebrow: 'Transfer Verification Update',
-      heading: 'Payment Could Not Be Confirmed',
-      introHtml: `Dear <strong>${escapeHtml(params.guestName)}</strong>,<br/><br/>Unfortunately, our front desk could not verify your bank transfer for reservation <strong>${escapeHtml(params.reference)}</strong>, so this reservation was declined.${
-        params.reason ? `<br/><br/><strong>Note:</strong> ${escapeHtml(params.reason)}` : ''
-      }<br/><br/>If you have already been debited or believe this is an error, please reach out immediately to <strong>${escapeHtml(escalationPhone)}</strong> with your booking reference and transfer receipt for further escalation.`,
+      eyebrow: 'Reservation Update',
+      heading: 'Reservation Could Not Be Confirmed',
+      introHtml: `Dear <strong>${escapeHtml(params.guestName)}</strong>,<br/><br/>Unfortunately, your reservation <strong>${escapeHtml(params.reference)}</strong> at <strong>Paramount Place Hotel &amp; Suites</strong> could not be confirmed.<br/><br/><strong>Reason:</strong> ${escapeHtml(reasonText)}<br/><br/>If you have already been debited, need an alternative room, or want further assistance, please reach out immediately to <strong>${escapeHtml(escalationPhone)}</strong> with your booking reference.`,
       reference: params.reference,
       details: [
         { label: 'Suite Category', value: params.roomTypeName },
-        { label: 'Expected Transfer Amount', value: formatNaira(params.totalPrice) },
-        { label: 'Status', value: 'Declined / Unconfirmed Transfer' },
+        { label: 'Booking Amount', value: formatNaira(params.totalPrice) },
+        { label: 'Reason', value: reasonText },
         { label: 'Escalation Phone', value: escalationPhone, highlight: true },
       ],
       footerNote: `For immediate escalation or refund assistance, call or WhatsApp ${escalationPhone} with reference ${params.reference}.`,

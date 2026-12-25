@@ -15,8 +15,9 @@ const SYNC_ROUTE_PREFIXES = [
   '/rooms',
 ];
 
-const SYNTHETIC_INVENTORY_ID_RE =
-  /^inv-(meat|pro|dai|dry|bev|spi|win|ame|veg|sea|bar|kit)-\d{3}$/i;
+const SYNTHETIC_INVENTORY_ID_RE = /^inv-/i;
+const SYNTHETIC_RES_ID_RE = /^res-\d{3}$/i;
+const SYNTHETIC_STAY_ID_RE = /^stay-\d{3}$/i;
 
 function extractSyncedData(state: HotelState) {
   return {
@@ -33,10 +34,21 @@ function extractSyncedData(state: HotelState) {
   };
 }
 
-function stripSyntheticInventory(items?: HotelState['inventory']) {
-  if (!Array.isArray(items)) return { inventory: [] as HotelState['inventory'], stripped: false };
-  const cleaned = items.filter((item) => !SYNTHETIC_INVENTORY_ID_RE.test(item.id));
-  return { inventory: cleaned, stripped: cleaned.length !== items.length };
+function stripSyntheticInventory(
+  items?: HotelState['inventory'],
+  movements?: HotelState['inventoryMovements']
+) {
+  const safeItems = Array.isArray(items) ? items : [];
+  const safeMovements = Array.isArray(movements) ? movements : [];
+  const cleanedInv = safeItems.filter((item) => !SYNTHETIC_INVENTORY_ID_RE.test(item.id));
+  const cleanedMov = safeMovements.filter(
+    (m) => !SYNTHETIC_INVENTORY_ID_RE.test(m.inventoryItemId)
+  );
+  return {
+    inventory: cleanedInv,
+    inventoryMovements: cleanedMov,
+    stripped: cleanedInv.length !== safeItems.length || cleanedMov.length !== safeMovements.length,
+  };
 }
 
 function normalizeRemoteRooms(remoteRooms?: Room[]): { rooms: Room[]; migrated: boolean } {
@@ -132,8 +144,26 @@ export function HotelStateSync() {
           payload.updatedAt > lastSyncedAtRef.current
         ) {
           const norm = normalizeRemoteRooms(payload.data.rooms);
-          const cleanedInv = stripSyntheticInventory(payload.data.inventory);
-          const migrated = norm.migrated || cleanedInv.stripped;
+          const cleanedInv = stripSyntheticInventory(
+            payload.data.inventory,
+            payload.data.inventoryMovements
+          );
+          const rawRes = Array.isArray(payload.data.reservations) ? payload.data.reservations : [];
+          const cleanedRes = rawRes.filter(
+            (r) =>
+              !SYNTHETIC_RES_ID_RE.test(r.id) &&
+              !r.reference?.startsWith('RES-VANCE') &&
+              !r.guestName?.includes('Alexander Vance')
+          );
+          const rawStays = Array.isArray(payload.data.activeStays) ? payload.data.activeStays : [];
+          const cleanedStays = rawStays.filter(
+            (s) => !SYNTHETIC_STAY_ID_RE.test(s.id) && !s.guestName?.includes('Alexander Vance')
+          );
+          const migrated =
+            norm.migrated ||
+            cleanedInv.stripped ||
+            cleanedRes.length !== rawRes.length ||
+            cleanedStays.length !== rawStays.length;
 
           isApplyingRemoteRef.current = true;
           try {
@@ -141,6 +171,9 @@ export function HotelStateSync() {
               ...payload.data,
               rooms: norm.rooms,
               inventory: cleanedInv.inventory,
+              inventoryMovements: cleanedInv.inventoryMovements,
+              reservations: cleanedRes,
+              activeStays: cleanedStays,
             });
             lastSyncedAtRef.current = payload.updatedAt;
             lastSerializedRef.current = JSON.stringify(

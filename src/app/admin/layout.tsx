@@ -16,6 +16,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useHotelStore } from '@/store';
+import { PortalAuthGate, PortalSignOutButton } from '@/components/auth/PortalAuthGate';
 
 const ADMIN_NAV = [
   { label: 'Overview', href: '/admin', icon: Compass, exact: true },
@@ -96,7 +97,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </div>
 
-      <div className="pt-4 border-t border-[#E5D8B0]">
+      <div className="pt-4 border-t border-[#E5D8B0] space-y-2">
         <Link
           href="/"
           onClick={onNavigate}
@@ -105,11 +106,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
           <span>Back to Public Site</span>
         </Link>
+        <PortalSignOutButton className="w-full justify-center py-2" />
       </div>
     </>
   );
 
   return (
+    <PortalAuthGate portal="admin">
     <div className="min-h-screen bg-[#FDF8E7] text-[#1E293B] flex flex-col lg:flex-row">
       {/* Mobile-First Sticky Top Bar */}
       <header className="lg:hidden sticky top-0 z-40 h-16 bg-[#FBF5DF]/95 backdrop-blur-md border-b border-[#E5D8B0] px-4 flex items-center justify-between gap-3 shadow-sm">
@@ -215,5 +218,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {children}
       </main>
     </div>
+    </PortalAuthGate>
   );
 }
