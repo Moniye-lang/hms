@@ -4,6 +4,7 @@ import { db, calculateAvailabilityForType } from '@/server/db';
 import { generateManageToken, hashToken } from '@/server/auth';
 import { paymentStub } from '@/server/paymentStub';
 import { checkRateLimit } from '@/server/rateLimit';
+import { sendStaffPushNotification } from '@/server/webPush';
 
 export async function POST(req: Request) {
   const ip = req.headers.get('x-forwarded-for') || 'local';
@@ -113,6 +114,40 @@ export async function POST(req: Request) {
 
   if ('error' in result) {
     return NextResponse.json({ error: result.error }, { status: result.status });
+  }
+
+  // Fire background Web Push notification to all subscribed staff phones/laptops
+  // (works even when /room-staff is closed or user is on another app!)
+  const b = result.booking;
+  const rt = db.roomTypes.find((t) => t.id === b.roomTypeId);
+  const roomText = b.roomNumber ? `Room ${b.roomNumber} (${rt?.name || 'Suite'})` : rt?.name || 'Suite';
+  const amountText = `₦${Number(b.totalPrice || 0).toLocaleString('en-NG')}`;
+
+  void sendStaffPushNotification({
+    title: `🔔 New Room Reservation — ${b.reference}`,
+    body: `${b.guestName} transferred ${amountText} for ${roomText}. Tap to verify & accept.`,
+    url: '/room-staff',
+    tag: `booking-${b.reference}`,
+  });
+
+  // Schedule a 1-minute follow-up push reminder if still unattended (skipped in Vitest)
+  if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) {
+    setTimeout(() => {
+      void (async () => {
+        await db.ensureLoaded(true);
+        const stillPending = db.bookings.find(
+          (item) => item.id === b.id && item.status === 'pending'
+        );
+        if (stillPending) {
+          await sendStaffPushNotification({
+            title: `⏰ Reminder: Unattended Reservation — ${b.reference}`,
+            body: `${b.guestName} (${roomText} · ${amountText}) is still waiting for staff verification.`,
+            url: '/room-staff',
+            tag: `booking-reminder-${b.reference}`,
+          });
+        }
+      })();
+    }, 60_000);
   }
 
   return NextResponse.json(

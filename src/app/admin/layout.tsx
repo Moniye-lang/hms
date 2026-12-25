@@ -14,6 +14,7 @@ import {
   X,
   BedDouble,
   ShieldCheck,
+  History,
 } from 'lucide-react';
 import { useHotelStore } from '@/store';
 import { PortalAuthGate, PortalSignOutButton } from '@/components/auth/PortalAuthGate';
@@ -22,6 +23,7 @@ const ADMIN_NAV = [
   { label: 'Overview', href: '/admin', icon: Compass, exact: true },
   { label: 'Staff Reports', href: '/admin/reports', icon: ShieldCheck, exact: false },
   { label: 'Staff Management', href: '/admin/staff', icon: Users, exact: false },
+  { label: 'Activity Logs', href: '/admin/logs', icon: History, exact: false },
   { label: 'Stock & Inventory', href: '/admin/inventory', icon: Package, exact: false },
   { label: 'Hotel Maintenance', href: '/admin/maintenance', icon: Sliders, exact: false },
 ];

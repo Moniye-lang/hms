@@ -20,8 +20,11 @@ import {
   Copy,
   Check,
   ArrowRight,
+  History,
 } from 'lucide-react';
 import { useHotelStore, useHydratedHotelStore } from '@/store';
+import { StaffActivityLogPanel } from '@/components/staff/StaffActivityLogPanel';
+import { logStaffActivity } from '@/lib/logStaffActivity';
 import type {
   Room,
   Reservation,
@@ -62,8 +65,8 @@ export default function ReceptionPage() {
   // Operational Date
   const [operationalDate, setOperationalDate] = useState<string>(DEFAULT_OPERATIONAL_DATE);
 
-  // Active Main Tab: 'rooms' | 'reservations' | 'stays'
-  const [activeMainTab, setActiveMainTab] = useState<'rooms' | 'reservations' | 'stays'>('rooms');
+  // Active Main Tab: 'rooms' | 'reservations' | 'stays' | 'logs'
+  const [activeMainTab, setActiveMainTab] = useState<'rooms' | 'reservations' | 'stays' | 'logs'>('rooms');
 
   // Modals state
   const [isWalkInOpen, setIsWalkInOpen] = useState(false);
@@ -145,6 +148,14 @@ export default function ReceptionPage() {
   ) => {
     // 1. Create Reservation in store
     const createdRes = store.createReservation(data);
+
+    logStaffActivity({
+      portal: 'room_staff',
+      category: 'booking',
+      action: checkInImmediately ? 'Walk-In Booking & Check-In' : 'Walk-In Booking Created',
+      details: `Walk-in for ${data.guestName} · Room ${data.roomNumber} (${data.checkInDate} to ${data.checkOutDate}).`,
+      targetRef: createdRes.reference,
+    });
 
     if (checkInImmediately) {
       // 2. Immediate Check-In
@@ -234,6 +245,14 @@ export default function ReceptionPage() {
       targetId: resId,
     });
 
+    logStaffActivity({
+      portal: 'room_staff',
+      category: 'booking',
+      action: 'Cancelled Reservation',
+      details: `Cancelled ${res.reference} for ${res.guestName}. Room ${res.roomNumber} released back to AVAILABLE.`,
+      targetRef: res.reference,
+    });
+
     showFeedback(`Reservation ${res.reference} has been cancelled.`);
   };
 
@@ -255,6 +274,14 @@ export default function ReceptionPage() {
       department: 'front_desk',
       details: `Reassigned reservation ${res.reference} from Room ${res.roomNumber} to Room ${newRoomNumber}`,
       targetId: resId,
+    });
+
+    logStaffActivity({
+      portal: 'room_staff',
+      category: 'room',
+      action: 'Reassigned Room',
+      details: `Moved ${res.guestName} (${res.reference}) from Room ${res.roomNumber} to Room ${newRoomNumber}.`,
+      targetRef: `Room ${newRoomNumber}`,
     });
 
     showFeedback(`Reservation ${res.reference} reassigned to Room ${newRoomNumber}.`);
@@ -281,6 +308,14 @@ export default function ReceptionPage() {
       department: 'front_desk',
       details: `Recorded deposit of ${formatCurrency(amount)} via ${method} for ${res.guestName} (${res.reference})`,
       targetId: resId,
+    });
+
+    logStaffActivity({
+      portal: 'room_staff',
+      category: 'booking',
+      action: 'Recorded Deposit',
+      details: `Recorded ${formatCurrency(amount)} via ${method} for ${res.guestName} (${res.reference}).`,
+      targetRef: res.reference,
     });
 
     showFeedback(`Deposit of ${formatCurrency(amount)} recorded for ${res.guestName}.`);
@@ -474,6 +509,20 @@ export default function ReceptionPage() {
               <span className="ml-1 px-2 py-0.5 rounded-full text-xs bg-emerald-500/20 text-emerald-300 font-bold">
                 {activeStaysList.length}
               </span>
+            </button>
+
+            {/* Tab 4: Staff Log History */}
+            <button
+              type="button"
+              onClick={() => setActiveMainTab('logs')}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
+                activeMainTab === 'logs'
+                  ? 'bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/40 shadow-xs font-bold'
+                  : 'bg-white text-[#334155] border border-[#E5D8B0] hover:bg-white/5 hover:text-[#1E293B]'
+              }`}
+            >
+              <History className="w-4 h-4 text-[#DFB76C]" />
+              <span>Log History</span>
             </button>
           </nav>
         </div>
@@ -671,6 +720,14 @@ export default function ReceptionPage() {
               </Table>
             </div>
           </div>
+        )}
+        {activeMainTab === 'logs' && (
+          <StaffActivityLogPanel
+            scope="room_staff"
+            title="Room Staff Log History"
+            subtitle="Live database record of sign-ins/outs, bank transfer confirmations & rejections, room status toggles, housekeeping updates, check-ins/outs, and shift reports."
+            compactHeader
+          />
         )}
       </div>
 

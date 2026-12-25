@@ -25,6 +25,7 @@ export const StaffReportPanel: React.FC<StaffReportPanelProps> = ({ department }
   const inventoryMovements = useHotelStore((s) => s.inventoryMovements);
   const staffReports = useHotelStore((s) => s.staffReports);
   const submitStaffReport = useHotelStore((s) => s.submitStaffReport);
+  const currentUser = useHotelStore((s) => s.currentUser);
 
   const [isOpen, setIsOpen] = useState(false);
   const [reportedBy, setReportedBy] = useState('');
@@ -74,7 +75,10 @@ export const StaffReportPanel: React.FC<StaffReportPanelProps> = ({ department }
       department,
       title: title.trim(),
       summary: summary.trim(),
-      reportedBy: reportedBy.trim() || (isRoomDept ? 'Room Management Staff' : 'Stock Report Staff'),
+      reportedBy:
+        reportedBy.trim() ||
+        currentUser?.name ||
+        (isRoomDept ? 'Room Management Staff' : 'Stock Report Staff'),
       priority,
       metrics: liveMetrics,
     });

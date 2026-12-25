@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useHotelStore } from '@/store';
 import { formatCurrency, formatDate } from '@/lib/formatters';
+import { emitStaffLogUpdated } from '@/lib/logStaffActivity';
 import {
   Bell,
   CheckCircle2,
@@ -122,6 +123,17 @@ function createSilentKeepAliveWavUrl(): string | null {
   return buildPcmWavBlobUrl(2, 8000, (_t, i) => (i % 2 === 0 ? 1 / 32767 : -1 / 32767));
 }
 
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
 function createHeartbeatWorker(): { worker: Worker; url: string } | null {
   if (typeof window === 'undefined' || typeof Worker === 'undefined') return null;
   try {
@@ -150,6 +162,7 @@ export const RoomReservationAlert: React.FC = () => {
   );
 
   const [audioUnlocked, setAudioUnlocked] = useState(false);
+  const [pushSubscribed, setPushSubscribed] = useState(false);
   const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>(
     'default'
   );
@@ -448,19 +461,73 @@ export const RoomReservationAlert: React.FC = () => {
     };
   }, [fetchServerPending]);
 
-  // One-click button: unlocks background keep-alive audio, desktop notifications, and plays 10s test ring
+  // Auto-detect existing Service Worker push subscription on mount
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker
+      .getRegistration('/sw.js')
+      .then((reg) => reg?.pushManager?.getSubscription())
+      .then((sub) => {
+        if (sub) setPushSubscribed(true);
+      })
+      .catch(() => {});
+  }, []);
+
+  const registerBackgroundPush = useCallback(async (sendTest = false) => {
+    if (typeof window === 'undefined' || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+      return;
+    }
+    try {
+      const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      await navigator.serviceWorker.ready;
+
+      const cfgRes = await fetch('/api/push/subscribe', { cache: 'no-store' });
+      const cfg = (await cfgRes.json()) as { configured?: boolean; publicKey?: string };
+      if (!cfg.configured || !cfg.publicKey) return;
+
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(cfg.publicKey) as unknown as BufferSource,
+        });
+      }
+
+      const saveRes = await fetch('/api/push/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subscription: sub.toJSON(),
+          portal: 'room_staff',
+          sendTest,
+        }),
+      });
+      if (saveRes.ok) {
+        setPushSubscribed(true);
+      }
+    } catch {
+      // Ignore if push is blocked in incognito or unsupported browser
+    }
+  }, []);
+
+  // One-click button: unlocks audio, requests OS notifications, subscribes to background Web Push, and rings 10s test
   const handleEnableAndTestAlerts = async () => {
+    let perm: NotificationPermission = 'default';
     if (typeof window !== 'undefined' && 'Notification' in window) {
       if (Notification.permission === 'default') {
         try {
-          const perm = await Notification.requestPermission();
+          perm = await Notification.requestPermission();
           setNotifPermission(perm);
         } catch {
           // ignore
         }
       } else {
-        setNotifPermission(Notification.permission);
+        perm = Notification.permission;
+        setNotifPermission(perm);
       }
+    }
+    if (perm === 'granted') {
+      await registerBackgroundPush(!pushSubscribed);
     }
     startKeepAlive();
     startTenSecondRing();
@@ -593,6 +660,8 @@ export const RoomReservationAlert: React.FC = () => {
         }
       }
 
+      emitStaffLogUpdated();
+
       setFeedback({
         type: 'success',
         text:
@@ -628,9 +697,13 @@ export const RoomReservationAlert: React.FC = () => {
               ? 'Keep-Alive Armed (Rings in Background · 10s · 1m reminder)'
               : 'Tap button to arm background sound'}
           </span>
-          {notifPermission === 'granted' && (
+          {pushSubscribed ? (
+            <span className="text-emerald-300 font-semibold">
+              &bull; Background Push On (Works Even When Closed)
+            </span>
+          ) : notifPermission === 'granted' ? (
             <span className="text-emerald-300 font-medium">&bull; Desktop Popups On</span>
-          )}
+          ) : null}
         </div>
 
         <div className="flex items-center gap-2">
@@ -651,9 +724,9 @@ export const RoomReservationAlert: React.FC = () => {
             >
               <Bell className="w-3.5 h-3.5" />
               <span>
-                {audioUnlocked && notifPermission === 'granted'
+                {audioUnlocked && pushSubscribed
                   ? 'Test 10s Sound'
-                  : 'Enable Sound & Notifications'}
+                  : 'Enable Sound & Background Push'}
               </span>
             </button>
           )}

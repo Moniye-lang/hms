@@ -14,6 +14,7 @@ import type {
 import { initialReservations, initialStays, initialFolios } from '../seedData';
 import { generateUniqueAccessCode } from '@/lib/accessCode';
 import { calculateFolioSummary } from '@/lib/ledgerCalculations';
+import { logStaffActivity } from '@/lib/logStaffActivity';
 
 export interface ReservationsSlice {
   reservations: Reservation[];
@@ -254,6 +255,14 @@ export const createReservationsSlice: StateCreator<HotelState, [], [], Reservati
       priority: 'high',
     });
 
+    logStaffActivity({
+      portal: 'room_staff',
+      category: 'booking',
+      action: 'Checked In Guest',
+      details: `Checked in ${reservation.guestName} to Room ${resolvedRoomNumber} (${reservation.reference}). Stay passkey: ${accessCode}.`,
+      targetRef: `Room ${resolvedRoomNumber}`,
+    });
+
     return { stay: newStay, accessCode };
   },
 
@@ -352,6 +361,14 @@ export const createReservationsSlice: StateCreator<HotelState, [], [], Reservati
       title: 'Guest Checkout Completed',
       message: `${stay.guestName} checked out of Room ${stay.roomNumber}. Final statement generated (${receiptId}). Room ready for housekeeping.`,
       priority: 'high',
+    });
+
+    logStaffActivity({
+      portal: 'room_staff',
+      category: 'booking',
+      action: 'Checked Out Guest',
+      details: `Checked out ${stay.guestName} from Room ${stay.roomNumber} via ${finalPaymentMethod.replace('_', ' ').toUpperCase()}. Receipt: ${receiptId}. Room marked DIRTY.`,
+      targetRef: receiptId,
     });
 
     return { folio: closedFolio, receiptId };

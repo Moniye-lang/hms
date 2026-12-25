@@ -11,11 +11,13 @@ import {
   Minus,
   Search,
   X,
+  ShieldCheck,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Tabs, type TabItem } from '@/components/ui/Tabs';
 import { InventoryTable, RestockModal, WastageModal } from '@/components/inventory';
+import { StaffActivityLogPanel } from '@/components/staff/StaffActivityLogPanel';
 import { useHotelStore } from '@/store';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
 import type { InventoryCategory, InventoryMovementType } from '@/store/types';
@@ -64,6 +66,11 @@ export default function InventoryPage() {
       label: 'Movement Audit Trail',
       icon: <History className="w-4 h-4" />,
       count: movements.length,
+    },
+    {
+      id: 'staff_logs',
+      label: 'Staff Log History',
+      icon: <ShieldCheck className="w-4 h-4" />,
     },
   ];
 
@@ -362,6 +369,16 @@ export default function InventoryPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Tab 3: Staff Activity Log History */}
+      {activeTab === 'staff_logs' && (
+        <StaffActivityLogPanel
+          scope="stock_staff"
+          title="Stock Staff Log History"
+          subtitle="Live database record of portal sign-ins/outs, added stock items, restocks, wastage logs, count adjustments, and reports submitted to Admin."
+          compactHeader
+        />
       )}
 
       {/* Add Stock Item Modal */}

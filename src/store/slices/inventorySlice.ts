@@ -15,6 +15,7 @@ import {
   initialRestaurantMenuItems,
   initialLoungeMenuItems,
 } from '../seedData';
+import { logStaffActivity } from '@/lib/logStaffActivity';
 
 export interface InventorySlice {
   inventory: InventoryItem[];
@@ -70,6 +71,14 @@ export const createInventorySlice: StateCreator<HotelState, [], [], InventorySli
       targetId: id,
     });
 
+    logStaffActivity({
+      portal: 'stock_staff',
+      category: 'stock',
+      action: 'Added Stock Item',
+      details: `Added ${newItem.name} (${newItem.currentStock} ${newItem.unit}, unit cost ₦${newItem.unitCost.toLocaleString()}, supplier: ${newItem.supplier || 'Local Supplier'}).`,
+      targetRef: newItem.name,
+    });
+
     return newItem;
   },
 
@@ -88,6 +97,14 @@ export const createInventorySlice: StateCreator<HotelState, [], [], InventorySli
         department: 'management',
         details: `Removed stock item ${target.name}`,
         targetId: itemId,
+      });
+
+      logStaffActivity({
+        portal: 'stock_staff',
+        category: 'stock',
+        action: 'Removed Stock Item',
+        details: `Removed stock item ${target.name} (was ${target.currentStock} ${target.unit}).`,
+        targetRef: target.name,
       });
     }
   },
@@ -247,6 +264,14 @@ export const createInventorySlice: StateCreator<HotelState, [], [], InventorySli
       details: `Restocked ${quantity} units of ${itemName} (Supplier: ${supplier})`,
       targetId: itemId,
     });
+
+    logStaffActivity({
+      portal: 'stock_staff',
+      category: 'stock',
+      action: 'Restocked Inventory',
+      details: `Added +${quantity} to ${itemName} (new balance: ${balanceAfter}, supplier: ${supplier || 'Primary supplier'}).`,
+      targetRef: itemName || itemId,
+    });
   },
 
   logWastage: (itemId: string, quantity: number, reason: string) => {
@@ -293,6 +318,14 @@ export const createInventorySlice: StateCreator<HotelState, [], [], InventorySli
       details: `Logged wastage of ${quantity} for ${itemName}. Reason: ${reason}`,
       targetId: itemId,
     });
+
+    logStaffActivity({
+      portal: 'stock_staff',
+      category: 'stock',
+      action: 'Logged Stock Wastage',
+      details: `Wrote off -${quantity} of ${itemName} (remaining: ${balanceAfter}). Reason: ${reason}`,
+      targetRef: itemName || itemId,
+    });
   },
 
   adjustStock: (itemId: string, newQuantity: number, reason: string) => {
@@ -338,6 +371,14 @@ export const createInventorySlice: StateCreator<HotelState, [], [], InventorySli
       department: 'management',
       details: `Adjusted stock for ${itemName} to ${newQuantity}. Reason: ${reason}`,
       targetId: itemId,
+    });
+
+    logStaffActivity({
+      portal: 'stock_staff',
+      category: 'stock',
+      action: 'Adjusted Stock Count',
+      details: `Adjusted ${itemName} to ${newQuantity} (${diff >= 0 ? `+${diff}` : diff}). Reason: ${reason}`,
+      targetRef: itemName || itemId,
     });
   },
 });

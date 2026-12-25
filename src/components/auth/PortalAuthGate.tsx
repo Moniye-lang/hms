@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useHotelStore } from '@/store';
 import {
   Lock,
   ShieldCheck,
@@ -10,28 +11,23 @@ import {
   ArrowLeft,
   Eye,
   LogOut,
+  UserCheck,
 } from 'lucide-react';
 
 export type PortalKind = 'admin' | 'room_staff' | 'stock_staff';
 
-const PORTAL_META: Record<
-  PortalKind,
-  { title: string; subtitle: string; envHint: string }
-> = {
+const PORTAL_META: Record<PortalKind, { title: string; subtitle: string }> = {
   admin: {
     title: 'Admin Dashboard Sign In',
     subtitle: 'Authorized hotel management access only.',
-    envHint: 'ADMIN_USERNAME and ADMIN_PASSWORD',
   },
   room_staff: {
     title: 'Room Management Staff Sign In',
     subtitle: 'Front desk, room occupancy & transfer verification.',
-    envHint: 'ROOM_STAFF_USERNAME and ROOM_STAFF_PASSWORD',
   },
   stock_staff: {
     title: 'Stock Report Staff Sign In',
     subtitle: 'Inventory management, restocks & stock reporting.',
-    envHint: 'STOCK_STAFF_USERNAME and STOCK_STAFF_PASSWORD',
   },
 };
 
@@ -69,12 +65,41 @@ export function PortalAuthGate({
 }) {
   const [checking, setChecking] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
-  const [configured, setConfigured] = useState(true);
+  const [hasAdmin, setHasAdmin] = useState(true);
+
+  // Sign-in form state
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+
+  // First-time Admin setup state (only when 0 Admin accounts exist)
+  const [setupName, setSetupName] = useState('');
+  const [setupUsername, setSetupUsername] = useState('');
+  const [setupPassword, setSetupPassword] = useState('');
+  const [setupConfirmPassword, setSetupConfirmPassword] = useState('');
+  const [showSetupPassword, setShowSetupPassword] = useState(false);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  const syncSignedInUserToStore = (
+    usernameVal?: string,
+    displayNameVal?: string,
+    grantedPortal?: PortalKind
+  ) => {
+    if (!usernameVal) return;
+    const effectivePortal = grantedPortal || portal;
+    useHotelStore.setState({
+      currentRole: effectivePortal === 'admin' ? 'owner_admin' : 'receptionist',
+      currentUser: {
+        id: usernameVal,
+        name: displayNameVal || usernameVal,
+        email: usernameVal,
+        role: effectivePortal === 'admin' ? 'owner_admin' : 'receptionist',
+        department: effectivePortal === 'stock_staff' ? 'management' : 'front_desk',
+      },
+    });
+  };
 
   useEffect(() => {
     let active = true;
@@ -82,8 +107,12 @@ export function PortalAuthGate({
       .then((res) => res.json())
       .then((data) => {
         if (!active) return;
-        setAuthenticated(Boolean(data.authenticated));
-        setConfigured(data.configured !== false);
+        const isAuth = Boolean(data.authenticated);
+        setAuthenticated(isAuth);
+        setHasAdmin(Boolean(data.hasAdmin));
+        if (isAuth) {
+          syncSignedInUserToStore(data.username, data.displayName, data.portal);
+        }
       })
       .catch(() => {
         if (active) setAuthenticated(false);
@@ -97,7 +126,7 @@ export function PortalAuthGate({
     };
   }, [portal]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !password) return;
     setSubmitting(true);
@@ -111,10 +140,56 @@ export function PortalAuthGate({
       });
       const data = await res.json();
       if (!res.ok) {
-        if (data.notConfigured) setConfigured(false);
+        if (data.needsAdminSetup) setHasAdmin(false);
         setError(data.error || 'Invalid credentials.');
         return;
       }
+      syncSignedInUserToStore(data.username, data.displayName, data.portal);
+      setAuthenticated(true);
+    } catch {
+      setError('Unable to reach authentication server. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleAdminSetupSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    const cleanUsername = setupUsername.trim();
+    const cleanName = setupName.trim() || cleanUsername;
+    if (cleanUsername.length < 3) {
+      setError('Username must be at least 3 characters.');
+      return;
+    }
+    if (setupPassword.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+    if (setupPassword !== setupConfirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/portal-auth/setup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          displayName: cleanName,
+          username: cleanUsername,
+          password: setupPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Could not create Admin account.');
+        return;
+      }
+      syncSignedInUserToStore(data.username, data.displayName, 'admin');
+      setHasAdmin(true);
       setAuthenticated(true);
     } catch {
       setError('Unable to reach authentication server. Please try again.');
@@ -137,6 +212,8 @@ export function PortalAuthGate({
   }
 
   const meta = PORTAL_META[portal];
+  const isFirstTimeAdminSetup = !hasAdmin && portal === 'admin';
+  const isWaitingForAdminSetup = !hasAdmin && portal !== 'admin';
 
   return (
     <div className="min-h-screen bg-[#FDF8E7] flex flex-col items-center justify-center px-4 py-12 font-sans text-[#1E293B]">
@@ -152,29 +229,23 @@ export function PortalAuthGate({
           </div>
           <div>
             <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#E5C158] block">
-              Paramount Place · Restricted Portal
+              {isFirstTimeAdminSetup
+                ? 'Paramount Place · First-Time Setup'
+                : 'Paramount Place · Restricted Portal'}
             </span>
-            <h1 className="text-xl font-bold text-white mt-1">{meta.title}</h1>
-            <p className="text-xs text-[#CBD5E1] mt-1">{meta.subtitle}</p>
+            <h1 className="text-xl font-bold text-white mt-1">
+              {isFirstTimeAdminSetup ? 'Create Admin Account' : meta.title}
+            </h1>
+            <p className="text-xs text-[#CBD5E1] mt-1">
+              {isFirstTimeAdminSetup
+                ? 'Set up the primary Admin login to manage the hotel and create staff accounts.'
+                : meta.subtitle}
+            </p>
           </div>
         </div>
 
         {/* Form Body */}
         <div className="p-6 sm:p-7 space-y-5">
-          {!configured && (
-            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 space-y-1">
-              <p className="font-bold flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0" />
-                <span>Portal Credentials Not Set Yet</span>
-              </p>
-              <p className="leading-relaxed">
-                Define <code className="font-mono font-bold">{meta.envHint}</code> in your{' '}
-                <code className="font-mono font-bold">.env</code> file (and hosting environment
-                variables), then restart the server to sign in.
-              </p>
-            </div>
-          )}
-
           {error && (
             <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-800 flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -182,65 +253,204 @@ export function PortalAuthGate({
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
-                Username or Email
-              </label>
-              <input
-                type="text"
-                required
-                autoComplete="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter assigned username"
-                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-sm text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
-                  className="w-full min-h-[44px] pl-3.5 pr-11 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-sm text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#475569] hover:text-[#1E293B] cursor-pointer"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  <Eye className="w-4 h-4" />
-                </button>
+          {isFirstTimeAdminSetup ? (
+            <>
+              <div className="p-3.5 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] text-xs text-[#334155] space-y-1">
+                <p className="font-bold text-[#1E293B] flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-[#B48A1E] shrink-0" />
+                  <span>One-Time Admin Setup</span>
+                </p>
+                <p className="leading-relaxed">
+                  Create your primary Admin username and password below. Once signed in, you can
+                  create logins for Room Staff and Stock Staff inside{' '}
+                  <span className="font-semibold text-[#1E293B]">Staff Management</span>.
+                </p>
               </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full min-h-[48px] py-3 px-5 rounded-xl bg-[#1E293B] hover:bg-[#334155] text-[#E5C158] font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-colors cursor-pointer disabled:opacity-60"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Signing In...</span>
-                </>
-              ) : (
-                <>
-                  <Lock className="w-4 h-4" />
-                  <span>Sign In</span>
-                </>
+              <form onSubmit={handleAdminSetupSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={setupName}
+                    onChange={(e) => setSetupName(e.target.value)}
+                    placeholder="e.g. Chinedu Okafor"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-sm text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    Admin Username or Email
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    minLength={3}
+                    autoComplete="username"
+                    value={setupUsername}
+                    onChange={(e) => setSetupUsername(e.target.value)}
+                    placeholder="e.g. admin or manager@paramountplaceng.com"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-sm text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    Password (min 6 characters)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showSetupPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      autoComplete="new-password"
+                      value={setupPassword}
+                      onChange={(e) => setSetupPassword(e.target.value)}
+                      placeholder="Choose a strong password"
+                      className="w-full min-h-[44px] pl-3.5 pr-11 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-sm text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowSetupPassword((prev) => !prev)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#475569] hover:text-[#1E293B] cursor-pointer"
+                      aria-label={showSetupPassword ? 'Hide password' : 'Show password'}
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    Confirm Password
+                  </label>
+                  <input
+                    type={showSetupPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    value={setupConfirmPassword}
+                    onChange={(e) => setSetupConfirmPassword(e.target.value)}
+                    placeholder="Re-enter password"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-sm text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full min-h-[48px] py-3 px-5 rounded-xl bg-[#1E293B] hover:bg-[#334155] text-[#E5C158] font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Creating Account...</span>
+                    </>
+                  ) : (
+                    <>
+                      <UserCheck className="w-4 h-4" />
+                      <span>Create Admin &amp; Enter Dashboard</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            </>
+          ) : isWaitingForAdminSetup ? (
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] text-xs sm:text-sm text-[#334155] space-y-2">
+                <p className="font-bold text-[#1E293B] flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-[#B48A1E] shrink-0" />
+                  <span>Admin Setup Needed First</span>
+                </p>
+                <p className="leading-relaxed">
+                  No Admin account has been created yet. Set up the first Admin account on the Admin
+                  portal, then create login credentials for Room Staff and Stock Staff under{' '}
+                  <span className="font-semibold text-[#1E293B]">Staff Management</span>.
+                </p>
+              </div>
+
+              <Link
+                href="/admin"
+                className="w-full min-h-[48px] py-3 px-5 rounded-xl bg-[#1E293B] hover:bg-[#334155] text-[#E5C158] font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-colors"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>Go to Admin First-Time Setup</span>
+              </Link>
+            </div>
+          ) : (
+            <>
+              <form onSubmit={handleLoginSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    Username or Email
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    autoComplete="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="Enter assigned username"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-sm text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter password"
+                      className="w-full min-h-[44px] pl-3.5 pr-11 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-sm text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#475569] hover:text-[#1E293B] cursor-pointer"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full min-h-[48px] py-3 px-5 rounded-xl bg-[#1E293B] hover:bg-[#334155] text-[#E5C158] font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Signing In...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="w-4 h-4" />
+                      <span>Sign In</span>
+                    </>
+                  )}
+                </button>
+              </form>
+
+              {portal !== 'admin' && (
+                <p className="text-[11px] text-[#64748B] text-center leading-relaxed">
+                  Need a login or password reset? Contact your hotel Admin to update your portal
+                  credentials.
+                </p>
               )}
-            </button>
-          </form>
+            </>
+          )}
 
           <div className="pt-3 border-t border-[#E5D8B0] text-center">
             <Link

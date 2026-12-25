@@ -2,6 +2,13 @@ import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
 import { generateManageToken, hashToken } from '@/server/auth';
 import {
+  PORTAL_COOKIE_NAME,
+  parseCookieHeader,
+  verifyPortalSession,
+} from '@/server/portalAuth';
+import { findPortalAccountByUsername } from '@/server/portalAccounts';
+import { appendStaffLog } from '@/server/staffLogs';
+import {
   emailProvider,
   buildBookingConfirmationEmail,
   buildRejectionEmail,
@@ -27,6 +34,13 @@ export async function POST(
     );
   }
 
+  // Resolve signed-in staff actor for audit log
+  const token = parseCookieHeader(req.headers.get('cookie'), PORTAL_COOKIE_NAME);
+  const session = verifyPortalSession(token);
+  const account = session ? await findPortalAccountByUsername(session.username) : null;
+  const actorUsername = session?.username || 'room_staff';
+  const actorName = account?.displayName || session?.username || 'Room Staff';
+
   const result = await db.withBookingLock(async () => {
     const booking = db.bookings.find(
       (b) => b.id === params.id || b.reference.toUpperCase() === params.id.toUpperCase()
@@ -37,6 +51,9 @@ export async function POST(
 
     const rt = db.roomTypes.find((t) => t.id === booking.roomTypeId);
     const roomTypeName = rt?.name || 'Suite';
+    const roomDisplay = booking.roomNumber
+      ? `${roomTypeName} (Room ${booking.roomNumber})`
+      : roomTypeName;
     const baseUrl = getPublicBaseUrl(req);
 
     if (decision === 'accept') {
@@ -48,16 +65,14 @@ export async function POST(
         booking.manageTokenHash = hashToken(tokenForEmail);
       }
 
-      db.logAudit('room_staff', 'BOOKING_PAYMENT_CONFIRMED', booking.reference);
+      db.logAudit(actorUsername, 'BOOKING_PAYMENT_CONFIRMED', booking.reference);
 
       await emailProvider.send(
         buildBookingConfirmationEmail({
           to: booking.guestEmail,
           guestName: booking.guestName,
           reference: booking.reference,
-          roomTypeName: booking.roomNumber
-            ? `${roomTypeName} (Room ${booking.roomNumber})`
-            : roomTypeName,
+          roomTypeName: roomDisplay,
           checkIn: booking.checkIn,
           checkOut: booking.checkOut,
           totalPrice: booking.totalPrice,
@@ -66,7 +81,12 @@ export async function POST(
       );
 
       const { manageTokenHash: _h, manageToken: _t, ...safeBooking } = booking;
-      return { booking: safeBooking, emailSent: 'confirmation' as const, status: 200 as const };
+      return {
+        booking: safeBooking,
+        roomDisplay,
+        emailSent: 'confirmation' as const,
+        status: 200 as const,
+      };
     } else {
       booking.status = 'cancelled';
       booking.rejectionReason =
@@ -82,29 +102,46 @@ export async function POST(
         heldRoom.status = 'available';
       }
 
-      db.logAudit('room_staff', 'BOOKING_PAYMENT_REJECTED', booking.reference);
+      db.logAudit(actorUsername, 'BOOKING_PAYMENT_REJECTED', booking.reference);
 
       await emailProvider.send(
         buildRejectionEmail({
           to: booking.guestEmail,
           guestName: booking.guestName,
           reference: booking.reference,
-          roomTypeName: booking.roomNumber
-            ? `${roomTypeName} (Room ${booking.roomNumber})`
-            : roomTypeName,
+          roomTypeName: roomDisplay,
           totalPrice: booking.totalPrice,
           reason: booking.rejectionReason,
         })
       );
 
       const { manageTokenHash: _h, manageToken: _t, ...safeBooking } = booking;
-      return { booking: safeBooking, emailSent: 'rejection' as const, status: 200 as const };
+      return {
+        booking: safeBooking,
+        roomDisplay,
+        rejectionReason: booking.rejectionReason,
+        emailSent: 'rejection' as const,
+        status: 200 as const,
+      };
     }
   });
 
   if ('error' in result) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }
+
+  await appendStaffLog({
+    actorUsername,
+    actorName,
+    portal: 'room_staff',
+    category: 'booking',
+    action: decision === 'accept' ? 'Confirmed Bank Transfer' : 'Rejected Reservation',
+    details:
+      decision === 'accept'
+        ? `Confirmed ₦${result.booking.totalPrice.toLocaleString()} transfer for ${result.booking.guestName} · ${result.roomDisplay} (${result.booking.checkIn} to ${result.booking.checkOut}). Confirmation email sent.`
+        : `Rejected booking for ${result.booking.guestName} · ${result.roomDisplay}. Reason: ${result.rejectionReason}. Room released.`,
+    targetRef: result.booking.reference,
+  });
 
   return NextResponse.json({
     booking: result.booking,

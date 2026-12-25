@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import {
   PORTAL_COOKIE_NAME,
-  verifyPortalLogin,
   signPortalSession,
   createSessionExpiry,
   type PortalType,
 } from '@/server/portalAuth';
+import { verifyDbPortalLogin } from '@/server/portalAccounts';
+import { appendStaffLog } from '@/server/staffLogs';
 import { checkRateLimit } from '@/server/rateLimit';
 
 const VALID_PORTALS: PortalType[] = ['admin', 'room_staff', 'stock_staff'];
@@ -35,16 +36,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid portal specified' }, { status: 400 });
   }
 
-  const result = verifyPortalLogin(portal, username, password);
+  const result = await verifyDbPortalLogin(portal, username, password);
   if (!result.ok) {
-    if (result.notConfigured) {
+    if (result.needsAdminSetup) {
       return NextResponse.json(
         {
-          error:
-            'Credentials for this portal are not configured yet. Please set them in your .env file and restart the server.',
-          notConfigured: true,
+          error: 'No Admin account has been created yet. Set up the first Admin account at /admin.',
+          needsAdminSetup: true,
         },
-        { status: 503 }
+        { status: 403 }
+      );
+    }
+    if (result.wrongPortal) {
+      return NextResponse.json(
+        { error: 'This account does not have permission to access this portal.' },
+        { status: 403 }
       );
     }
     return NextResponse.json(
@@ -54,15 +60,33 @@ export async function POST(req: Request) {
   }
 
   const token = signPortalSession({
-    portal: result.grantedPortal,
-    username: result.username,
+    portal: result.account.role,
+    username: result.account.username,
     exp: createSessionExpiry(),
+  });
+
+  const portalLabel =
+    portal === 'admin'
+      ? 'Admin Dashboard'
+      : portal === 'room_staff'
+      ? 'Room Management Staff'
+      : 'Stock Report Staff';
+
+  await appendStaffLog({
+    actorUsername: result.account.username,
+    actorName: result.account.displayName,
+    portal,
+    category: 'auth',
+    action: 'Signed In',
+    details: `Signed into ${portalLabel} portal as @${result.account.username}.`,
+    targetRef: portalLabel,
   });
 
   const response = NextResponse.json({
     authenticated: true,
-    portal: result.grantedPortal,
-    username: result.username,
+    portal: result.account.role,
+    username: result.account.username,
+    displayName: result.account.displayName,
   });
 
   response.cookies.set(PORTAL_COOKIE_NAME, token, {

@@ -5,6 +5,7 @@
 import type { StateCreator } from 'zustand';
 import type { HotelState, Room, RoomOccupancyStatus, HousekeepingStatus } from '../types';
 import { initialRooms } from '../seedData';
+import { emitStaffLogUpdated, logStaffActivity } from '@/lib/logStaffActivity';
 
 export interface RoomsSlice {
   rooms: Room[];
@@ -47,9 +48,13 @@ export const createRoomsSlice: StateCreator<HotelState, [], [], RoomsSlice> = (s
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ occupancyStatus: occupancy }),
-      }).catch(() => {
-        // Ignore transient network errors; HotelStateSync also persists state
-      });
+      })
+        .then((res) => {
+          if (res.ok) emitStaffLogUpdated();
+        })
+        .catch(() => {
+          // Ignore transient network errors; HotelStateSync also persists state
+        });
 
       try {
         if (typeof BroadcastChannel !== 'undefined') {
@@ -75,6 +80,9 @@ export const createRoomsSlice: StateCreator<HotelState, [], [], RoomsSlice> = (s
   },
 
   updateHousekeepingStatus: (roomId: string, housekeeping: HousekeepingStatus) => {
+    const matched = get().rooms.find((r) => r.id === roomId || r.roomNumber === roomId);
+    const roomLabel = matched ? `Room ${matched.roomNumber}` : roomId;
+
     set((state) => ({
       rooms: state.rooms.map((room) => {
         if (room.id !== roomId && room.roomNumber !== roomId) return room;
@@ -92,8 +100,16 @@ export const createRoomsSlice: StateCreator<HotelState, [], [], RoomsSlice> = (s
       role: user.role,
       action: 'HOUSEKEEPING_STATUS_UPDATED',
       department: 'housekeeping',
-      details: `Room ${roomId} housekeeping status set to ${housekeeping}`,
+      details: `${roomLabel} housekeeping status set to ${housekeeping}`,
       targetId: roomId,
+    });
+
+    logStaffActivity({
+      portal: 'room_staff',
+      category: 'room',
+      action: 'Updated Housekeeping',
+      details: `${roomLabel} housekeeping marked ${housekeeping}.`,
+      targetRef: roomLabel,
     });
   },
 });

@@ -16,6 +16,7 @@ import { createLoungeSlice } from './slices/loungeSlice';
 import { createInventorySlice } from './slices/inventorySlice';
 import { createAuditSlice } from './slices/auditSlice';
 import { createNotificationSlice } from './slices/notificationSlice';
+import { logStaffActivity } from '@/lib/logStaffActivity';
 import {
   initialRooms,
   initialReservations,
@@ -58,7 +59,7 @@ export const useHotelStore = create<HotelState>()(
 
       // Maintenance & Guest Auth (starts clean with no synthetic data)
       maintenanceTasks: [],
-      addMaintenanceTask: (task) =>
+      addMaintenanceTask: (task) => {
         set((state) => ({
           maintenanceTasks: [
             {
@@ -69,13 +70,30 @@ export const useHotelStore = create<HotelState>()(
             },
             ...state.maintenanceTasks,
           ],
-        })),
-      updateMaintenanceStatus: (taskId, status) =>
+        }));
+        logStaffActivity({
+          portal: 'admin',
+          category: 'maintenance',
+          action: 'Created Maintenance Task',
+          details: `${task.title}${task.location ? ` (${task.location})` : ''} — Priority: ${task.priority}.`,
+          targetRef: task.location || task.title,
+        });
+      },
+      updateMaintenanceStatus: (taskId, status) => {
+        const target = get().maintenanceTasks.find((t) => t.id === taskId);
         set((state) => ({
           maintenanceTasks: state.maintenanceTasks.map((t) =>
             t.id === taskId ? { ...t, status } : t
           ),
-        })),
+        }));
+        logStaffActivity({
+          portal: 'admin',
+          category: 'maintenance',
+          action: 'Updated Maintenance Task',
+          details: `${target?.title || taskId} status changed to ${status.replace('_', ' ').toUpperCase()}.`,
+          targetRef: target?.location || target?.title || taskId,
+        });
+      },
       staffReports: [],
       submitStaffReport: (report) => {
         const createdAt = new Date().toISOString();
@@ -100,15 +118,31 @@ export const useHotelStore = create<HotelState>()(
           message: `${report.reportedBy}: ${report.title}`,
           priority: report.priority === 'urgent' ? 'high' : 'medium',
         });
+        logStaffActivity({
+          portal: report.department === 'room_management' ? 'room_staff' : 'stock_staff',
+          category: 'report',
+          action: 'Submitted Report to Admin',
+          details: `[${report.priority.toUpperCase()}] ${report.title} — ${report.summary.slice(0, 140)}`,
+          targetRef: report.title,
+        });
       },
-      markStaffReportReviewed: (reportId) =>
+      markStaffReportReviewed: (reportId) => {
+        const target = get().staffReports.find((r) => r.id === reportId);
         set((state) => ({
           staffReports: state.staffReports.map((r) =>
             r.id === reportId
               ? { ...r, status: 'reviewed', reviewedAt: new Date().toISOString() }
               : r
           ),
-        })),
+        }));
+        logStaffActivity({
+          portal: 'admin',
+          category: 'report',
+          action: 'Reviewed Staff Report',
+          details: `Marked "${target?.title || reportId}" (submitted by ${target?.reportedBy || 'staff'}) as reviewed.`,
+          targetRef: target?.title || reportId,
+        });
+      },
       staffMembers: initialStaffMembers,
       addStaffMember: (member) =>
         set((state) => ({
