@@ -96,21 +96,27 @@ export function isRoomAvailable(
   return true;
 }
 
-/**
- * Returns formatted YYYY-MM-DD for today.
- */
-export function getTodayDateString(): string {
-  const d = new Date();
-  return d.toISOString().split('T')[0];
+function formatLocalDateString(d: Date): string {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 /**
- * Returns formatted YYYY-MM-DD for tomorrow.
+ * Returns formatted YYYY-MM-DD for today in the user's local timezone.
+ */
+export function getTodayDateString(): string {
+  return formatLocalDateString(new Date());
+}
+
+/**
+ * Returns formatted YYYY-MM-DD for tomorrow in the user's local timezone.
  */
 export function getTomorrowDateString(): string {
   const d = new Date();
   d.setDate(d.getDate() + 1);
-  return d.toISOString().split('T')[0];
+  return formatLocalDateString(d);
 }
 
 /**

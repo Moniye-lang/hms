@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
@@ -85,6 +85,18 @@ export default function HomePage() {
   const [searchCheckIn, setSearchCheckIn] = useState(getTodayDateString());
   const [searchCheckOut, setSearchCheckOut] = useState(getTomorrowDateString());
   const [searchGuests, setSearchGuests] = useState('2');
+
+  useEffect(() => {
+    const today = getTodayDateString();
+    const tomorrow = getTomorrowDateString();
+    setSearchCheckIn((prev) => {
+      if (!prev || prev < today) {
+        setSearchCheckOut(tomorrow);
+        return today;
+      }
+      return prev;
+    });
+  }, []);
 
   const handleAvailabilitySearch = (e: React.FormEvent) => {
     e.preventDefault();

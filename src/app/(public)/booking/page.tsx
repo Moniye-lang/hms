@@ -169,13 +169,34 @@ function BookingEngineContent() {
     const qCheckOut = searchParams.get('checkOut');
     const qGuests = searchParams.get('guests');
 
+    const today = getTodayDateString();
+    const tomorrow = getTomorrowDateString();
+
+    // Always clamp stale build-time / pre-midnight dates to live local today
+    setCheckInDate((prev) => {
+      if (!prev || prev < today) {
+        setCheckOutDate(tomorrow);
+        return today;
+      }
+      return prev;
+    });
+
     if (typeof window !== 'undefined' && !qRoomId && !qCheckIn) {
       try {
         const rawDraft = sessionStorage.getItem('paramount_booking_draft');
         if (rawDraft) {
           const parsed = JSON.parse(rawDraft);
-          if (parsed.checkInDate) setCheckInDate(parsed.checkInDate);
-          if (parsed.checkOutDate) setCheckOutDate(parsed.checkOutDate);
+          if (parsed.checkInDate && parsed.checkInDate >= today) {
+            setCheckInDate(parsed.checkInDate);
+            if (parsed.checkOutDate && parsed.checkOutDate > parsed.checkInDate) {
+              setCheckOutDate(parsed.checkOutDate);
+            } else {
+              setCheckOutDate(getNextDayDateString(parsed.checkInDate) || tomorrow);
+            }
+          } else {
+            setCheckInDate(today);
+            setCheckOutDate(tomorrow);
+          }
           if (typeof parsed.adults === 'number') setAdults(parsed.adults);
           if (typeof parsed.childrenCount === 'number') setChildrenCount(parsed.childrenCount);
           if (parsed.roomId) setSelectedRoomId(parsed.roomId);
@@ -186,8 +207,17 @@ function BookingEngineContent() {
       }
     }
 
-    if (qCheckIn) setCheckInDate(qCheckIn);
-    if (qCheckOut) setCheckOutDate(qCheckOut);
+    if (qCheckIn) {
+      const safeCheckIn = qCheckIn >= today ? qCheckIn : today;
+      setCheckInDate(safeCheckIn);
+      if (qCheckOut && qCheckOut > safeCheckIn) {
+        setCheckOutDate(qCheckOut);
+      } else {
+        setCheckOutDate(getNextDayDateString(safeCheckIn) || tomorrow);
+      }
+    } else if (qCheckOut && qCheckOut > today) {
+      setCheckOutDate(qCheckOut);
+    }
     if (qGuests) {
       const parsedGuests = parseInt(qGuests, 10);
       if (!isNaN(parsedGuests) && parsedGuests > 0) {
@@ -322,7 +352,10 @@ function BookingEngineContent() {
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {};
 
-    if (!isValidDateRange(checkInDate, checkOutDate)) {
+    const today = getTodayDateString();
+    if (checkInDate < today) {
+      errors.dates = 'Check-in date cannot be in the past. Please choose today or a future date.';
+    } else if (!isValidDateRange(checkInDate, checkOutDate)) {
       errors.dates = 'Please select a valid check-out date after your check-in date.';
     }
 

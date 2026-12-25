@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { formatCurrency } from '@/lib/formatters';
-import { getNextDayDateString } from '@/lib/dateUtils';
+import { getNextDayDateString, getTodayDateString } from '@/lib/dateUtils';
 import { useHotelStore } from '@/store';
 import {
   Search,
@@ -322,6 +322,7 @@ export default function ManageBookingPage() {
                   <input
                     type="date"
                     value={newCheckIn}
+                    min={getTodayDateString()}
                     onChange={(e) => {
                       const val = e.target.value;
                       setNewCheckIn(val);

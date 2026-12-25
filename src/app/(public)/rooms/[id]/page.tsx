@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useHotelStore } from '@/store';
@@ -55,6 +55,18 @@ export default function RoomDetailsPage() {
   const [widgetCheckIn, setWidgetCheckIn] = useState(getTodayDateString());
   const [widgetCheckOut, setWidgetCheckOut] = useState(getTomorrowDateString());
   const [widgetGuests, setWidgetGuests] = useState('2');
+
+  useEffect(() => {
+    const today = getTodayDateString();
+    const tomorrow = getTomorrowDateString();
+    setWidgetCheckIn((prev) => {
+      if (!prev || prev < today) {
+        setWidgetCheckOut(tomorrow);
+        return today;
+      }
+      return prev;
+    });
+  }, []);
 
   if (!room) {
     return (
