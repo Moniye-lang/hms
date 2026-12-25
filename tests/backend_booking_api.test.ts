@@ -47,9 +47,7 @@ describe('Backend Booking, Availability, Token & Check-In API', () => {
   });
 
   it('prevents double-booking under concurrent POST /api/bookings requests', async () => {
-    // Executive Suite (rt-grand) has 3 rooms (101, 201, 202). Leave only 1 available by setting 101 & 201 to maintenance.
-    db.rooms.find((r) => r.id === 'room-101')!.status = 'maintenance';
-    db.rooms.find((r) => r.id === 'room-201')!.status = 'maintenance';
+    // Executive Suite (rt-grand) has strictly 1 room (101), so two concurrent bookings must return [201, 409].
 
     const makeReq = (email: string) =>
       new Request('http://localhost:3000/api/bookings', {

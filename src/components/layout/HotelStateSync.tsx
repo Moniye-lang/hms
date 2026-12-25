@@ -40,10 +40,12 @@ function normalizeRemoteRooms(remoteRooms?: Room[]): { rooms: Room[]; migrated: 
     byId.set(r.id, r);
   }
 
-  // Detect stale pre-update room schemas (e.g. Apt 1, old 101=Standard Deluxe, missing 208)
+  // Detect stale pre-update room schemas (e.g. Apt 1, old 301-303, old 201-202=Executive Suite)
   const isLegacy =
-    remoteRooms.some((r) => r.id.startsWith('room-apt-')) ||
+    remoteRooms.some((r) => r.id.startsWith('room-apt-') || r.id.startsWith('room-30')) ||
     byId.get('room-101')?.category !== 'Executive Suite' ||
+    byId.get('room-201')?.category !== 'Balcony Suite' ||
+    byId.get('room-202')?.category !== 'Balcony Suite' ||
     !byId.has('room-208');
 
   if (!isLegacy && remoteRooms.length === initialRooms.length) {

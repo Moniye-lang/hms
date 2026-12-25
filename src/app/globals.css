@@ -22,6 +22,22 @@
     @apply font-sans tracking-tight;
     color: inherit;
   }
+
+  /* Prevent iOS Safari / iOS Chrome <input type="date"> from overflowing cards */
+  input[type='date'] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input[type='date']::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 1.4em;
+  }
 }
 
 /* Mobile-first legibility: slightly larger & bolder typography on phones */

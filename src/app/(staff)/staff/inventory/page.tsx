@@ -7,24 +7,19 @@ import {
   Trash2,
   Sliders,
   History,
-  AlertTriangle,
   Layers,
   Plus,
   Minus,
-  DollarSign,
-  Building,
-  CheckCircle2,
   ShieldCheck,
   Search,
 } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Tabs, type TabItem } from '@/components/ui/Tabs';
 import { InventoryTable, RestockModal, WastageModal } from '@/components/inventory';
 import { useHotelStore } from '@/store';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
-import type { InventoryMovement, InventoryMovementType } from '@/store/types';
+import type { InventoryMovementType } from '@/store/types';
 
 export default function InventoryPage() {
   const store = useHotelStore();
@@ -49,8 +44,7 @@ export default function InventoryPage() {
   );
 
   const totalValuation = useMemo(
-    () =>
-      inventory.reduce((sum, item) => sum + item.currentStock * item.unitCost, 0),
+    () => inventory.reduce((sum, item) => sum + item.currentStock * item.unitCost, 0),
     [inventory]
   );
 
@@ -58,7 +52,7 @@ export default function InventoryPage() {
     { id: 'stock', label: 'Inventory Stock & Reorder', icon: <Package className="w-4 h-4" /> },
     {
       id: 'audit',
-      label: 'Real-Time Movement Audit Trail',
+      label: 'Movement Audit Trail',
       icon: <History className="w-4 h-4" />,
       count: movements.length,
     },
@@ -76,24 +70,16 @@ export default function InventoryPage() {
     setIsWastageOpen(true);
   };
 
-  const handleOpenAdjustment = (itemId: string) => {
-    setSelectedItemIdForModal(itemId);
-    setWastageInitialMode('adjustment');
-    setIsWastageOpen(true);
-  };
-
-  // Filtered movements
   const filteredMovements = useMemo(() => {
     return movements.filter((mov) => {
+      const q = movementSearch.toLowerCase();
       const matchesSearch =
-        mov.itemName.toLowerCase().includes(movementSearch.toLowerCase()) ||
-        mov.reason.toLowerCase().includes(movementSearch.toLowerCase()) ||
-        mov.performedBy.toLowerCase().includes(movementSearch.toLowerCase()) ||
-        (mov.referenceId && mov.referenceId.toLowerCase().includes(movementSearch.toLowerCase()));
+        mov.itemName.toLowerCase().includes(q) ||
+        mov.reason.toLowerCase().includes(q) ||
+        mov.performedBy.toLowerCase().includes(q) ||
+        (mov.referenceId && mov.referenceId.toLowerCase().includes(q));
 
-      const matchesType =
-        movementTypeFilter === 'all' || mov.type === movementTypeFilter;
-
+      const matchesType = movementTypeFilter === 'all' || mov.type === movementTypeFilter;
       return matchesSearch && matchesType;
     });
   }, [movements, movementSearch, movementTypeFilter]);
@@ -102,51 +88,54 @@ export default function InventoryPage() {
     switch (type) {
       case 'restock':
         return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300">
-            <Plus className="w-3 h-3 text-emerald-600" /> Restock
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-200">
+            <Plus className="w-3 h-3 text-emerald-700" /> Restock
           </span>
         );
       case 'deduction_order':
         return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-800 bg-blue-100 px-2 py-0.5 rounded border border-blue-300">
-            <Minus className="w-3 h-3 text-blue-600" /> Recipe Deduction
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-800 bg-blue-100 px-2.5 py-0.5 rounded-full border border-blue-200">
+            <Minus className="w-3 h-3 text-blue-700" /> Recipe Deduction
           </span>
         );
       case 'wastage':
         return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-danger-800 bg-danger-100 px-2 py-0.5 rounded border border-danger-300">
-            <Minus className="w-3 h-3 text-danger-600" /> Wastage
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-800 bg-rose-100 px-2.5 py-0.5 rounded-full border border-rose-200">
+            <Minus className="w-3 h-3 text-rose-700" /> Wastage
           </span>
         );
       case 'adjustment':
       default:
         return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
-            <Sliders className="w-3 h-3 text-amber-600" /> Adjustment
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-200">
+            <Sliders className="w-3 h-3 text-amber-700" /> Adjustment
           </span>
         );
     }
   };
 
   return (
-    <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 font-sans text-[#1E293B]">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E5D8B0]">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="font-serif text-2xl font-bold text-[#1E293B] tracking-tight">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-[#E5D8B0]">
+        <div className="space-y-1.5">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-700 block">
+            Paramount Place · Stock Operations
+          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#1E293B] tracking-tight">
               Central Inventory Management
             </h1>
-            <Badge variant="gold" className="text-xs uppercase font-serif">
-              Culinary & Beverage Assets
+            <Badge variant="gold" size="sm">
+              Culinary &amp; Beverage Assets
             </Badge>
           </div>
-          <p className="mt-1 text-xs text-[#475569]">
-            Stock monitoring, automated idempotent recipe deductions, purchase orders, spillage logging, and movements audit trail.
+          <p className="text-xs sm:text-sm text-[#475569] max-w-2xl leading-relaxed">
+            Monitor live stock levels, log restocks or wastage, and keep the Admin dashboard synced in real time.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Button
             variant="outline"
             size="sm"
@@ -155,76 +144,76 @@ export default function InventoryPage() {
               setWastageInitialMode('wastage');
               setIsWastageOpen(true);
             }}
-            className="flex items-center gap-1.5 text-xs shadow-xs"
+            className="min-h-[42px] px-4 rounded-xl border-[#E5D8B0] bg-white hover:bg-[#FBF5DF] text-[#1E293B] text-xs font-semibold flex items-center gap-2"
           >
-            <Trash2 className="w-3.5 h-3.5 text-danger-600" />
+            <Trash2 className="w-4 h-4 text-rose-600" />
             <span>Log Wastage / Spoilage</span>
           </Button>
 
           <Button
-            variant="gold"
+            variant="primary"
             size="sm"
             onClick={() => {
               setSelectedItemIdForModal(undefined);
               setIsRestockOpen(true);
             }}
-            className="flex items-center gap-1.5 text-xs shadow-xs"
+            className="min-h-[42px] px-4 rounded-xl bg-[#1E293B] hover:bg-[#334155] text-[#E5C158] text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm"
           >
-            <PackagePlus className="w-3.5 h-3.5" />
+            <PackagePlus className="w-4 h-4" />
             <span>Restock Inventory</span>
           </Button>
         </div>
       </div>
 
-      {/* 4 Summary Asset KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-        <Card className="p-3.5 bg-white border border-[#E5D8B0] shadow-xs">
-          <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider block">
+      {/* 4 Summary Asset KPIs (Matches Admin & Room Staff Spacing & Typography) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div className="p-5 sm:p-6 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-1.5">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#475569] block">
             Total Inventory SKUs
           </span>
-          <span className="text-xl font-serif font-bold text-[#1E293B] block mt-1">
+          <p className="text-2xl sm:text-3xl font-bold text-[#1E293B] tracking-tight">
             {inventory.length}
+          </p>
+          <span className="text-xs text-[#475569] block">
+            Restaurant &amp; Lounge catalog
           </span>
-          <span className="text-[10px] text-[#475569] mt-1 block">
-            Restaurant & Lounge catalog
-          </span>
-        </Card>
+        </div>
 
-        <Card className="p-3.5 bg-white border border-[#E5D8B0] shadow-xs">
-          <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider block">
+        <div className="p-5 sm:p-6 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-1.5">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#475569] block">
             Low Stock Alerts
           </span>
-          <span className="text-xl font-serif font-bold text-amber-600 block mt-1">
+          <p className="text-2xl sm:text-3xl font-bold text-amber-700 tracking-tight">
             {lowStockItems.length}
+          </p>
+          <span className="text-xs text-amber-800 font-medium block">
+            At or below reorder level
           </span>
-          <span className="text-[10px] text-amber-700 font-medium mt-1 block">
-            At or below reorder threshold
-          </span>
-        </Card>
+        </div>
 
-        <Card className="p-3.5 bg-white border border-[#E5D8B0] shadow-xs">
-          <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider block">
+        <div className="p-5 sm:p-6 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-1.5">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#475569] block">
             Total Stock Valuation
           </span>
-          <span className="text-xl font-serif font-bold text-[#1E293B] block mt-1">
+          <p className="text-xl sm:text-2xl font-bold text-[#1E293B] tracking-tight break-words">
             {formatCurrency(totalValuation)}
+          </p>
+          <span className="text-xs text-[#475569] block">
+            Current asset value (NGN)
           </span>
-          <span className="text-[10px] text-[#475569] mt-1 block">
-            Current balance asset value
-          </span>
-        </Card>
+        </div>
 
-        <Card className="p-3.5 bg-white border border-[#E5D8B0] shadow-xs">
-          <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider block">
+        <div className="p-5 sm:p-6 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-1.5">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#475569] block">
             Recorded Movements
           </span>
-          <span className="text-xl font-serif font-bold text-[#1E293B] block mt-1">
+          <p className="text-2xl sm:text-3xl font-bold text-[#1E293B] tracking-tight">
             {movements.length}
+          </p>
+          <span className="text-xs text-emerald-700 font-medium block">
+            Live audited ledger
           </span>
-          <span className="text-[10px] text-emerald-600 font-medium mt-1 block">
-            Live audited event ledger
-          </span>
-        </Card>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -232,7 +221,7 @@ export default function InventoryPage() {
 
       {/* Tab 1: Stock Overview */}
       {activeTab === 'stock' && (
-        <div className="space-y-4 animate-in fade-in duration-200">
+        <div className="space-y-5">
           <InventoryTable
             onOpenRestock={handleOpenRestock}
             onOpenWastage={handleOpenWastage}
@@ -242,26 +231,27 @@ export default function InventoryPage() {
 
       {/* Tab 2: Movement Audit Trail */}
       {activeTab === 'audit' && (
-        <div className="space-y-4 animate-in fade-in duration-200">
-          {/* Movement search and filter */}
-          <div className="bg-white p-3.5 rounded-xl border border-[#E5D8B0] shadow-xs flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div className="space-y-5">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E5D8B0] shadow-xs flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 absolute left-3 top-2.5 text-charcoal-400" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-700" />
               <input
                 type="text"
                 value={movementSearch}
                 onChange={(e) => setMovementSearch(e.target.value)}
-                placeholder="Search audit trail by item, order ref, staff member, or reason..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+                placeholder="Search by item, staff member, or reason..."
+                className="w-full min-h-[42px] pl-10 pr-3.5 py-2 text-sm border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B] placeholder:text-[#64748B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50"
               />
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs text-[#475569] font-medium">Type:</span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
+                Type:
+              </span>
               <select
                 value={movementTypeFilter}
                 onChange={(e) => setMovementTypeFilter(e.target.value)}
-                className="px-2.5 py-1.5 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
+                className="min-h-[42px] px-3.5 py-2 text-sm border border-[#E5D8B0] rounded-xl bg-[#FDF8E7] text-[#1E293B] font-medium focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50"
               >
                 <option value="all">All Movement Types</option>
                 <option value="restock">Purchases / Restock</option>
@@ -272,29 +262,30 @@ export default function InventoryPage() {
             </div>
           </div>
 
-          {/* Movements Table Card */}
-          <div className="bg-white rounded-xl border border-[#E5D8B0] shadow-xs overflow-hidden">
+          <div className="bg-white rounded-2xl border border-[#E5D8B0] shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#FBF5DF]/80 border-b border-[#E5D8B0]/60 text-[#334155] font-serif font-semibold">
-                    <th className="py-3 px-4">Timestamp</th>
-                    <th className="py-3 px-3">Item Name</th>
-                    <th className="py-3 px-3">Movement Type</th>
-                    <th className="py-3 px-3 text-right">Quantity Delta</th>
-                    <th className="py-3 px-3 text-right">Balance After</th>
-                    <th className="py-3 px-4">Reason / Reference</th>
-                    <th className="py-3 px-4 text-right">Staff Performed</th>
+                  <tr className="bg-[#FBF5DF] border-b border-[#E5D8B0] text-[11px] uppercase tracking-wider text-[#475569] font-semibold">
+                    <th className="py-3.5 px-4">Timestamp</th>
+                    <th className="py-3.5 px-4">Item Name</th>
+                    <th className="py-3.5 px-4">Type</th>
+                    <th className="py-3.5 px-4 text-right">Change</th>
+                    <th className="py-3.5 px-4 text-right">Balance After</th>
+                    <th className="py-3.5 px-4">Reason</th>
+                    <th className="py-3.5 px-4 text-right">Staff</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-ivory-200">
+                <tbody className="divide-y divide-[#E5D8B0]/60">
                   {filteredMovements.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="text-center py-12 text-charcoal-400">
-                        <History className="w-8 h-8 mx-auto mb-1 opacity-40 text-charcoal-400" />
-                        <span className="font-medium">No inventory movements recorded yet.</span>
-                        <p className="text-[11px] text-charcoal-400 mt-0.5">
-                          Movements will appear here automatically when orders are delivered/served, restocked, or written off.
+                      <td colSpan={7} className="text-center py-12 text-[#475569]">
+                        <History className="w-8 h-8 mx-auto mb-2 opacity-40 text-[#475569]" />
+                        <span className="font-semibold text-[#1E293B] block">
+                          No inventory movements recorded yet.
+                        </span>
+                        <p className="text-xs text-[#64748B] mt-1">
+                          Movements appear here automatically when items are restocked, adjusted, or written off.
                         </p>
                       </td>
                     </tr>
@@ -303,33 +294,27 @@ export default function InventoryPage() {
                       const isPositive = mov.quantityChange > 0;
                       return (
                         <tr key={mov.id} className="hover:bg-[#FDF8E7]/70 transition-colors">
-                          <td className="py-3 px-4 text-[#475569] font-mono text-[11px] whitespace-nowrap">
+                          <td className="py-3.5 px-4 text-[#475569] font-mono text-xs whitespace-nowrap">
                             {formatDateTime(mov.timestamp)}
                           </td>
-                          <td className="py-3 px-3 font-semibold text-[#1E293B]">
+                          <td className="py-3.5 px-4 font-semibold text-[#1E293B]">
                             {mov.itemName}
                           </td>
-                          <td className="py-3 px-3 whitespace-nowrap">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
                             {getMovementBadge(mov.type)}
                           </td>
-                          <td className="py-3 px-3 text-right font-mono font-bold">
-                            <span
-                              className={
-                                isPositive
-                                  ? 'text-emerald-700 font-semibold'
-                                  : 'text-[#1E293B]'
-                              }
-                            >
+                          <td className="py-3.5 px-4 text-right font-mono font-bold">
+                            <span className={isPositive ? 'text-emerald-700' : 'text-rose-700'}>
                               {isPositive ? `+${mov.quantityChange}` : mov.quantityChange}
                             </span>
                           </td>
-                          <td className="py-3 px-3 text-right font-mono font-bold text-charcoal-800">
+                          <td className="py-3.5 px-4 text-right font-mono font-bold text-[#1E293B]">
                             {mov.balanceAfter}
                           </td>
-                          <td className="py-3 px-4 text-[#334155] max-w-xs truncate">
+                          <td className="py-3.5 px-4 text-[#334155] max-w-xs truncate">
                             {mov.reason}
                           </td>
-                          <td className="py-3 px-4 text-right text-[#475569] font-medium">
+                          <td className="py-3.5 px-4 text-right text-[#475569] font-medium">
                             {mov.performedBy}
                           </td>
                         </tr>
@@ -345,59 +330,58 @@ export default function InventoryPage() {
 
       {/* Tab 3: Recipe Deduction Matrix */}
       {activeTab === 'recipes' && (
-        <div className="space-y-5 animate-in fade-in duration-200">
-          <div className="bg-[#1E293B] text-white p-4 rounded-xl border border-gold-500/30 flex items-start justify-between">
-            <div>
-              <h3 className="font-serif font-bold text-base text-gold-400 flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-gold-400" />
-                <span>Idempotent Recipe Deduction Engine</span>
+        <div className="space-y-6">
+          <div className="bg-[#1E293B] text-[#FDF8E7] p-5 sm:p-6 rounded-2xl border border-[#D4AF37]/40 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div className="space-y-1.5">
+              <h3 className="font-bold text-base sm:text-lg text-[#E5C158] flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-[#E5C158] shrink-0" />
+                <span>Automated Recipe Deduction Engine</span>
               </h3>
-              <p className="text-xs text-ivory-300 mt-1 max-w-2xl leading-relaxed">
-                When a restaurant order status advances to <span className="text-gold-300 font-semibold">Delivered</span> or a lounge order reaches <span className="text-gold-300 font-semibold">Served</span>, the system executes an automated recipe stock deduction.
-                Each order enforces an immutable <span className="font-mono text-emerald-400">isInventoryDeducted</span> guard to mathematically prevent duplicate deductions upon repeated status clicks.
+              <p className="text-xs sm:text-sm text-[#CBD5E1] max-w-2xl leading-relaxed">
+                When a restaurant order reaches <strong className="text-[#E5C158]">Delivered</strong> or a lounge order reaches <strong className="text-[#E5C158]">Served</strong>, stock quantities deduct automatically with duplicate-deduction protection.
               </p>
             </div>
-            <Badge variant="gold" className="text-xs">
-              Automated & Idempotent
+            <Badge variant="gold" size="sm">
+              Automated
             </Badge>
           </div>
 
           {/* Restaurant Recipes */}
-          <div>
-            <h3 className="font-serif font-bold text-sm text-[#1E293B] mb-3 flex items-center gap-2">
-              <span>Restaurant Menu Recipes ({restaurantMenuItems.length} dishes)</span>
+          <div className="space-y-4">
+            <h3 className="font-bold text-base sm:text-lg text-[#1E293B]">
+              Restaurant Menu Recipes ({restaurantMenuItems.length} dishes)
             </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {restaurantMenuItems.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white rounded-xl border border-[#E5D8B0] shadow-xs p-4 flex flex-col justify-between"
+                  className="bg-white rounded-2xl border border-[#E5D8B0] shadow-xs p-5 flex flex-col justify-between space-y-4"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-[10px] font-semibold text-gold-800 uppercase bg-gold-50 px-2 py-0.5 rounded border border-gold-200">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="text-[11px] font-semibold text-gold-800 uppercase tracking-wider bg-[#FBF5DF] px-2.5 py-0.5 rounded-full border border-[#E5D8B0]">
                         {item.category}
                       </span>
-                      <span className="font-serif font-bold text-xs text-[#1E293B]">
-                        ${item.price.toFixed(2)}
+                      <span className="font-bold text-sm text-[#1E293B]">
+                        {formatCurrency(item.price)}
                       </span>
                     </div>
 
-                    <h4 className="font-serif font-bold text-xs text-[#1E293B]">{item.name}</h4>
+                    <h4 className="font-bold text-sm sm:text-base text-[#1E293B]">{item.name}</h4>
 
-                    <div className="mt-3 pt-2 border-t border-ivory-100">
-                      <span className="text-[10px] font-semibold text-charcoal-400 uppercase tracking-wider block mb-1">
+                    <div className="mt-3 pt-3 border-t border-[#E5D8B0]/60 space-y-2">
+                      <span className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider block">
                         Deducted per Portion:
                       </span>
                       {item.recipeIngredients && item.recipeIngredients.length > 0 ? (
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           {item.recipeIngredients.map((ing, idx) => (
                             <div
                               key={idx}
-                              className="flex justify-between items-center text-xs bg-[#FDF8E7] px-2 py-1 rounded"
+                              className="flex justify-between items-center text-xs bg-[#FDF8E7] border border-[#E5D8B0]/60 px-3 py-1.5 rounded-lg"
                             >
-                              <span className="text-[#1E293B] truncate max-w-[170px]">
+                              <span className="text-[#1E293B] truncate max-w-[180px]">
                                 {ing.inventoryItemName}
                               </span>
                               <span className="font-mono font-bold text-[#1E293B]">
@@ -407,7 +391,7 @@ export default function InventoryPage() {
                           ))}
                         </div>
                       ) : (
-                        <span className="text-xs text-charcoal-400 italic">No recipe linked</span>
+                        <span className="text-xs text-[#64748B] italic">No recipe linked</span>
                       )}
                     </div>
                   </div>
@@ -417,41 +401,41 @@ export default function InventoryPage() {
           </div>
 
           {/* Lounge Recipes */}
-          <div className="pt-4 border-t border-[#E5D8B0]/60">
-            <h3 className="font-serif font-bold text-sm text-[#1E293B] mb-3 flex items-center gap-2">
-              <span>Lounge Cocktail & Tapas Recipes ({loungeMenuItems.length} items)</span>
+          <div className="pt-6 border-t border-[#E5D8B0] space-y-4">
+            <h3 className="font-bold text-base sm:text-lg text-[#1E293B]">
+              Lounge Cocktail &amp; Small Bites Recipes ({loungeMenuItems.length} items)
             </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {loungeMenuItems.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white rounded-xl border border-[#E5D8B0] shadow-xs p-4 flex flex-col justify-between"
+                  className="bg-white rounded-2xl border border-[#E5D8B0] shadow-xs p-5 flex flex-col justify-between space-y-4"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-[10px] font-semibold text-gold-800 uppercase bg-gold-50 px-2 py-0.5 rounded border border-gold-200">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="text-[11px] font-semibold text-gold-800 uppercase tracking-wider bg-[#FBF5DF] px-2.5 py-0.5 rounded-full border border-[#E5D8B0]">
                         {item.category}
                       </span>
-                      <span className="font-serif font-bold text-xs text-[#1E293B]">
-                        ${item.price.toFixed(2)}
+                      <span className="font-bold text-sm text-[#1E293B]">
+                        {formatCurrency(item.price)}
                       </span>
                     </div>
 
-                    <h4 className="font-serif font-bold text-xs text-[#1E293B]">{item.name}</h4>
+                    <h4 className="font-bold text-sm sm:text-base text-[#1E293B]">{item.name}</h4>
 
-                    <div className="mt-3 pt-2 border-t border-ivory-100">
-                      <span className="text-[10px] font-semibold text-charcoal-400 uppercase tracking-wider block mb-1">
+                    <div className="mt-3 pt-3 border-t border-[#E5D8B0]/60 space-y-2">
+                      <span className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider block">
                         Deducted per Portion:
                       </span>
                       {item.recipeIngredients && item.recipeIngredients.length > 0 ? (
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           {item.recipeIngredients.map((ing, idx) => (
                             <div
                               key={idx}
-                              className="flex justify-between items-center text-xs bg-[#FDF8E7] px-2 py-1 rounded"
+                              className="flex justify-between items-center text-xs bg-[#FDF8E7] border border-[#E5D8B0]/60 px-3 py-1.5 rounded-lg"
                             >
-                              <span className="text-[#1E293B] truncate max-w-[170px]">
+                              <span className="text-[#1E293B] truncate max-w-[180px]">
                                 {ing.inventoryItemName}
                               </span>
                               <span className="font-mono font-bold text-[#1E293B]">
@@ -461,7 +445,7 @@ export default function InventoryPage() {
                           ))}
                         </div>
                       ) : (
-                        <span className="text-xs text-charcoal-400 italic">No recipe linked</span>
+                        <span className="text-xs text-[#64748B] italic">No recipe linked</span>
                       )}
                     </div>
                   </div>

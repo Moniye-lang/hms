@@ -444,7 +444,7 @@ function BookingEngineContent() {
             {/* ======================================================== */}
             <section
               data-error={!!formErrors.dates}
-              className={`bg-white rounded-2xl p-6 sm:p-8 shadow-sm border transition-all ${
+              className={`bg-white rounded-2xl p-5 sm:p-8 shadow-sm border transition-all overflow-hidden ${
                 formErrors.dates
                   ? 'border-rose-400 ring-2 ring-rose-300'
                   : 'border-[#E5D8B0]'
@@ -483,34 +483,34 @@ function BookingEngineContent() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
                 {/* Check-In Date */}
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 min-w-0">
                   <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#475569]">
                     Check-In Date *
                   </label>
-                  <div className="relative">
+                  <div className="relative w-full min-w-0">
                     <input
                       type="date"
                       value={checkInDate}
                       min={getTodayDateString()}
                       onChange={(e) => handleCheckInChange(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500"
+                      className="block w-full min-w-0 max-w-full box-border appearance-none min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500"
                     />
                   </div>
                   <span className="text-xs text-[#64748B] block">Check-in from 12:00 PM</span>
                 </div>
 
                 {/* Check-Out Date */}
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 min-w-0">
                   <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#475569]">
                     Check-Out Date *
                   </label>
-                  <div className="relative">
+                  <div className="relative w-full min-w-0">
                     <input
                       type="date"
                       value={checkOutDate}
                       min={checkInDate || getTodayDateString()}
                       onChange={(e) => handleCheckOutChange(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500"
+                      className="block w-full min-w-0 max-w-full box-border appearance-none min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500"
                     />
                   </div>
                   <span className="text-xs text-[#64748B] block">Check-out by 12:00 PM</span>

@@ -14,7 +14,7 @@ export default function StockStaffLayout({
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1E293B]">
+    <div className="min-h-screen flex flex-col bg-[#FDF8E7] text-[#1E293B] font-sans">
       {/* Mobile-First Top Header */}
       <header className="sticky top-0 z-40 bg-[#FDF8E7]/95 backdrop-blur-md border-b border-[#E5D8B0] shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">

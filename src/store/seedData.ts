@@ -30,14 +30,14 @@ import type {
 } from './types';
 
 // ==========================================
-// 1. ROOMS & SUITES (20 Units: Exact Paramount Place Mapping)
-// - Executive Suite (₦58,500): 101, 201, 202
+// 1. ROOMS & SUITES (17 Units: Exact Paramount Place Mapping)
+// - Executive Suite (₦58,500): 101
+// - Balcony Suite (₦63,000): 201, 202
 // - Classic (₦40,500): 102–107, 203–207
 // - Deluxe (₦49,500): 208, 209, 210
-// - Balcony Suite (₦63,000): 301, 302, 303
 // ==========================================
 export const initialRooms: Room[] = [
-  // Executive Suite — 101, 201, 202
+  // Executive Suite — 101 only
   {
     id: 'room-101',
     roomNumber: '101',
@@ -137,34 +137,34 @@ export const initialRooms: Room[] = [
     imageUrl: '/IMG_0674.JPG',
     description: 'Comfortable Classic Room with modern finishes and 24/7 hotel amenities.',
   },
-  // Executive Suite — 201, 202
+  // Balcony Suite — 201, 202
   {
     id: 'room-201',
     roomNumber: '201',
-    category: 'Executive Suite',
+    category: 'Balcony Suite',
     floor: 2,
-    nightlyRate: 58500,
-    capacity: 3,
-    bedConfiguration: '1 California King',
-    amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
+    nightlyRate: 63000,
+    capacity: 4,
+    bedConfiguration: '1 Super King & Balcony View',
+    amenities: ['Private Balcony', 'Balcony View', 'Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0764.JPG',
-    description: 'Spacious Executive Suite featuring elevated comfort and refined contemporary finishes.',
+    imageUrl: '/IMG_0697.JPG',
+    description: 'Signature Balcony Suite with private outdoor balcony and serene balcony views.',
   },
   {
     id: 'room-202',
     roomNumber: '202',
-    category: 'Executive Suite',
+    category: 'Balcony Suite',
     floor: 2,
-    nightlyRate: 58500,
-    capacity: 3,
-    bedConfiguration: '1 California King',
-    amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
+    nightlyRate: 63000,
+    capacity: 4,
+    bedConfiguration: '1 Super King & Balcony View',
+    amenities: ['Private Balcony', 'Balcony View', 'Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0741.JPG',
-    description: 'Executive Suite tailored for restful and productive stays in Ibadan.',
+    imageUrl: '/IMG_0699.JPG',
+    description: 'Signature Balcony Suite featuring a private balcony, generous space, and elevated comfort.',
   },
   // Classic — 203–207
   {
@@ -279,49 +279,6 @@ export const initialRooms: Room[] = [
     housekeepingStatus: 'CLEAN',
     imageUrl: '/IMG_0717.JPG',
     description: 'Refined Deluxe Room featuring modern comforts, smart TV, and complimentary breakfast.',
-  },
-  // Balcony Suite — 301, 302, 303
-  {
-    id: 'room-301',
-    roomNumber: '301',
-    category: 'Balcony Suite',
-    floor: 3,
-    nightlyRate: 63000,
-    capacity: 4,
-    bedConfiguration: '1 Super King & Balcony View',
-    amenities: ['Private Balcony', 'Balcony View', 'Free Wi-Fi', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming'],
-    occupancyStatus: 'AVAILABLE',
-    housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0697.JPG',
-    description: 'Signature Balcony Suite with private outdoor balcony and serene balcony views.',
-  },
-  {
-    id: 'room-302',
-    roomNumber: '302',
-    category: 'Balcony Suite',
-    floor: 3,
-    nightlyRate: 63000,
-    capacity: 4,
-    bedConfiguration: '1 Super King & Balcony View',
-    amenities: ['Private Balcony', 'Balcony View', 'Free Wi-Fi', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming'],
-    occupancyStatus: 'AVAILABLE',
-    housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0699.JPG',
-    description: 'Signature Balcony Suite featuring a private balcony, generous space, and elevated comfort.',
-  },
-  {
-    id: 'room-303',
-    roomNumber: '303',
-    category: 'Balcony Suite',
-    floor: 3,
-    nightlyRate: 63000,
-    capacity: 4,
-    bedConfiguration: '1 Super King & Balcony View',
-    amenities: ['Private Balcony', 'Balcony View', 'Free Wi-Fi', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming'],
-    occupancyStatus: 'AVAILABLE',
-    housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0696.JPG',
-    description: 'Signature Balcony Suite offering scenic balcony views and full complimentary lodger perks.',
   },
 ];
 

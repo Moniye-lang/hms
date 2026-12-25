@@ -100,7 +100,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     label: 'Balcony Suite',
     name: 'Balcony Suite',
     storeCategory: 'Balcony Suite',
-    fallbackRoomId: 'room-301',
+    fallbackRoomId: 'room-201',
     dimensions: '64 sqm · Balcony View',
     bedConfiguration: '1 Super King Bed',
     capacity: 4,

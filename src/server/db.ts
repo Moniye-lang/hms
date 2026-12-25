@@ -95,9 +95,11 @@ export interface DbAuditLog {
 
 function createInitialRooms(): DbRoom[] {
   const rooms: DbRoom[] = [];
-  // Executive Suite (₦58,500): 101, 201, 202
-  for (const n of ['101', '201', '202']) {
-    rooms.push({ id: `room-${n}`, roomNumber: n, roomTypeId: 'rt-grand', status: 'available' });
+  // Executive Suite (₦58,500): 101 only
+  rooms.push({ id: 'room-101', roomNumber: '101', roomTypeId: 'rt-grand', status: 'available' });
+  // Balcony Suite (₦63,000): 201, 202
+  for (const n of ['201', '202']) {
+    rooms.push({ id: `room-${n}`, roomNumber: n, roomTypeId: 'rt-apartment', status: 'available' });
   }
   // Classic (₦40,500): 102–107, 203–207
   for (const n of ['102', '103', '104', '105', '106', '107', '203', '204', '205', '206', '207']) {
@@ -106,10 +108,6 @@ function createInitialRooms(): DbRoom[] {
   // Deluxe (₦49,500): 208, 209, 210
   for (const n of ['208', '209', '210']) {
     rooms.push({ id: `room-${n}`, roomNumber: n, roomTypeId: 'rt-executive', status: 'available' });
-  }
-  // Balcony Suite (₦63,000): 301, 302, 303
-  for (const n of ['301', '302', '303']) {
-    rooms.push({ id: `room-${n}`, roomNumber: n, roomTypeId: 'rt-apartment', status: 'available' });
   }
   return rooms;
 }
@@ -121,8 +119,10 @@ function normalizeRoomsToCanonical(rawRooms: DbRoom[]): DbRoom[] {
     prevById.set(r.id, r);
   }
   const hasLegacyLayout =
-    rawRooms.some((r) => r.id.startsWith('room-apt-')) ||
+    rawRooms.some((r) => r.id.startsWith('room-apt-') || r.id.startsWith('room-30')) ||
     prevById.get('room-101')?.roomTypeId !== 'rt-grand' ||
+    prevById.get('room-201')?.roomTypeId !== 'rt-apartment' ||
+    prevById.get('room-202')?.roomTypeId !== 'rt-apartment' ||
     !prevById.has('room-208');
 
   if (!hasLegacyLayout && rawRooms.length === canonical.length) {

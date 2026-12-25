@@ -3,19 +3,13 @@
 import React, { useState, useMemo } from 'react';
 import {
   Search,
-  Filter,
   AlertTriangle,
   PackagePlus,
-  Trash2,
   Sliders,
   AlertCircle,
-  Building,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
 import { useHotelStore } from '@/store';
 import { formatCurrency } from '@/lib/formatters';
-import type { InventoryItem, InventoryCategory } from '@/store/types';
 
 export interface InventoryTableProps {
   onOpenRestock: (itemId: string) => void;
@@ -33,30 +27,25 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [showLowStockOnly, setShowLowStockOnly] = useState(false);
 
-  // Extract unique categories
   const categories = useMemo(() => {
     const cats = Array.from(new Set(inventory.map((i) => i.category))).filter(Boolean);
     return ['all', ...cats];
   }, [inventory]);
 
-  // Filtered inventory items
   const filteredInventory = useMemo(() => {
     return inventory.filter((item) => {
-      // Search
+      const q = searchQuery.toLowerCase();
       const matchesSearch =
-        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.supplier.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.id.toLowerCase().includes(searchQuery.toLowerCase());
+        item.name.toLowerCase().includes(q) ||
+        item.supplier.toLowerCase().includes(q) ||
+        item.id.toLowerCase().includes(q);
 
-      // Department
       const matchesDepartment =
         departmentFilter === 'all' || item.department === departmentFilter;
 
-      // Category
       const matchesCategory =
         categoryFilter === 'all' || item.category === categoryFilter;
 
-      // Low stock
       const isLowStock = item.currentStock <= item.reorderPoint;
       const matchesLowStock = !showLowStockOnly || isLowStock;
 
@@ -67,58 +56,60 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
   const lowStockCount = inventory.filter((i) => i.currentStock <= i.reorderPoint).length;
 
   return (
-    <div className="flex flex-col space-y-4">
+    <div className="flex flex-col space-y-5 font-sans">
       {/* Top Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-[#E5D8B0] shadow-xs space-y-3">
-        <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E5D8B0] shadow-xs space-y-4">
+        <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
           {/* Search bar */}
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 absolute left-3 top-2.5 text-charcoal-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-700" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by ingredient name, supplier, or SKU ID..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
+              placeholder="Search by item name, supplier, or SKU..."
+              className="w-full min-h-[42px] pl-10 pr-3.5 py-2 text-sm border border-[#E5D8B0] bg-[#FDF8E7] text-[#1E293B] placeholder:text-[#64748B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50"
             />
           </div>
 
-          {/* Department Tabs */}
-          <div className="flex items-center gap-1 p-1 bg-ivory-200 rounded-lg text-xs self-start md:self-auto">
-            {(['all', 'restaurant', 'lounge', 'shared'] as const).map((dept) => (
-              <button
-                key={dept}
-                type="button"
-                onClick={() => setDepartmentFilter(dept)}
-                className={`px-3 py-1 rounded capitalize font-medium transition-all ${
-                  departmentFilter === dept
-                    ? 'bg-white text-[#1E293B] shadow-xs font-semibold'
-                    : 'text-[#334155] hover:text-[#1E293B]'
-                }`}
-              >
-                {dept}
-              </button>
-            ))}
-          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Department Tabs */}
+            <div className="flex items-center gap-1 p-1 bg-[#FBF5DF] border border-[#E5D8B0] rounded-xl text-xs">
+              {(['all', 'restaurant', 'lounge', 'shared'] as const).map((dept) => (
+                <button
+                  key={dept}
+                  type="button"
+                  onClick={() => setDepartmentFilter(dept)}
+                  className={`min-h-[34px] px-3 py-1 rounded-lg capitalize font-semibold transition-all cursor-pointer ${
+                    departmentFilter === dept
+                      ? 'bg-[#1E293B] text-[#E5C158] shadow-xs'
+                      : 'text-[#334155] hover:text-[#1E293B]'
+                  }`}
+                >
+                  {dept}
+                </button>
+              ))}
+            </div>
 
-          {/* Low Stock Toggle button */}
-          <button
-            type="button"
-            onClick={() => setShowLowStockOnly(!showLowStockOnly)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
-              showLowStockOnly
-                ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-xs'
-                : 'bg-white text-[#1E293B] border-[#E5D8B0] hover:border-amber-400'
-            }`}
-          >
-            <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-            <span>Low Stock Alert ({lowStockCount})</span>
-          </button>
+            {/* Low Stock Toggle button */}
+            <button
+              type="button"
+              onClick={() => setShowLowStockOnly(!showLowStockOnly)}
+              className={`min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all border cursor-pointer ${
+                showLowStockOnly
+                  ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-xs'
+                  : 'bg-[#FDF8E7] text-[#1E293B] border-[#E5D8B0] hover:border-amber-400'
+              }`}
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-600" />
+              <span>Low Stock ({lowStockCount})</span>
+            </button>
+          </div>
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-[#E5D8B0]/60 text-xs">
-          <span className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-wider mr-1">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 border-t border-[#E5D8B0]/70">
+          <span className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider mr-1 shrink-0">
             Category:
           </span>
           {categories.map((cat) => (
@@ -126,10 +117,10 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
               key={cat}
               type="button"
               onClick={() => setCategoryFilter(cat)}
-              className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize whitespace-nowrap transition-all ${
+              className={`min-h-[34px] px-3.5 py-1 rounded-full text-xs font-semibold capitalize whitespace-nowrap transition-all cursor-pointer ${
                 categoryFilter === cat
-                  ? 'bg-charcoal-900 text-gold-400 font-semibold'
-                  : 'bg-[#FBF5DF] text-[#334155] hover:bg-ivory-200'
+                  ? 'bg-[#1E293B] text-[#E5C158] border border-[#D4AF37]/50'
+                  : 'bg-[#FBF5DF] text-[#334155] border border-[#E5D8B0] hover:text-[#1E293B]'
               }`}
             >
               {cat.replace(/_/g, ' ')}
@@ -138,35 +129,122 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
         </div>
       </div>
 
-      {/* Inventory Table Card */}
-      <div className="bg-white rounded-xl border border-[#E5D8B0] shadow-xs overflow-hidden">
+      {/* Mobile-First Card View */}
+      <div className="md:hidden space-y-3">
+        {filteredInventory.length === 0 ? (
+          <div className="bg-white p-8 rounded-2xl border border-[#E5D8B0] text-center text-sm text-[#475569]">
+            <AlertCircle className="w-6 h-6 mx-auto mb-2 opacity-50" />
+            <span>No inventory items match the selected filters.</span>
+          </div>
+        ) : (
+          filteredInventory.map((item) => {
+            const isCritical =
+              item.currentStock <= item.reorderPoint / 2 || item.currentStock === 0;
+            const isLow = item.currentStock <= item.reorderPoint;
+            const totalValuation = Math.round(item.currentStock * item.unitCost * 100) / 100;
+
+            return (
+              <div
+                key={item.id}
+                className="bg-white p-4 rounded-2xl border border-[#E5D8B0] shadow-xs space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-bold text-[#1E293B] leading-snug">
+                      {item.name}
+                    </h3>
+                    <span className="text-xs text-[#64748B] capitalize">
+                      {item.category.replace(/_/g, ' ')} &middot; {item.department}
+                    </span>
+                  </div>
+                  {isCritical ? (
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200 shrink-0">
+                      Critical Low
+                    </span>
+                  ) : isLow ? (
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+                      Low Stock
+                    </span>
+                  ) : (
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                      Adequate
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-[#FDF8E7] border border-[#E5D8B0]/70 text-xs">
+                  <div>
+                    <span className="text-[#64748B] block">In Stock</span>
+                    <strong className="font-mono text-[#1E293B]">
+                      {item.currentStock} {item.unit}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-[#64748B] block">Reorder At</span>
+                    <strong className="font-mono text-[#475569]">
+                      {item.reorderPoint} {item.unit}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-[#64748B] block">Value</span>
+                    <strong className="text-[#1E293B]">{formatCurrency(totalValuation)}</strong>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => onOpenRestock(item.id)}
+                    className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#1E293B] text-[#E5C158] text-xs font-bold cursor-pointer"
+                  >
+                    <PackagePlus className="w-3.5 h-3.5" />
+                    <span>Restock</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenWastage(item.id)}
+                    className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] text-[#1E293B] text-xs font-semibold cursor-pointer"
+                  >
+                    <Sliders className="w-3.5 h-3.5" />
+                    <span>Adjust</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Table Card */}
+      <div className="hidden md:block bg-white rounded-2xl border border-[#E5D8B0] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-[#FBF5DF]/80 border-b border-[#E5D8B0]/60 text-[#334155] font-serif font-semibold">
-                <th className="py-3 px-4">Item Name / SKU</th>
-                <th className="py-3 px-3">Category</th>
-                <th className="py-3 px-3">Dept</th>
-                <th className="py-3 px-3 text-right">Current Stock</th>
-                <th className="py-3 px-3 text-right">Reorder Pt</th>
-                <th className="py-3 px-3 text-right">Unit Cost</th>
-                <th className="py-3 px-3 text-right">Valuation</th>
-                <th className="py-3 px-4">Supplier</th>
-                <th className="py-3 px-3 text-center">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+              <tr className="bg-[#FBF5DF] border-b border-[#E5D8B0] text-[11px] uppercase tracking-wider text-[#475569] font-semibold">
+                <th className="py-3.5 px-4">Item Name / SKU</th>
+                <th className="py-3.5 px-3">Category</th>
+                <th className="py-3.5 px-3">Dept</th>
+                <th className="py-3.5 px-3 text-right">Current Stock</th>
+                <th className="py-3.5 px-3 text-right">Reorder Pt</th>
+                <th className="py-3.5 px-3 text-right">Unit Cost</th>
+                <th className="py-3.5 px-3 text-right">Valuation</th>
+                <th className="py-3.5 px-4">Supplier</th>
+                <th className="py-3.5 px-3 text-center">Status</th>
+                <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ivory-200">
+            <tbody className="divide-y divide-[#E5D8B0]/60">
               {filteredInventory.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="text-center py-10 text-charcoal-400">
-                    <AlertCircle className="w-6 h-6 mx-auto mb-1 opacity-50" />
-                    <span>No inventory items match the specified filters.</span>
+                  <td colSpan={10} className="text-center py-12 text-[#475569]">
+                    <AlertCircle className="w-6 h-6 mx-auto mb-2 opacity-50" />
+                    <span>No inventory items match the selected filters.</span>
                   </td>
                 </tr>
               ) : (
                 filteredInventory.map((item) => {
-                  const isCritical = item.currentStock <= item.reorderPoint / 2 || item.currentStock === 0;
+                  const isCritical =
+                    item.currentStock <= item.reorderPoint / 2 || item.currentStock === 0;
                   const isLow = item.currentStock <= item.reorderPoint;
                   const totalValuation = Math.round(item.currentStock * item.unitCost * 100) / 100;
 
@@ -174,93 +252,83 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                     <tr
                       key={item.id}
                       className={`hover:bg-[#FDF8E7]/70 transition-colors ${
-                        isCritical ? 'bg-danger-50/20' : isLow ? 'bg-amber-50/20' : ''
+                        isCritical ? 'bg-rose-50/30' : isLow ? 'bg-amber-50/30' : ''
                       }`}
                     >
-                      {/* Name & SKU */}
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-[#1E293B] leading-tight">
+                      <td className="py-3.5 px-4">
+                        <div className="font-semibold text-[#1E293B] leading-snug">
                           {item.name}
                         </div>
-                        <div className="text-[10px] text-charcoal-400 font-mono mt-0.5">
+                        <div className="text-[11px] text-[#64748B] font-mono mt-0.5">
                           {item.id}
                         </div>
                       </td>
 
-                      {/* Category */}
-                      <td className="py-3 px-3 capitalize">
-                        <span className="bg-ivory-200/80 text-[#1E293B] px-2 py-0.5 rounded text-[11px] font-medium">
+                      <td className="py-3.5 px-3 capitalize">
+                        <span className="bg-[#FBF5DF] border border-[#E5D8B0] text-[#1E293B] px-2.5 py-0.5 rounded-full text-xs font-medium">
                           {item.category.replace(/_/g, ' ')}
                         </span>
                       </td>
 
-                      {/* Dept */}
-                      <td className="py-3 px-3 capitalize text-[#334155] font-medium">
+                      <td className="py-3.5 px-3 capitalize text-[#334155] font-medium">
                         {item.department}
                       </td>
 
-                      {/* Stock Level */}
-                      <td className="py-3 px-3 text-right font-bold text-[#1E293B] font-mono">
+                      <td className="py-3.5 px-3 text-right font-bold text-[#1E293B] font-mono">
                         {item.currentStock} {item.unit}
                       </td>
 
-                      {/* Reorder Point */}
-                      <td className="py-3 px-3 text-right text-[#475569] font-mono">
+                      <td className="py-3.5 px-3 text-right text-[#475569] font-mono">
                         {item.reorderPoint} {item.unit}
                       </td>
 
-                      {/* Unit Cost */}
-                      <td className="py-3 px-3 text-right text-[#1E293B]">
+                      <td className="py-3.5 px-3 text-right text-[#1E293B]">
                         {formatCurrency(item.unitCost)}
                       </td>
 
-                      {/* Total Valuation */}
-                      <td className="py-3 px-3 text-right font-serif font-semibold text-[#1E293B]">
+                      <td className="py-3.5 px-3 text-right font-bold text-[#1E293B]">
                         {formatCurrency(totalValuation)}
                       </td>
 
-                      {/* Supplier */}
-                      <td className="py-3 px-4 text-[#334155] truncate max-w-[150px]">
+                      <td className="py-3.5 px-4 text-[#334155] truncate max-w-[160px]">
                         {item.supplier}
                       </td>
 
-                      {/* Status Badge */}
-                      <td className="py-3 px-3 text-center">
+                      <td className="py-3.5 px-3 text-center">
                         {isCritical ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-danger-800 bg-danger-100 border border-danger-300 px-2 py-0.5 rounded-full">
+                          <span className="inline-flex items-center text-[11px] font-bold text-rose-800 bg-rose-100 border border-rose-200 px-2.5 py-0.5 rounded-full">
                             Critical Low
                           </span>
                         ) : isLow ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">
+                          <span className="inline-flex items-center text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-0.5 rounded-full">
                             Low Stock
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full">
+                          <span className="inline-flex items-center text-[11px] font-semibold text-emerald-800 bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                             Adequate
                           </span>
                         )}
                       </td>
 
-                      {/* Actions */}
-                      <td className="py-3 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
+                      <td className="py-3.5 px-4 text-right">
+                        <div className="flex items-center justify-end gap-2">
                           <button
                             type="button"
                             onClick={() => onOpenRestock(item.id)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-gold-50 hover:bg-gold-100 text-gold-900 border border-gold-300 text-[11px] font-semibold transition-all"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#1E293B] hover:bg-[#334155] text-[#E5C158] text-xs font-bold transition-colors cursor-pointer"
                             title="Restock Item"
                           >
-                            <PackagePlus className="w-3 h-3 text-gold-700" />
+                            <PackagePlus className="w-3.5 h-3.5" />
                             <span>Restock</span>
                           </button>
 
                           <button
                             type="button"
                             onClick={() => onOpenWastage(item.id)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#FBF5DF] hover:bg-ivory-200 text-[#1E293B] border border-[#E5D8B0] text-[11px] font-medium transition-all"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FBF5DF] hover:bg-[#E5D8B0]/50 text-[#1E293B] border border-[#E5D8B0] text-xs font-semibold transition-colors cursor-pointer"
                             title="Log Wastage or Adjust Count"
                           >
-                            <Sliders className="w-3 h-3 text-[#475569]" />
+                            <Sliders className="w-3.5 h-3.5 text-[#475569]" />
                             <span>Adjust</span>
                           </button>
                         </div>
