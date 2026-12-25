@@ -3,9 +3,20 @@
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { useHotelStore, initialRooms } from '@/store';
-import type { HotelState, Room, RoomOccupancyStatus } from '@/store/types';
+import type { HotelState, Room } from '@/store/types';
 
-const SYNC_ROUTE_PREFIXES = ['/admin', '/room-staff', '/stock-staff', '/staff', '/booking', '/guest', '/rooms'];
+const SYNC_ROUTE_PREFIXES = [
+  '/admin',
+  '/room-staff',
+  '/stock-staff',
+  '/staff',
+  '/booking',
+  '/guest',
+  '/rooms',
+];
+
+const SYNTHETIC_INVENTORY_ID_RE =
+  /^inv-(meat|pro|dai|dry|bev|spi|win|ame|veg|sea|bar|kit)-\d{3}$/i;
 
 function extractSyncedData(state: HotelState) {
   return {
@@ -21,16 +32,6 @@ function extractSyncedData(state: HotelState) {
     auditLogs: state.auditLogs,
   };
 }
-
-function mapDbStatusToOccupancy(status: string): RoomOccupancyStatus {
-  const s = (status || '').toLowerCase();
-  if (s === 'occupied') return 'OCCUPIED';
-  if (s === 'reserved') return 'RESERVED';
-  if (s === 'maintenance') return 'OUT_OF_SERVICE';
-  return 'AVAILABLE';
-}
-
-const SYNTHETIC_INVENTORY_ID_RE = /^inv-(meat|pro|dai|dry|bev|spi|win|ame|veg|sea|bar|kit)-\d{3}$/i;
 
 function stripSyntheticInventory(items?: HotelState['inventory']) {
   if (!Array.isArray(items)) return { inventory: [] as HotelState['inventory'], stripped: false };
@@ -48,7 +49,6 @@ function normalizeRemoteRooms(remoteRooms?: Room[]): { rooms: Room[]; migrated: 
     byId.set(r.id, r);
   }
 
-  // Detect stale pre-update room schemas (e.g. Apt 1, old 301-303, old 201-202=Executive Suite)
   const isLegacy =
     remoteRooms.some((r) => r.id.startsWith('room-apt-') || r.id.startsWith('room-30')) ||
     byId.get('room-101')?.category !== 'Executive Suite' ||
@@ -82,6 +82,7 @@ export function HotelStateSync() {
   const hasBootstrappedRef = useRef(false);
   const lastSyncedAtRef = useRef(0);
   const lastLocalWriteAtRef = useRef(0);
+  const inFlightPushesRef = useRef(0);
   const lastSerializedRef = useRef('');
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -90,6 +91,7 @@ export function HotelStateSync() {
     let cancelled = false;
 
     const pushToServer = async (snapshot: ReturnType<typeof extractSyncedData>) => {
+      inFlightPushesRef.current += 1;
       try {
         const res = await fetch('/api/hotel-state', {
           method: 'POST',
@@ -99,92 +101,48 @@ export function HotelStateSync() {
         if (!res.ok || cancelled) return;
         const result = (await res.json()) as { updatedAt?: number };
         if (typeof result.updatedAt === 'number') {
-          lastSyncedAtRef.current = result.updatedAt;
+          lastSyncedAtRef.current = Math.max(lastSyncedAtRef.current, result.updatedAt);
         }
       } catch {
         // Ignore transient network errors
+      } finally {
+        inFlightPushesRef.current = Math.max(0, inFlightPushesRef.current - 1);
       }
     };
 
     const pullFromServer = async (force = false) => {
-      if (!force && Date.now() - lastLocalWriteAtRef.current < 2500) {
-        return;
-      }
+      // Never overwrite a local staff click while a push is in flight or just happened
+      if (inFlightPushesRef.current > 0) return;
+      if (!force && Date.now() - lastLocalWriteAtRef.current < 4000) return;
+
       try {
-        const [stateRes, roomsRes] = await Promise.all([
-          fetch('/api/hotel-state', { cache: 'no-store' }),
-          fetch('/api/rooms', { cache: 'no-store' }).catch(() => null),
-        ]);
-        if (cancelled) return;
+        const stateRes = await fetch('/api/hotel-state', { cache: 'no-store' });
+        if (!stateRes.ok || cancelled) return;
+        if (inFlightPushesRef.current > 0) return;
 
-        let migratedRooms = false;
-        let nextData: Partial<HotelState> | null = null;
-        let nextUpdatedAt = lastSyncedAtRef.current;
+        const payload = (await stateRes.json()) as {
+          updatedAt?: number;
+          data?: Partial<HotelState> | null;
+        };
 
-        if (stateRes.ok) {
-          const payload = (await stateRes.json()) as {
-            updatedAt?: number;
-            data?: Partial<HotelState> | null;
-          };
+        if (
+          payload &&
+          typeof payload.updatedAt === 'number' &&
+          payload.data &&
+          payload.updatedAt > lastSyncedAtRef.current
+        ) {
+          const norm = normalizeRemoteRooms(payload.data.rooms);
+          const cleanedInv = stripSyntheticInventory(payload.data.inventory);
+          const migrated = norm.migrated || cleanedInv.stripped;
 
-          if (
-            payload &&
-            typeof payload.updatedAt === 'number' &&
-            payload.data &&
-            payload.updatedAt > lastSyncedAtRef.current
-          ) {
-            const norm = normalizeRemoteRooms(payload.data.rooms);
-            const cleanedInv = stripSyntheticInventory(payload.data.inventory);
-            migratedRooms = norm.migrated || cleanedInv.stripped;
-            nextData = {
-              ...payload.data,
-              rooms: norm.rooms,
-              inventory: cleanedInv.inventory,
-            };
-            nextUpdatedAt = payload.updatedAt;
-          }
-        }
-
-        // Overlay authoritative MongoDB room occupancy statuses from /api/rooms
-        let backendRoomsMap: Map<string, RoomOccupancyStatus> | null = null;
-        if (roomsRes && roomsRes.ok) {
-          const rPayload = (await roomsRes.json()) as {
-            rooms?: Array<{ id: string; roomNumber: string; status: string }>;
-          };
-          if (Array.isArray(rPayload.rooms) && rPayload.rooms.length > 0) {
-            backendRoomsMap = new Map();
-            for (const br of rPayload.rooms) {
-              const occ = mapDbStatusToOccupancy(br.status);
-              backendRoomsMap.set(br.id, occ);
-              backendRoomsMap.set(br.roomNumber, occ);
-            }
-          }
-        }
-
-        const currentRooms = nextData?.rooms || useHotelStore.getState().rooms;
-        const normCurrent = normalizeRemoteRooms(currentRooms);
-        let finalRooms = normCurrent.rooms;
-        let roomStatusChanged = normCurrent.migrated;
-
-        if (backendRoomsMap) {
-          finalRooms = finalRooms.map((room) => {
-            const dbOcc = backendRoomsMap!.get(room.id) ?? backendRoomsMap!.get(room.roomNumber);
-            if (dbOcc && dbOcc !== room.occupancyStatus) {
-              roomStatusChanged = true;
-              return { ...room, occupancyStatus: dbOcc };
-            }
-            return room;
-          });
-        }
-
-        if (nextData || roomStatusChanged) {
           isApplyingRemoteRef.current = true;
           try {
             useHotelStore.setState({
-              ...(nextData || {}),
-              rooms: finalRooms,
+              ...payload.data,
+              rooms: norm.rooms,
+              inventory: cleanedInv.inventory,
             });
-            lastSyncedAtRef.current = nextUpdatedAt;
+            lastSyncedAtRef.current = payload.updatedAt;
             lastSerializedRef.current = JSON.stringify(
               extractSyncedData(useHotelStore.getState())
             );
@@ -192,7 +150,7 @@ export function HotelStateSync() {
             isApplyingRemoteRef.current = false;
           }
 
-          if (migratedRooms) {
+          if (migrated) {
             void pushToServer(extractSyncedData(useHotelStore.getState()));
           }
         } else if (!hasBootstrappedRef.current) {
@@ -208,7 +166,7 @@ export function HotelStateSync() {
     };
 
     // Initial pull
-    void pullFromServer();
+    void pullFromServer(true);
 
     // Subscribe to local mutations and push to server
     const unsubscribe = useHotelStore.subscribe((state) => {
@@ -226,18 +184,18 @@ export function HotelStateSync() {
       }
       debounceTimerRef.current = setTimeout(() => {
         void pushToServer(snapshot);
-      }, 250);
+      }, 200);
     });
 
-    // Live polling every 4s + immediate refresh on focus/visibility
+    // Live polling every 4s + immediate refresh on focus
     const pollInterval = setInterval(() => {
       if (document.visibilityState === 'visible') {
-        void pullFromServer();
+        void pullFromServer(false);
       }
     }, 4000);
 
     const handleFocus = () => {
-      void pullFromServer();
+      void pullFromServer(false);
     };
 
     window.addEventListener('focus', handleFocus);
@@ -247,7 +205,7 @@ export function HotelStateSync() {
       if (typeof BroadcastChannel !== 'undefined') {
         roomSyncChannel = new BroadcastChannel('paramount-room-sync');
         roomSyncChannel.onmessage = () => {
-          setTimeout(() => void pullFromServer(true), 350);
+          setTimeout(() => void pullFromServer(true), 450);
         };
       }
     } catch {

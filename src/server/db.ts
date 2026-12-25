@@ -144,6 +144,7 @@ class BackendStore {
   digitalKeys: DigitalKeyRecord[] = [];
   staffUsers: DbStaffUser[] = [SEED_ADMIN_USER];
   auditLogs: DbAuditLog[] = [];
+  lastUpdatedAt = 0;
   private bookingLock: Promise<void> = Promise.resolve();
   private mongoHydrated = false;
 
@@ -193,25 +194,37 @@ class BackendStore {
   }
 
   async ensureLoaded(force = false): Promise<void> {
-    if (IS_TEST_ENV || !isMongoConfigured()) return;
+    if (IS_TEST_ENV) return;
+    if (!isMongoConfigured()) {
+      if (force) this.loadFromDisk();
+      return;
+    }
     if (this.mongoHydrated && !force) return;
     try {
       const mongoDb = await getMongoDb();
       if (!mongoDb) return;
       const doc = await mongoDb
-        .collection<{ _id: string; data?: Record<string, unknown> }>(MONGO_BACKEND_COLLECTION)
+        .collection<{ _id: string; updatedAt?: number; data?: Record<string, unknown> }>(
+          MONGO_BACKEND_COLLECTION
+        )
         .findOne({ _id: MONGO_DOC_ID });
       if (doc?.data) {
         this.applySnapshot(doc.data);
+        if (typeof doc.updatedAt === 'number') {
+          this.lastUpdatedAt = doc.updatedAt;
+        }
       }
       this.mongoHydrated = true;
     } catch (err) {
       console.error('[booking db] Failed to hydrate from MongoDB:', err);
+      if (force) this.loadFromDisk();
     }
   }
 
   async persistAsync(): Promise<void> {
     if (IS_TEST_ENV) return;
+    const now = Date.now();
+    this.lastUpdatedAt = now;
     const snapshot = this.getSnapshot();
 
     if (isMongoConfigured()) {
@@ -224,7 +237,7 @@ class BackendStore {
             )
             .updateOne(
               { _id: MONGO_DOC_ID },
-              { $set: { updatedAt: Date.now(), data: snapshot } },
+              { $set: { updatedAt: now, data: snapshot } },
               { upsert: true }
             );
 
@@ -306,7 +319,13 @@ class BackendStore {
   }
 }
 
-export const db = new BackendStore();
+declare global {
+  // eslint-disable-next-line no-var
+  var __paramountBookingDb: BackendStore | undefined;
+}
+
+export const db: BackendStore =
+  globalThis.__paramountBookingDb ?? (globalThis.__paramountBookingDb = new BackendStore());
 
 export function calculateAvailabilityForType(params: {
   roomTypeId: string;

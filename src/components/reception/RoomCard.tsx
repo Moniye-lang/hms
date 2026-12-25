@@ -260,13 +260,20 @@ export const RoomCard: React.FC<RoomCardProps> = ({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              const nextStatus = room.occupancyStatus === 'AVAILABLE' ? 'OCCUPIED' : 'AVAILABLE';
-              useHotelStore.getState().updateRoomStatus(room.id, nextStatus, room.housekeepingStatus);
+              const nextStatus: RoomOccupancyStatus =
+                room.occupancyStatus === 'AVAILABLE' ? 'OCCUPIED' : 'AVAILABLE';
+              if (onUpdateOccupancy) {
+                onUpdateOccupancy(room.id, nextStatus);
+              } else {
+                useHotelStore
+                  .getState()
+                  .updateRoomStatus(room.id, nextStatus, room.housekeepingStatus);
+              }
             }}
-            className={`h-9 px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+            className={`h-9 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
               room.occupancyStatus === 'AVAILABLE'
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
-                : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
+                ? 'bg-[#1E293B] text-[#E5C158] border-[#1E293B] hover:bg-[#334155]'
+                : 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
             }`}
           >
             {room.occupancyStatus === 'AVAILABLE' ? 'Set Booked' : 'Set Available'}

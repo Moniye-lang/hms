@@ -13,6 +13,42 @@ function mapOccupancyToDbStatus(occ?: string): DbRoomStatus | null {
   return null;
 }
 
+function mapDbStatusToOccupancy(status?: string): string {
+  const s = (status || '').toLowerCase();
+  if (s === 'occupied') return 'OCCUPIED';
+  if (s === 'reserved') return 'RESERVED';
+  if (s === 'maintenance') return 'OUT_OF_SERVICE';
+  return 'AVAILABLE';
+}
+
+function mergeNewerBookingDbRooms(
+  data: Record<string, unknown> | null,
+  stateUpdatedAt: number
+): { data: Record<string, unknown> | null; updatedAt: number } {
+  if (!data || !Array.isArray(data.rooms)) {
+    return { data, updatedAt: stateUpdatedAt };
+  }
+  // Only overlay bookingDb rooms if bookingDb was modified strictly AFTER hotel_state
+  if (bookingDb.lastUpdatedAt <= stateUpdatedAt) {
+    return { data, updatedAt: stateUpdatedAt };
+  }
+  const byId = new Map(bookingDb.rooms.map((r) => [r.id, r.status]));
+  const byNum = new Map(bookingDb.rooms.map((r) => [r.roomNumber, r.status]));
+  const mergedRooms = (data.rooms as Array<Record<string, unknown>>).map((room) => {
+    const dbStatus =
+      byId.get(String(room.id || '')) ?? byNum.get(String(room.roomNumber || ''));
+    if (!dbStatus) return room;
+    return {
+      ...room,
+      occupancyStatus: mapDbStatusToOccupancy(dbStatus),
+    };
+  });
+  return {
+    data: { ...data, rooms: mergedRooms },
+    updatedAt: Math.max(stateUpdatedAt, bookingDb.lastUpdatedAt),
+  };
+}
+
 async function mirrorRoomStatusesToBookingDb(roomsPayload: unknown): Promise<void> {
   if (!Array.isArray(roomsPayload)) return;
   await bookingDb.ensureLoaded(true);
@@ -86,6 +122,8 @@ function writeLocalState(nextState: PersistedHotelPayload): void {
 }
 
 export async function GET() {
+  await bookingDb.ensureLoaded(true);
+
   if (isMongoConfigured()) {
     try {
       const db = await getMongoDb();
@@ -93,10 +131,11 @@ export async function GET() {
         const doc = await db
           .collection<HotelStateDoc>(COLLECTION_NAME)
           .findOne({ _id: DOC_ID });
+        const merged = mergeNewerBookingDbRooms(doc?.data ?? null, doc?.updatedAt ?? 0);
         return NextResponse.json(
           {
-            updatedAt: doc?.updatedAt ?? 0,
-            data: doc?.data ?? null,
+            updatedAt: merged.updatedAt,
+            data: merged.data,
             storage: 'mongodb',
           },
           { headers: { 'Cache-Control': 'no-store, max-age=0' } }
@@ -108,8 +147,9 @@ export async function GET() {
   }
 
   const current = readLocalState();
+  const merged = mergeNewerBookingDbRooms(current.data, current.updatedAt);
   return NextResponse.json(
-    { ...current, storage: 'local' },
+    { updatedAt: merged.updatedAt, data: merged.data, storage: 'local' },
     { headers: { 'Cache-Control': 'no-store, max-age=0' } }
   );
 }

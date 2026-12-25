@@ -69,6 +69,14 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
   const [selectedOccupancy, setSelectedOccupancy] = useState<string>('ALL');
   const [selectedHousekeeping, setSelectedHousekeeping] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>({});
+
+  const toggleCategorySection = (category: string) => {
+    setCollapsedCategories((prev) => ({
+      ...prev,
+      [category]: !prev[category],
+    }));
+  };
 
   // Selected room for Details & History Drawer
   const [activeDrawerRoom, setActiveDrawerRoom] = useState<Room | null>(null);
@@ -315,30 +323,119 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
         </div>
       </div>
 
-      {/* Unified Room Grid (No Floor Sections) */}
-      <div className="rounded-2xl border border-[#E5D8B0] bg-white p-4 sm:p-5 shadow-luxury-sm">
-        {filteredRooms.length === 0 ? (
-          <div className="p-8 text-center rounded-xl bg-[#FDF8E7] border border-dashed border-[#E5D8B0] text-sm text-[#475569]">
-            No rooms match your current filter criteria.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-            {filteredRooms.map((room) => (
-              <RoomCard
-                key={room.id}
-                room={room}
-                activeStay={activeStaysByRoom.get(room.id) || activeStaysByRoom.get(room.roomNumber)}
-                onSelectRoom={(r) => setActiveDrawerRoom(r)}
-                onUpdateHousekeeping={onUpdateHousekeeping}
-                onUpdateOccupancy={onUpdateOccupancy}
-                onInitiateCheckIn={onInitiateCheckIn}
-                onInitiateCheckOut={onInitiateCheckOut}
-                onInitiateWalkIn={onInitiateWalkIn}
-              />
-            ))}
-          </div>
-        )}
-      </div>
+      {/* Rooms Grouped by Room Category (Classic, Deluxe, Executive Suite, Balcony Suite) */}
+      {filteredRooms.length === 0 ? (
+        <div className="rounded-2xl border border-[#E5D8B0] bg-white p-8 text-center text-sm text-[#475569] shadow-luxury-sm">
+          No rooms match your current filter criteria.
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {(
+            [
+              { key: 'Classic', label: 'Classic Rooms', rate: 40500 },
+              { key: 'Deluxe', label: 'Deluxe Rooms', rate: 49500 },
+              { key: 'Executive Suite', label: 'Executive Suite', rate: 58500 },
+              { key: 'Balcony Suite', label: 'Balcony Suites', rate: 63000 },
+            ] as const
+          ).map((catSection) => {
+            const catRooms = filteredRooms.filter((r) => r.category === catSection.key);
+            if (catRooms.length === 0) return null;
+
+            const isCollapsed = !!collapsedCategories[catSection.key];
+            const catAvail = catRooms.filter((r) => r.occupancyStatus === 'AVAILABLE').length;
+            const catReserved = catRooms.filter((r) => r.occupancyStatus === 'RESERVED').length;
+            const catOccupied = catRooms.filter((r) => r.occupancyStatus === 'OCCUPIED').length;
+
+            return (
+              <div
+                key={catSection.key}
+                className="rounded-2xl border border-[#E5D8B0] bg-white overflow-hidden shadow-luxury-sm"
+              >
+                {/* Category Header Bar */}
+                <div
+                  onClick={() => toggleCategorySection(catSection.key)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      toggleCategorySection(catSection.key);
+                    }
+                  }}
+                  className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 bg-[#1E293B] hover:bg-[#26354D] border-b border-[#E5D8B0] cursor-pointer transition-colors text-white"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-[#0F172A] text-[#E5C158] border border-[#D4AF37]/50 flex items-center justify-center shrink-0">
+                      <Bed className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-sans text-base sm:text-lg font-bold tracking-tight text-white">
+                          {catSection.label}
+                        </h3>
+                        <span className="text-xs font-bold text-[#E5C158] bg-[#0F172A]/80 border border-[#D4AF37]/40 px-2.5 py-0.5 rounded-full">
+                          {formatCurrency(catSection.rate)}/night
+                        </span>
+                      </div>
+                      <span className="text-xs text-[#CBD5E1] font-medium">
+                        {catRooms.length} {catRooms.length === 1 ? 'room' : 'rooms'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full font-semibold">
+                        Available: {catAvail}
+                      </span>
+                      {catReserved > 0 && (
+                        <span className="bg-sky-500/20 text-sky-200 border border-sky-400/30 px-2.5 py-0.5 rounded-full font-semibold">
+                          Reserved: {catReserved}
+                        </span>
+                      )}
+                      <span className="bg-[#D4AF37]/20 text-[#E5C158] border border-[#D4AF37]/40 px-2.5 py-0.5 rounded-full font-semibold">
+                        Occupied: {catOccupied}
+                      </span>
+                    </div>
+
+                    <div className="w-8 h-8 rounded-lg bg-[#FDF8E7] border border-[#E5D8B0] flex items-center justify-center text-[#1E293B] shrink-0">
+                      {isCollapsed ? (
+                        <ChevronDown className="w-4 h-4" />
+                      ) : (
+                        <ChevronUp className="w-4 h-4" />
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Category Room Cards */}
+                {!isCollapsed && (
+                  <div className="p-4 sm:p-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                      {catRooms.map((room) => (
+                        <RoomCard
+                          key={room.id}
+                          room={room}
+                          activeStay={
+                            activeStaysByRoom.get(room.id) ||
+                            activeStaysByRoom.get(room.roomNumber)
+                          }
+                          onSelectRoom={(r) => setActiveDrawerRoom(r)}
+                          onUpdateHousekeeping={onUpdateHousekeeping}
+                          onUpdateOccupancy={onUpdateOccupancy}
+                          onInitiateCheckIn={onInitiateCheckIn}
+                          onInitiateCheckOut={onInitiateCheckOut}
+                          onInitiateWalkIn={onInitiateWalkIn}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Room Details & History Slide-Over Drawer */}
       {drawerRoom && (
