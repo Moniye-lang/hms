@@ -5,6 +5,10 @@ import { useHotelStore } from '@/store';
 import { formatCurrency, formatDate } from '@/lib/formatters';
 import { emitStaffLogUpdated } from '@/lib/logStaffActivity';
 import {
+  createReservationAlarmEngine,
+  type ReservationAlarmEngine,
+} from '@/lib/reservationAlarm';
+import {
   Bell,
   CheckCircle2,
   X,
@@ -15,7 +19,6 @@ import {
   Loader2,
 } from 'lucide-react';
 
-const RING_DURATION_SEC = 10; // 10 seconds
 const REMINDER_INTERVAL_MS = 60_000; // Remind every 1 minute if unattended
 const SERVER_POLL_TICKS = 4; // Poll every 4 seconds via unthrottled Web Worker
 const BOOKING_BROADCAST_CHANNEL = 'paramount-new-booking';
@@ -42,85 +45,6 @@ interface PendingBookingItem {
   checkOutDate: string;
   totalAmount: number;
   specialRequests?: string;
-}
-
-function buildPcmWavBlobUrl(
-  durationSec: number,
-  sampleRate: number,
-  sampleFn: (t: number, i: number) => number
-): string | null {
-  if (typeof window === 'undefined') return null;
-
-  const numSamples = sampleRate * durationSec;
-  const buffer = new ArrayBuffer(44 + numSamples * 2);
-  const view = new DataView(buffer);
-
-  const writeStr = (offset: number, str: string) => {
-    for (let i = 0; i < str.length; i++) {
-      view.setUint8(offset + i, str.charCodeAt(i));
-    }
-  };
-
-  writeStr(0, 'RIFF');
-  view.setUint32(4, 36 + numSamples * 2, true);
-  writeStr(8, 'WAVE');
-  writeStr(12, 'fmt ');
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  writeStr(36, 'data');
-  view.setUint32(40, numSamples * 2, true);
-
-  for (let i = 0; i < numSamples; i++) {
-    const t = i / sampleRate;
-    const clamped = Math.max(-0.95, Math.min(0.95, sampleFn(t, i)));
-    view.setInt16(44 + i * 2, Math.round(clamped * 32767), true);
-  }
-
-  const blob = new Blob([buffer], { type: 'audio/wav' });
-  return URL.createObjectURL(blob);
-}
-
-/**
- * 10-second hotel reception bell chime WAV (8 two-tone chimes).
- */
-function createTenSecondChimeWavUrl(): string | null {
-  const chimeSpacing = 1.25;
-  return buildPcmWavBlobUrl(RING_DURATION_SEC, 22050, (t) => {
-    const localT = t % chimeSpacing;
-    let sample = 0;
-
-    if (localT >= 0 && localT < 0.48) {
-      const env = Math.min(1, localT / 0.015) * Math.exp(-localT * 7.5);
-      sample +=
-        env *
-        (0.55 * Math.sin(2 * Math.PI * 880 * localT) +
-          0.18 * Math.sin(2 * Math.PI * 1760 * localT));
-    }
-
-    if (localT >= 0.2 && localT < 0.95) {
-      const dt = localT - 0.2;
-      const env = Math.min(1, dt / 0.015) * Math.exp(-dt * 5.2);
-      sample +=
-        env *
-        (0.6 * Math.sin(2 * Math.PI * 1174.66 * dt) +
-          0.18 * Math.sin(2 * Math.PI * 2349.32 * dt));
-    }
-
-    return sample;
-  });
-}
-
-/**
- * Imperceptible (-90 dB) looping keep-alive WAV so Chrome/Edge treats /room-staff
- * as an active media tab and NEVER freezes background polling or blocks background audio.
- */
-function createSilentKeepAliveWavUrl(): string | null {
-  return buildPcmWavBlobUrl(2, 8000, (_t, i) => (i % 2 === 0 ? 1 / 32767 : -1 / 32767));
 }
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
@@ -170,9 +94,8 @@ export const RoomReservationAlert: React.FC = () => {
   const [reminderCount, setReminderCount] = useState(0);
   const [secondsToNextReminder, setSecondsToNextReminder] = useState<number>(60);
 
-  const chimeAudioRef = useRef<HTMLAudioElement | null>(null);
-  const keepAliveAudioRef = useRef<HTMLAudioElement | null>(null);
-  const wavUrlsRef = useRef<string[]>([]);
+  const alarmRef = useRef<ReservationAlarmEngine | null>(null);
+  const pendingRingRetryRef = useRef(false);
   const nextReminderAtRef = useRef<number | null>(null);
   const seenKeysRef = useRef<Set<string>>(new Set());
   const handledRefsRef = useRef<Set<string>>(new Set());
@@ -181,7 +104,7 @@ export const RoomReservationAlert: React.FC = () => {
   const tickCounterRef = useRef(0);
   const originalTitleRef = useRef<string>('');
 
-  // Initialize pre-rendered 10s chime audio AND silent background keep-alive audio once
+  // Initialize dual WAV + Web Audio API 10s alarm engine + silent keep-alive once
   useEffect(() => {
     if (typeof window === 'undefined') return;
     originalTitleRef.current = document.title;
@@ -192,43 +115,15 @@ export const RoomReservationAlert: React.FC = () => {
       setNotifPermission('unsupported');
     }
 
-    const chimeUrl = createTenSecondChimeWavUrl();
-    const keepAliveUrl = createSilentKeepAliveWavUrl();
-    wavUrlsRef.current = [chimeUrl, keepAliveUrl].filter(Boolean) as string[];
-
-    if (chimeUrl) {
-      const chime = new Audio(chimeUrl);
-      chime.preload = 'auto';
-      chime.volume = 1.0;
-      chime.addEventListener('ended', () => {
-        setIsRinging(false);
-      });
-      chimeAudioRef.current = chime;
-    }
-
-    if (keepAliveUrl) {
-      const keepAlive = new Audio(keepAliveUrl);
-      keepAlive.preload = 'auto';
-      keepAlive.loop = true;
-      keepAlive.volume = 0.01;
-      keepAliveAudioRef.current = keepAlive;
-    }
+    const engine = createReservationAlarmEngine({
+      onUnlockChange: (u) => setAudioUnlocked(u),
+      onRingingChange: (r) => setIsRinging(r),
+    });
+    alarmRef.current = engine;
 
     return () => {
-      if (chimeAudioRef.current) {
-        chimeAudioRef.current.pause();
-        chimeAudioRef.current.src = '';
-        chimeAudioRef.current = null;
-      }
-      if (keepAliveAudioRef.current) {
-        keepAliveAudioRef.current.pause();
-        keepAliveAudioRef.current.src = '';
-        keepAliveAudioRef.current = null;
-      }
-      for (const u of wavUrlsRef.current) {
-        URL.revokeObjectURL(u);
-      }
-      wavUrlsRef.current = [];
+      engine.dispose();
+      alarmRef.current = null;
       if (originalTitleRef.current) {
         document.title = originalTitleRef.current;
       }
@@ -256,57 +151,25 @@ export const RoomReservationAlert: React.FC = () => {
   }, []);
 
   const startKeepAlive = useCallback(() => {
-    const keepAlive = keepAliveAudioRef.current;
-    if (!keepAlive) return;
-    if (keepAlive.paused) {
-      keepAlive
-        .play()
-        .then(() => {
-          setAudioUnlocked(true);
-        })
-        .catch(() => {});
-    } else {
-      setAudioUnlocked(true);
-    }
+    void alarmRef.current?.unlock();
   }, []);
 
   const stopRing = useCallback(() => {
-    const chime = chimeAudioRef.current;
-    if (chime) {
-      chime.pause();
-      try {
-        chime.currentTime = 0;
-      } catch {
-        // ignore
-      }
-    }
-    setIsRinging(false);
+    pendingRingRetryRef.current = false;
+    alarmRef.current?.stop();
   }, []);
 
   const startTenSecondRing = useCallback(
     (opts?: { isReminder?: boolean; item?: PendingBookingItem; totalCount?: number }) => {
-      startKeepAlive();
-
-      const chime = chimeAudioRef.current;
-      if (chime) {
-        try {
-          chime.pause();
-          chime.currentTime = 0;
-          const p = chime.play();
-          if (p) {
-            p.then(() => {
-              setAudioUnlocked(true);
-              setIsRinging(true);
-            }).catch(() => {
-              setIsRinging(true);
-            });
+      const engine = alarmRef.current;
+      if (engine) {
+        void engine.playTenSeconds().then((played) => {
+          if (!played) {
+            pendingRingRetryRef.current = true;
           } else {
-            setAudioUnlocked(true);
-            setIsRinging(true);
+            pendingRingRetryRef.current = false;
           }
-        } catch {
-          setIsRinging(true);
-        }
+        });
       }
 
       const target = opts?.item || pendingItemsRef.current[0];
@@ -319,16 +182,16 @@ export const RoomReservationAlert: React.FC = () => {
         );
       }
     },
-    [sendDesktopNotification, startKeepAlive]
+    [sendDesktopNotification]
   );
 
   /**
-   * Poll backend /api/bookings/pending AND ring IMMEDIATELY right inside the fetch handler
+   * Poll backend /api/bookings/pending?scope=room_staff AND ring IMMEDIATELY right inside the fetch handler
    * without waiting for React's hidden-tab useEffect cycle!
    */
   const fetchServerPending = useCallback(async () => {
     try {
-      const res = await fetch('/api/bookings/pending', { cache: 'no-store' });
+      const res = await fetch('/api/bookings/pending?scope=room_staff', { cache: 'no-store' });
       if (!res.ok) return;
       const data = (await res.json()) as { pending?: Array<any> };
       const mapped: PendingBookingItem[] = (data.pending || [])
@@ -510,8 +373,11 @@ export const RoomReservationAlert: React.FC = () => {
     }
   }, []);
 
-  // One-click button: unlocks audio, requests OS notifications, subscribes to background Web Push, and rings 10s test
+  // One-click button: unlocks audio & rings 10s test synchronously inside user gesture, then sets up push
   const handleEnableAndTestAlerts = async () => {
+    // Trigger sound immediately inside the click gesture (before any await) so browsers NEVER block it
+    startTenSecondRing();
+
     let perm: NotificationPermission = 'default';
     if (typeof window !== 'undefined' && 'Notification' in window) {
       if (Notification.permission === 'default') {
@@ -529,23 +395,28 @@ export const RoomReservationAlert: React.FC = () => {
     if (perm === 'granted') {
       await registerBackgroundPush(!pushSubscribed);
     }
-    startKeepAlive();
-    startTenSecondRing();
   };
 
-  // Start background keep-alive automatically on first click/tap anywhere on /room-staff
+  // Continuously listen for first valid gesture until audio is genuinely unlocked (retries blocked alarms immediately)
   useEffect(() => {
     if (audioUnlocked) return;
-    const unlock = () => {
-      startKeepAlive();
+    const handleGesture = () => {
+      void alarmRef.current?.unlock().then((ok) => {
+        if (ok && pendingRingRetryRef.current && pendingCountRef.current > 0) {
+          pendingRingRetryRef.current = false;
+          void alarmRef.current?.playTenSeconds();
+        }
+      });
     };
-    window.addEventListener('pointerdown', unlock, { passive: true, once: true });
-    window.addEventListener('keydown', unlock, { passive: true, once: true });
+    window.addEventListener('pointerdown', handleGesture, { passive: true });
+    window.addEventListener('click', handleGesture, { passive: true });
+    window.addEventListener('keydown', handleGesture, { passive: true });
     return () => {
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
+      window.removeEventListener('pointerdown', handleGesture);
+      window.removeEventListener('click', handleGesture);
+      window.removeEventListener('keydown', handleGesture);
     };
-  }, [audioUnlocked, startKeepAlive]);
+  }, [audioUnlocked]);
 
   // Unthrottled Web Worker heartbeat: polls every 4s, ticks 1-minute reminder, and flashes tab title
   useEffect(() => {

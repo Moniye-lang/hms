@@ -52,7 +52,8 @@ export async function POST(req: Request) {
       p256dh: sub.keys.p256dh,
       auth: sub.keys.auth,
     },
-    portal: guard.actor.portal || body.portal || 'room_staff',
+    // Respect explicit room_staff subscription clicked from /room-staff even when signed in as admin
+    portal: body.portal === 'room_staff' ? 'room_staff' : guard.actor.portal || 'room_staff',
   });
 
   if (body.sendTest) {

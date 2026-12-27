@@ -10,14 +10,20 @@ export async function GET(req: Request) {
 
   await db.ensureLoaded(true);
 
+  const { searchParams } = new URL(req.url);
+  const scope = searchParams.get('scope');
   const now = Date.now();
-  const isAdminSession = guard.actor.portal === 'admin';
+
+  // Room Staff (/room-staff) ALWAYS sees all pending reservations immediately (even if opened by an Admin).
+  // Admin scope (Admin dashboard / global watcher when signed in as Admin) ONLY receives pending bookings
+  // that have gone unattended for 24+ hours.
+  const applyAdmin24hFilter =
+    scope === 'admin' || (scope !== 'room_staff' && guard.actor.portal === 'admin');
 
   const pending = db.bookings
     .filter((b) => {
       if (b.status !== 'pending') return false;
-      // Admin ONLY receives pending reservations that have gone unattended for 24+ hours
-      if (isAdminSession) {
+      if (applyAdmin24hFilter) {
         const createdMs = new Date(b.createdAt).getTime();
         if (!Number.isFinite(createdMs) || now - createdMs < ADMIN_ESCALATION_MS) {
           return false;
@@ -39,7 +45,7 @@ export async function GET(req: Request) {
     });
 
   return NextResponse.json(
-    { pending, escalationOnly: isAdminSession },
+    { pending, escalationOnly: applyAdmin24hFilter },
     { headers: { 'Cache-Control': 'no-store, max-age=0' } }
   );
 }

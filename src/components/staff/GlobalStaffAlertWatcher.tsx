@@ -5,6 +5,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Bell, ArrowRight, X, CheckCircle2, Loader2 } from 'lucide-react';
 import { formatCurrency } from '@/lib/formatters';
+import {
+  createReservationAlarmEngine,
+  type ReservationAlarmEngine,
+} from '@/lib/reservationAlarm';
 
 const REMINDER_INTERVAL_MS = 60_000;
 const POLL_TICKS = 4;
@@ -46,57 +50,6 @@ function saveDismissedRefs(refs: Set<string>) {
   }
 }
 
-function createTenSecondChimeUrl(): string | null {
-  if (typeof window === 'undefined') return null;
-  const sampleRate = 22050;
-  const durationSec = 10;
-  const numSamples = sampleRate * durationSec;
-  const buffer = new ArrayBuffer(44 + numSamples * 2);
-  const view = new DataView(buffer);
-
-  const writeStr = (offset: number, str: string) => {
-    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-  };
-
-  writeStr(0, 'RIFF');
-  view.setUint32(4, 36 + numSamples * 2, true);
-  writeStr(8, 'WAVE');
-  writeStr(12, 'fmt ');
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  writeStr(36, 'data');
-  view.setUint32(40, numSamples * 2, true);
-
-  const spacing = 1.25;
-  for (let i = 0; i < numSamples; i++) {
-    const t = i / sampleRate;
-    const lt = t % spacing;
-    let s = 0;
-    if (lt >= 0 && lt < 0.48) {
-      const env = Math.min(1, lt / 0.015) * Math.exp(-lt * 7.5);
-      s +=
-        env *
-        (0.55 * Math.sin(2 * Math.PI * 880 * lt) + 0.18 * Math.sin(2 * Math.PI * 1760 * lt));
-    }
-    if (lt >= 0.2 && lt < 0.95) {
-      const dt = lt - 0.2;
-      const env = Math.min(1, dt / 0.015) * Math.exp(-dt * 5.2);
-      s +=
-        env *
-        (0.6 * Math.sin(2 * Math.PI * 1174.66 * dt) + 0.18 * Math.sin(2 * Math.PI * 2349.32 * dt));
-    }
-    const clamped = Math.max(-0.95, Math.min(0.95, s));
-    view.setInt16(44 + i * 2, Math.round(clamped * 32767), true);
-  }
-
-  return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
-}
-
 function createWorker(): { worker: Worker; url: string } | null {
   if (typeof window === 'undefined' || typeof Worker === 'undefined') return null;
   try {
@@ -125,9 +78,11 @@ export function GlobalStaffAlertWatcher() {
   const [portal, setPortal] = useState<ActivePortal>(null);
   const [pending, setPending] = useState<PendingMini[]>([]);
   const [isRinging, setIsRinging] = useState(false);
+  const [audioUnlocked, setAudioUnlocked] = useState(false);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
 
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const alarmRef = useRef<ReservationAlarmEngine | null>(null);
+  const pendingRingRetryRef = useRef(false);
   const seenRefsRef = useRef<Set<string>>(new Set());
   const dismissedRefsRef = useRef<Set<string>>(new Set());
   const pendingRef = useRef<PendingMini[]>([]);
@@ -149,8 +104,8 @@ export function GlobalStaffAlertWatcher() {
 
   useEffect(() => {
     isOnRoomStaffRef.current = isOnRoomStaffPage;
-    if (isOnRoomStaffPage && audioRef.current) {
-      audioRef.current.pause();
+    if (isOnRoomStaffPage) {
+      alarmRef.current?.stop();
       setIsRinging(false);
     }
   }, [isOnRoomStaffPage]);
@@ -162,7 +117,10 @@ export function GlobalStaffAlertWatcher() {
       .then((r) => r.json())
       .then((d) => {
         if (!active) return;
-        if (d.authenticated && (d.portal === 'admin' || d.portal === 'room_staff' || d.portal === 'stock_staff')) {
+        if (
+          d.authenticated &&
+          (d.portal === 'admin' || d.portal === 'room_staff' || d.portal === 'stock_staff')
+        ) {
           setPortal(d.portal as ActivePortal);
         } else {
           setPortal(null);
@@ -176,55 +134,45 @@ export function GlobalStaffAlertWatcher() {
     };
   }, [pathname]);
 
-  // Prepare 10-second chime audio
+  // Prepare dual WAV + Web Audio API 10-second chime + silent keep-alive engine
   useEffect(() => {
     if (!isWatchEnabled) return;
-    const url = createTenSecondChimeUrl();
-    if (!url) return;
-    const audio = new Audio(url);
-    audio.preload = 'auto';
-    audio.volume = 1.0;
-    audio.addEventListener('ended', () => setIsRinging(false));
-    audioRef.current = audio;
-
-    const unlock = () => {
-      if (!audioRef.current) return;
-      const prevVol = audioRef.current.volume;
-      audioRef.current.volume = 0;
-      audioRef.current
-        .play()
-        .then(() => {
-          audioRef.current?.pause();
-          if (audioRef.current) {
-            audioRef.current.currentTime = 0;
-            audioRef.current.volume = prevVol;
-          }
-        })
-        .catch(() => {
-          if (audioRef.current) audioRef.current.volume = prevVol;
-        });
-    };
-    window.addEventListener('pointerdown', unlock, { passive: true, once: true });
+    const engine = createReservationAlarmEngine({
+      onUnlockChange: (u) => setAudioUnlocked(u),
+      onRingingChange: (r) => setIsRinging(r),
+    });
+    alarmRef.current = engine;
 
     return () => {
-      window.removeEventListener('pointerdown', unlock);
-      audio.pause();
-      audio.src = '';
-      audioRef.current = null;
-      URL.revokeObjectURL(url);
+      engine.dispose();
+      alarmRef.current = null;
     };
   }, [isWatchEnabled]);
 
+  // Continuously listen for user gesture until audio is genuinely unlocked (retries blocked alarms immediately)
+  useEffect(() => {
+    if (!isWatchEnabled || audioUnlocked) return;
+    const handleGesture = () => {
+      void alarmRef.current?.unlock().then((ok) => {
+        if (ok && pendingRingRetryRef.current && !isOnRoomStaffRef.current && pendingRef.current.length > 0) {
+          pendingRingRetryRef.current = false;
+          void alarmRef.current?.playTenSeconds();
+        }
+      });
+    };
+    window.addEventListener('pointerdown', handleGesture, { passive: true });
+    window.addEventListener('click', handleGesture, { passive: true });
+    window.addEventListener('keydown', handleGesture, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleGesture);
+      window.removeEventListener('click', handleGesture);
+      window.removeEventListener('keydown', handleGesture);
+    };
+  }, [isWatchEnabled, audioUnlocked]);
+
   const stopRing = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      try {
-        audioRef.current.currentTime = 0;
-      } catch {
-        // ignore
-      }
-    }
-    setIsRinging(false);
+    pendingRingRetryRef.current = false;
+    alarmRef.current?.stop();
   }, []);
 
   const dismissPopup = useCallback(() => {
@@ -240,18 +188,15 @@ export function GlobalStaffAlertWatcher() {
 
   const ringTenSeconds = useCallback((item?: PendingMini, count?: number, isReminder = false) => {
     if (isOnRoomStaffRef.current) return;
-    const audio = audioRef.current;
-    if (audio) {
-      try {
-        audio.pause();
-        audio.currentTime = 0;
-        audio
-          .play()
-          .then(() => setIsRinging(true))
-          .catch(() => setIsRinging(true));
-      } catch {
-        setIsRinging(true);
-      }
+    const engine = alarmRef.current;
+    if (engine) {
+      void engine.playTenSeconds().then((played) => {
+        if (!played) {
+          pendingRingRetryRef.current = true;
+        } else {
+          pendingRingRetryRef.current = false;
+        }
+      });
     }
 
     if (
@@ -286,11 +231,12 @@ export function GlobalStaffAlertWatcher() {
   const pollPending = useCallback(async () => {
     if (!isWatchEnabled || isOnRoomStaffRef.current) return;
     try {
-      const res = await fetch('/api/bookings/pending', { cache: 'no-store' });
+      const adminOnly = portalRef.current === 'admin';
+      const scopeParam = adminOnly ? 'admin' : 'room_staff';
+      const res = await fetch(`/api/bookings/pending?scope=${scopeParam}`, { cache: 'no-store' });
       if (!res.ok) return;
       const data = (await res.json()) as { pending?: Array<any> };
       const now = Date.now();
-      const adminOnly = portalRef.current === 'admin';
 
       const list: PendingMini[] = (data.pending || [])
         .filter((b) => {
@@ -409,7 +355,7 @@ export function GlobalStaffAlertWatcher() {
       const res = await fetch(`/api/bookings/${encodeURIComponent(item.id)}/decision`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'accept' }),
+        body: JSON.stringify({ decision: 'accept' }),
       });
       if (res.ok) {
         stopRing();
