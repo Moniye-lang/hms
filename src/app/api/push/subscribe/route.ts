@@ -52,7 +52,7 @@ export async function POST(req: Request) {
       p256dh: sub.keys.p256dh,
       auth: sub.keys.auth,
     },
-    portal: body.portal || 'room_staff',
+    portal: guard.actor.portal || body.portal || 'room_staff',
   });
 
   if (body.sendTest) {

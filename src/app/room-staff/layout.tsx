@@ -23,8 +23,8 @@ export default function RoomStaffLayout({
       <header className="sticky top-0 z-40 bg-[#FDF8E7]/95 backdrop-blur-md border-b border-[#E5D8B0] shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           <Link href="/room-staff" className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-[#1E293B] text-[#E5C158] flex items-center justify-center shrink-0">
-              <BedDouble className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#D4AF37]/60 bg-[#0A0A0A] p-0.5 shadow-sm flex items-center justify-center shrink-0">
+              <img src="/logo.png" alt="Paramount Place" className="w-full h-full object-contain" />
             </div>
             <div className="min-w-0">
               <p className="text-sm font-bold text-[#1E293B] leading-tight truncate">

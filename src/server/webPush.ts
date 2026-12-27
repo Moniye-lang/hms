@@ -131,12 +131,17 @@ export async function sendStaffPushNotification(payload: {
   body: string;
   url?: string;
   tag?: string;
+  includeAdmin?: boolean;
 }): Promise<{ sent: number; failed: number }> {
   if (IS_TEST_ENV || !ensureVapid()) {
     return { sent: 0, failed: 0 };
   }
 
-  const subs = await listPushSubscriptions();
+  const allSubs = await listPushSubscriptions();
+  // Immediate reservation pushes target Room Staff only (never sent to Admin unless explicitly escalated)
+  const subs = payload.includeAdmin
+    ? allSubs
+    : allSubs.filter((s) => s.portal !== 'admin');
   if (subs.length === 0) return { sent: 0, failed: 0 };
 
   const jsonPayload = JSON.stringify({

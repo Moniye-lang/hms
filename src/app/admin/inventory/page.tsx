@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { useHotelStore } from '@/store';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
 import { AlertTriangle, History } from 'lucide-react';
@@ -12,23 +11,14 @@ export default function AdminInventoryPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-700 block">
-            Live Stock Monitor
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#1E293B]">Stock &amp; Inventory</h1>
-          <p className="text-xs sm:text-sm text-[#334155] font-light">
-            Real-time stock levels updated by the Inventory worker team.
-          </p>
-        </div>
-
-        <Link
-          href="/stock-staff"
-          className="px-4 py-2.5 rounded-lg bg-[#1E293B] hover:bg-[#293548] text-[#FDF8E7] text-xs font-semibold self-start"
-        >
-          Open Stock Staff Portal &rarr;
-        </Link>
+      <div className="space-y-1">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-700 block">
+          Live Stock Monitor
+        </span>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#1E293B]">Stock &amp; Inventory</h1>
+        <p className="text-xs sm:text-sm text-[#334155] font-light">
+          Real-time stock levels updated by the Inventory worker team.
+        </p>
       </div>
 
       <div className="rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] p-4 sm:p-6">
@@ -135,9 +125,6 @@ export default function AdminInventoryPage() {
               Recent Stock Movements ({inventoryMovements.length})
             </h2>
           </div>
-          <Link href="/stock-staff" className="text-xs font-semibold text-gold-700 hover:underline">
-            Log movement &rarr;
-          </Link>
         </div>
 
         {inventoryMovements.length === 0 ? (

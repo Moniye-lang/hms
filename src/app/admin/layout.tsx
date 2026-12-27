@@ -10,9 +10,7 @@ import {
   Package,
   Sliders,
   ArrowLeft,
-  Building2,
   X,
-  BedDouble,
   ShieldCheck,
   History,
   UtensilsCrossed,
@@ -28,11 +26,6 @@ const ADMIN_NAV = [
   { label: 'Menu Manager', href: '/admin/menu', icon: UtensilsCrossed, exact: false },
   { label: 'Stock & Inventory', href: '/admin/inventory', icon: Package, exact: false },
   { label: 'Hotel Maintenance', href: '/admin/maintenance', icon: Sliders, exact: false },
-];
-
-const STAFF_PORTALS = [
-  { label: 'Room Management Staff', href: '/room-staff', icon: BedDouble },
-  { label: 'Stock Report Staff', href: '/stock-staff', icon: Package },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -79,28 +72,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         })}
       </nav>
 
-      <div className="pt-5 border-t border-[#E5D8B0] space-y-2">
-        <p className="px-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">
-          Staff Portals
-        </p>
-        <div className="flex flex-col gap-1">
-          {STAFF_PORTALS.map((portal) => {
-            const Icon = portal.icon;
-            return (
-              <Link
-                key={portal.href}
-                href={portal.href}
-                onClick={onNavigate}
-                className="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-[#1E293B] hover:bg-[#FDF8E7] transition-colors"
-              >
-                <Icon className="w-4 h-4 shrink-0 text-gold-700" />
-                <span>{portal.label}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
       <div className="pt-4 border-t border-[#E5D8B0] space-y-2">
         <Link
           href="/"
@@ -121,8 +92,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Mobile-First Sticky Top Bar */}
       <header className="lg:hidden sticky top-0 z-40 h-16 bg-[#FBF5DF]/95 backdrop-blur-md border-b border-[#E5D8B0] px-4 flex items-center justify-between gap-3 shadow-sm">
         <Link href="/admin" className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#1E293B] text-[#E5C158] flex items-center justify-center shrink-0">
-            <Building2 className="w-4 h-4" />
+          <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#D4AF37]/60 bg-[#0A0A0A] p-0.5 shadow-sm flex items-center justify-center shrink-0">
+            <img src="/logo.png" alt="Paramount Place" className="w-full h-full object-contain" />
           </div>
           <div className="min-w-0">
             <p className="text-sm font-bold text-[#1E293B] leading-tight truncate">
@@ -173,8 +144,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <div className="space-y-6">
                 <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E5D8B0]">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-[#1E293B] text-[#E5C158] flex items-center justify-center shrink-0">
-                      <Building2 className="w-4 h-4" />
+                    <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#D4AF37]/60 bg-[#0A0A0A] p-0.5 shadow-sm flex items-center justify-center shrink-0">
+                      <img src="/logo.png" alt="Paramount Place" className="w-full h-full object-contain" />
                     </div>
                     <div>
                       <p className="text-sm font-bold text-[#1E293B] leading-tight">
@@ -204,8 +175,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside className="hidden lg:flex lg:w-64 xl:w-72 shrink-0 bg-[#FBF5DF] border-r border-[#E5D8B0] p-6 flex-col justify-between sticky top-0 h-screen overflow-y-auto">
         <div className="space-y-6">
           <div className="flex items-center gap-3 pb-4 border-b border-[#E5D8B0]">
-            <div className="w-10 h-10 rounded-xl bg-[#1E293B] text-[#E5C158] flex items-center justify-center shrink-0">
-              <Building2 className="w-5 h-5" />
+            <div className="w-11 h-11 rounded-xl overflow-hidden border border-[#D4AF37]/60 bg-[#0A0A0A] p-0.5 shadow-sm flex items-center justify-center shrink-0">
+              <img src="/logo.png" alt="Paramount Place" className="w-full h-full object-contain" />
             </div>
             <div>
               <p className="text-sm font-bold text-[#1E293B] leading-tight">Paramount Admin</p>

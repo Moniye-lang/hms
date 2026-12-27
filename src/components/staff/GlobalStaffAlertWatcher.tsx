@@ -3,11 +3,15 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bell, ArrowRight, X } from 'lucide-react';
+import { Bell, ArrowRight, X, CheckCircle2, Loader2 } from 'lucide-react';
 import { formatCurrency } from '@/lib/formatters';
 
 const REMINDER_INTERVAL_MS = 60_000;
 const POLL_TICKS = 4;
+const ADMIN_ESCALATION_MS = 24 * 60 * 60 * 1000;
+const DISMISSED_STORAGE_KEY = 'paramount_dismissed_booking_popups_v1';
+
+type ActivePortal = 'admin' | 'room_staff' | 'stock_staff' | null;
 
 interface PendingMini {
   id: string;
@@ -15,6 +19,31 @@ interface PendingMini {
   guestName: string;
   roomLabel: string;
   totalAmount: number;
+  createdAt?: string;
+  unattendedHours?: number;
+}
+
+function loadDismissedRefs(): Set<string> {
+  if (typeof window === 'undefined') return new Set();
+  try {
+    const raw = sessionStorage.getItem(DISMISSED_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) {
+      return new Set(parsed.map((x) => String(x).toUpperCase()));
+    }
+  } catch {
+    // ignore
+  }
+  return new Set();
+}
+
+function saveDismissedRefs(refs: Set<string>) {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.setItem(DISMISSED_STORAGE_KEY, JSON.stringify(Array.from(refs)));
+  } catch {
+    // ignore
+  }
 }
 
 function createTenSecondChimeUrl(): string | null {
@@ -50,12 +79,16 @@ function createTenSecondChimeUrl(): string | null {
     let s = 0;
     if (lt >= 0 && lt < 0.48) {
       const env = Math.min(1, lt / 0.015) * Math.exp(-lt * 7.5);
-      s += env * (0.55 * Math.sin(2 * Math.PI * 880 * lt) + 0.18 * Math.sin(2 * Math.PI * 1760 * lt));
+      s +=
+        env *
+        (0.55 * Math.sin(2 * Math.PI * 880 * lt) + 0.18 * Math.sin(2 * Math.PI * 1760 * lt));
     }
     if (lt >= 0.2 && lt < 0.95) {
       const dt = lt - 0.2;
       const env = Math.min(1, dt / 0.015) * Math.exp(-dt * 5.2);
-      s += env * (0.6 * Math.sin(2 * Math.PI * 1174.66 * dt) + 0.18 * Math.sin(2 * Math.PI * 2349.32 * dt));
+      s +=
+        env *
+        (0.6 * Math.sin(2 * Math.PI * 1174.66 * dt) + 0.18 * Math.sin(2 * Math.PI * 2349.32 * dt));
     }
     const clamped = Math.max(-0.95, Math.min(0.95, s));
     view.setInt16(44 + i * 2, Math.round(clamped * 32767), true);
@@ -78,25 +111,41 @@ function createWorker(): { worker: Worker; url: string } | null {
 }
 
 /**
- * Mounted in the root layout so signed-in Room Staff / Admin users STILL hear
- * the 10-second chime + 1-minute reminders and see a floating popup even when
- * they navigate to /admin, /stock-staff, /, or any other page on the site.
- * Automatically stays quiet while on /room-staff (where RoomReservationAlert handles UI & sound).
+ * Mounted in the root layout:
+ * - Room Staff: hears immediate 10s chime + 1-minute reminders whenever a pending reservation arrives,
+ *   even when viewing another tab/page (silent while on /room-staff where RoomReservationAlert owns UI).
+ * - Admin: ONLY receives escalated alerts for pending reservations that have gone unattended for 24+ hours,
+ *   and can cancel/dismiss the pop-up at any time.
+ * - Stock Staff / Guests: completely inactive.
  */
 export function GlobalStaffAlertWatcher() {
   const pathname = usePathname() || '/';
   const isOnRoomStaffPage = pathname.startsWith('/room-staff');
 
-  const [isStaffSession, setIsStaffSession] = useState(false);
+  const [portal, setPortal] = useState<ActivePortal>(null);
   const [pending, setPending] = useState<PendingMini[]>([]);
   const [isRinging, setIsRinging] = useState(false);
+  const [acceptingId, setAcceptingId] = useState<string | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const seenRefsRef = useRef<Set<string>>(new Set());
+  const dismissedRefsRef = useRef<Set<string>>(new Set());
   const pendingRef = useRef<PendingMini[]>([]);
   const nextReminderAtRef = useRef<number | null>(null);
   const tickRef = useRef(0);
   const isOnRoomStaffRef = useRef(isOnRoomStaffPage);
+  const portalRef = useRef<ActivePortal>(null);
+
+  const isWatchEnabled = portal === 'room_staff' || portal === 'admin';
+  const isAdminPortal = portal === 'admin';
+
+  useEffect(() => {
+    dismissedRefsRef.current = loadDismissedRefs();
+  }, []);
+
+  useEffect(() => {
+    portalRef.current = portal;
+  }, [portal]);
 
   useEffect(() => {
     isOnRoomStaffRef.current = isOnRoomStaffPage;
@@ -106,15 +155,22 @@ export function GlobalStaffAlertWatcher() {
     }
   }, [isOnRoomStaffPage]);
 
-  // Only activate for signed-in Room Staff or Admin browsers (never rings for guests)
+  // Identify signed-in portal role (Room Staff vs Admin vs Stock Staff vs Guest)
   useEffect(() => {
     let active = true;
-    fetch('/api/portal-auth/session?portal=room_staff', { cache: 'no-store' })
+    fetch('/api/portal-auth/session?portal=any', { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => {
-        if (active) setIsStaffSession(Boolean(d.authenticated));
+        if (!active) return;
+        if (d.authenticated && (d.portal === 'admin' || d.portal === 'room_staff' || d.portal === 'stock_staff')) {
+          setPortal(d.portal as ActivePortal);
+        } else {
+          setPortal(null);
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setPortal(null);
+      });
     return () => {
       active = false;
     };
@@ -122,7 +178,7 @@ export function GlobalStaffAlertWatcher() {
 
   // Prepare 10-second chime audio
   useEffect(() => {
-    if (!isStaffSession) return;
+    if (!isWatchEnabled) return;
     const url = createTenSecondChimeUrl();
     if (!url) return;
     const audio = new Audio(url);
@@ -131,7 +187,6 @@ export function GlobalStaffAlertWatcher() {
     audio.addEventListener('ended', () => setIsRinging(false));
     audioRef.current = audio;
 
-    // Unlock audio silently on first click anywhere in the app
     const unlock = () => {
       if (!audioRef.current) return;
       const prevVol = audioRef.current.volume;
@@ -158,7 +213,7 @@ export function GlobalStaffAlertWatcher() {
       audioRef.current = null;
       URL.revokeObjectURL(url);
     };
-  }, [isStaffSession]);
+  }, [isWatchEnabled]);
 
   const stopRing = useCallback(() => {
     if (audioRef.current) {
@@ -171,6 +226,17 @@ export function GlobalStaffAlertWatcher() {
     }
     setIsRinging(false);
   }, []);
+
+  const dismissPopup = useCallback(() => {
+    stopRing();
+    nextReminderAtRef.current = null;
+    for (const item of pendingRef.current) {
+      dismissedRefsRef.current.add(item.reference);
+    }
+    saveDismissedRefs(dismissedRefsRef.current);
+    pendingRef.current = [];
+    setPending([]);
+  }, [stopRing]);
 
   const ringTenSeconds = useCallback((item?: PendingMini, count?: number, isReminder = false) => {
     if (isOnRoomStaffRef.current) return;
@@ -195,19 +261,20 @@ export function GlobalStaffAlertWatcher() {
       Notification.permission === 'granted'
     ) {
       try {
-        const n = new Notification(
-          `${isReminder ? 'Reminder: ' : ''}${count || 1} Pending Room Reservation — Paramount Place`,
-          {
-            body: `${item.guestName} (${item.reference}) · ${item.roomLabel} · ${formatCurrency(item.totalAmount)}`,
-            icon: '/logo.jpg',
-            tag: 'paramount-global-staff-alert',
-            renotify: true,
-            requireInteraction: true,
-          } as NotificationOptions
-        );
+        const isAdmin = portalRef.current === 'admin';
+        const title = isAdmin
+          ? `${isReminder ? 'Reminder: ' : ''}${count || 1} Overdue Unattended Reservation (24h+) — Paramount Place`
+          : `${isReminder ? 'Reminder: ' : ''}${count || 1} Pending Room Reservation — Paramount Place`;
+        const n = new Notification(title, {
+          body: `${item.guestName} (${item.reference}) · ${item.roomLabel} · ${formatCurrency(item.totalAmount)}`,
+          icon: '/logo.jpg',
+          tag: isAdmin ? 'paramount-admin-escalated-alert' : 'paramount-global-staff-alert',
+          renotify: true,
+          requireInteraction: true,
+        } as NotificationOptions);
         n.onclick = () => {
           window.focus();
-          window.location.href = '/room-staff';
+          window.location.href = isAdmin ? '/admin' : '/room-staff';
           n.close();
         };
       } catch {
@@ -217,18 +284,46 @@ export function GlobalStaffAlertWatcher() {
   }, []);
 
   const pollPending = useCallback(async () => {
-    if (!isStaffSession || isOnRoomStaffRef.current) return;
+    if (!isWatchEnabled || isOnRoomStaffRef.current) return;
     try {
       const res = await fetch('/api/bookings/pending', { cache: 'no-store' });
       if (!res.ok) return;
       const data = (await res.json()) as { pending?: Array<any> };
-      const list: PendingMini[] = (data.pending || []).map((b) => ({
-        id: b.id,
-        reference: String(b.reference || b.id).toUpperCase(),
-        guestName: b.guestName,
-        roomLabel: b.roomNumber ? `Room ${b.roomNumber} · ${b.roomTypeName || 'Suite'}` : b.roomTypeName || 'Suite',
-        totalAmount: b.totalPrice,
-      }));
+      const now = Date.now();
+      const adminOnly = portalRef.current === 'admin';
+
+      const list: PendingMini[] = (data.pending || [])
+        .filter((b) => {
+          const refKey = String(b.reference || b.id).toUpperCase();
+          if (dismissedRefsRef.current.has(refKey)) return false;
+          if (adminOnly) {
+            const createdMs = new Date(b.createdAt).getTime();
+            if (!Number.isFinite(createdMs) || now - createdMs < ADMIN_ESCALATION_MS) {
+              return false;
+            }
+          }
+          return true;
+        })
+        .map((b) => {
+          const createdMs = new Date(b.createdAt).getTime();
+          const hours =
+            typeof b.unattendedHours === 'number'
+              ? b.unattendedHours
+              : Number.isFinite(createdMs)
+              ? Math.floor(Math.max(0, now - createdMs) / (60 * 60 * 1000))
+              : 24;
+          return {
+            id: b.id,
+            reference: String(b.reference || b.id).toUpperCase(),
+            guestName: b.guestName,
+            roomLabel: b.roomNumber
+              ? `Room ${b.roomNumber} · ${b.roomTypeName || 'Suite'}`
+              : b.roomTypeName || 'Suite',
+            totalAmount: b.totalPrice,
+            createdAt: b.createdAt,
+            unattendedHours: hours,
+          };
+        });
 
       pendingRef.current = list;
       setPending(list);
@@ -254,10 +349,15 @@ export function GlobalStaffAlertWatcher() {
     } catch {
       // ignore
     }
-  }, [isStaffSession, ringTenSeconds, stopRing]);
+  }, [isWatchEnabled, ringTenSeconds, stopRing]);
 
   useEffect(() => {
-    if (!isStaffSession) return;
+    if (!isWatchEnabled) {
+      stopRing();
+      pendingRef.current = [];
+      setPending([]);
+      return;
+    }
     void pollPending();
 
     let bc: BroadcastChannel | null = null;
@@ -301,9 +401,32 @@ export function GlobalStaffAlertWatcher() {
       clearInterval(fallback);
       if (bc) bc.close();
     };
-  }, [isStaffSession, pollPending, ringTenSeconds]);
+  }, [isWatchEnabled, pollPending, ringTenSeconds, stopRing]);
 
-  if (!isStaffSession || isOnRoomStaffPage || pending.length === 0) {
+  const handleAdminAccept = async (item: PendingMini) => {
+    setAcceptingId(item.id);
+    try {
+      const res = await fetch(`/api/bookings/${encodeURIComponent(item.id)}/decision`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'accept' }),
+      });
+      if (res.ok) {
+        stopRing();
+        dismissedRefsRef.current.add(item.reference);
+        saveDismissedRefs(dismissedRefsRef.current);
+        const remaining = pendingRef.current.filter((p) => p.reference !== item.reference);
+        pendingRef.current = remaining;
+        setPending(remaining);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setAcceptingId(null);
+    }
+  };
+
+  if (!isWatchEnabled || isOnRoomStaffPage || pending.length === 0) {
     return null;
   }
 
@@ -312,55 +435,83 @@ export function GlobalStaffAlertWatcher() {
   return (
     <div className="fixed bottom-4 right-4 z-50 max-w-sm w-[calc(100vw-2rem)] bg-[#1E293B] text-white rounded-2xl border-2 border-[#D4AF37] shadow-2xl p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-[#D4AF37] text-[#1E293B] flex items-center justify-center shrink-0">
             <Bell className={`w-5 h-5 ${isRinging ? 'animate-bounce' : ''}`} />
           </div>
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#E5C158]">
-              {pending.length} New Room {pending.length === 1 ? 'Reservation' : 'Reservations'}
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#E5C158]">
+              {isAdminPortal
+                ? `Escalated (${first.unattendedHours ?? 24}h+ Unattended)`
+                : `${pending.length} New Room ${pending.length === 1 ? 'Reservation' : 'Reservations'}`}
             </p>
-            <p className="text-sm font-bold text-white leading-tight">
+            <p className="text-sm font-bold text-white leading-tight truncate">
               {first.guestName} · {first.reference}
             </p>
           </div>
         </div>
 
-        {isRinging && (
-          <button
-            type="button"
-            onClick={stopRing}
-            className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-            title="Silence ring"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={dismissPopup}
+          aria-label="Cancel and close reservation alert"
+          className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0 transition-colors"
+          title="Cancel pop-up"
+        >
+          <X className="w-4 h-4" />
+        </button>
       </div>
 
       <p className="text-xs text-[#CBD5E1]">
         {first.roomLabel} &middot;{' '}
-        <strong className="text-[#E5C158]">{formatCurrency(first.totalAmount)}</strong> awaiting
-        transfer verification.
+        <strong className="text-[#E5C158]">{formatCurrency(first.totalAmount)}</strong>{' '}
+        {isAdminPortal
+          ? 'has been unattended for over 24 hours.'
+          : 'awaiting transfer verification.'}
       </p>
 
       <div className="flex items-center gap-2">
-        <Link
-          href="/room-staff"
-          onClick={stopRing}
-          className="flex-1 min-h-[40px] px-4 py-2 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] text-[#1E293B] text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition-colors"
-        >
-          <span>Open Room Staff</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-        {isRinging && (
-          <button
-            type="button"
-            onClick={stopRing}
-            className="min-h-[40px] px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer"
-          >
-            Mute
-          </button>
+        {isAdminPortal ? (
+          <>
+            <button
+              type="button"
+              disabled={acceptingId === first.id}
+              onClick={() => void handleAdminAccept(first)}
+              className="flex-1 min-h-[40px] px-3.5 py-2 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] disabled:opacity-60 text-[#1E293B] text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              {acceptingId === first.id ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <CheckCircle2 className="w-3.5 h-3.5" />
+              )}
+              <span>Accept</span>
+            </button>
+            <button
+              type="button"
+              onClick={dismissPopup}
+              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer transition-colors"
+            >
+              Cancel
+            </button>
+          </>
+        ) : (
+          <>
+            <Link
+              href="/room-staff"
+              onClick={stopRing}
+              className="flex-1 min-h-[40px] px-4 py-2 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] text-[#1E293B] text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition-colors"
+            >
+              <span>Open Room Staff</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            <button
+              type="button"
+              onClick={dismissPopup}
+              className="min-h-[40px] px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer transition-colors"
+            >
+              Cancel
+            </button>
+          </>
         )}
       </div>
     </div>

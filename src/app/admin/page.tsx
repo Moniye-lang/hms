@@ -6,6 +6,14 @@ import { useHotelStore } from '@/store';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
 import { BedDouble, Users, Package, Sliders, ArrowRight, ShieldCheck } from 'lucide-react';
 
+const ADMIN_ESCALATION_MS = 24 * 60 * 60 * 1000;
+
+function isPendingEscalated(createdAt?: string): boolean {
+  if (!createdAt) return false;
+  const ts = new Date(createdAt).getTime();
+  return Number.isFinite(ts) && Date.now() - ts >= ADMIN_ESCALATION_MS;
+}
+
 export default function AdminOverviewPage() {
   const rooms = useHotelStore((s) => s.rooms);
   const reservations = useHotelStore((s) => s.reservations);
@@ -13,9 +21,14 @@ export default function AdminOverviewPage() {
   const maintenanceTasks = useHotelStore((s) => s.maintenanceTasks);
   const staffReports = useHotelStore((s) => s.staffReports);
 
+  // Pending reservations are only sent/shown to Admin if unattended for 24+ hours
+  const adminVisibleReservations = reservations.filter(
+    (r) => r.status !== 'pending' || isPendingEscalated(r.createdAt)
+  );
+
   const availableRooms = rooms.filter((r) => r.occupancyStatus === 'AVAILABLE').length;
   const bookedRooms = rooms.filter((r) => r.occupancyStatus !== 'AVAILABLE').length;
-  const activeReservations = reservations.filter(
+  const activeReservations = adminVisibleReservations.filter(
     (r) => r.status === 'pending' || r.status === 'confirmed' || r.status === 'checked_in'
   );
   const lowStockCount = inventory.filter(
@@ -91,41 +104,6 @@ export default function AdminOverviewPage() {
         </Link>
       </div>
 
-      {/* Staff Portals Quick Access */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
-        <Link
-          href="/room-staff"
-          className="p-4 sm:p-5 rounded-2xl bg-[#1E293B] text-[#FDF8E7] border border-[#1E293B] hover:border-[#E5C158] transition-colors flex items-center justify-between gap-4"
-        >
-          <div className="space-y-1">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E5C158] block">
-              Staff Route · /room-staff
-            </span>
-            <h2 className="text-base sm:text-lg font-bold text-white">Room Management Staff</h2>
-            <p className="text-xs text-[#FDF8E7]/75">
-              Room occupancy, check-ins, check-outs &amp; reservations
-            </p>
-          </div>
-          <ArrowRight className="w-5 h-5 text-[#E5C158] shrink-0" />
-        </Link>
-
-        <Link
-          href="/stock-staff"
-          className="p-4 sm:p-5 rounded-2xl bg-[#FBF5DF] text-[#1E293B] border border-[#E5D8B0] hover:border-[#8E7322] transition-colors flex items-center justify-between gap-4"
-        >
-          <div className="space-y-1">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-700 block">
-              Staff Route · /stock-staff
-            </span>
-            <h2 className="text-base sm:text-lg font-bold text-[#1E293B]">Stock Report Staff</h2>
-            <p className="text-xs text-[#475569]">
-              Stock levels, restock logs, wastage &amp; audit trail
-            </p>
-          </div>
-          <ArrowRight className="w-5 h-5 text-gold-700 shrink-0" />
-        </Link>
-      </div>
-
       {/* Incoming Staff Reports Preview */}
       <div className="rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -186,23 +164,34 @@ export default function AdminOverviewPage() {
       {/* Recent Bookings */}
       <div className="rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base sm:text-lg font-bold text-[#1E293B]">Recent Bookings</h2>
-          <Link href="/room-staff" className="text-xs font-semibold text-gold-700 hover:underline">
-            Manage in Room Staff &rarr;
-          </Link>
+          <div>
+            <h2 className="text-base sm:text-lg font-bold text-[#1E293B]">Recent Bookings</h2>
+            <p className="text-[11px] text-[#475569]">
+              Pending requests remain with reception and only escalate to Admin if unattended for 24+ hours.
+            </p>
+          </div>
         </div>
 
         {/* Mobile Cards */}
         <div className="md:hidden space-y-3">
-          {reservations.slice(0, 6).map((res) => (
+          {adminVisibleReservations.length === 0 ? (
+            <p className="text-xs text-[#475569]">No confirmed or escalated bookings yet.</p>
+          ) : (
+          adminVisibleReservations.slice(0, 6).map((res) => (
             <div
               key={res.id}
               className="p-3.5 rounded-xl bg-[#FDF8E7] border border-[#E5D8B0] space-y-2 text-xs"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono font-semibold text-charcoal-800">{res.reference}</span>
-                <span className="px-2 py-0.5 rounded-full bg-[#FBF5DF] border border-[#E5D8B0] text-[10px] font-semibold capitalize text-[#1E293B]">
-                  {res.status.replace('_', ' ')}
+                <span
+                  className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold capitalize ${
+                    res.status === 'pending'
+                      ? 'bg-amber-100 border-amber-300 text-amber-900'
+                      : 'bg-[#FBF5DF] border-[#E5D8B0] text-[#1E293B]'
+                  }`}
+                >
+                  {res.status === 'pending' ? 'Escalated (24h+)' : res.status.replace('_', ' ')}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
@@ -216,7 +205,8 @@ export default function AdminOverviewPage() {
                 </span>
               </div>
             </div>
-          ))}
+          ))
+          )}
         </div>
 
         {/* Desktop Table */}
@@ -233,7 +223,14 @@ export default function AdminOverviewPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5D8B0]/60">
-              {reservations.slice(0, 6).map((res) => (
+              {adminVisibleReservations.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-6 text-center text-[#475569]">
+                    No confirmed or 24h+ escalated bookings yet.
+                  </td>
+                </tr>
+              ) : (
+              adminVisibleReservations.slice(0, 6).map((res) => (
                 <tr key={res.id}>
                   <td className="py-3 pr-4 font-mono font-semibold text-charcoal-800">{res.reference}</td>
                   <td className="py-3 pr-4 font-medium text-[#1E293B]">{res.guestName}</td>
@@ -244,9 +241,18 @@ export default function AdminOverviewPage() {
                   <td className="py-3 pr-4 font-semibold text-[#1E293B]">
                     {formatCurrency(res.totalAmount)}
                   </td>
-                  <td className="py-3 capitalize text-[#1E293B]">{res.status.replace('_', ' ')}</td>
+                  <td className="py-3 capitalize text-[#1E293B]">
+                    {res.status === 'pending' ? (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-semibold">
+                        Escalated (24h+)
+                      </span>
+                    ) : (
+                      res.status.replace('_', ' ')
+                    )}
+                  </td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         </div>

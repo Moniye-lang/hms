@@ -1,14 +1,12 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import Link from 'next/link';
 import {
   BedDouble,
   Package,
   CheckCircle2,
   Clock,
   AlertTriangle,
-  ArrowRight,
 } from 'lucide-react';
 import { useHotelStore } from '@/store';
 import type { StaffReportDepartment } from '@/store/types';
@@ -118,29 +116,13 @@ export default function AdminStaffReportsPage() {
 
       {/* Reports List */}
       {filteredReports.length === 0 ? (
-        <div className="rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] p-8 sm:p-10 text-center space-y-4">
+        <div className="rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] p-8 sm:p-10 text-center space-y-3">
           <p className="text-sm font-semibold text-[#1E293B]">
             No staff reports match this view yet.
           </p>
           <p className="text-xs text-[#475569] max-w-md mx-auto">
-            Reports submitted from the Room Management Staff portal or Stock Report Staff portal will appear here immediately.
+            Reports submitted by Room Management Staff or Stock Report Staff will appear here automatically.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <Link
-              href="/room-staff"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1E293B] text-[#FDF8E7] text-xs font-semibold"
-            >
-              <span>Open Room Staff</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-            <Link
-              href="/stock-staff"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FDF8E7] border border-[#E5D8B0] text-[#1E293B] text-xs font-semibold"
-            >
-              <span>Open Stock Staff</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
         </div>
       ) : (
         <div className="space-y-4">
