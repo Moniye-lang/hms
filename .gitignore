@@ -3,5 +3,5 @@ node_modules/
 .env
 .env.local
 .env*.local
-data/
+/data/
 .secure_uploads/

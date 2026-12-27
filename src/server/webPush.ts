@@ -1,4 +1,4 @@
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import fs from 'fs';
 import path from 'path';
 import { getMongoDb, isMongoConfigured } from '@/server/mongodb';
