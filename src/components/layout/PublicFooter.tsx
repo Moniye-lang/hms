@@ -30,7 +30,7 @@ export const PublicFooter: React.FC = () => {
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-16 h-16 rounded-xl overflow-hidden border border-[#D4AF37]/50 shadow-md bg-[#0A0A0A] flex items-center justify-center p-0.5 shrink-0">
-                <img src="/logo.png" alt="PARAMOUNT PLACE" className="w-full h-full object-contain" />
+                <img src="/logo.png" alt="PARAMOUNT PLACE" loading="lazy" decoding="async" className="w-full h-full object-contain" />
               </div>
               <div>
                 <span className="block font-serif text-lg font-bold tracking-wider text-white uppercase">

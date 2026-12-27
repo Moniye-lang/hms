@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /room-staff
+Disallow: /room-staff/
+Disallow: /stock-staff
+Disallow: /stock-staff/
+Disallow: /staff
+Disallow: /staff/
+Disallow: /portal-access
+Disallow: /portal-access/
+Disallow: /api/

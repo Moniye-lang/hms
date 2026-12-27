@@ -5,17 +5,26 @@ export type PortalType = 'admin' | 'room_staff' | 'stock_staff';
 export const PORTAL_COOKIE_NAME = 'paramount_portal_session';
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
+// Shared deterministic fallback in local dev so Node routes & Edge middleware agree
+const DEV_FALLBACK_SECRET = 'paramount-place-local-dev-portal-key-2026';
+
 export interface PortalSessionPayload {
   portal: PortalType;
   username: string;
   exp: number;
+  /** Token version for instant server-side revocation on password reset / delete */
+  tv?: number;
 }
 
-function getSigningSecret(): string {
+export function getPortalSigningSecret(): string {
   const secret = process.env.JWT_SECRET?.trim() || process.env.TOKEN_HASH_PEPPER?.trim();
   if (secret && secret.length >= 16) return secret;
-  // Ephemeral fallback if JWT_SECRET hasn't been set yet (invalidates on server restart)
-  return crypto.createHash('sha256').update(process.cwd() + ':paramount-portal').digest('hex');
+  if (process.env.NODE_ENV === 'production' && !process.env.VITEST) {
+    console.error(
+      '[SECURITY] JWT_SECRET is missing or shorter than 16 characters in production! Set JWT_SECRET in your environment variables.'
+    );
+  }
+  return DEV_FALLBACK_SECRET;
 }
 
 function safeEqual(a: string, b: string): boolean {
@@ -27,7 +36,7 @@ function safeEqual(a: string, b: string): boolean {
 export function signPortalSession(payload: PortalSessionPayload): string {
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const sig = crypto
-    .createHmac('sha256', getSigningSecret())
+    .createHmac('sha256', getPortalSigningSecret())
     .update(encoded)
     .digest('base64url');
   return `${encoded}.${sig}`;
@@ -39,7 +48,7 @@ export function verifyPortalSession(token?: string | null): PortalSessionPayload
   if (parts.length !== 2) return null;
   const [encoded, sig] = parts;
   const expectedSig = crypto
-    .createHmac('sha256', getSigningSecret())
+    .createHmac('sha256', getPortalSigningSecret())
     .update(encoded)
     .digest('base64url');
   if (!safeEqual(sig, expectedSig)) return null;
@@ -56,6 +65,9 @@ export function verifyPortalSession(token?: string | null): PortalSessionPayload
       parsed.portal !== 'room_staff' &&
       parsed.portal !== 'stock_staff'
     ) {
+      return null;
+    }
+    if (typeof parsed.username !== 'string' || !parsed.username.trim()) {
       return null;
     }
     return parsed;

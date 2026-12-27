@@ -39,7 +39,7 @@ export function PortalSignOutButton({ className = '' }: { className?: string }) 
     try {
       await fetch('/api/portal-auth/logout', { method: 'POST' });
     } finally {
-      window.location.reload();
+      window.location.replace('/portal-access');
     }
   };
 
@@ -112,10 +112,21 @@ export function PortalAuthGate({
         setHasAdmin(Boolean(data.hasAdmin));
         if (isAuth) {
           syncSignedInUserToStore(data.username, data.displayName, data.portal);
+        } else {
+          // Defense in depth: clear any revoked cookie and redirect away
+          fetch('/api/portal-auth/logout', { method: 'POST' })
+            .catch(() => {})
+            .finally(() => {
+              window.location.replace('/');
+            });
+          return;
         }
       })
       .catch(() => {
-        if (active) setAuthenticated(false);
+        if (active) {
+          setAuthenticated(false);
+          window.location.replace('/');
+        }
       })
       .finally(() => {
         if (active) setChecking(false);

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { LazyNextImage } from '@/components/ui/LazyImage';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { PublicNav } from '@/components/layout/PublicNav';
@@ -54,7 +54,7 @@ const HOTEL_SPACES = [
     description:
       'Freshly prepared Nigerian and continental dishes served in our dining room or delivered to your suite.',
     image:
-      '/IMG_0781.JPG',
+      '/IMG_1140.jpg',
     href: '/dining',
   },
   {
@@ -302,41 +302,46 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {HOTEL_SPACES.map((space) => {
               const Icon = space.icon;
               return (
                 <Link
                   key={space.id}
                   href={space.href}
-                  className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-[#E5D8B0] block"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-[#E5D8B0] hover:border-[#D4AF37] bg-white shadow-sm hover:shadow-md transition-all duration-300"
                 >
-                  <Image
-                    src={space.image}
-                    alt={space.title}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1E293B]/95 via-[#1E293B]/35 to-transparent" />
-                  <div className="absolute bottom-0 inset-x-0 p-6 flex flex-col justify-end gap-2.5 text-[#FDF8E7]">
-                    <div className="flex items-center justify-between">
-                      <div className="w-8 h-8 rounded-lg bg-[#FDF8E7]/15 backdrop-blur-sm text-[#E5C158] flex items-center justify-center">
-                        <Icon className="w-4 h-4" />
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#FBF5DF]">
+                    <LazyNextImage
+                      src={space.image}
+                      alt={space.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-3">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-8 h-8 rounded-lg bg-[#FBF5DF] border border-[#E5D8B0] text-[#8E7322] flex items-center justify-center shrink-0">
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <h3 className="font-serif text-lg sm:text-xl font-bold text-[#1E293B] truncate">
+                            {space.title}
+                          </h3>
+                        </div>
+                        {space.hours && (
+                          <span className="text-[11px] font-mono font-medium text-[#475569] bg-[#FBF5DF] border border-[#E5D8B0] px-2.5 py-0.5 rounded-full shrink-0">
+                            {space.hours}
+                          </span>
+                        )}
                       </div>
-                      {space.hours && (
-                        <span className="text-[11px] font-mono text-[#FDF8E7]/80">
-                          {space.hours}
-                        </span>
-                      )}
+                      <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                        {space.description}
+                      </p>
                     </div>
-                    <h3 className="font-serif text-xl font-bold text-[#FDF8E7]">
-                      {space.title}
-                    </h3>
-                    <p className="text-xs text-[#FDF8E7]/85 leading-relaxed line-clamp-2">
-                      {space.description}
-                    </p>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5C158] pt-1">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8E7322] group-hover:text-[#1E293B] transition-colors pt-1">
                       <span>Explore</span>
                       <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                     </span>
@@ -408,7 +413,7 @@ export default function HomePage() {
 
           <div className="lg:col-span-6">
             <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#E5D8B0] shadow-luxury-lg">
-              <Image
+              <LazyNextImage
                 src="/hotel-night-phone-1080x1440.webp"
                 alt="Paramount Place Courtyard Pool, Oyo State"
                 fill

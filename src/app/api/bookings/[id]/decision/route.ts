@@ -1,12 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
 import { generateManageToken, hashToken } from '@/server/auth';
-import {
-  PORTAL_COOKIE_NAME,
-  parseCookieHeader,
-  verifyPortalSession,
-} from '@/server/portalAuth';
-import { findPortalAccountByUsername } from '@/server/portalAccounts';
+import { requirePortalSession } from '@/server/portalGuard';
 import { appendStaffLog } from '@/server/staffLogs';
 import {
   emailProvider,
@@ -19,6 +14,9 @@ export async function POST(
   req: Request,
   { params }: { params: { id: string } }
 ) {
+  const guard = await requirePortalSession(req, ['admin', 'room_staff']);
+  if (!guard.ok) return guard.response;
+
   let body: { decision?: 'accept' | 'reject'; reason?: string };
   try {
     body = await req.json();
@@ -34,12 +32,8 @@ export async function POST(
     );
   }
 
-  // Resolve signed-in staff actor for audit log
-  const token = parseCookieHeader(req.headers.get('cookie'), PORTAL_COOKIE_NAME);
-  const session = verifyPortalSession(token);
-  const account = session ? await findPortalAccountByUsername(session.username) : null;
-  const actorUsername = session?.username || 'room_staff';
-  const actorName = account?.displayName || session?.username || 'Room Staff';
+  const actorUsername = guard.actor.username;
+  const actorName = guard.actor.displayName;
 
   const result = await db.withBookingLock(async () => {
     const booking = db.bookings.find(

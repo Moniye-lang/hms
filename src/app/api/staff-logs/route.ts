@@ -1,11 +1,6 @@
 import { NextResponse } from 'next/server';
-import {
-  PORTAL_COOKIE_NAME,
-  parseCookieHeader,
-  verifyPortalSession,
-  type PortalType,
-} from '@/server/portalAuth';
-import { findPortalAccountByUsername } from '@/server/portalAccounts';
+import type { PortalType } from '@/server/portalAuth';
+import { requirePortalSession } from '@/server/portalGuard';
 import {
   appendStaffLog,
   listStaffLogs,
@@ -24,11 +19,8 @@ const VALID_CATEGORIES: StaffLogCategory[] = [
 ];
 
 export async function GET(req: Request) {
-  const token = parseCookieHeader(req.headers.get('cookie'), PORTAL_COOKIE_NAME);
-  const session = verifyPortalSession(token);
-  if (!session) {
-    return NextResponse.json({ error: 'Staff authentication required' }, { status: 401 });
-  }
+  const guard = await requirePortalSession(req, ['admin', 'room_staff', 'stock_staff']);
+  if (!guard.ok) return guard.response;
 
   const { searchParams } = new URL(req.url);
   const portalParam = searchParams.get('portal') as PortalType | null;
@@ -39,11 +31,11 @@ export async function GET(req: Request) {
 
   // Admin can inspect all portals or filter by one; staff members are scoped to their portal
   const effectivePortal: PortalType | undefined =
-    session.portal === 'admin'
+    guard.actor.portal === 'admin'
       ? portalParam && VALID_PORTALS.includes(portalParam)
         ? portalParam
         : undefined
-      : session.portal;
+      : guard.actor.portal;
 
   const effectiveCategory: StaffLogCategory | undefined =
     categoryParam && VALID_CATEGORIES.includes(categoryParam) ? categoryParam : undefined;
@@ -59,8 +51,8 @@ export async function GET(req: Request) {
     {
       logs,
       viewer: {
-        username: session.username,
-        portal: session.portal,
+        username: guard.actor.username,
+        portal: guard.actor.portal,
       },
     },
     { headers: { 'Cache-Control': 'no-store, max-age=0' } }
@@ -68,11 +60,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const token = parseCookieHeader(req.headers.get('cookie'), PORTAL_COOKIE_NAME);
-  const session = verifyPortalSession(token);
-  if (!session) {
-    return NextResponse.json({ error: 'Staff authentication required' }, { status: 401 });
-  }
+  const guard = await requirePortalSession(req, ['admin', 'room_staff', 'stock_staff']);
+  if (!guard.ok) return guard.response;
 
   let body: {
     category?: StaffLogCategory;
@@ -97,14 +86,13 @@ export async function POST(req: Request) {
   }
 
   const portal: PortalType =
-    session.portal === 'admin' && body.portal && VALID_PORTALS.includes(body.portal)
+    guard.actor.portal === 'admin' && body.portal && VALID_PORTALS.includes(body.portal)
       ? body.portal
-      : session.portal;
+      : guard.actor.portal;
 
-  const account = await findPortalAccountByUsername(session.username);
   const log = await appendStaffLog({
-    actorUsername: session.username,
-    actorName: account?.displayName || session.username,
+    actorUsername: guard.actor.username,
+    actorName: guard.actor.displayName,
     portal,
     category,
     action,

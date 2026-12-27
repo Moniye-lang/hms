@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
+import { requirePortalSession } from '@/server/portalGuard';
 
-export async function GET() {
+export async function GET(req: Request) {
+  const guard = await requirePortalSession(req, ['admin', 'room_staff']);
+  if (!guard.ok) return guard.response;
+
   await db.ensureLoaded(true);
 
   const pending = db.bookings

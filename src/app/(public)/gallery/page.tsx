@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
+import { LazyImg, LazyNextImage } from '@/components/ui/LazyImage';
 import { X, ChevronLeft, ChevronRight, ArrowRight, Sparkles } from 'lucide-react';
 
 type GalleryCategory =
@@ -74,255 +74,255 @@ const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: 'gal-vid-08',
-    title: 'Lounge & Dining Ambience',
+    title: 'Evening Lounge Atmosphere',
     category: 'Lounge',
     videoSrc: '/IMG_9480.mov',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
     id: 'gal-vid-09',
-    title: 'Lounge & Dining Ambience',
+    title: 'Paramount Nightlife & Bar',
     category: 'Lounge',
     videoSrc: '/IMG_0658.MOV',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
     id: 'gal-01',
+    title: 'Evening Illuminated Courtyard Pool',
+    category: 'Pool & Grounds',
+    src: '/IMG_1232.jpg',
+    spanClass: 'md:col-span-2 md:row-span-1',
+  },
+  {
+    id: 'gal-02',
+    title: 'Balcony Suite — Courtyard View',
+    category: 'Rooms & Suites',
+    src: '/IMG_1221_smoothed_v3.jpg',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-03',
+    title: 'The Paramount Main Dining Room',
+    category: 'Restaurant',
+    src: '/IMG_1140.jpg',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-04',
+    title: 'Open-Air Rooftop Terrace Lounge',
+    category: 'Lounge',
+    src: '/IMG_1240.jpg',
+    spanClass: 'md:col-span-2 md:row-span-1',
+  },
+  {
+    id: 'gal-05',
+    title: 'Classic & Deluxe Room — Restful King Suite',
+    category: 'Rooms & Suites',
+    src: '/Smoothly Made Hotel Room Bed.png',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-06',
+    title: 'Executive Suite — Room 101',
+    category: 'Rooms & Suites',
+    src: '/IMG_1121_smoothed_v2.jpg',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-07',
+    title: 'Paramount Bar & Evening Lounge',
+    category: 'Lounge',
+    src: '/IMG_1234.jpg',
+    spanClass: 'md:col-span-2 md:row-span-1',
+  },
+  {
+    id: 'gal-08',
+    title: 'Balcony Suite Living Space & Smart TV',
+    category: 'Rooms & Suites',
+    src: '/IMG_1209.jpg',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-09',
+    title: 'Paramount Dining Room & Counter',
+    category: 'Restaurant',
+    src: '/IMG_1144.jpg',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-10',
+    title: 'VIP Lounge Seating & Booths',
+    category: 'Lounge',
+    src: '/IMG_1152.jpg',
+    spanClass: 'md:col-span-2 md:row-span-1',
+  },
+  {
+    id: 'gal-11',
     title: 'Courtyard Infinity Pool & Sun Deck',
     category: 'Pool & Grounds',
     src: '/IMG_0674.JPG',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
-    id: 'gal-02',
-    title: 'Room 204 — Grand Luxury Suite',
-    category: 'Rooms & Suites',
-    src: '/IMG_0699.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-03',
-    title: 'Evening Lounge & Craft Cocktails',
+    id: 'gal-12',
+    title: 'Curated Wines & Spirits Bar',
     category: 'Lounge',
-    src: '/IMG_0796.JPG',
-    spanClass: 'md:col-span-1 md:row-span-2',
-  },
-  {
-    id: 'gal-04',
-    title: 'Room 101 — Quiet Courtyard Deluxe',
-    category: 'Rooms & Suites',
-    src: '/IMG_0674.JPG',
+    src: '/IMG_1153.jpg',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
-    id: 'gal-05',
-    title: 'The Paramount Main Dining Room',
-    category: 'Restaurant',
-    src: '/IMG_0781.JPG',
-    spanClass: 'md:col-span-2 md:row-span-1',
-  },
-  {
-    id: 'gal-06',
-    title: 'Executive Suite Living Salon',
-    category: 'Rooms & Suites',
-    src: '/IMG_0777.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-07',
-    title: 'Paramount Special — Flame-Grilled Suya & Grill',
-    category: 'Restaurant',
-    src: '/IMG_0783.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-08',
+    id: 'gal-13',
     title: 'Private Fitness Studio',
     category: 'Fitness Studio',
     src: '/IMG_0792.JPG',
     spanClass: 'md:col-span-1 md:row-span-2',
   },
   {
-    id: 'gal-09',
-    title: 'Signature Two-Bedroom Residence Suite',
-    category: 'Rooms & Suites',
-    src: '/IMG_0696.JPG',
-    spanClass: 'md:col-span-2 md:row-span-2',
+    id: 'gal-14',
+    title: 'Marble Dining Table Setting',
+    category: 'Restaurant',
+    src: '/IMG_1149.jpg',
+    spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
-    id: 'gal-10',
+    id: 'gal-15',
+    title: 'Main Bar Counter & Lounge Floor',
+    category: 'Lounge',
+    src: '/IMG_1242.jpg',
+    spanClass: 'md:col-span-2 md:row-span-1',
+  },
+  {
+    id: 'gal-16',
+    title: 'Classic & Deluxe Room Interior',
+    category: 'Rooms & Suites',
+    src: '/IMG_1193.jpg',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-17',
+    title: '24/7 Solar Power Array & Grounds',
+    category: 'Pool & Grounds',
+    src: '/IMG_1237.jpg',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-18',
+    title: 'Evening Lounge & Craft Cocktails',
+    category: 'Lounge',
+    src: '/IMG_0796.JPG',
+    spanClass: 'md:col-span-1 md:row-span-2',
+  },
+  {
+    id: 'gal-19',
+    title: 'Candlelit Dining Table Setting',
+    category: 'Restaurant',
+    src: '/IMG_0783.JPG',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-20',
+    title: 'Calm Morning Courtyard Light',
+    category: 'Pool & Grounds',
+    src: '/IMG_0714.JPG',
+    spanClass: 'md:col-span-2 md:row-span-1',
+  },
+  {
+    id: 'gal-21',
+    title: 'Executive Suite Lounge',
+    category: 'Rooms & Suites',
+    src: '/IMG_0764.JPG',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-22',
     title: 'Whole Charcoal-Grilled Fish',
     category: 'Restaurant',
     src: '/IMG_0717.JPG',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
-    id: 'gal-11',
-    title: 'Residence Suite — Living & Dining Terrace',
-    category: 'Rooms & Suites',
-    src: '/IMG_0727.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-12',
-    title: 'Signature Lounge Mixology',
-    category: 'Lounge',
-    src: '/IMG_0760.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-13',
-    title: 'Garden Wing Patio Room',
-    category: 'Rooms & Suites',
-    src: '/IMG_0812.JPG',
-    spanClass: 'md:col-span-2 md:row-span-1',
-  },
-  {
-    id: 'gal-14',
-    title: 'Poolside Dusk Reflection',
-    category: 'Pool & Grounds',
-    src: '/IMG_0764.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-15',
-    title: 'Twin-Queen Guest Room',
-    category: 'Rooms & Suites',
-    src: '/IMG_0735.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-16',
-    title: 'Smoky Asun & Pepper Grill',
-    category: 'Restaurant',
-    src: '/IMG_0752.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-17',
-    title: 'Calm Morning Courtyard Light',
-    category: 'Pool & Grounds',
-    src: '/IMG_0697.JPG',
-    spanClass: 'md:col-span-2 md:row-span-1',
-  },
-  {
-    id: 'gal-18',
-    title: 'Evening Lounge Booths',
-    category: 'Lounge',
-    src: '/IMG_0727.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-19',
-    title: 'King Bed Suite Sanctuary',
-    category: 'Rooms & Suites',
-    src: '/IMG_0741.JPG',
-    spanClass: 'md:col-span-2 md:row-span-1',
-  },
-  {
-    id: 'gal-20',
-    title: 'Minimalist Warm Ivory Bedroom',
-    category: 'Rooms & Suites',
-    src: '/IMG_0675.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-21',
-    title: 'Charcoal-Grilled Chicken BBQ',
-    category: 'Restaurant',
-    src: '/IMG_0662.JPG',
-    spanClass: 'md:col-span-1 md:row-span-2',
-  },
-  {
-    id: 'gal-22',
+    id: 'gal-23',
     title: 'Courtyard Poolside Loungers',
     category: 'Pool & Grounds',
     src: '/IMG_1150.JPG',
     spanClass: 'md:col-span-2 md:row-span-2',
   },
   {
-    id: 'gal-23',
-    title: 'Suite Kitchenette & Dining',
-    category: 'Rooms & Suites',
-    src: '/IMG_0668.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
     id: 'gal-24',
-    title: 'Spice-Rubbed Fish BBQ',
-    category: 'Restaurant',
-    src: '/IMG_0669.JPG',
+    title: 'Signature Lounge Mixology',
+    category: 'Lounge',
+    src: '/IMG_0760.JPG',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
     id: 'gal-25',
-    title: 'Freshly Rolled Chicken Shawarma',
-    category: 'Restaurant',
-    src: '/IMG_0661.JPG',
+    title: 'Executive Suite Detail',
+    category: 'Rooms & Suites',
+    src: '/IMG_0776.JPG',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
     id: 'gal-26',
+    title: 'Smoky Asun & Pepper Grill',
+    category: 'Restaurant',
+    src: '/IMG_0752.JPG',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-27',
+    title: 'Evening Lounge Booths',
+    category: 'Lounge',
+    src: '/IMG_0727.JPG',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-28',
+    title: 'Suite Courtyard View',
+    category: 'Rooms & Suites',
+    src: '/IMG_0680.JPG',
+    spanClass: 'md:col-span-2 md:row-span-1',
+  },
+  {
+    id: 'gal-29',
+    title: 'Charcoal-Grilled Chicken BBQ',
+    category: 'Restaurant',
+    src: '/IMG_0662.JPG',
+    spanClass: 'md:col-span-1 md:row-span-2',
+  },
+  {
+    id: 'gal-30',
     title: 'Cardio & Strength Equipment',
     category: 'Fitness Studio',
     src: '/IMG_0654.JPG',
     spanClass: 'md:col-span-2 md:row-span-1',
   },
   {
-    id: 'gal-27',
-    title: 'Botanical Cocktail Pour',
-    category: 'Lounge',
-    src: '/IMG_0764.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-28',
-    title: 'Private Residence Terrace',
-    category: 'Rooms & Suites',
-    src: '/IMG_0774.JPG',
-    spanClass: 'md:col-span-2 md:row-span-1',
-  },
-  {
-    id: 'gal-29',
-    title: 'Executive Study & Lounge',
-    category: 'Rooms & Suites',
-    src: '/IMG_0760.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-30',
-    title: 'Sunlit Deluxe Suite',
-    category: 'Rooms & Suites',
-    src: '/IMG_1080.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
     id: 'gal-31',
-    title: 'Evening Bar & Spirits',
-    category: 'Lounge',
-    src: '/IMG_0796.JPG',
-    spanClass: 'md:col-span-1 md:row-span-2',
+    title: 'Spice-Rubbed Fish BBQ',
+    category: 'Restaurant',
+    src: '/IMG_0669.JPG',
+    spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
     id: 'gal-32',
-    title: 'Candlelit Dining Table',
+    title: 'Freshly Rolled Chicken Shawarma',
     category: 'Restaurant',
-    src: '/IMG_0783.JPG',
-    spanClass: 'md:col-span-2 md:row-span-1',
-  },
-  {
-    id: 'gal-33',
-    title: 'Free Weights & Recovery Zone',
-    category: 'Fitness Studio',
-    src: '/IMG_0792.JPG',
+    src: '/IMG_0661.JPG',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
+    id: 'gal-33',
+    title: 'Balcony Suite Courtyard View',
+    category: 'Rooms & Suites',
+    src: '/IMG_0699.JPG',
+    spanClass: 'md:col-span-2 md:row-span-1',
+  },
+  {
     id: 'gal-34',
-    title: 'Poolside Morning Calm',
+    title: 'Paramount Place Grounds View',
     category: 'Pool & Grounds',
-    src: '/IMG_0752.JPG',
-    spanClass: 'md:col-span-2 md:row-span-2',
+    src: '/IMG_0682.JPG',
+    spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
     id: 'gal-35',
@@ -333,20 +333,13 @@ const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: 'gal-36',
-    title: 'Artisanal Breakfast Spread',
-    category: 'Restaurant',
-    src: '/IMG_0781.JPG',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-37',
     title: 'Intimate Lounge Corner',
     category: 'Lounge',
     src: '/IMG_0668.JPG',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
-    id: 'gal-38',
+    id: 'gal-37',
     title: 'Garden Wing Architecture',
     category: 'Pool & Grounds',
     src: '/IMG_0738.JPG',
@@ -479,12 +472,11 @@ export default function GalleryPage() {
               </div>
             ) : item.src ? (
               <>
-                <img
+                <LazyImg
                   src={item.src}
                   alt={item.title}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  shimmerTone="warm"
+                  className="w-full h-full object-cover group-hover:scale-[1.04]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1E293B]/80 via-[#1E293B]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
@@ -566,11 +558,12 @@ export default function GalleryPage() {
             ) : (
               <div className="relative aspect-[16/10] w-full bg-[#1E293B]">
                 {activeItem.src ? (
-                  <Image
+                  <LazyNextImage
                     src={activeItem.src}
                     alt={activeItem.title}
                     fill
                     sizes="100vw"
+                    shimmerTone="dark"
                     unoptimized={activeItem.src.startsWith('/')}
                     className="object-cover"
                   />

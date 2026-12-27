@@ -5,15 +5,9 @@ import { usePathname } from 'next/navigation';
 import { useHotelStore, initialRooms } from '@/store';
 import type { HotelState, Room } from '@/store/types';
 
-const SYNC_ROUTE_PREFIXES = [
-  '/admin',
-  '/room-staff',
-  '/stock-staff',
-  '/staff',
-  '/booking',
-  '/guest',
-  '/rooms',
-];
+const STAFF_PUSH_PREFIXES = ['/admin', '/room-staff', '/stock-staff', '/staff'];
+const PUBLIC_PULL_PREFIXES = ['/booking', '/rooms', '/guest'];
+const SYNC_ROUTE_PREFIXES = [...STAFF_PUSH_PREFIXES, ...PUBLIC_PULL_PREFIXES];
 
 const SYNTHETIC_INVENTORY_ID_RE = /^inv-/i;
 const SYNTHETIC_RES_ID_RE = /^res-\d{3}$/i;
@@ -64,6 +58,8 @@ function normalizeRemoteRooms(remoteRooms?: Room[]): { rooms: Room[]; migrated: 
   const isLegacy =
     remoteRooms.some((r) => r.id.startsWith('room-apt-') || r.id.startsWith('room-30')) ||
     byId.get('room-101')?.category !== 'Executive Suite' ||
+    byId.get('room-101')?.imageUrl !== initialRooms[0]?.imageUrl ||
+    byId.get('room-208')?.imageUrl !== '/Smoothly Made Hotel Room Bed.png' ||
     byId.get('room-201')?.category !== 'Balcony Suite' ||
     byId.get('room-202')?.category !== 'Balcony Suite' ||
     !byId.has('room-208');
@@ -90,6 +86,7 @@ function normalizeRemoteRooms(remoteRooms?: Room[]): { rooms: Room[]; migrated: 
 export function HotelStateSync() {
   const pathname = usePathname() || '/';
   const shouldSync = SYNC_ROUTE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const canPushState = STAFF_PUSH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   const isApplyingRemoteRef = useRef(false);
   const hasBootstrappedRef = useRef(false);
   const lastSyncedAtRef = useRef(0);
@@ -144,37 +141,62 @@ export function HotelStateSync() {
           payload.updatedAt > lastSyncedAtRef.current
         ) {
           const norm = normalizeRemoteRooms(payload.data.rooms);
-          const cleanedInv = stripSyntheticInventory(
-            payload.data.inventory,
-            payload.data.inventoryMovements
-          );
-          const rawRes = Array.isArray(payload.data.reservations) ? payload.data.reservations : [];
-          const cleanedRes = rawRes.filter(
-            (r) =>
-              !SYNTHETIC_RES_ID_RE.test(r.id) &&
-              !r.reference?.startsWith('RES-VANCE') &&
-              !r.guestName?.includes('Alexander Vance')
-          );
-          const rawStays = Array.isArray(payload.data.activeStays) ? payload.data.activeStays : [];
-          const cleanedStays = rawStays.filter(
-            (s) => !SYNTHETIC_STAY_ID_RE.test(s.id) && !s.guestName?.includes('Alexander Vance')
-          );
-          const migrated =
-            norm.migrated ||
-            cleanedInv.stripped ||
-            cleanedRes.length !== rawRes.length ||
-            cleanedStays.length !== rawStays.length;
+          const nextPatch: Partial<HotelState> = {
+            rooms: norm.rooms,
+          };
+          let migrated = norm.migrated;
+
+          // Only apply operational slices when the server returned them (authenticated staff)
+          if (Array.isArray(payload.data.inventory) || Array.isArray(payload.data.inventoryMovements)) {
+            const cleanedInv = stripSyntheticInventory(
+              payload.data.inventory,
+              payload.data.inventoryMovements
+            );
+            nextPatch.inventory = cleanedInv.inventory;
+            nextPatch.inventoryMovements = cleanedInv.inventoryMovements;
+            if (cleanedInv.stripped) migrated = true;
+          }
+
+          if (Array.isArray(payload.data.reservations)) {
+            const rawRes = payload.data.reservations;
+            const cleanedRes = rawRes.filter(
+              (r) =>
+                !SYNTHETIC_RES_ID_RE.test(r.id) &&
+                !r.reference?.startsWith('RES-VANCE') &&
+                !r.guestName?.includes('Alexander Vance')
+            );
+            nextPatch.reservations = cleanedRes;
+            if (cleanedRes.length !== rawRes.length) migrated = true;
+          }
+
+          if (Array.isArray(payload.data.activeStays)) {
+            const rawStays = payload.data.activeStays;
+            const cleanedStays = rawStays.filter(
+              (s) => !SYNTHETIC_STAY_ID_RE.test(s.id) && !s.guestName?.includes('Alexander Vance')
+            );
+            nextPatch.activeStays = cleanedStays;
+            if (cleanedStays.length !== rawStays.length) migrated = true;
+          }
+
+          if (Array.isArray(payload.data.maintenanceTasks)) {
+            nextPatch.maintenanceTasks = payload.data.maintenanceTasks;
+          }
+          if (Array.isArray(payload.data.staffReports)) {
+            nextPatch.staffReports = payload.data.staffReports;
+          }
+          if (Array.isArray(payload.data.staffMembers)) {
+            nextPatch.staffMembers = payload.data.staffMembers;
+          }
+          if (Array.isArray(payload.data.notifications)) {
+            nextPatch.notifications = payload.data.notifications;
+          }
+          if (Array.isArray(payload.data.auditLogs)) {
+            nextPatch.auditLogs = payload.data.auditLogs;
+          }
 
           isApplyingRemoteRef.current = true;
           try {
-            useHotelStore.setState({
-              ...payload.data,
-              rooms: norm.rooms,
-              inventory: cleanedInv.inventory,
-              inventoryMovements: cleanedInv.inventoryMovements,
-              reservations: cleanedRes,
-              activeStays: cleanedStays,
-            });
+            useHotelStore.setState(nextPatch);
             lastSyncedAtRef.current = payload.updatedAt;
             lastSerializedRef.current = JSON.stringify(
               extractSyncedData(useHotelStore.getState())
@@ -183,7 +205,7 @@ export function HotelStateSync() {
             isApplyingRemoteRef.current = false;
           }
 
-          if (migrated) {
+          if (migrated && canPushState) {
             void pushToServer(extractSyncedData(useHotelStore.getState()));
           }
         } else if (!hasBootstrappedRef.current) {
@@ -201,9 +223,9 @@ export function HotelStateSync() {
     // Initial pull
     void pullFromServer(true);
 
-    // Subscribe to local mutations and push to server
+    // Subscribe to local mutations and push to server (ONLY on authenticated staff/admin routes)
     const unsubscribe = useHotelStore.subscribe((state) => {
-      if (isApplyingRemoteRef.current || !hasBootstrappedRef.current) return;
+      if (!canPushState || isApplyingRemoteRef.current || !hasBootstrappedRef.current) return;
 
       const snapshot = extractSyncedData(state);
       const serialized = JSON.stringify(snapshot);
@@ -255,7 +277,7 @@ export function HotelStateSync() {
         clearTimeout(debounceTimerRef.current);
       }
     };
-  }, [shouldSync]);
+  }, [shouldSync, canPushState]);
 
   return null;
 }

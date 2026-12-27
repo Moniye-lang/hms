@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useHotelStore } from '@/store';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { LazyImg } from '@/components/ui/LazyImage';
 import { AVAILABLE_ADDONS, type BookingAddon } from '@/components/booking/Step4Addons';
 import { Step8Confirmation } from '@/components/booking/Step8Confirmation';
 import {
@@ -44,6 +45,7 @@ import {
   isRoomAvailable,
 } from '@/lib/dateUtils';
 import { generateUniqueAccessCode } from '@/lib/accessCode';
+import { ROOM_CATEGORY_MEDIA } from '@/lib/roomMedia';
 import type { Reservation, PaymentMethod, PaymentStatus, RoomCategory } from '@/store/types';
 
 interface GuestFormData {
@@ -64,7 +66,7 @@ const BOOKING_TIERS = [
     rate: 40500,
     capacity: 2,
     bedConfiguration: '1 King Bed',
-    image: '/IMG_0674.JPG',
+    image: ROOM_CATEGORY_MEDIA.classic.primaryImage,
     match: (r: { category?: string; nightlyRate: number }) =>
       r.category === 'Classic' || (!r.category && r.nightlyRate <= 45000),
   },
@@ -76,7 +78,7 @@ const BOOKING_TIERS = [
     rate: 49500,
     capacity: 2,
     bedConfiguration: '1 King Bed',
-    image: '/IMG_0812.JPG',
+    image: ROOM_CATEGORY_MEDIA.deluxe.primaryImage,
     match: (r: { category?: string; nightlyRate: number }) =>
       r.category === 'Deluxe' || (!r.category && r.nightlyRate > 45000 && r.nightlyRate <= 55000),
   },
@@ -88,7 +90,7 @@ const BOOKING_TIERS = [
     rate: 58500,
     capacity: 3,
     bedConfiguration: '1 California King',
-    image: '/IMG_0777.JPG',
+    image: ROOM_CATEGORY_MEDIA.executive.primaryImage,
     match: (r: { category?: string; nightlyRate: number }) =>
       r.category === 'Executive Suite' ||
       (!r.category && r.nightlyRate > 55000 && r.nightlyRate <= 60500),
@@ -101,7 +103,7 @@ const BOOKING_TIERS = [
     rate: 63000,
     capacity: 4,
     bedConfiguration: '1 Super King & Balcony View',
-    image: '/IMG_0697.JPG',
+    image: ROOM_CATEGORY_MEDIA.balcony.primaryImage,
     match: (r: { category?: string; nightlyRate: number }) =>
       r.category === 'Balcony Suite' || (!r.category && r.nightlyRate > 60500),
   },
@@ -154,7 +156,7 @@ function BookingEngineContent() {
 
   const handleCopyTransferField = (field: 'account' | 'amount', value: string) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(value).catch(() => {});
+      navigator.clipboard.writeText(value).catch(() => { });
       setCopiedField(field);
       setTimeout(() => {
         setCopiedField((prev) => (prev === field ? null : prev));
@@ -479,11 +481,10 @@ function BookingEngineContent() {
             {/* ======================================================== */}
             <section
               data-error={!!formErrors.dates}
-              className={`bg-white rounded-2xl p-5 sm:p-8 shadow-sm border transition-all overflow-hidden ${
-                formErrors.dates
+              className={`bg-white rounded-2xl p-5 sm:p-8 shadow-sm border transition-all overflow-hidden ${formErrors.dates
                   ? 'border-rose-400 ring-2 ring-rose-300'
                   : 'border-[#E5D8B0]'
-              }`}
+                }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5D8B0]/60">
                 <div className="flex items-center gap-2.5">
@@ -622,11 +623,10 @@ function BookingEngineContent() {
             {/* ======================================================== */}
             <section
               data-error={!!formErrors.room}
-              className={`bg-white rounded-2xl p-6 sm:p-8 shadow-sm border transition-all ${
-                formErrors.room
+              className={`bg-white rounded-2xl p-6 sm:p-8 shadow-sm border transition-all ${formErrors.room
                   ? 'border-rose-400 ring-2 ring-rose-300'
                   : 'border-[#E5D8B0]'
-              }`}
+                }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E5D8B0]/60">
                 <div className="flex items-center gap-2.5">
@@ -671,20 +671,20 @@ function BookingEngineContent() {
                           if (formErrors.room) setFormErrors((prev) => ({ ...prev, room: '' }));
                         }
                       }}
-                      className={`p-4 flex flex-col gap-3 transition-colors ${
-                        !isAvailable
+                      className={`p-4 flex flex-col gap-3 transition-colors ${!isAvailable
                           ? 'bg-[#FBF5DF]/60 opacity-55 cursor-not-allowed'
                           : isSelected
-                          ? 'bg-[#FBF5DF] cursor-pointer'
-                          : 'hover:bg-[#FDF8E7] cursor-pointer'
-                      }`}
+                            ? 'bg-[#FBF5DF] cursor-pointer'
+                            : 'hover:bg-[#FDF8E7] cursor-pointer'
+                        }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3.5 min-w-0">
                           <div className="w-20 h-14 rounded-lg overflow-hidden bg-[#1E293B] border border-[#E5D8B0] shrink-0">
-                            <img
+                            <LazyImg
                               src={tier.image}
                               alt={tier.name}
+                              shimmerTone="dark"
                               className="w-full h-full object-cover"
                             />
                           </div>
@@ -727,11 +727,10 @@ function BookingEngineContent() {
                                 setSelectedRoomId(isSelected ? '' : assignedRoom.id);
                                 if (formErrors.room) setFormErrors((prev) => ({ ...prev, room: '' }));
                               }}
-                              className={`min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
-                                isSelected
+                              className={`min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shrink-0 ${isSelected
                                   ? 'bg-[#1E293B] text-[#E5C158] shadow-xs'
                                   : 'bg-[#FBF5DF] border border-[#E5D8B0] text-[#1E293B] hover:bg-[#1E293B] hover:text-[#FDF8E7]'
-                              }`}
+                                }`}
                             >
                               {isSelected ? 'Selected' : 'Select'}
                             </button>
@@ -760,11 +759,10 @@ function BookingEngineContent() {
                                 key={rm.id}
                                 type="button"
                                 onClick={() => setSelectedRoomId(rm.id)}
-                                className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                                  rmSelected
+                                className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${rmSelected
                                     ? 'bg-[#1E293B] text-[#E5C158] border border-[#1E293B]'
                                     : 'bg-white text-[#1E293B] border border-[#E5D8B0] hover:border-[#1E293B]'
-                                }`}
+                                  }`}
                               >
                                 Room {displayLabel}
                               </button>
@@ -788,11 +786,10 @@ function BookingEngineContent() {
                 !!formErrors.email ||
                 !!formErrors.phone
               }
-              className={`bg-white rounded-2xl p-6 sm:p-8 shadow-sm border transition-all ${
-                formErrors.firstName || formErrors.lastName || formErrors.email || formErrors.phone
+              className={`bg-white rounded-2xl p-6 sm:p-8 shadow-sm border transition-all ${formErrors.firstName || formErrors.lastName || formErrors.email || formErrors.phone
                   ? 'border-rose-400 ring-2 ring-rose-300'
                   : 'border-[#E5D8B0]'
-              }`}
+                }`}
             >
               <div className="flex items-center gap-2.5 pb-4 border-b border-[#E5D8B0]/60">
                 <div className="w-8 h-8 rounded-xl bg-[#1E293B] text-gold-400 flex items-center justify-center font-bold text-sm shadow-xs">
@@ -838,11 +835,10 @@ function BookingEngineContent() {
                     placeholder="e.g. Tunde"
                     value={guestInfo.firstName}
                     onChange={(e) => handleGuestInfoChange('firstName', e.target.value)}
-                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
-                      formErrors.firstName
+                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${formErrors.firstName
                         ? 'border-rose-400 bg-rose-50/50 focus:ring-rose-500'
                         : 'border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:ring-gold-500'
-                    }`}
+                      }`}
                   />
                   {formErrors.firstName && (
                     <span className="text-sm text-rose-600 block">{formErrors.firstName}</span>
@@ -860,11 +856,10 @@ function BookingEngineContent() {
                     placeholder="e.g. Adeyemi"
                     value={guestInfo.lastName}
                     onChange={(e) => handleGuestInfoChange('lastName', e.target.value)}
-                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
-                      formErrors.lastName
+                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${formErrors.lastName
                         ? 'border-rose-400 bg-rose-50/50 focus:ring-rose-500'
                         : 'border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:ring-gold-500'
-                    }`}
+                      }`}
                   />
                   {formErrors.lastName && (
                     <span className="text-sm text-rose-600 block">{formErrors.lastName}</span>
@@ -882,11 +877,10 @@ function BookingEngineContent() {
                     placeholder="e.g. tunde.adeyemi@gmail.com"
                     value={guestInfo.email}
                     onChange={(e) => handleGuestInfoChange('email', e.target.value)}
-                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
-                      formErrors.email
+                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${formErrors.email
                         ? 'border-rose-400 bg-rose-50/50 focus:ring-rose-500'
                         : 'border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:ring-gold-500'
-                    }`}
+                      }`}
                   />
                   {formErrors.email && (
                     <span className="text-sm text-rose-600 block">{formErrors.email}</span>
@@ -904,11 +898,10 @@ function BookingEngineContent() {
                     placeholder="e.g. +234 803 123 4567"
                     value={guestInfo.phone}
                     onChange={(e) => handleGuestInfoChange('phone', e.target.value)}
-                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${
-                      formErrors.phone
+                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-sm font-medium focus:outline-none focus:ring-2 shadow-xs ${formErrors.phone
                         ? 'border-rose-400 bg-rose-50/50 focus:ring-rose-500'
                         : 'border-charcoal-300 bg-[#FDF8E7] text-[#1E293B] focus:ring-gold-500'
-                    }`}
+                      }`}
                   />
                   {formErrors.phone && (
                     <span className="text-sm text-rose-600 block">{formErrors.phone}</span>

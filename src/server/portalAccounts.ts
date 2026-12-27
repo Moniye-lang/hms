@@ -13,11 +13,23 @@ export interface PortalAccountRecord {
   displayName: string;
   role: PortalType;
   passwordHash: string;
+  /** Incremented whenever password is reset so older cookies are revoked immediately */
+  tokenVersion?: number;
   createdAt: string;
   updatedAt: string;
 }
 
 export type SafePortalAccount = Omit<PortalAccountRecord, 'passwordHash'>;
+
+export function validateStrongPassword(password: string): string | null {
+  if (password.length < 8) {
+    return 'Password must be at least 8 characters.';
+  }
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    return 'Password must include at least one letter and one number.';
+  }
+  return null;
+}
 
 function hashSecretPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -111,8 +123,9 @@ export async function createPortalAccount(input: {
   if (username.length < 3) {
     return { ok: false, error: 'Username must be at least 3 characters.' };
   }
-  if (password.length < 6) {
-    return { ok: false, error: 'Password must be at least 6 characters.' };
+  const passwordErr = validateStrongPassword(password);
+  if (passwordErr) {
+    return { ok: false, error: passwordErr };
   }
 
   const all = await getAllRawAccounts();
@@ -128,6 +141,7 @@ export async function createPortalAccount(input: {
     displayName,
     role: input.role,
     passwordHash: hashSecretPassword(password),
+    tokenVersion: 1,
     createdAt: now,
     updatedAt: now,
   };
@@ -156,8 +170,9 @@ export async function updatePortalAccountPassword(
   id: string,
   newPassword: string
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  if (newPassword.length < 6) {
-    return { ok: false, error: 'Password must be at least 6 characters.' };
+  const passwordErr = validateStrongPassword(newPassword);
+  if (passwordErr) {
+    return { ok: false, error: passwordErr };
   }
   const passwordHash = hashSecretPassword(newPassword);
   const updatedAt = new Date().toISOString();
@@ -166,10 +181,17 @@ export async function updatePortalAccountPassword(
     try {
       const mongoDb = await getMongoDb();
       if (mongoDb) {
-        const res = await mongoDb
+        const existing = await mongoDb
           .collection<PortalAccountRecord & { _id: string }>(COLLECTION_NAME)
-          .updateOne({ _id: id }, { $set: { passwordHash, updatedAt } });
-        if (res.matchedCount === 0) return { ok: false, error: 'Account not found.' };
+          .findOne({ _id: id });
+        if (!existing) return { ok: false, error: 'Account not found.' };
+        const nextVersion = (existing.tokenVersion || 1) + 1;
+        await mongoDb
+          .collection<PortalAccountRecord & { _id: string }>(COLLECTION_NAME)
+          .updateOne(
+            { _id: id },
+            { $set: { passwordHash, tokenVersion: nextVersion, updatedAt } }
+          );
         return { ok: true };
       }
     } catch (err) {
@@ -180,7 +202,8 @@ export async function updatePortalAccountPassword(
   const all = readLocalAccounts();
   const idx = all.findIndex((a) => a.id === id);
   if (idx === -1) return { ok: false, error: 'Account not found.' };
-  all[idx] = { ...all[idx], passwordHash, updatedAt };
+  const nextVersion = (all[idx].tokenVersion || 1) + 1;
+  all[idx] = { ...all[idx], passwordHash, tokenVersion: nextVersion, updatedAt };
   writeLocalAccounts(all);
   return { ok: true };
 }
@@ -216,7 +239,7 @@ export async function deletePortalAccount(
 }
 
 export async function verifyDbPortalLogin(
-  requiredPortal: PortalType,
+  requiredPortal: PortalType | 'auto',
   usernameInput: string,
   passwordInput: string
 ): Promise<
@@ -234,10 +257,12 @@ export async function verifyDbPortalLogin(
     return { ok: false };
   }
 
-  // Admin can enter any portal; staff accounts can only enter their assigned portal
-  const allowed = matched.role === 'admin' || matched.role === requiredPortal;
-  if (!allowed) {
-    return { ok: false, wrongPortal: true };
+  if (requiredPortal !== 'auto') {
+    // Admin can enter any portal; staff accounts can only enter their assigned portal
+    const allowed = matched.role === 'admin' || matched.role === requiredPortal;
+    if (!allowed) {
+      return { ok: false, wrongPortal: true };
+    }
   }
 
   const { passwordHash: _h, ...safe } = matched;

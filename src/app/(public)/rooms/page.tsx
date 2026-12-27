@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { MediaCarousel, type MediaSlide } from '@/components/ui/MediaCarousel';
 import { ArrowRight, Eye } from 'lucide-react';
 import { formatCurrency } from '@/lib/formatters';
+import { ROOM_CATEGORY_MEDIA } from '@/lib/roomMedia';
 import type { RoomCategory } from '@/store/types';
 
 interface SuiteCategoryCard {
@@ -43,13 +44,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     description:
       'Calm limestone tones, blackout drapery, and comfortable bedding for restful solo or couple stays.',
     amenities: ['24/7 Power', 'Free Wi-Fi & Streaming', 'Complimentary Breakfast', 'Free Swimming'],
-    media: [
-      { src: '/IMG_0674.JPG', alt: 'Classic Room' },
-      { src: '/IMG_0665.JPG', alt: 'Classic Room Interior' },
-      { src: '/IMG_0680.JPG', alt: 'Courtyard Pool View' },
-      { src: '/IMG_0682.JPG', alt: 'Paramount Place Grounds' },
-      { src: '/IMG_0681.MOV', type: 'video', poster: '/IMG_0674.JPG', alt: 'Classic Room Video Tour' },
-    ],
+    media: ROOM_CATEGORY_MEDIA.classic.slides,
   },
   {
     id: 'deluxe',
@@ -65,13 +60,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     description:
       'Spacious layout with modern finishes, comfortable seating, and smart TV for relaxed stays.',
     amenities: ['Expanded Space', 'Free Wi-Fi & Streaming', 'Complimentary Breakfast', 'Free Laundry'],
-    media: [
-      { src: '/IMG_0812.JPG', alt: 'Deluxe Room' },
-      { src: '/bth.png', alt: 'Deluxe Room Interior' },
-      { src: '/IMG_0813.JPG', alt: 'Deluxe Room Detail' },
-      { src: '/IMG_0682.JPG', alt: 'Courtyard Pool View' },
-      { src: '/IMG_0374.mov', type: 'video', poster: '/IMG_0812.JPG', alt: 'Deluxe Room Video Tour' },
-    ],
+    media: ROOM_CATEGORY_MEDIA.deluxe.slides,
   },
   {
     id: 'executive',
@@ -87,13 +76,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     description:
       'Generous suite layout with elevated comfort, smart TV, and complimentary breakfast.',
     amenities: ['Spacious Suite', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming'],
-    media: [
-      { src: '/IMG_0777.JPG', alt: 'Executive Suite' },
-      { src: '/IMG_0764.JPG', alt: 'Executive Suite Lounge' },
-      { src: '/IMG_0776.JPG', alt: 'Executive Suite Detail' },
-      { src: '/IMG_0714.JPG', alt: 'Courtyard Pool View' },
-      { src: '/IMG_0356.mov', type: 'video', poster: '/IMG_0777.JPG', alt: 'Executive Suite Video Tour' },
-    ],
+    media: ROOM_CATEGORY_MEDIA.executive.slides,
   },
   {
     id: 'balcony',
@@ -109,13 +92,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     description:
       'Our signature suite featuring a private outdoor balcony with serene balcony views and generous living space.',
     amenities: ['Balcony View', 'Private Balcony', 'Complimentary Breakfast', 'Free Swimming'],
-    media: [
-      { src: '/IMG_0697.JPG', alt: 'Balcony Suite' },
-      { src: '/IMG_0710.JPG', alt: 'Balcony Suite Living Space' },
-      { src: '/IMG_0714.JPG', alt: 'Paramount Place View' },
-      { src: '/IMG_0699.JPG', alt: 'Courtyard Pool View' },
-      { src: '/IMG_0383.mov', type: 'video', poster: '/IMG_0697.JPG', alt: 'Balcony Suite Video Tour' },
-    ],
+    media: ROOM_CATEGORY_MEDIA.balcony.slides,
   },
 ];
 

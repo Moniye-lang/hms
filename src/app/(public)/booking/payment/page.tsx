@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { LazyImg } from '@/components/ui/LazyImage';
 import { useHotelStore } from '@/store';
 import { formatCurrency, formatDate } from '@/lib/formatters';
 import { generateUniqueAccessCode } from '@/lib/accessCode';
@@ -265,9 +266,10 @@ export default function BookingPaymentPage() {
 
             <div className="flex items-center gap-4">
               <div className="w-24 h-20 rounded-xl overflow-hidden bg-[#1E293B] border border-[#E5D8B0] shrink-0">
-                <img
+                <LazyImg
                   src={draft.tierImage}
                   alt={draft.tierName}
+                  shimmerTone="dark"
                   className="w-full h-full object-cover"
                 />
               </div>

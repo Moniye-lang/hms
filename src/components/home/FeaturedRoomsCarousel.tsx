@@ -2,9 +2,10 @@
 
 import React, { useRef, useState, useEffect, useLayoutEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { LazyImg } from '@/components/ui/LazyImage';
 import { ChevronLeft, ChevronRight, ArrowRight, Users, BedDouble } from 'lucide-react';
 import { formatCurrency } from '@/lib/formatters';
+import { ROOM_CATEGORY_MEDIA } from '@/lib/roomMedia';
 
 export interface ShowcaseRoomCard {
   id: string;
@@ -31,9 +32,9 @@ const SHOWCASE_CARDS: ShowcaseRoomCard[] = [
     price: 40500,
     capacity: 2,
     bedConfig: '1 King Bed',
-    image: '/IMG_0674.JPG',
+    image: ROOM_CATEGORY_MEDIA.classic.primaryImage,
     cta: 'View Classic',
-    targetRoomId: 'room-101',
+    targetRoomId: ROOM_CATEGORY_MEDIA.classic.fallbackRoomId,
   },
   {
     id: 'deluxe',
@@ -45,9 +46,9 @@ const SHOWCASE_CARDS: ShowcaseRoomCard[] = [
     price: 49500,
     capacity: 2,
     bedConfig: '1 King Bed',
-    image: '/IMG_0812.JPG',
+    image: ROOM_CATEGORY_MEDIA.deluxe.primaryImage,
     cta: 'View Deluxe',
-    targetRoomId: 'room-107',
+    targetRoomId: ROOM_CATEGORY_MEDIA.deluxe.fallbackRoomId,
   },
   {
     id: 'executive',
@@ -59,9 +60,9 @@ const SHOWCASE_CARDS: ShowcaseRoomCard[] = [
     price: 58500,
     capacity: 3,
     bedConfig: '1 California King',
-    image: '/IMG_0777.JPG',
+    image: ROOM_CATEGORY_MEDIA.executive.primaryImage,
     cta: 'View Executive',
-    targetRoomId: 'room-201',
+    targetRoomId: ROOM_CATEGORY_MEDIA.executive.fallbackRoomId,
   },
   {
     id: 'balcony',
@@ -73,9 +74,9 @@ const SHOWCASE_CARDS: ShowcaseRoomCard[] = [
     price: 63000,
     capacity: 4,
     bedConfig: '1 Super King',
-    image: '/IMG_0697.JPG',
+    image: ROOM_CATEGORY_MEDIA.balcony.primaryImage,
     cta: 'View Balcony Suite',
-    targetRoomId: 'room-204',
+    targetRoomId: ROOM_CATEGORY_MEDIA.balcony.fallbackRoomId,
   },
 ];
 
@@ -309,12 +310,11 @@ export function FeaturedRoomsCarousel() {
 
               {/* Right Half: 50% Image */}
               <div className="w-full sm:w-1/2 h-52 sm:h-auto relative overflow-hidden bg-ivory-200 flex-shrink-0">
-                <img
+                <LazyImg
                   src={card.image}
                   alt={card.title}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  shimmerTone="warm"
+                  className="w-full h-full object-cover group-hover:scale-105"
                 />
               </div>
             </article>

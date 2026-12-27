@@ -4,6 +4,7 @@ import path from 'path';
 import { getMongoDb, isMongoConfigured } from '@/server/mongodb';
 import { db as bookingDb, type DbRoomStatus } from '@/server/db';
 import { initialRooms } from '@/store/seedData';
+import { getVerifiedPortalActor, requirePortalSession } from '@/server/portalGuard';
 
 function mapOccupancyToDbStatus(occ?: string): DbRoomStatus | null {
   const s = (occ || '').toUpperCase();
@@ -48,6 +49,8 @@ function sanitizeHotelStateData(data: Record<string, unknown> | null): {
         return id.startsWith('room-apt-') || id.startsWith('room-30');
       }) ||
       byId.get('room-101')?.category !== 'Executive Suite' ||
+      byId.get('room-101')?.imageUrl !== initialRooms[0]?.imageUrl ||
+      byId.get('room-208')?.imageUrl !== '/Smoothly Made Hotel Room Bed.png' ||
       byId.get('room-201')?.category !== 'Balcony Suite' ||
       byId.get('room-202')?.category !== 'Balcony Suite' ||
       !byId.has('room-208');
@@ -226,8 +229,17 @@ function writeLocalState(nextState: PersistedHotelPayload): void {
   }
 }
 
-export async function GET() {
+function filterPublicRoomsOnly(
+  data: Record<string, unknown> | null
+): Record<string, unknown> {
+  // Unauthenticated guests only receive room catalog & occupancy availability (zero PII or internal data)
+  const rooms = Array.isArray(data?.rooms) ? data.rooms : initialRooms;
+  return { rooms };
+}
+
+export async function GET(request: Request) {
   await bookingDb.ensureLoaded(true);
+  const staffActor = await getVerifiedPortalActor(request);
 
   if (isMongoConfigured()) {
     try {
@@ -255,7 +267,7 @@ export async function GET() {
         return NextResponse.json(
           {
             updatedAt: merged.updatedAt,
-            data: merged.data,
+            data: staffActor ? merged.data : filterPublicRoomsOnly(merged.data),
             storage: 'mongodb',
           },
           { headers: { 'Cache-Control': 'no-store, max-age=0' } }
@@ -275,12 +287,23 @@ export async function GET() {
   }
   const merged = mergeNewerBookingDbRooms(sanitized.data, stateUpdatedAt);
   return NextResponse.json(
-    { updatedAt: merged.updatedAt, data: merged.data, storage: 'local' },
+    {
+      updatedAt: merged.updatedAt,
+      data: staffActor ? merged.data : filterPublicRoomsOnly(merged.data),
+      storage: 'local',
+    },
     { headers: { 'Cache-Control': 'no-store, max-age=0' } }
   );
 }
 
 export async function POST(request: Request) {
+  const guard = await requirePortalSession(request, [
+    'admin',
+    'room_staff',
+    'stock_staff',
+  ]);
+  if (!guard.ok) return guard.response;
+
   try {
     const body = (await request.json()) as { data?: Record<string, unknown> };
     if (!body || !body.data || typeof body.data !== 'object') {

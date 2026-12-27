@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { LazyNextImage } from '@/components/ui/LazyImage';
 import { motion } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
@@ -41,7 +41,7 @@ const AMENITY_CARDS = [
     metaRightValue: 'Available to All Rooms',
     ctaLabel: 'Explore Dining & Menu',
     href: '/dining',
-    image: '/IMG_0781.JPG',
+    image: '/IMG_1140.jpg',
   },
   {
     id: 'lounge',
@@ -144,12 +144,12 @@ export default function AmenitiesPage() {
                   className={`relative min-h-[280px] lg:min-h-[380px] overflow-hidden bg-[#FBF5DF] ${isTextLeft ? 'lg:order-2' : 'lg:order-1'
                     }`}
                 >
-                  <Image
+                  <LazyNextImage
                     src={card.image}
                     alt={card.title}
                     fill
                     sizes="(max-width: 1024px) 100vw, 570px"
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+                    className="object-cover group-hover:scale-[1.035]"
                   />
                 </div>
 

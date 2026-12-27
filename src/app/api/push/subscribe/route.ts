@@ -5,8 +5,12 @@ import {
   isWebPushConfigured,
   sendStaffPushNotification,
 } from '@/server/webPush';
+import { requirePortalSession } from '@/server/portalGuard';
 
-export async function GET() {
+export async function GET(req: Request) {
+  const guard = await requirePortalSession(req, ['admin', 'room_staff']);
+  if (!guard.ok) return guard.response;
+
   return NextResponse.json(
     {
       configured: isWebPushConfigured(),
@@ -17,6 +21,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const guard = await requirePortalSession(req, ['admin', 'room_staff']);
+  if (!guard.ok) return guard.response;
+
   let body: {
     subscription?: {
       endpoint?: string;
@@ -61,6 +68,9 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const guard = await requirePortalSession(req, ['admin', 'room_staff']);
+  if (!guard.ok) return guard.response;
+
   let body: { endpoint?: string };
   try {
     body = await req.json();

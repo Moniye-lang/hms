@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { LazyImg } from '@/components/ui/LazyImage';
 
 export interface MediaSlide {
   src: string;
@@ -97,13 +98,12 @@ export const MediaCarousel: React.FC<MediaCarouselProps> = ({
           className="w-full h-full object-contain bg-black"
         />
       ) : (
-        <img
+        <LazyImg
           key={activeSlide.src}
           src={activeSlide.src}
           alt={activeSlide.alt || 'Suite media'}
-          loading="lazy"
-          decoding="async"
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          shimmerTone="dark"
+          className="w-full h-full object-cover group-hover:scale-105"
         />
       )}
 

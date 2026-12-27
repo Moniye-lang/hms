@@ -49,7 +49,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0777.JPG',
+    imageUrl: '/IMG_1121_smoothed_v2.jpg',
     description: 'Generous Executive Suite with elevated comfort, refined modern finishes, and complimentary breakfast.',
   },
   // Classic — 102–107
@@ -64,7 +64,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0674.JPG',
+    imageUrl: '/Smoothly Made Hotel Room Bed.png',
     description: 'Calm Classic Room in Elewuro, Akobo, Ibadan with warm modern finishes and restful comfort.',
   },
   {
@@ -78,7 +78,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0735.JPG',
+    imageUrl: '/Smoothly Made Hotel Room Bed.png',
     description: 'Calm Classic Room with breathable cotton linens, smart TV, and serene courtyard ambiance.',
   },
   {
@@ -92,7 +92,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0654.JPG',
+    imageUrl: '/Smoothly Made Hotel Room Bed.png',
     description: 'Warm ivory tones paired with refined finishes and 24/7 uninterrupted power.',
   },
   {
@@ -106,7 +106,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0661.JPG',
+    imageUrl: '/Smoothly Made Hotel Room Bed.png',
     description: 'Calm Classic Room with comfortable king bed and modern bathroom.',
   },
   {
@@ -120,7 +120,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0662.JPG',
+    imageUrl: '/Smoothly Made Hotel Room Bed.png',
     description: 'Bright Classic Room steps from the courtyard pool with complimentary breakfast and free laundry.',
   },
   {
@@ -134,7 +134,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0674.JPG',
+    imageUrl: '/Smoothly Made Hotel Room Bed.png',
     description: 'Comfortable Classic Room with modern finishes and 24/7 hotel amenities.',
   },
   // Balcony Suite — 201, 202
@@ -149,7 +149,7 @@ export const initialRooms: Room[] = [
     amenities: ['Private Balcony', 'Balcony View', 'Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0697.JPG',
+    imageUrl: '/IMG_1221_smoothed_v3.jpg',
     description: 'Signature Balcony Suite with private outdoor balcony and serene balcony views.',
   },
   {
@@ -163,7 +163,7 @@ export const initialRooms: Room[] = [
     amenities: ['Private Balcony', 'Balcony View', 'Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0699.JPG',
+    imageUrl: '/IMG_1221_smoothed_v3.jpg',
     description: 'Signature Balcony Suite featuring a private balcony, generous space, and elevated comfort.',
   },
   // Classic — 203–207
@@ -178,7 +178,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0674.JPG',
+    imageUrl: '/Smoothly Made Hotel Room Bed.png',
     description: 'Quiet upper-level Classic Room with warm finishes and complimentary breakfast.',
   },
   {
@@ -192,7 +192,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0735.JPG',
+    imageUrl: '/Smoothly Made Hotel Room Bed.png',
     description: 'Restful Classic Room with king bed, free streaming, and free swimming access.',
   },
   {
@@ -206,7 +206,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0654.JPG',
+    imageUrl: '/Smoothly Made Hotel Room Bed.png',
     description: 'Modern Classic Room offering acoustic calm and warm contemporary finishes.',
   },
   {
@@ -220,7 +220,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0661.JPG',
+    imageUrl: '/Smoothly Made Hotel Room Bed.png',
     description: 'Well-appointed Classic Room with 24/7 power, free Wi-Fi, and complimentary breakfast.',
   },
   {
@@ -234,7 +234,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0662.JPG',
+    imageUrl: '/Smoothly Made Hotel Room Bed.png',
     description: 'Serene Classic Room designed for comfort and convenience in Akobo, Ibadan.',
   },
   // Deluxe — 208, 209, 210
@@ -249,7 +249,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Modern Bathroom', 'Complimentary Breakfast', 'Free Swimming'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0812.JPG',
+    imageUrl: '/Smoothly Made Hotel Room Bed.png',
     description: 'Spacious Deluxe Room with expanded layout, modern bathroom, and dedicated seating.',
   },
   {
@@ -263,7 +263,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Modern Bathroom', 'Complimentary Breakfast', 'Free Swimming'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0716.JPG',
+    imageUrl: '/Smoothly Made Hotel Room Bed.png',
     description: 'Expanded Deluxe Room with contemporary finishes and calm seating area.',
   },
   {
@@ -277,7 +277,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Modern Bathroom', 'Complimentary Breakfast', 'Free Swimming'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_0717.JPG',
+    imageUrl: '/Smoothly Made Hotel Room Bed.png',
     description: 'Refined Deluxe Room featuring modern comforts, smart TV, and complimentary breakfast.',
   },
 ];
@@ -301,7 +301,7 @@ export const initialRestaurantMenuItems: MenuItem[] = [
     price: 6500,
     isAvailable: true,
     preparationTimeMinutes: 15,
-    imageUrl: '/IMG_0781.JPG',
+    imageUrl: '/IMG_1140.jpg',
     recipeIngredients: [],
   },
   {

@@ -109,8 +109,8 @@ export default function AdminStaffPage() {
       setAccountError('Username must be at least 3 characters.');
       return;
     }
-    if (loginPassword.length < 6) {
-      setAccountError('Password must be at least 6 characters.');
+    if (loginPassword.length < 8 || !/[A-Za-z]/.test(loginPassword) || !/\d/.test(loginPassword)) {
+      setAccountError('Password must be at least 8 characters with letters and numbers.');
       return;
     }
 
@@ -149,8 +149,8 @@ export default function AdminStaffPage() {
   const handleResetPassword = async (id: string) => {
     setAccountError('');
     setAccountSuccess('');
-    if (resetPassword.length < 6) {
-      setAccountError('New password must be at least 6 characters.');
+    if (resetPassword.length < 8 || !/[A-Za-z]/.test(resetPassword) || !/\d/.test(resetPassword)) {
+      setAccountError('New password must be at least 8 characters with letters and numbers.');
       return;
     }
 
@@ -321,14 +321,14 @@ export default function AdminStaffPage() {
 
           <div className="space-y-1.5">
             <label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#475569] block">
-              Password (min 6)
+              Password (8+, letters &amp; numbers)
             </label>
             <div className="relative">
               <input
                 type={showCreatePassword ? 'text' : 'password'}
                 required
-                minLength={6}
-                placeholder="Set password"
+                minLength={8}
+                placeholder="Set strong password"
                 value={loginPassword}
                 onChange={(e) => setLoginPassword(e.target.value)}
                 className="w-full min-h-[42px] pl-3.5 pr-10 py-2 rounded-xl border border-[#E5D8B0] bg-[#FDF8E7] text-sm text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
@@ -402,8 +402,8 @@ export default function AdminStaffPage() {
                         <div className="flex items-center gap-2 pt-2 border-t border-[#E5D8B0]/60">
                           <input
                             type="password"
-                            minLength={6}
-                            placeholder="New password (min 6)"
+                            minLength={8}
+                            placeholder="New password (8+, A-Z & 0-9)"
                             value={resetPassword}
                             onChange={(e) => setResetPassword(e.target.value)}
                             className="flex-1 min-h-[36px] px-2.5 py-1 rounded-lg border border-[#E5D8B0] bg-white text-xs text-[#1E293B]"
@@ -514,8 +514,8 @@ export default function AdminStaffPage() {
                               <div className="inline-flex items-center gap-2">
                                 <input
                                   type="password"
-                                  minLength={6}
-                                  placeholder="New password (min 6)"
+                                  minLength={8}
+                                  placeholder="New password (8+, A-Z & 0-9)"
                                   value={resetPassword}
                                   onChange={(e) => setResetPassword(e.target.value)}
                                   className="w-44 px-2.5 py-1.5 rounded-lg border border-[#E5D8B0] bg-white text-xs text-[#1E293B]"

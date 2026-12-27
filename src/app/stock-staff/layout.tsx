@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Package, X, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
+import { useHotelStore } from '@/store';
 import { PortalAuthGate, PortalSignOutButton } from '@/components/auth/PortalAuthGate';
 
 export default function StockStaffLayout({
@@ -13,6 +14,7 @@ export default function StockStaffLayout({
   children: React.ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const isAdmin = useHotelStore((s) => s.currentRole === 'owner_admin');
 
   return (
     <PortalAuthGate portal="stock_staff">
@@ -39,13 +41,15 @@ export default function StockStaffLayout({
             <Badge variant="gold" size="sm">
               Stock Staff Portal
             </Badge>
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:text-[#1E293B] hover:bg-[#FBF5DF] transition-colors"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-gold-700" />
-              <span>Admin</span>
-            </Link>
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:text-[#1E293B] hover:bg-[#FBF5DF] transition-colors"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-gold-700" />
+                <span>Admin</span>
+              </Link>
+            )}
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:text-[#1E293B] hover:bg-[#FBF5DF] transition-colors"
@@ -108,14 +112,16 @@ export default function StockStaffLayout({
                   <Package className="w-4 h-4 text-[#E5C158]" />
                   <span>Stock &amp; Inventory Reports</span>
                 </Link>
-                <Link
-                  href="/admin"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#1E293B] hover:bg-[#FBF5DF]"
-                >
-                  <ShieldCheck className="w-4 h-4 text-gold-700" />
-                  <span>Admin Dashboard</span>
-                </Link>
+                {isAdmin && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#1E293B] hover:bg-[#FBF5DF]"
+                  >
+                    <ShieldCheck className="w-4 h-4 text-gold-700" />
+                    <span>Admin Dashboard</span>
+                  </Link>
+                )}
                 <Link
                   href="/"
                   onClick={() => setMenuOpen(false)}

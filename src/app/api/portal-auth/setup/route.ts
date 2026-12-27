@@ -40,6 +40,7 @@ export async function POST(req: Request) {
   const token = signPortalSession({
     portal: 'admin',
     username: created.account.username,
+    tv: created.account.tokenVersion || 1,
     exp: createSessionExpiry(),
   });
 

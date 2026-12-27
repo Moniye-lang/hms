@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useHotelStore } from '@/store';
+import { LazyImg } from '@/components/ui/LazyImage';
 import type { DiningDestination, OrderItem, MenuItem } from '@/store/types';
 import { roundToCents } from '@/lib/ledgerCalculations';
 import {
@@ -261,11 +262,11 @@ export default function GuestLoungePage() {
                 <div className="flex items-start gap-3">
                   {/* The Seed Thumbnail */}
                   <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-charcoal-800 shrink-0 border border-[#E5D8B0]">
-                    <img
+                    <LazyImg
                       src={getItemImage(item)}
                       alt={item.name}
-                      className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-                      loading="lazy"
+                      shimmerTone="dark"
+                      className="w-full h-full object-cover hover:scale-105"
                     />
                   </div>
 

@@ -2,7 +2,7 @@
 
 import React, { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { LazyNextImage, LazyImg } from '@/components/ui/LazyImage';
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
 import { ArrowUpRight, ChevronDown, Calendar, Star } from 'lucide-react';
 
@@ -59,7 +59,7 @@ const FLOATERS: FloaterItem[] = [
   },
   {
     id: 'fl-3',
-    src: '/IMG_0781.JPG',
+    src: '/IMG_1140.jpg',
     title: 'Paramount Restaurant',
     top: '62%',
     left: '6%',
@@ -101,8 +101,6 @@ const FLOATERS: FloaterItem[] = [
 
 const Floater = React.memo(
   ({ item, index, progress }: { item: FloaterItem; index: number; progress: any }) => {
-    const [loaded, setLoaded] = useState(false);
-
     const y = useTransform(progress, [0, 0.45], ['0vh', `${item.speed}vh`]);
     const opacity = useTransform(progress, [0.12, 0.36], [1, 0]);
     const scale = useTransform(progress, [0, 0.45], [1, 0.82]);
@@ -120,17 +118,12 @@ const Floater = React.memo(
         <div className={`${item.floatAnim} group pointer-events-auto`}>
           <div className="overflow-hidden rounded-xl bg-[#FDF8E7] p-1.5 shadow-[0_18px_40px_-12px_rgba(15,23,42,0.16)] border border-[#E5D8B0]/90 hover:border-gold-400 transition-all duration-300">
             <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-ivory-200">
-              {!loaded && (
-                <div className="absolute inset-0 bg-gradient-to-r from-ivory-200 via-ivory-100 to-ivory-200 animate-pulse" />
-              )}
-              <Image
+              <LazyNextImage
                 src={item.src}
                 alt={item.title}
                 fill
                 sizes="(max-width: 768px) 120px, 16vw"
-                className={`object-cover transition-transform duration-500 group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'
-                  }`}
-                onLoad={() => setLoaded(true)}
+                className="object-cover group-hover:scale-105"
               />
             </div>
           </div>
@@ -234,9 +227,11 @@ export function ExpandingHero() {
                 }`}
             >
               <source media="(max-width: 639px)" srcSet={slide.mobileSrc} />
-              <img
+              <LazyImg
+                bare
                 src={slide.desktopSrc}
                 alt={slide.alt}
+                loading="lazy"
                 decoding="async"
                 className="w-full h-full object-fill object-center"
               />
@@ -291,11 +286,12 @@ export function ExpandingHero() {
                   }`}
               >
                 <source media="(max-width: 639px)" srcSet={slide.mobileSrc} />
-                <img
+                <LazyImg
+                  bare
                   src={slide.desktopSrc}
                   alt={slide.alt}
-                  fetchPriority={idx === 0 ? 'high' : 'low'}
-                  decoding={idx === 0 ? 'sync' : 'async'}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-fill object-center"
                 />
               </picture>

@@ -13,7 +13,7 @@ export const SEED_ROOM_TYPES = [
     capacity: 2,
     bedType: '1 King Bed',
     amenities: ['Free Wi-Fi', 'Free Streaming Platforms', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
-    images: ['/IMG_0674.JPG'],
+    images: ['/Smoothly Made Hotel Room Bed.png', '/IMG_1193.jpg', '/IMG_0680.JPG', '/IMG_0682.JPG'],
   },
   {
     id: 'rt-executive',
@@ -23,7 +23,7 @@ export const SEED_ROOM_TYPES = [
     capacity: 2,
     bedType: '1 King Bed',
     amenities: ['Free Wi-Fi', 'Free Streaming Platforms', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
-    images: ['/IMG_0812.JPG'],
+    images: ['/Smoothly Made Hotel Room Bed.png', '/IMG_1193.jpg', '/IMG_0680.JPG', '/IMG_0682.JPG'],
   },
   {
     id: 'rt-grand',
@@ -33,7 +33,7 @@ export const SEED_ROOM_TYPES = [
     capacity: 3,
     bedType: '1 California King & Lounge',
     amenities: ['Private Lounge', 'Free Wi-Fi', 'Free Streaming Platforms', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
-    images: ['/IMG_0777.JPG'],
+    images: ['/IMG_1121_smoothed_v2.jpg', '/IMG_0764.JPG', '/IMG_0776.JPG', '/IMG_0714.JPG'],
   },
   {
     id: 'rt-apartment',
@@ -43,7 +43,7 @@ export const SEED_ROOM_TYPES = [
     capacity: 4,
     bedType: '1 Super King & Balcony View',
     amenities: ['Balcony View', 'Private Balcony', 'Free Wi-Fi', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
-    images: ['/IMG_0697.JPG'],
+    images: ['/IMG_1221_smoothed_v3.jpg', '/IMG_1209.jpg', '/IMG_0714.JPG', '/IMG_0699.JPG'],
   },
 ];
 

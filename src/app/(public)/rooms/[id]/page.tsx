@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { LazyImg } from '@/components/ui/LazyImage';
 import { useParams, useRouter } from 'next/navigation';
 import { useHotelStore } from '@/store';
 import { Card, CardContent } from '@/components/ui/Card';
@@ -39,6 +40,7 @@ import {
   getNextDayDateString,
   isValidDateRange,
 } from '@/lib/dateUtils';
+import { getRoomMediaForCategory } from '@/lib/roomMedia';
 
 export default function RoomDetailsPage() {
   const params = useParams();
@@ -101,22 +103,15 @@ export default function RoomDetailsPage() {
     );
   };
 
-  // Room video mapping (lazy-loaded only when guest selects the Video slide — 0% idle CPU)
-  const roomVideoByCategory: Record<string, string> = {
-    'Standard Deluxe': '/IMG_0351.mov',
-    'Executive Suite': '/IMG_0356.mov',
-    'Grand Luxury Suite': '/IMG_0374.mov',
-    'Presidential Penthouse': '/IMG_0383.mov',
-  };
-  const roomVideoSrc = roomVideoByCategory[room.category] || '/67AABA23-0ED3-4115-8A86-D43E75569E89.MP4';
-
-  // Images show first, followed by the Room Video Tour
-  const galleryMedia: Array<{ type: 'image' | 'video'; src: string; poster?: string; label: string }> = [
-    { type: 'image', src: room.imageUrl.replace('.jpg', '.svg'), label: `${room.category} Interior` },
-    { type: 'image', src: '/images/hero-hotel.jpg', label: 'Courtyard Pool View' },
-    { type: 'image', src: '/images/amenities/executive-lounge.svg', label: 'Lounge & Amenities' },
-    { type: 'video', src: roomVideoSrc, poster: room.imageUrl.replace('.jpg', '.svg'), label: 'Room Video Tour' },
-  ];
+  // Consistent room media shared directly with Rooms & Suites (/rooms)
+  const roomMedia = getRoomMediaForCategory(room.category);
+  const galleryMedia: Array<{ type: 'image' | 'video'; src: string; poster?: string; label: string }> =
+    roomMedia.slides.map((slide) => ({
+      type: slide.type === 'video' ? 'video' : 'image',
+      src: slide.src,
+      poster: slide.poster,
+      label: slide.alt || room.category,
+    }));
   const activeMedia = galleryMedia[activePhotoIndex] || galleryMedia[0];
 
   return (
@@ -170,10 +165,12 @@ export default function RoomDetailsPage() {
                   className="w-full h-full object-contain bg-black"
                 />
               ) : (
-                <img
+                <LazyImg
+                  key={activeMedia.src}
                   src={activeMedia.src}
                   alt={activeMedia.label}
-                  className="w-full h-full object-cover transition-all duration-500"
+                  shimmerTone="dark"
+                  className="w-full h-full object-cover"
                 />
               )}
               <button
@@ -199,7 +196,7 @@ export default function RoomDetailsPage() {
               <div className="absolute top-4 right-4 bg-[#1E293B]/80 backdrop-blur-sm text-ivory-100 text-xs px-3 py-1 rounded-full border border-white/10 pointer-events-none">
                 {activeMedia.type === 'video'
                   ? '▶ Room Video Tour'
-                  : `Photo ${activePhotoIndex + 1} of ${galleryMedia.length - 1}`}
+                  : `Photo ${activePhotoIndex + 1} of ${galleryMedia.length}`}
               </div>
             </div>
 
@@ -216,9 +213,10 @@ export default function RoomDetailsPage() {
                       : 'border-[#E5D8B0] opacity-75 hover:opacity-100'
                   }`}
                 >
-                  <img
+                  <LazyImg
                     src={media.type === 'video' ? media.poster || '/images/hero-hotel.jpg' : media.src}
                     alt={media.label}
+                    shimmerTone="dark"
                     className="w-full h-full object-cover"
                   />
                   {media.type === 'video' && (

@@ -1,7 +1,16 @@
 import crypto from 'crypto';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'paramount-dev-jwt-secret-change-in-prod';
-const TOKEN_PEPPER = process.env.TOKEN_HASH_PEPPER || 'paramount-dev-pepper';
+const JWT_SECRET = process.env.JWT_SECRET?.trim() || 'paramount-dev-jwt-secret-change-in-prod';
+const TOKEN_PEPPER = process.env.TOKEN_HASH_PEPPER?.trim() || 'paramount-dev-pepper';
+
+if (process.env.NODE_ENV === 'production' && !process.env.VITEST) {
+  if (!process.env.JWT_SECRET?.trim() || process.env.JWT_SECRET.trim().length < 16) {
+    console.error('[SECURITY] JWT_SECRET is not securely configured in production!');
+  }
+  if (!process.env.TOKEN_HASH_PEPPER?.trim() || process.env.TOKEN_HASH_PEPPER.trim().length < 16) {
+    console.error('[SECURITY] TOKEN_HASH_PEPPER is not securely configured in production!');
+  }
+}
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');

@@ -1,11 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db, type DbRoomStatus } from '@/server/db';
-import {
-  PORTAL_COOKIE_NAME,
-  parseCookieHeader,
-  verifyPortalSession,
-} from '@/server/portalAuth';
-import { findPortalAccountByUsername } from '@/server/portalAccounts';
+import { requirePortalSession } from '@/server/portalGuard';
 import { appendStaffLog } from '@/server/staffLogs';
 
 function mapToDbRoomStatus(raw: string): DbRoomStatus | null {
@@ -54,6 +49,9 @@ export async function PATCH(
   req: Request,
   { params }: { params: { id: string } }
 ) {
+  const guard = await requirePortalSession(req, ['admin', 'room_staff']);
+  if (!guard.ok) return guard.response;
+
   let body: { status?: string; occupancyStatus?: string };
   try {
     body = await req.json();
@@ -66,11 +64,8 @@ export async function PATCH(
     return NextResponse.json({ error: 'Invalid room status' }, { status: 400 });
   }
 
-  const token = parseCookieHeader(req.headers.get('cookie'), PORTAL_COOKIE_NAME);
-  const session = verifyPortalSession(token);
-  const account = session ? await findPortalAccountByUsername(session.username) : null;
-  const actorUsername = session?.username || 'room_staff';
-  const actorName = account?.displayName || session?.username || 'Room Staff';
+  const actorUsername = guard.actor.username;
+  const actorName = guard.actor.displayName;
 
   const updated = await db.withBookingLock(async () => {
     const room = db.rooms.find((r) => r.id === params.id || r.roomNumber === params.id);

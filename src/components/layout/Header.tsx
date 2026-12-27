@@ -20,16 +20,15 @@ export const Header: React.FC = () => {
   const isStandalonePortal =
     pathname?.startsWith('/admin') ||
     pathname?.startsWith('/room-staff') ||
-    pathname?.startsWith('/stock-staff');
+    pathname?.startsWith('/stock-staff') ||
+    pathname?.startsWith('/portal-access');
 
   if (isStandalonePortal) {
     return null;
   }
 
-  const isInternalRoute =
-    pathname?.startsWith('/staff') ||
-    pathname?.startsWith('/worker') ||
-    pathname?.startsWith('/guest');
+  // Only verified internal staff routes (blocked by middleware for customers) ever see staff header
+  const isInternalRoute = pathname?.startsWith('/staff');
 
   if (!isInternalRoute) {
     const publicLinks = [
@@ -56,7 +55,9 @@ export const Header: React.FC = () => {
           {/* Desktop Customer Navigation Links */}
           <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#1E293B]">
             {publicLinks.map((item) => {
-              const isActive = pathname === item.href;
+              const isActive =
+                pathname === item.href ||
+                (item.href === '/dining' && pathname === '/menu');
               return (
                 <Link
                   key={item.href}

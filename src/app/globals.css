@@ -40,6 +40,35 @@
   }
 }
 
+/* Mobile input zoom guard (prevents iOS/Android auto-zoom when typing) */
+@media (max-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Smooth Announcement Marquee for Dark Luxury Menu */
+@keyframes menuAnnouncementMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-menu-marquee {
+  display: flex;
+  width: max-content;
+  animation: menuAnnouncementMarquee 32s linear infinite;
+}
+
+.animate-menu-marquee:hover {
+  animation-play-state: paused;
+}
+
 /* Mobile-first legibility: slightly larger & bolder typography on phones */
 @media (max-width: 767px) {
   html {
@@ -176,4 +205,81 @@
 
 .animate-infinite-carousel:hover {
   animation-play-state: paused;
+}
+
+/* Luxury Progressive Image Loading Placeholders */
+@keyframes luxuryImageShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.image-shimmer-warm {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #e9ddb8 0%, #f5ebd0 50%, #e6d7ae 100%);
+}
+
+.image-shimmer-warm::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 252, 242, 0.85) 50%,
+    transparent 100%
+  );
+  animation: luxuryImageShimmer 1.5s ease-in-out infinite;
+}
+
+.image-shimmer-dark {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #121a2b 0%, #1e293b 50%, #121a2b 100%);
+}
+
+.image-shimmer-dark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(229, 193, 88, 0.24) 50%,
+    transparent 100%
+  );
+  animation: luxuryImageShimmer 1.5s ease-in-out infinite;
+}
+
+.image-lqip-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.image-lqip-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 250, 235, 0.28) 50%,
+    transparent 100%
+  );
+  animation: luxuryImageShimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-shimmer-warm::after,
+  .image-shimmer-dark::after,
+  .image-lqip-sheen::after {
+    animation: none;
+  }
 }

@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { LazyNextImage } from '@/components/ui/LazyImage';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import {
   ArrowRight,
@@ -16,6 +16,7 @@ import { formatCurrency } from '@/lib/formatters';
 import { Badge } from '@/components/ui/Badge';
 import { MediaCarousel, type MediaSlide } from '@/components/ui/MediaCarousel';
 import { LodgerFeaturesSection } from '@/components/home/LodgerFeaturesSection';
+import { ROOM_CATEGORY_MEDIA } from '@/lib/roomMedia';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -37,13 +38,7 @@ const SUITES_SHOWCASE: Array<{
       originalRate: 45000,
       rate: 40500,
       desc: 'Calm limestone tones, blackout drapery, and comfortable bedding for restful solo or couple stays.',
-      media: [
-        { src: '/IMG_0674.JPG', alt: 'Classic Room' },
-        { src: '/IMG_0735.JPG', alt: 'Classic Room Interior' },
-        { src: '/images/hero-hotel.jpg', alt: 'Courtyard Pool View' },
-        { src: '/hero.jpg', alt: 'Paramount Place Grounds' },
-        { src: '/IMG_0351.mov', type: 'video', poster: '/IMG_0674.JPG', alt: 'Classic Room Video Tour' },
-      ],
+      media: ROOM_CATEGORY_MEDIA.classic.slides,
     },
     {
       id: 'deluxe',
@@ -53,13 +48,7 @@ const SUITES_SHOWCASE: Array<{
       originalRate: 55000,
       rate: 49500,
       desc: 'Spacious layout with modern finishes, comfortable seating, and smart entertainment.',
-      media: [
-        { src: '/IMG_0812.JPG', alt: 'Deluxe Room' },
-        { src: '/IMG_0764.JPG', alt: 'Deluxe Room Interior' },
-        { src: '/IMG_0735.JPG', alt: 'Deluxe Room Detail' },
-        { src: '/images/hero-hotel.jpg', alt: 'Courtyard Pool View' },
-        { src: '/IMG_0374.mov', type: 'video', poster: '/IMG_0812.JPG', alt: 'Deluxe Room Video Tour' },
-      ],
+      media: ROOM_CATEGORY_MEDIA.deluxe.slides,
     },
     {
       id: 'executive',
@@ -69,13 +58,7 @@ const SUITES_SHOWCASE: Array<{
       originalRate: 65000,
       rate: 58500,
       desc: 'Generous suite layout with elevated comfort, smart TV, and complimentary breakfast.',
-      media: [
-        { src: '/IMG_0777.JPG', alt: 'Executive Suite' },
-        { src: '/IMG_0764.JPG', alt: 'Executive Suite Lounge' },
-        { src: '/E247B97F-D6BC-47C8-97D2-A92687C46049.JPG.jpeg', alt: 'Executive Suite Detail' },
-        { src: '/images/hero-hotel.jpg', alt: 'Courtyard Pool View' },
-        { src: '/IMG_0356.mov', type: 'video', poster: '/IMG_0777.JPG', alt: 'Executive Suite Video Tour' },
-      ],
+      media: ROOM_CATEGORY_MEDIA.executive.slides,
     },
     {
       id: 'balcony',
@@ -85,13 +68,7 @@ const SUITES_SHOWCASE: Array<{
       originalRate: 70000,
       rate: 63000,
       desc: 'Our signature suite featuring a private outdoor balcony with scenic balcony views, soaking tub, and curated minibar.',
-      media: [
-        { src: '/IMG_0697.JPG', alt: 'Balcony Suite' },
-        { src: '/IMG_0777.JPG', alt: 'Balcony Suite Living Space' },
-        { src: '/hero.jpg', alt: 'Paramount Place View' },
-        { src: '/images/hero-hotel.jpg', alt: 'Courtyard Pool View' },
-        { src: '/IMG_0383.mov', type: 'video', poster: '/IMG_0697.JPG', alt: 'Balcony Suite Video Tour' },
-      ],
+      media: ROOM_CATEGORY_MEDIA.balcony.slides,
     },
   ];
 
@@ -265,11 +242,11 @@ export default function AboutPage() {
             transition={{ duration: 1, ease: EASE }}
             className="lg:col-span-6 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-[#E5D8B0]"
           >
-            <Image
+            <LazyNextImage
               src="/IMG_0738.JPG"
               alt="Paramount Place Courtyard Pool"
               fill
-              priority
+              sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
             />
           </motion.div>
@@ -365,13 +342,13 @@ export default function AboutPage() {
                 title: 'Curated Rooms & Suites',
                 subtitle: 'Sunlit interiors tailored for rest and extended stays',
                 href: '/rooms',
-                image: '/IMG_0674.JPG',
+                image: ROOM_CATEGORY_MEDIA.classic.primaryImage,
               },
               {
                 title: 'Paramount Special Kitchen',
                 subtitle: 'Sizzling Suya, Grilled Fish, Asun & evening cocktails',
                 href: '/dining',
-                image: '/IMG_0781.JPG',
+                image: '/IMG_1140.jpg',
               },
               {
                 title: '24-Hour Service & Digital Passkey',
@@ -389,19 +366,23 @@ export default function AboutPage() {
               >
                 <Link
                   href={card.href}
-                  className="group relative aspect-[3/4] rounded-xl overflow-hidden border border-[#E5D8B0] block"
+                  className="group flex flex-col h-full rounded-2xl overflow-hidden border border-[#E5D8B0] hover:border-[#D4AF37] bg-white shadow-sm hover:shadow-md transition-all duration-300"
                 >
-                  <Image
-                    src={card.image}
-                    alt={card.title}
-                    fill
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1E293B]/90 via-[#1E293B]/30 to-transparent" />
-                  <div className="absolute bottom-0 inset-x-0 p-6 text-[#FDF8E7] space-y-2">
-                    <h3 className="text-xl font-bold">{card.title}</h3>
-                    <p className="text-xs text-[#FDF8E7]/85 leading-relaxed">{card.subtitle}</p>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5C158] pt-1">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#FDF8E7]">
+                    <LazyNextImage
+                      src={card.image}
+                      alt={card.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-2.5">
+                    <div className="space-y-1.5">
+                      <h3 className="text-lg font-bold text-[#1E293B]">{card.title}</h3>
+                      <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">{card.subtitle}</p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8E7322] group-hover:text-[#1E293B] transition-colors pt-1">
                       <span>Explore</span>
                       <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                     </span>
@@ -515,11 +496,14 @@ export default function AboutPage() {
 
       {/* 7. CLOSING BANNER */}
       <section className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#1E293B] text-[#FDF8E7] overflow-hidden">
-        <Image
+        <LazyNextImage
           src="/IMG_0836.webp"
           alt="Paramount Place Evening Pool"
           fill
-          className="object-cover opacity-20"
+          sizes="100vw"
+          shimmerTone="dark"
+          loadedOpacityClass="opacity-20"
+          className="object-cover"
         />
         <div className="relative z-10 max-w-3xl mx-auto text-center space-y-6">
           <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">Plan Your Visit to Paramount Place</h2>
