@@ -78,11 +78,15 @@ export const PublicFooter: React.FC = () => {
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#E5C158] shrink-0" />
-                <span>+234 809 000 1400 (24/7 Front Desk)</span>
+                <a href="tel:07078819420" className="hover:text-[#E5C158] transition-colors">
+                  07078819420 (24/7 Front Desk)
+                </a>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#E5C158] shrink-0" />
-                <span>concierge@paramountplace.ng</span>
+                <a href="mailto:Paramountplace664@gmail.com" className="hover:text-[#E5C158] transition-colors">
+                  Paramountplace664@gmail.com
+                </a>
               </div>
               <div className="flex items-start gap-2.5">
                 <Clock className="w-4 h-4 text-[#E5C158] shrink-0 mt-0.5" />

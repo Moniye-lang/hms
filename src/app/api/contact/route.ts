@@ -5,14 +5,7 @@ import { checkRateLimit } from '@/server/rateLimit';
 function resolveHotelInbox(): string {
   const configured = process.env.CONTACT_TO_EMAIL?.trim();
   if (configured && configured.includes('@')) return configured;
-
-  // Extract email address from EMAIL_FROM (e.g., "Paramount Place <booking@paramountplaceng.com>")
-  const fromRaw = process.env.EMAIL_FROM?.trim() || '';
-  const match = fromRaw.match(/<([^>]+@[^>]+)>/);
-  if (match && match[1]) return match[1].trim();
-  if (fromRaw.includes('@')) return fromRaw;
-
-  return 'booking@paramountplaceng.com';
+  return 'Paramountplace664@gmail.com';
 }
 
 export async function POST(req: Request) {

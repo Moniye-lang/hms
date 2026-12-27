@@ -70,7 +70,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     fallbackRoomId: 'room-101',
     dimensions: '52 sqm · King Bed',
     bedConfiguration: '1 California King',
-    capacity: 3,
+    capacity: 2,
     originalRate: 65000,
     nightlyRate: 58500,
     description:
@@ -86,7 +86,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     fallbackRoomId: 'room-201',
     dimensions: '64 sqm · Balcony View',
     bedConfiguration: '1 Super King Bed',
-    capacity: 4,
+    capacity: 2,
     originalRate: 70000,
     nightlyRate: 63000,
     description:

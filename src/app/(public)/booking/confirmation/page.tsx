@@ -41,7 +41,7 @@ interface StoredConfirmation {
 }
 
 const ESCALATION_PHONE =
-  process.env.NEXT_PUBLIC_REFUND_PHONE?.trim() || '+234 809 000 1400';
+  process.env.NEXT_PUBLIC_REFUND_PHONE?.trim() || '07078819420';
 
 export default function BookingConfirmationPage() {
   const [token, setToken] = useState<string>('');

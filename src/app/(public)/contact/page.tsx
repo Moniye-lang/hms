@@ -228,7 +228,9 @@ export default function ContactPage() {
                 <Phone className="w-4 h-4 text-gold-700 shrink-0 mt-1" />
                 <div>
                   <strong className="text-[#1E293B] block font-semibold">Phone (24/7 Front Desk)</strong>
-                  <span className="text-[#334155]">+234 809 000 1400</span>
+                  <a href="tel:07078819420" className="text-[#334155] hover:text-[#8E7322] transition-colors">
+                    07078819420
+                  </a>
                 </div>
               </div>
 
@@ -236,7 +238,9 @@ export default function ContactPage() {
                 <Mail className="w-4 h-4 text-gold-700 shrink-0 mt-1" />
                 <div>
                   <strong className="text-[#1E293B] block font-semibold">Email</strong>
-                  <span className="text-[#334155]">concierge@paramountplace.ng</span>
+                  <a href="mailto:Paramountplace664@gmail.com" className="text-[#334155] hover:text-[#8E7322] transition-colors">
+                    Paramountplace664@gmail.com
+                  </a>
                 </div>
               </div>
 

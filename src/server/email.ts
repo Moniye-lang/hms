@@ -26,6 +26,7 @@ function getLogoBase64(): string | null {
 
 export interface EmailMessage {
   to: string;
+  replyTo?: string;
   subject: string;
   html: string;
   template: 'confirmation' | 'cancellation' | 'modification' | 'checkin_link';
@@ -56,6 +57,7 @@ export const emailProvider: EmailProvider = {
       const payload: Record<string, unknown> = {
         from,
         to: [message.to],
+        ...(message.replyTo ? { reply_to: message.replyTo } : {}),
         subject: message.subject,
         html: message.html,
       };
@@ -378,7 +380,7 @@ export function buildCancellationEmail(params: {
   refundAmount: number;
 }): EmailMessage {
   const refundPhone =
-    process.env.NEXT_PUBLIC_REFUND_PHONE?.trim() || '+234 809 000 1400';
+    process.env.NEXT_PUBLIC_REFUND_PHONE?.trim() || '07078819420';
 
   return {
     to: params.to,
@@ -407,7 +409,7 @@ export function buildRejectionEmail(params: {
   reason?: string;
 }): EmailMessage {
   const escalationPhone =
-    process.env.NEXT_PUBLIC_REFUND_PHONE?.trim() || '+234 809 000 1400';
+    process.env.NEXT_PUBLIC_REFUND_PHONE?.trim() || '07078819420';
   const reasonText =
     params.reason?.trim() || 'Bank transfer could not be verified by front desk.';
 
@@ -468,6 +470,7 @@ export function buildContactInquiryEmail(params: {
 }): EmailMessage {
   return {
     to: params.to,
+    replyTo: params.email,
     template: 'confirmation',
     subject: `New Inquiry (${params.department}) — ${params.name} | Paramount Place`,
     html: renderEmailLayout({

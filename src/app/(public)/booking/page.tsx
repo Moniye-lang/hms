@@ -88,7 +88,7 @@ const BOOKING_TIERS = [
     roomTypeId: 'rt-grand',
     originalRate: 65000,
     rate: 58500,
-    capacity: 3,
+    capacity: 2,
     bedConfiguration: '1 California King',
     image: ROOM_CATEGORY_MEDIA.executive.primaryImage,
     match: (r: { category?: string; nightlyRate: number }) =>
@@ -101,7 +101,7 @@ const BOOKING_TIERS = [
     roomTypeId: 'rt-apartment',
     originalRate: 70000,
     rate: 63000,
-    capacity: 4,
+    capacity: 2,
     bedConfiguration: '1 Super King & Balcony View',
     image: ROOM_CATEGORY_MEDIA.balcony.primaryImage,
     match: (r: { category?: string; nightlyRate: number }) =>
@@ -199,8 +199,15 @@ function BookingEngineContent() {
             setCheckInDate(today);
             setCheckOutDate(tomorrow);
           }
-          if (typeof parsed.adults === 'number') setAdults(parsed.adults);
-          if (typeof parsed.childrenCount === 'number') setChildrenCount(parsed.childrenCount);
+          if (typeof parsed.adults === 'number') {
+            const safeAdults = Math.min(2, Math.max(1, parsed.adults));
+            setAdults(safeAdults);
+            if (typeof parsed.childrenCount === 'number') {
+              setChildrenCount(Math.min(2 - safeAdults, Math.max(0, parsed.childrenCount)));
+            }
+          } else if (typeof parsed.childrenCount === 'number') {
+            setChildrenCount(Math.min(1, Math.max(0, parsed.childrenCount)));
+          }
           if (parsed.roomId) setSelectedRoomId(parsed.roomId);
           if (parsed.guestInfo) setGuestInfo(parsed.guestInfo);
         }
@@ -223,7 +230,9 @@ function BookingEngineContent() {
     if (qGuests) {
       const parsedGuests = parseInt(qGuests, 10);
       if (!isNaN(parsedGuests) && parsedGuests > 0) {
-        setAdults(Math.min(6, Math.max(1, parsedGuests)));
+        const clamped = Math.min(2, Math.max(1, parsedGuests));
+        setAdults(clamped);
+        setChildrenCount((prev) => Math.min(2 - clamped, prev));
       }
     }
     if (qRoomId && rooms.length > 0) {
@@ -573,8 +582,10 @@ function BookingEngineContent() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setAdults((prev) => Math.min(6, prev + 1))}
-                        disabled={adults >= 6}
+                        onClick={() =>
+                          setAdults((prev) => Math.min(2 - childrenCount, prev + 1))
+                        }
+                        disabled={adults + childrenCount >= 2}
                         className="w-8 h-8 rounded-lg bg-white border border-[#E5D8B0] hover:border-gold-500 text-[#1E293B] disabled:opacity-40 flex items-center justify-center font-bold text-sm transition-colors cursor-pointer"
                         aria-label="Increase adults"
                       >
@@ -605,8 +616,10 @@ function BookingEngineContent() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setChildrenCount((prev) => Math.min(4, prev + 1))}
-                        disabled={childrenCount >= 4}
+                        onClick={() =>
+                          setChildrenCount((prev) => Math.min(2 - adults, prev + 1))
+                        }
+                        disabled={adults + childrenCount >= 2}
                         className="w-8 h-8 rounded-lg bg-white border border-[#E5D8B0] hover:border-gold-500 text-[#1E293B] disabled:opacity-40 flex items-center justify-center font-bold text-sm transition-colors cursor-pointer"
                         aria-label="Increase children"
                       >

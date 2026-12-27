@@ -422,15 +422,18 @@ export default function ReceptionPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6 w-full">
         {/* Floating Toast Notification (Zero CLS layout shift) */}
         {feedbackMessage && (
-          <div className="fixed bottom-6 right-6 z-50 max-w-md p-4 rounded-2xl shadow-luxury-lg border border-[#D4AF37]/50 bg-[#1E293B] text-white flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-4">
+          <div className="fixed bottom-6 right-6 z-50 max-w-md p-4 rounded-2xl shadow-luxury-lg border border-[#D4AF37]/60 bg-[#1E293B] text-[#FDF8E7] flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-4">
             <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-5 h-5 text-[#D4AF37] shrink-0" />
-              <span className="text-xs font-medium text-[#1E293B]">{feedbackMessage.text}</span>
+              <CheckCircle2 className="w-5 h-5 text-[#E5C158] shrink-0" />
+              <span className="text-xs sm:text-sm font-medium text-[#FDF8E7] leading-snug">
+                {feedbackMessage.text}
+              </span>
             </div>
             <button
               type="button"
               onClick={() => setFeedbackMessage(null)}
-              className="text-ivory-400 hover:text-white text-base leading-none cursor-pointer ml-2 p-1"
+              aria-label="Close notification"
+              className="text-[#CBD5E1] hover:text-white text-base leading-none cursor-pointer ml-2 p-1"
             >
               &times;
             </button>

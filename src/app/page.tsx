@@ -166,9 +166,6 @@ export default function HomePage() {
               >
                 <option value="1">1 Guest</option>
                 <option value="2">2 Guests</option>
-                <option value="3">3 Guests</option>
-                <option value="4">4 Guests</option>
-                <option value="5">5+ Guests (Suite)</option>
               </select>
             </div>
 
@@ -391,14 +388,18 @@ export default function HomePage() {
                   <Phone className="w-4 h-4 text-gold-600 shrink-0" />
                   <span>Reservations Desk</span>
                 </div>
-                <p className="text-sm text-[#334155]">+234 809 000 1400</p>
+                <a href="tel:07078819420" className="text-sm text-[#334155] hover:text-[#8E7322] transition-colors">
+                  07078819420
+                </a>
               </div>
               <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                 <div className="flex items-center gap-2.5 text-sm font-semibold text-[#1E293B]">
                   <Mail className="w-4 h-4 text-gold-600 shrink-0" />
                   <span>Concierge Email</span>
                 </div>
-                <p className="text-sm text-[#334155]">concierge@paramountplace.ng</p>
+                <a href="mailto:Paramountplace664@gmail.com" className="text-sm text-[#334155] hover:text-[#8E7322] transition-colors">
+                  Paramountplace664@gmail.com
+                </a>
               </div>
             </div>
 

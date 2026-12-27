@@ -53,6 +53,7 @@ function sanitizeHotelStateData(data: Record<string, unknown> | null): {
       byId.get('room-208')?.imageUrl !== '/Smoothly Made Hotel Room Bed.png' ||
       byId.get('room-201')?.category !== 'Balcony Suite' ||
       byId.get('room-202')?.category !== 'Balcony Suite' ||
+      rawRooms.some((r) => Number(r.capacity) !== 2) ||
       !byId.has('room-208');
 
     if (isLegacyRooms) {

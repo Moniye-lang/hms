@@ -153,7 +153,12 @@ class BackendStore {
   }
 
   private applySnapshot(parsed: Record<string, unknown>) {
-    if (Array.isArray(parsed.roomTypes)) this.roomTypes = parsed.roomTypes as DbRoomType[];
+    if (Array.isArray(parsed.roomTypes)) {
+      this.roomTypes = (parsed.roomTypes as DbRoomType[]).map((rt) => ({
+        ...rt,
+        capacity: 2,
+      }));
+    }
     if (Array.isArray(parsed.rooms)) {
       this.rooms = normalizeRoomsToCanonical(parsed.rooms as DbRoom[]);
     }

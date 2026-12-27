@@ -204,7 +204,7 @@ export default function ManageBookingPage() {
       return;
     }
     const refundPhone =
-      process.env.NEXT_PUBLIC_REFUND_PHONE?.trim() || '+234 809 000 1400';
+      process.env.NEXT_PUBLIC_REFUND_PHONE?.trim() || '07078819420';
     setBookingData((prev: any) => ({ ...prev, booking: data.booking, digitalKey: null }));
     setConfirmCancel(false);
     setActionMessage(`Booking cancelled. Please reach out to ${refundPhone} for refund.`);

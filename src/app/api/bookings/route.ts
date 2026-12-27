@@ -37,7 +37,8 @@ export async function POST(req: Request) {
     !checkOut ||
     checkOut <= checkIn ||
     !guestsCount ||
-    guestsCount < 1 ||
+    Number(guestsCount) < 1 ||
+    Number(guestsCount) > 2 ||
     !guestName?.trim() ||
     !guestEmail?.includes('@') ||
     !guestPhone?.trim()

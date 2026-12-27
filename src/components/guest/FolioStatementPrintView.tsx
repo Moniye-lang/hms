@@ -78,13 +78,13 @@ export const FolioStatementPrintView: React.FC<FolioStatementPrintViewProps> = (
                     The Grand Paramount
                   </h1>
                   <p className="text-[10px] tracking-widest text-amber-700 uppercase font-medium">
-                    Hotel &amp; Suites &bull; Manhattan
+                    Hotel &amp; Suites &bull; Ibadan
                   </p>
                 </div>
               </div>
               <p className="text-[11px] text-slate-500 mt-2">
-                100 Paramount Boulevard &bull; New York, NY 10019<br />
-                concierge@grandparamounthotel.com &bull; +1 (212) 555-0100
+                Elewuro, Akobo, Ibadan, Oyo State, Nigeria<br />
+                Paramountplace664@gmail.com &bull; 07078819420
               </p>
             </div>
 
@@ -182,7 +182,7 @@ export const FolioStatementPrintView: React.FC<FolioStatementPrintViewProps> = (
                 This statement reflects all confirmed accommodation charges, in-room dining, lounge orders, and ledger credits.
               </p>
               <p>
-                Inquiries regarding this statement may be directed to accounting@grandparamounthotel.com.
+                Inquiries regarding this statement may be directed to Paramountplace664@gmail.com.
               </p>
             </div>
 
