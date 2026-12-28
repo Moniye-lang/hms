@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
+import { getTodayDateString } from '@/lib/dateUtils';
 import {
   UserCheck,
   Calendar,
@@ -54,7 +55,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
   rooms,
   reservations,
   activeStays,
-  operationalDate = '2026-11-14',
+  operationalDate = getTodayDateString(),
   onConfirmWalkIn,
   onUpdateHousekeeping,
 }) => {

@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useHotelStore } from '@/store';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
+import { getTodayDateString } from '@/lib/dateUtils';
 import { BedDouble, Users, Package, Sliders, ArrowRight, ShieldCheck } from 'lucide-react';
 
 const ADMIN_ESCALATION_MS = 24 * 60 * 60 * 1000;
@@ -26,11 +27,16 @@ export default function AdminOverviewPage() {
     (r) => r.status !== 'pending' || isPendingEscalated(r.createdAt)
   );
 
+  const today = getTodayDateString();
   const availableRooms = rooms.filter((r) => r.occupancyStatus === 'AVAILABLE').length;
   const bookedRooms = rooms.filter((r) => r.occupancyStatus !== 'AVAILABLE').length;
-  const activeReservations = adminVisibleReservations.filter(
-    (r) => r.status === 'pending' || r.status === 'confirmed' || r.status === 'checked_in'
-  );
+  const activeReservations = adminVisibleReservations.filter((r) => {
+    if (r.status === 'checked_in') return true;
+    if (r.status === 'confirmed' || r.status === 'pending') {
+      return !r.checkOutDate || r.checkOutDate >= today;
+    }
+    return false;
+  });
   const lowStockCount = inventory.filter(
     (i) => i.currentStock <= (i.reorderPoint ?? 5)
   ).length;

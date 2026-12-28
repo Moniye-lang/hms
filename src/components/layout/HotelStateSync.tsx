@@ -257,11 +257,16 @@ export function HotelStateSync() {
     window.addEventListener('focus', handleFocus);
 
     let roomSyncChannel: BroadcastChannel | null = null;
+    let bookingChannel: BroadcastChannel | null = null;
     try {
       if (typeof BroadcastChannel !== 'undefined') {
         roomSyncChannel = new BroadcastChannel('paramount-room-sync');
         roomSyncChannel.onmessage = () => {
-          setTimeout(() => void pullFromServer(true), 450);
+          setTimeout(() => void pullFromServer(true), 350);
+        };
+        bookingChannel = new BroadcastChannel('paramount-new-booking');
+        bookingChannel.onmessage = () => {
+          setTimeout(() => void pullFromServer(true), 350);
         };
       }
     } catch {
@@ -274,6 +279,7 @@ export function HotelStateSync() {
       clearInterval(pollInterval);
       window.removeEventListener('focus', handleFocus);
       if (roomSyncChannel) roomSyncChannel.close();
+      if (bookingChannel) bookingChannel.close();
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current);
       }

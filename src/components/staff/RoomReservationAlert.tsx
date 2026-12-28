@@ -533,6 +533,17 @@ export const RoomReservationAlert: React.FC = () => {
 
       emitStaffLogUpdated();
 
+      // Trigger instant refresh on /admin and /room-staff tables
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const syncCh = new BroadcastChannel('paramount-room-sync');
+          syncCh.postMessage({ reference: refUpper, decision });
+          syncCh.close();
+        }
+      } catch {
+        // ignore
+      }
+
       setFeedback({
         type: 'success',
         text:

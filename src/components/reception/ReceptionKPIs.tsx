@@ -12,6 +12,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { formatCurrency } from '@/lib/formatters';
+import { getTodayDateString } from '@/lib/dateUtils';
 import type { ReceptionKPIStats } from './receptionUtils';
 
 interface ReceptionKPIsProps {
@@ -22,7 +23,7 @@ interface ReceptionKPIsProps {
 
 export const ReceptionKPIs: React.FC<ReceptionKPIsProps> = ({
   stats,
-  operationalDate = '2026-11-14',
+  operationalDate = getTodayDateString(),
   onFilterClick,
 }) => {
   const cards = [

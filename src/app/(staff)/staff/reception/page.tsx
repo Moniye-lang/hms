@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Building2,
   Calendar,
@@ -41,7 +41,6 @@ import {
   CheckInModal,
   CheckOutModal,
   computeReceptionKPIs,
-  DEFAULT_OPERATIONAL_DATE,
 } from '@/components/reception';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -55,6 +54,7 @@ import {
   TableCell,
 } from '@/components/ui/Table';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
+import { getTodayDateString } from '@/lib/dateUtils';
 import { calculateFolioSummary } from '@/lib/ledgerCalculations';
 
 export default function ReceptionPage() {
@@ -62,8 +62,11 @@ export default function ReceptionPage() {
   const store = useHotelStore();
   const hydrated = useHydratedHotelStore((state) => !!state.currentUser);
 
-  // Operational Date
-  const [operationalDate, setOperationalDate] = useState<string>(DEFAULT_OPERATIONAL_DATE);
+  // Operational Date (always defaults to live local today)
+  const [operationalDate, setOperationalDate] = useState<string>(() => getTodayDateString());
+  useEffect(() => {
+    setOperationalDate(getTodayDateString());
+  }, []);
 
   // Active Main Tab: 'rooms' | 'reservations' | 'stays' | 'logs'
   const [activeMainTab, setActiveMainTab] = useState<'rooms' | 'reservations' | 'stays' | 'logs'>('rooms');
@@ -372,15 +375,17 @@ export default function ReceptionPage() {
 
             {/* Sleek Action Ribbon */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              {/* Clean Operational Date Pill with Gold Border */}
-              <div className="flex items-center gap-2 bg-[#18181B] px-3.5 py-1.5 rounded-full border border-[#E5D8B0] text-xs shadow-inner">
-                <Calendar className="w-3.5 h-3.5 text-[#DFB76C]" />
-                <span className="text-[11px] text-[#334155] font-medium">Ops Date:</span>
+              {/* Clean Operational Date Pill */}
+              <div className="inline-flex items-center gap-2 h-9 bg-[#FBF5DF] px-3.5 rounded-xl border border-[#E5D8B0] text-xs shadow-xs whitespace-nowrap">
+                <Calendar className="w-3.5 h-3.5 text-[#8E7322] shrink-0" />
+                <span className="text-[11px] text-[#475569] font-semibold whitespace-nowrap shrink-0">
+                  Ops Date:
+                </span>
                 <input
                   type="date"
                   value={operationalDate}
                   onChange={(e) => setOperationalDate(e.target.value)}
-                  className="bg-transparent border-none text-xs font-semibold text-[#1E293B] focus:outline-none cursor-pointer"
+                  className="!w-auto bg-transparent border-none text-xs font-bold text-[#1E293B] focus:outline-none cursor-pointer"
                 />
               </div>
 

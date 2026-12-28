@@ -12,8 +12,9 @@ import type {
   GuestFolio,
 } from '@/store/types';
 import { roundToCents } from '@/lib/ledgerCalculations';
+import { getTodayDateString } from '@/lib/dateUtils';
 
-export const DEFAULT_OPERATIONAL_DATE = '2026-11-14';
+export const DEFAULT_OPERATIONAL_DATE = getTodayDateString();
 
 /**
  * Checks whether two date ranges overlap.
@@ -132,7 +133,7 @@ export function computeReceptionKPIs(
   reservations: Reservation[],
   activeStays: Stay[],
   folios: Record<string, GuestFolio>,
-  operationalDate: string = DEFAULT_OPERATIONAL_DATE
+  operationalDate: string = getTodayDateString()
 ): ReceptionKPIStats {
   const totalRooms = rooms.length;
   const availableRooms = rooms.filter((r) => r.occupancyStatus === 'AVAILABLE').length;

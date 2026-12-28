@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { getTodayDateString } from '@/lib/dateUtils';
 import {
   Search,
   Calendar,
@@ -66,7 +67,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
   reservations,
   rooms,
   activeStays,
-  operationalDate = '2026-11-14',
+  operationalDate = getTodayDateString(),
   onUpdateReservation,
   onCancelReservation,
   onRecordDeposit,

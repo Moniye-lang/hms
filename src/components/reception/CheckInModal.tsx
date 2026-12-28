@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Badge } from '@/components/ui/Badge';
 import { formatCurrency, getHousekeepingBadgeVariant } from '@/lib/formatters';
+import { getTodayDateString } from '@/lib/dateUtils';
 import { isRoomAvailableForDates } from './receptionUtils';
 
 interface CheckInModalProps {
@@ -49,7 +50,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
   reservations,
   rooms,
   activeStays,
-  operationalDate = '2026-11-14',
+  operationalDate = getTodayDateString(),
   onConfirmCheckIn,
   onUpdateHousekeeping,
 }) => {

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { getMongoDb, isMongoConfigured } from '@/server/mongodb';
-import { db as bookingDb, type DbRoomStatus } from '@/server/db';
+import { db as bookingDb, type DbBooking, type DbBookingStatus, type DbRoomStatus } from '@/server/db';
 import { initialRooms } from '@/store/seedData';
 import { getVerifiedPortalActor, requirePortalSession } from '@/server/portalGuard';
 
@@ -130,49 +130,215 @@ function sanitizeHotelStateData(data: Record<string, unknown> | null): {
   return { data: next, changed };
 }
 
-function mergeNewerBookingDbRooms(
-  data: Record<string, unknown> | null,
-  stateUpdatedAt: number
-): { data: Record<string, unknown> | null; updatedAt: number } {
-  if (!data || !Array.isArray(data.rooms)) {
-    return { data, updatedAt: stateUpdatedAt };
+function mapRoomTypeIdToCategory(roomTypeId?: string): string {
+  if (roomTypeId === 'rt-grand') return 'Executive Suite';
+  if (roomTypeId === 'rt-apartment') return 'Balcony Suite';
+  if (roomTypeId === 'rt-executive') return 'Deluxe';
+  return 'Classic';
+}
+
+function mapBookingStatusToReservationStatus(status: DbBookingStatus): string {
+  if (status === 'pre_checked_in') return 'confirmed';
+  return status;
+}
+
+function mapBookingStatusToPaymentStatus(status: DbBookingStatus): string {
+  if (status === 'confirmed' || status === 'pre_checked_in' || status === 'checked_in' || status === 'checked_out') {
+    return 'paid';
   }
-  // Only overlay bookingDb rooms if bookingDb was modified strictly AFTER hotel_state
-  if (bookingDb.lastUpdatedAt <= stateUpdatedAt) {
-    return { data, updatedAt: stateUpdatedAt };
-  }
-  const byId = new Map(bookingDb.rooms.map((r) => [r.id, r.status]));
-  const byNum = new Map(bookingDb.rooms.map((r) => [r.roomNumber, r.status]));
-  const mergedRooms = (data.rooms as Array<Record<string, unknown>>).map((room) => {
-    const dbStatus =
-      byId.get(String(room.id || '')) ?? byNum.get(String(room.roomNumber || ''));
-    if (!dbStatus) return room;
-    return {
-      ...room,
-      occupancyStatus: mapDbStatusToOccupancy(dbStatus),
-    };
-  });
+  if (status === 'cancelled') return 'refunded';
+  return 'pending';
+}
+
+function dbBookingToReservation(b: DbBooking): Record<string, unknown> {
+  const matchedRoom =
+    (b.roomId ? initialRooms.find((r) => r.id === b.roomId) : undefined) ||
+    (b.roomNumber
+      ? initialRooms.find(
+          (r) => r.roomNumber.toLowerCase() === String(b.roomNumber).toLowerCase()
+        )
+      : undefined);
+
   return {
-    data: { ...data, rooms: mergedRooms },
-    updatedAt: Math.max(stateUpdatedAt, bookingDb.lastUpdatedAt),
+    id: b.id,
+    reference: b.reference,
+    guestId: `guest-${b.id.slice(-6)}`,
+    guestName: b.guestName,
+    guestEmail: b.guestEmail,
+    guestPhone: b.guestPhone,
+    roomId: matchedRoom?.id || b.roomId || '',
+    roomNumber: b.roomNumber || matchedRoom?.roomNumber || '',
+    roomCategory: matchedRoom?.category || mapRoomTypeIdToCategory(b.roomTypeId),
+    checkInDate: b.checkIn,
+    checkOutDate: b.checkOut,
+    numberOfGuests: b.guestsCount || 2,
+    totalAmount: b.totalPrice,
+    depositPaid: b.totalPrice,
+    paymentStatus: mapBookingStatusToPaymentStatus(b.status),
+    status: mapBookingStatusToReservationStatus(b.status),
+    bookingSource: 'direct_web',
+    specialRequests: b.specialRequests,
+    accessCode: b.reference,
+    createdAt: b.createdAt,
   };
 }
 
-async function mirrorRoomStatusesToBookingDb(roomsPayload: unknown): Promise<void> {
-  if (!Array.isArray(roomsPayload)) return;
-  await bookingDb.ensureLoaded(true);
+function mergeBookingDbIntoHotelState(
+  data: Record<string, unknown> | null,
+  stateUpdatedAt: number
+): { data: Record<string, unknown>; updatedAt: number; changed: boolean } {
+  const baseData: Record<string, unknown> = data
+    ? { ...data }
+    : { rooms: initialRooms, reservations: [] };
   let changed = false;
-  for (const item of roomsPayload as Array<{ id?: string; roomNumber?: string; occupancyStatus?: string }>) {
-    const nextStatus = mapOccupancyToDbStatus(item.occupancyStatus);
-    if (!nextStatus) continue;
-    const target = bookingDb.rooms.find(
-      (r) => (item.id && r.id === item.id) || (item.roomNumber && r.roomNumber === item.roomNumber)
-    );
-    if (target && target.status !== nextStatus) {
-      target.status = nextStatus;
+  let nextUpdatedAt = stateUpdatedAt;
+
+  // 1. Overlay newer bookingDb room statuses
+  if (Array.isArray(baseData.rooms) && bookingDb.lastUpdatedAt > stateUpdatedAt) {
+    const byId = new Map(bookingDb.rooms.map((r) => [r.id, r.status]));
+    const byNum = new Map(bookingDb.rooms.map((r) => [r.roomNumber, r.status]));
+    let roomsChanged = false;
+    const mergedRooms = (baseData.rooms as Array<Record<string, unknown>>).map((room) => {
+      const dbStatus =
+        byId.get(String(room.id || '')) ?? byNum.get(String(room.roomNumber || ''));
+      if (!dbStatus) return room;
+      const mappedOcc = mapDbStatusToOccupancy(dbStatus);
+      if (room.occupancyStatus !== mappedOcc) {
+        roomsChanged = true;
+        return { ...room, occupancyStatus: mappedOcc };
+      }
+      return room;
+    });
+    if (roomsChanged) {
+      baseData.rooms = mergedRooms;
       changed = true;
+      nextUpdatedAt = Math.max(nextUpdatedAt, bookingDb.lastUpdatedAt);
     }
   }
+
+  // 2. Always ensure every booking in bookingDb.bookings (hotel_bookings) exists in hotel_state.reservations
+  //    and sync status/dates whenever bookingDb was updated more recently (e.g. accept/reject/cancel/modify).
+  if (bookingDb.bookings.length > 0) {
+    const existingList: Array<Record<string, unknown>> = Array.isArray(baseData.reservations)
+      ? [...(baseData.reservations as Array<Record<string, unknown>>)]
+      : [];
+
+    const idxByRef = new Map<string, number>();
+    const idxById = new Map<string, number>();
+    existingList.forEach((r, idx) => {
+      const ref = String(r.reference || '').trim().toUpperCase();
+      const id = String(r.id || '').trim();
+      if (ref) idxByRef.set(ref, idx);
+      if (id) idxById.set(id, idx);
+    });
+
+    const bookingDbIsNewer = bookingDb.lastUpdatedAt > stateUpdatedAt;
+    let resChanged = false;
+
+    for (const b of bookingDb.bookings) {
+      const refKey = String(b.reference || '').trim().toUpperCase();
+      const existingIdx = idxByRef.get(refKey) ?? idxById.get(b.id);
+      const mapped = dbBookingToReservation(b);
+
+      if (existingIdx === undefined) {
+        existingList.push(mapped);
+        idxByRef.set(refKey, existingList.length - 1);
+        idxById.set(b.id, existingList.length - 1);
+        resChanged = true;
+      } else if (bookingDbIsNewer) {
+        const current = existingList[existingIdx];
+        const nextStatus = mapped.status;
+        const nextPayment = mapped.paymentStatus;
+        if (
+          current.status !== nextStatus ||
+          current.checkInDate !== mapped.checkInDate ||
+          current.checkOutDate !== mapped.checkOutDate ||
+          current.totalAmount !== mapped.totalAmount ||
+          current.paymentStatus !== nextPayment
+        ) {
+          existingList[existingIdx] = {
+            ...current,
+            status: nextStatus,
+            checkInDate: mapped.checkInDate,
+            checkOutDate: mapped.checkOutDate,
+            totalAmount: mapped.totalAmount,
+            paymentStatus: nextPayment,
+          };
+          resChanged = true;
+        }
+      }
+    }
+
+    if (resChanged) {
+      existingList.sort((a, b) => {
+        const ta = new Date(String(a.createdAt || 0)).getTime() || 0;
+        const tb = new Date(String(b.createdAt || 0)).getTime() || 0;
+        return tb - ta;
+      });
+      baseData.reservations = existingList;
+      changed = true;
+      nextUpdatedAt = Math.max(nextUpdatedAt, bookingDb.lastUpdatedAt, Date.now());
+    }
+  }
+
+  return { data: baseData, updatedAt: nextUpdatedAt, changed };
+}
+
+async function mirrorRoomStatusesToBookingDb(
+  roomsPayload: unknown,
+  reservationsPayload?: unknown
+): Promise<void> {
+  await bookingDb.ensureLoaded(true);
+  let changed = false;
+
+  if (Array.isArray(roomsPayload)) {
+    for (const item of roomsPayload as Array<{
+      id?: string;
+      roomNumber?: string;
+      occupancyStatus?: string;
+    }>) {
+      const nextStatus = mapOccupancyToDbStatus(item.occupancyStatus);
+      if (!nextStatus) continue;
+      const target = bookingDb.rooms.find(
+        (r) =>
+          (item.id && r.id === item.id) ||
+          (item.roomNumber && r.roomNumber === item.roomNumber)
+      );
+      if (target && target.status !== nextStatus) {
+        target.status = nextStatus;
+        changed = true;
+      }
+    }
+  }
+
+  if (Array.isArray(reservationsPayload)) {
+    const validDbStatuses = new Set<DbBookingStatus>([
+      'pending',
+      'confirmed',
+      'pre_checked_in',
+      'checked_in',
+      'checked_out',
+      'cancelled',
+    ]);
+    for (const item of reservationsPayload as Array<{
+      id?: string;
+      reference?: string;
+      status?: string;
+    }>) {
+      if (!item.status || !validDbStatuses.has(item.status as DbBookingStatus)) continue;
+      const refUpper = String(item.reference || '').trim().toUpperCase();
+      const target = bookingDb.bookings.find(
+        (b) =>
+          (item.id && b.id === item.id) ||
+          (refUpper && b.reference.toUpperCase() === refUpper)
+      );
+      if (target && target.status !== item.status) {
+        target.status = item.status as DbBookingStatus;
+        changed = true;
+      }
+    }
+  }
+
   if (changed) {
     await bookingDb.persistAsync();
   }
@@ -251,23 +417,23 @@ export async function GET(request: Request) {
           .findOne({ _id: DOC_ID });
         const sanitized = sanitizeHotelStateData(doc?.data ?? null);
         let stateUpdatedAt = doc?.updatedAt ?? 0;
+        const merged = mergeBookingDbIntoHotelState(sanitized.data, stateUpdatedAt);
 
-        // Permanently persist sanitized cleanup back to MongoDB once
-        if (sanitized.changed && sanitized.data) {
-          stateUpdatedAt = Date.now();
+        // Permanently persist sanitized cleanup OR newly synced bookings back to MongoDB
+        if ((sanitized.changed || merged.changed) && merged.data) {
+          stateUpdatedAt = merged.updatedAt || Date.now();
           await db
             .collection<HotelStateDoc>(COLLECTION_NAME)
             .updateOne(
               { _id: DOC_ID },
-              { $set: { updatedAt: stateUpdatedAt, data: sanitized.data } },
+              { $set: { updatedAt: stateUpdatedAt, data: merged.data } },
               { upsert: true }
             );
         }
 
-        const merged = mergeNewerBookingDbRooms(sanitized.data, stateUpdatedAt);
         return NextResponse.json(
           {
-            updatedAt: merged.updatedAt,
+            updatedAt: Math.max(stateUpdatedAt, merged.updatedAt),
             data: staffActor ? merged.data : filterPublicRoomsOnly(merged.data),
             storage: 'mongodb',
           },
@@ -282,14 +448,14 @@ export async function GET(request: Request) {
   const current = readLocalState();
   const sanitized = sanitizeHotelStateData(current.data);
   let stateUpdatedAt = current.updatedAt;
-  if (sanitized.changed && sanitized.data) {
-    stateUpdatedAt = Date.now();
-    writeLocalState({ updatedAt: stateUpdatedAt, data: sanitized.data });
+  const merged = mergeBookingDbIntoHotelState(sanitized.data, stateUpdatedAt);
+  if ((sanitized.changed || merged.changed) && merged.data) {
+    stateUpdatedAt = merged.updatedAt || Date.now();
+    writeLocalState({ updatedAt: stateUpdatedAt, data: merged.data });
   }
-  const merged = mergeNewerBookingDbRooms(sanitized.data, stateUpdatedAt);
   return NextResponse.json(
     {
-      updatedAt: merged.updatedAt,
+      updatedAt: Math.max(stateUpdatedAt, merged.updatedAt),
       data: staffActor ? merged.data : filterPublicRoomsOnly(merged.data),
       storage: 'local',
     },
@@ -330,7 +496,7 @@ export async function POST(request: Request) {
             { upsert: true }
           );
 
-          await mirrorRoomStatusesToBookingDb(body.data.rooms);
+          await mirrorRoomStatusesToBookingDb(body.data.rooms, body.data.reservations);
 
           return NextResponse.json({
             ok: true,
@@ -350,7 +516,7 @@ export async function POST(request: Request) {
     };
 
     writeLocalState({ updatedAt, data: mergedData });
-    await mirrorRoomStatusesToBookingDb(body.data.rooms);
+    await mirrorRoomStatusesToBookingDb(body.data.rooms, body.data.reservations);
 
     return NextResponse.json({
       ok: true,
