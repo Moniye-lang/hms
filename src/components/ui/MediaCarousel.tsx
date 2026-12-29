@@ -90,13 +90,15 @@ export const MediaCarousel: React.FC<MediaCarouselProps> = ({
       {isVideo ? (
         <video
           key={activeSlide.src}
-          src={activeSlide.src}
           poster={activeSlide.poster}
           controls
           playsInline
-          preload="none"
+          preload="metadata"
+          onClick={(e) => e.stopPropagation()}
           className="w-full h-full object-contain bg-black"
-        />
+        >
+          <source src={activeSlide.src} type="video/mp4" />
+        </video>
       ) : (
         <LazyImg
           key={activeSlide.src}

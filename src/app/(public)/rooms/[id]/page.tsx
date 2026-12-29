@@ -154,13 +154,14 @@ export default function RoomDetailsPage() {
               {activeMedia.type === 'video' ? (
                 <video
                   key={activeMedia.src}
-                  src={activeMedia.src}
                   poster={activeMedia.poster}
                   controls
                   playsInline
                   preload="metadata"
                   className="w-full h-full object-contain bg-black"
-                />
+                >
+                  <source src={activeMedia.src} type="video/mp4" />
+                </video>
               ) : (
                 <LazyImg
                   key={activeMedia.src}

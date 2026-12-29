@@ -27,7 +27,7 @@ export const ROOM_CATEGORY_MEDIA: Record<RoomTierKey, RoomCategoryMediaConfig> =
       { src: '/IMG_0680.JPG', alt: 'Courtyard Pool View' },
       { src: '/IMG_0682.JPG', alt: 'Paramount Place Grounds' },
       {
-        src: 'https://res.cloudinary.com/o9jvbaut/video/upload/f_auto:video,q_auto/v1798536219/IMG_0681.mp4',
+        src: 'https://res.cloudinary.com/o9jvbaut/video/upload/f_mp4,vc_h264,ac_aac,q_auto,w_720/v1798536219/IMG_0681.mp4',
         type: 'video',
         alt: 'Classic Room Video Tour',
         poster:
@@ -46,7 +46,7 @@ export const ROOM_CATEGORY_MEDIA: Record<RoomTierKey, RoomCategoryMediaConfig> =
       { src: '/IMG_0680.JPG', alt: 'Courtyard Pool View' },
       { src: '/IMG_0682.JPG', alt: 'Paramount Place Grounds' },
       {
-        src: 'https://res.cloudinary.com/o9jvbaut/video/upload/f_auto:video,q_auto/v1798536219/IMG_0681.mp4',
+        src: 'https://res.cloudinary.com/o9jvbaut/video/upload/f_mp4,vc_h264,ac_aac,q_auto,w_720/v1798536219/IMG_0681.mp4',
         type: 'video',
         alt: 'Deluxe Room Video Tour',
         poster:
@@ -77,7 +77,7 @@ export const ROOM_CATEGORY_MEDIA: Record<RoomTierKey, RoomCategoryMediaConfig> =
       { src: '/IMG_0714.JPG', alt: 'Paramount Place View' },
       { src: '/IMG_0699.JPG', alt: 'Courtyard Pool View' },
       {
-        src: 'https://res.cloudinary.com/o9jvbaut/video/upload/f_auto:video,q_auto/v1798541773/IMG_0383.mp4',
+        src: 'https://res.cloudinary.com/o9jvbaut/video/upload/f_mp4,vc_h264,ac_aac,q_auto,w_720/v1798541773/IMG_0383.mp4',
         type: 'video',
         alt: 'Balcony Suite Video Tour',
         poster:

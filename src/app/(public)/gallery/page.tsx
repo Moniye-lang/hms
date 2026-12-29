@@ -29,7 +29,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Balcony Suite Walkthrough',
     category: 'Rooms & Suites',
     videoSrc:
-      'https://res.cloudinary.com/o9jvbaut/video/upload/f_auto:video,q_auto/v1798541773/IMG_0383.mp4',
+      'https://res.cloudinary.com/o9jvbaut/video/upload/f_mp4,vc_h264,ac_aac,q_auto,w_720/v1798541773/IMG_0383.mp4',
     poster:
       'https://res.cloudinary.com/o9jvbaut/video/upload/so_1,f_jpg,q_auto,w_800/v1798541773/IMG_0383.jpg',
     spanClass: 'md:col-span-1 md:row-span-2',
@@ -39,7 +39,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Classic & Deluxe Room Walkthrough',
     category: 'Rooms & Suites',
     videoSrc:
-      'https://res.cloudinary.com/o9jvbaut/video/upload/f_auto:video,q_auto/v1798536219/IMG_0681.mp4',
+      'https://res.cloudinary.com/o9jvbaut/video/upload/f_mp4,vc_h264,ac_aac,q_auto,w_720/v1798536219/IMG_0681.mp4',
     poster:
       'https://res.cloudinary.com/o9jvbaut/video/upload/so_50p,f_jpg,q_auto,w_800/v1798536219/IMG_0681.jpg',
     spanClass: 'md:col-span-1 md:row-span-2',
@@ -49,7 +49,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Open-Air Terrace & Lounge Ambience',
     category: 'Lounge',
     videoSrc:
-      'https://res.cloudinary.com/o9jvbaut/video/upload/f_auto:video,q_auto/v1798536288/IMG_0803.mp4',
+      'https://res.cloudinary.com/o9jvbaut/video/upload/f_mp4,vc_h264,ac_aac,q_auto,w_720/v1798536288/IMG_0803.mp4',
     poster:
       'https://res.cloudinary.com/o9jvbaut/video/upload/so_50p,f_jpg,q_auto,w_800/v1798536288/IMG_0803.jpg',
     spanClass: 'md:col-span-1 md:row-span-2',
@@ -59,7 +59,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Illuminated Marble Staircase & Interior',
     category: 'Pool & Grounds',
     videoSrc:
-      'https://res.cloudinary.com/o9jvbaut/video/upload/f_auto:video,q_auto/v1798536284/IMG_0657.mp4',
+      'https://res.cloudinary.com/o9jvbaut/video/upload/f_mp4,vc_h264,ac_aac,q_auto,w_720/v1798536284/IMG_0657.mp4',
     poster:
       'https://res.cloudinary.com/o9jvbaut/video/upload/so_1,f_jpg,q_auto,w_800/v1798536284/IMG_0657.jpg',
     spanClass: 'md:col-span-1 md:row-span-2',
@@ -187,8 +187,8 @@ const GALLERY_ITEMS: GalleryItem[] = [
     id: 'gal-13',
     title: 'Private Fitness Studio',
     category: 'Fitness Studio',
-    src: '/IMG_0792.JPG',
-    spanClass: 'md:col-span-1 md:row-span-2',
+    src: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80',
+    spanClass: 'md:col-span-2 md:row-span-1',
   },
   {
     id: 'gal-14',
@@ -304,8 +304,8 @@ const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: 'gal-30',
-    title: 'Cardio & Strength Equipment',
-    category: 'Fitness Studio',
+    title: 'Paramount Place Reception & Front Desk',
+    category: 'Pool & Grounds',
     src: '/IMG_0654.JPG',
     spanClass: 'md:col-span-2 md:row-span-1',
   },
@@ -572,14 +572,15 @@ export default function GalleryPage() {
               <div className="relative w-full bg-black flex items-center justify-center max-h-[75vh]">
                 <video
                   key={activeItem.videoSrc}
-                  src={activeItem.videoSrc}
                   poster={activeItem.poster}
                   controls
                   autoPlay
                   playsInline
-                  preload="metadata"
+                  preload="auto"
                   className="max-w-full max-h-[75vh] w-auto h-auto object-contain bg-black"
-                />
+                >
+                  <source src={activeItem.videoSrc} type="video/mp4" />
+                </video>
               </div>
             ) : (
               <div className="relative aspect-[16/10] w-full bg-[#1E293B]">

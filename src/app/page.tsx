@@ -75,7 +75,8 @@ const HOTEL_SPACES = [
     hours: '',
     description:
       'Private air-conditioned gym with cardio machines, free weights, and chilled recovery towels.',
-    image: '/IMG_0792.JPG',
+    image:
+      'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80',
     href: '/amenities',
   },
 ];

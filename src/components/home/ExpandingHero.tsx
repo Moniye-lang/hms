@@ -79,7 +79,7 @@ const FLOATERS: FloaterItem[] = [
   },
   {
     id: 'fl-5',
-    src: '/IMG_0792.JPG',
+    src: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80',
     title: 'Private Fitness Studio',
     top: '68%',
     left: '43%',
