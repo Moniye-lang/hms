@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 const PORTAL_COOKIE_NAME = 'paramount_portal_session';
 const DEV_FALLBACK_SECRET = 'paramount-place-local-dev-portal-key-2026';
 
-type PortalType = 'admin' | 'room_staff' | 'stock_staff';
+type PortalType = 'admin' | 'room_staff' | 'stock_staff' | 'menu_admin';
 
 interface SessionPayload {
   portal: PortalType;
@@ -73,7 +73,8 @@ async function verifyEdgePortalToken(token?: string): Promise<SessionPayload | n
     if (
       parsed.portal !== 'admin' &&
       parsed.portal !== 'room_staff' &&
-      parsed.portal !== 'stock_staff'
+      parsed.portal !== 'stock_staff' &&
+      parsed.portal !== 'menu_admin'
     ) {
       return null;
     }
@@ -89,6 +90,7 @@ async function verifyEdgePortalToken(token?: string): Promise<SessionPayload | n
 function homeForPortal(portal: PortalType): string {
   if (portal === 'admin') return '/admin';
   if (portal === 'room_staff') return '/room-staff';
+  if (portal === 'menu_admin') return '/menu-admin';
   return '/stock-staff';
 }
 
@@ -116,6 +118,10 @@ export async function middleware(request: NextRequest) {
     if (session.portal !== 'admin' && session.portal !== 'stock_staff') {
       return NextResponse.redirect(new URL(homeForPortal(session.portal), request.url));
     }
+  } else if (pathname.startsWith('/menu-admin')) {
+    if (session.portal !== 'admin' && session.portal !== 'menu_admin') {
+      return NextResponse.redirect(new URL(homeForPortal(session.portal), request.url));
+    }
   } else if (pathname.startsWith('/staff')) {
     if (session.portal !== 'admin' && session.portal !== 'room_staff') {
       return NextResponse.redirect(new URL(homeForPortal(session.portal), request.url));
@@ -136,6 +142,8 @@ export const config = {
     '/room-staff/:path*',
     '/stock-staff',
     '/stock-staff/:path*',
+    '/menu-admin',
+    '/menu-admin/:path*',
     '/staff',
     '/staff/:path*',
   ],

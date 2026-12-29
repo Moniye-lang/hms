@@ -37,7 +37,7 @@ export interface StaffActivityLogItem {
 }
 
 interface StaffActivityLogPanelProps {
-  scope: 'all' | 'room_staff' | 'stock_staff';
+  scope: 'all' | 'room_staff' | 'stock_staff' | 'menu_admin';
   title?: string;
   subtitle?: string;
   compactHeader?: boolean;
@@ -55,6 +55,10 @@ const PORTAL_META: Record<PortalKind, { label: string; badgeClass: string }> = {
   stock_staff: {
     label: 'Stock Staff',
     badgeClass: 'bg-emerald-100 text-emerald-900 border border-emerald-200',
+  },
+  menu_admin: {
+    label: 'Menu Admin',
+    badgeClass: 'bg-amber-100 text-amber-900 border border-amber-200',
   },
 };
 
@@ -347,6 +351,7 @@ export const StaffActivityLogPanel: React.FC<StaffActivityLogPanelProps> = ({
               <option value="all">All Portals</option>
               <option value="room_staff">Room Staff</option>
               <option value="stock_staff">Stock Staff</option>
+              <option value="menu_admin">Menu Admin</option>
               <option value="admin">Admin</option>
             </select>
           )}

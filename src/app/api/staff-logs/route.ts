@@ -7,7 +7,7 @@ import {
   type StaffLogCategory,
 } from '@/server/staffLogs';
 
-const VALID_PORTALS: PortalType[] = ['admin', 'room_staff', 'stock_staff'];
+const VALID_PORTALS: PortalType[] = ['admin', 'room_staff', 'stock_staff', 'menu_admin'];
 const VALID_CATEGORIES: StaffLogCategory[] = [
   'auth',
   'booking',
@@ -61,7 +61,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const guard = await requirePortalSession(req, ['admin', 'room_staff', 'stock_staff']);
+  const guard = await requirePortalSession(req, ['admin', 'room_staff', 'stock_staff', 'menu_admin']);
   if (!guard.ok) return guard.response;
 
   let body: {

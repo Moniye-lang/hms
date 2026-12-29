@@ -36,7 +36,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const guard = await requirePortalSession(req, ['admin']);
+  const guard = await requirePortalSession(req, ['admin', 'menu_admin']);
   if (!guard.ok) return guard.response;
 
   let body: { updates?: Record<string, string | null> };
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
     await appendStaffLog({
       actorUsername: guard.actor.username,
       actorName: guard.actor.displayName,
-      portal: 'admin',
+      portal: guard.actor.portal,
       category: 'stock',
       action: 'Updated Live Menu',
       details: `Saved ${result.savedKeys.length} atomic menu change${result.savedKeys.length === 1 ? '' : 's'} (${result.savedKeys.slice(0, 5).join(', ')}${result.savedKeys.length > 5 ? ', ...' : ''}).`,

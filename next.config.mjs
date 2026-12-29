@@ -40,6 +40,7 @@ const nextConfig = {
         '/admin/:path*',
         '/room-staff/:path*',
         '/stock-staff/:path*',
+        '/menu-admin/:path*',
         '/staff/:path*',
         '/portal-access/:path*',
       ].map((source) => ({

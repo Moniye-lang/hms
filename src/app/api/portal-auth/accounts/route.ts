@@ -9,12 +9,13 @@ import {
 import { requirePortalSession } from '@/server/portalGuard';
 import { appendStaffLog } from '@/server/staffLogs';
 
-const VALID_ROLES: PortalType[] = ['admin', 'room_staff', 'stock_staff'];
+const VALID_ROLES: PortalType[] = ['admin', 'room_staff', 'stock_staff', 'menu_admin'];
 
 const ROLE_TEXT: Record<PortalType, string> = {
   admin: 'Admin',
   room_staff: 'Room Staff',
   stock_staff: 'Stock Staff',
+  menu_admin: 'Menu Admin',
 };
 
 export async function GET(req: Request) {
@@ -41,7 +42,7 @@ export async function POST(req: Request) {
 
   if (!body.role || !VALID_ROLES.includes(body.role)) {
     return NextResponse.json(
-      { error: 'Valid role (admin, room_staff, stock_staff) is required' },
+      { error: 'Valid role (admin, room_staff, stock_staff, menu_admin) is required' },
       { status: 400 }
     );
   }

@@ -11,6 +11,7 @@ const PORTAL_NAMES = {
   admin: 'Admin Dashboard',
   room_staff: 'Room Management Staff',
   stock_staff: 'Stock Report Staff',
+  menu_admin: 'Menu Admin',
 } as const;
 
 export async function POST(req: Request) {

@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 
-export type PortalType = 'admin' | 'room_staff' | 'stock_staff';
+export type PortalType = 'admin' | 'room_staff' | 'stock_staff' | 'menu_admin';
 
 export const PORTAL_COOKIE_NAME = 'paramount_portal_session';
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
@@ -63,7 +63,8 @@ export function verifyPortalSession(token?: string | null): PortalSessionPayload
     if (
       parsed.portal !== 'admin' &&
       parsed.portal !== 'room_staff' &&
-      parsed.portal !== 'stock_staff'
+      parsed.portal !== 'stock_staff' &&
+      parsed.portal !== 'menu_admin'
     ) {
       return null;
     }

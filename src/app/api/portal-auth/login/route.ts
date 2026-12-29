@@ -19,6 +19,7 @@ const VALID_PORTALS: Array<PortalType | 'auto'> = [
   'admin',
   'room_staff',
   'stock_staff',
+  'menu_admin',
 ];
 
 export async function POST(req: Request) {
@@ -122,6 +123,8 @@ export async function POST(req: Request) {
       ? 'Admin Dashboard'
       : effectivePortal === 'room_staff'
       ? 'Room Management Staff'
+      : effectivePortal === 'menu_admin'
+      ? 'Menu Admin'
       : 'Stock Report Staff';
 
   await appendStaffLog({
@@ -139,6 +142,8 @@ export async function POST(req: Request) {
       ? '/admin'
       : grantedPortal === 'room_staff'
       ? '/room-staff'
+      : grantedPortal === 'menu_admin'
+      ? '/menu-admin'
       : '/stock-staff';
 
   const response = NextResponse.json({

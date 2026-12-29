@@ -6,7 +6,7 @@ import {
 import { hasAnyAdminAccount } from '@/server/portalAccounts';
 import { getVerifiedPortalActor } from '@/server/portalGuard';
 
-const VALID_PORTALS: PortalType[] = ['admin', 'room_staff', 'stock_staff'];
+const VALID_PORTALS: PortalType[] = ['admin', 'room_staff', 'stock_staff', 'menu_admin'];
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -29,6 +29,8 @@ export async function GET(req: Request) {
         ? '/admin'
         : actor.portal === 'room_staff'
         ? '/room-staff'
+        : actor.portal === 'menu_admin'
+        ? '/menu-admin'
         : '/stock-staff'
       : undefined;
 

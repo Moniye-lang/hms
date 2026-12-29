@@ -43,6 +43,11 @@ const ROLE_LABELS: Record<PortalKind, { label: string; route: string; badgeClass
     route: '/stock-staff',
     badgeClass: 'bg-emerald-100 text-emerald-900 border border-emerald-200',
   },
+  menu_admin: {
+    label: 'Menu Admin',
+    route: '/menu-admin',
+    badgeClass: 'bg-amber-100 text-amber-900 border border-amber-200',
+  },
 };
 
 export default function AdminStaffPage() {
@@ -226,8 +231,8 @@ export default function AdminStaffPage() {
         </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#1E293B]">Staff Management</h1>
         <p className="text-xs sm:text-sm text-[#334155] font-light">
-          Create portal logins for Room Staff, Stock Staff, and Admins, and maintain your hotel team
-          directory.
+          Create portal logins for Room Staff, Stock Staff, Menu Admins, and Hotel Admins, and
+          maintain your hotel team directory.
         </p>
       </div>
 
@@ -315,6 +320,7 @@ export default function AdminStaffPage() {
             >
               <option value="room_staff">Room Staff (/room-staff)</option>
               <option value="stock_staff">Stock Staff (/stock-staff)</option>
+              <option value="menu_admin">Menu Admin (/menu-admin)</option>
               <option value="admin">Admin (/admin)</option>
             </select>
           </div>

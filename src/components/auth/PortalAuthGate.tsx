@@ -14,7 +14,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 
-export type PortalKind = 'admin' | 'room_staff' | 'stock_staff';
+export type PortalKind = 'admin' | 'room_staff' | 'stock_staff' | 'menu_admin';
 
 const PORTAL_META: Record<PortalKind, { title: string; subtitle: string }> = {
   admin: {
@@ -28,6 +28,10 @@ const PORTAL_META: Record<PortalKind, { title: string; subtitle: string }> = {
   stock_staff: {
     title: 'Stock Report Staff Sign In',
     subtitle: 'Inventory management, restocks & stock reporting.',
+  },
+  menu_admin: {
+    title: 'Menu Admin Sign In',
+    subtitle: 'Live restaurant & lounge menu catalog, pricing & imagery.',
   },
 };
 
@@ -96,7 +100,12 @@ export function PortalAuthGate({
         name: displayNameVal || usernameVal,
         email: usernameVal,
         role: effectivePortal === 'admin' ? 'owner_admin' : 'receptionist',
-        department: effectivePortal === 'stock_staff' ? 'management' : 'front_desk',
+        department:
+          effectivePortal === 'stock_staff'
+            ? 'management'
+            : effectivePortal === 'menu_admin'
+            ? 'restaurant'
+            : 'front_desk',
       },
     });
   };

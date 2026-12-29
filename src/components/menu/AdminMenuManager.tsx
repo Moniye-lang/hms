@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
+import { useHotelStore } from '@/store';
 import { LazyImg } from '@/components/ui/LazyImage';
 import {
   Search,
@@ -119,6 +120,7 @@ function writePendingQueue(queue: Record<string, string | null>): void {
 }
 
 export function AdminMenuManager() {
+  const isAdmin = useHotelStore((s) => s.currentRole === 'owner_admin');
   const [dbCategories, setDbCategories] = useState<RawDbCategory[]>([]);
   const [dbDishes, setDbDishes] = useState<RawDbDish[]>([]);
   const [serverOverrides, setServerOverrides] = useState<MenuOverridesMap>({});
@@ -615,13 +617,15 @@ export function AdminMenuManager() {
               <span>Save All{dirtyCount > 0 ? ` (${dirtyCount})` : ''}</span>
             </button>
 
-            <Link
-              href="/admin/staff"
-              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#FBF5DF] border border-[#E5D8B0] text-xs font-semibold text-[#1E293B] inline-flex items-center gap-1.5 transition-colors"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-gold-700" />
-              <span>Accounts</span>
-            </Link>
+            {isAdmin && (
+              <Link
+                href="/admin/staff"
+                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#FBF5DF] border border-[#E5D8B0] text-xs font-semibold text-[#1E293B] inline-flex items-center gap-1.5 transition-colors"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-gold-700" />
+                <span>Accounts</span>
+              </Link>
+            )}
 
             {/* Backup Dropdown */}
             <div className="relative">

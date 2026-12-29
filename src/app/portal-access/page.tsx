@@ -348,8 +348,8 @@ export default function PortalAccessPage() {
               </button>
 
               <p className="text-[11px] text-[#64748B] text-center leading-relaxed">
-                You will be routed automatically to your assigned portal (Admin, Room Staff, or
-                Stock Staff).
+                You will be routed automatically to your assigned portal (Admin, Room Staff,
+                Stock Staff, or Menu Admin).
               </p>
             </form>
           )}

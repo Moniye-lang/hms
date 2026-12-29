@@ -23,7 +23,7 @@ export function logStaffActivity(input: {
   action: string;
   details: string;
   targetRef?: string;
-  portal?: 'admin' | 'room_staff' | 'stock_staff';
+  portal?: 'admin' | 'room_staff' | 'stock_staff' | 'menu_admin';
 }): void {
   if (typeof window === 'undefined') return;
 
