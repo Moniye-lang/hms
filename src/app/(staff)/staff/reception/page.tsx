@@ -21,9 +21,10 @@ import {
   Check,
   ArrowRight,
   History,
+  Search,
+  X,
 } from 'lucide-react';
 import { useHotelStore, useHydratedHotelStore } from '@/store';
-import { StaffActivityLogPanel } from '@/components/staff/StaffActivityLogPanel';
 import { logStaffActivity } from '@/lib/logStaffActivity';
 import type {
   Room,
@@ -68,8 +69,10 @@ export default function ReceptionPage() {
     setOperationalDate(getTodayDateString());
   }, []);
 
-  // Active Main Tab: 'rooms' | 'reservations' | 'stays' | 'logs'
-  const [activeMainTab, setActiveMainTab] = useState<'rooms' | 'reservations' | 'stays' | 'logs'>('rooms');
+  // Active Main Tab: 'rooms' | 'reservations' | 'stays' | 'history'
+  const [activeMainTab, setActiveMainTab] = useState<'rooms' | 'reservations' | 'stays' | 'history'>('rooms');
+  const [historySearch, setHistorySearch] = useState('');
+  const [historyStatus, setHistoryStatus] = useState<'all' | 'past' | 'checked_out' | 'cancelled'>('all');
 
   // Modals state
   const [isWalkInOpen, setIsWalkInOpen] = useState(false);
@@ -102,29 +105,66 @@ export default function ReceptionPage() {
     setTimeout(() => setCopiedStayCode(null), 2000);
   };
 
+  // Exclude reservations whose check-out date has already passed from Reservations & Arrivals
+  const currentReservations = useMemo(() => {
+    return store.reservations.filter(
+      (r) => !r.checkOutDate || r.checkOutDate >= operationalDate
+    );
+  }, [store.reservations, operationalDate]);
+
+  // Complete reservation history (sorted newest-first) for the Reservation History tab
+  const allReservationHistory = useMemo(() => {
+    return [...store.reservations].sort((a, b) => {
+      const ta = new Date(a.createdAt || 0).getTime() || 0;
+      const tb = new Date(b.createdAt || 0).getTime() || 0;
+      return tb - ta;
+    });
+  }, [store.reservations]);
+
+  const filteredReservationHistory = useMemo(() => {
+    const q = historySearch.trim().toLowerCase();
+    return allReservationHistory.filter((r) => {
+      if (historyStatus === 'past') {
+        if (!r.checkOutDate || r.checkOutDate >= operationalDate) return false;
+      } else if (historyStatus === 'checked_out') {
+        if (r.status !== 'checked_out') return false;
+      } else if (historyStatus === 'cancelled') {
+        if (r.status !== 'cancelled') return false;
+      }
+      if (!q) return true;
+      return (
+        r.reference.toLowerCase().includes(q) ||
+        r.guestName.toLowerCase().includes(q) ||
+        r.guestEmail.toLowerCase().includes(q) ||
+        r.guestPhone.toLowerCase().includes(q) ||
+        String(r.roomNumber || '').toLowerCase().includes(q)
+      );
+    });
+  }, [allReservationHistory, historySearch, historyStatus, operationalDate]);
+
   // Compute live reception KPIs
   const kpiStats = useMemo(() => {
     if (!hydrated) {
       return {
-        totalRooms: 24,
-        availableRooms: 12,
-        occupiedRooms: 6,
-        reservedRooms: 4,
-        roomsNeedingCleaning: 3,
-        expectedArrivalsToday: 2,
-        expectedDeparturesToday: 3,
-        occupancyRate: 25,
-        todayAccommodationRevenue: 2450,
+        totalRooms: 17,
+        availableRooms: 17,
+        occupiedRooms: 0,
+        reservedRooms: 0,
+        roomsNeedingCleaning: 0,
+        expectedArrivalsToday: 0,
+        expectedDeparturesToday: 0,
+        occupancyRate: 0,
+        todayAccommodationRevenue: 0,
       };
     }
     return computeReceptionKPIs(
       store.rooms,
-      store.reservations,
+      currentReservations,
       store.activeStays,
       store.folios,
       operationalDate
     );
-  }, [hydrated, store.rooms, store.reservations, store.activeStays, store.folios, operationalDate]);
+  }, [hydrated, store.rooms, currentReservations, store.activeStays, store.folios, operationalDate]);
 
   // Handlers for Room State Machine Updates
   const handleUpdateHousekeeping = (roomId: string, status: HousekeepingStatus) => {
@@ -497,8 +537,14 @@ export default function ReceptionPage() {
             >
               <Calendar className="w-4 h-4 text-[#DFB76C]" />
               <span>Reservations &amp; Arrivals</span>
-              <span className="ml-1 px-2 py-0.5 rounded-full text-xs bg-white/10 text-[#1E293B] font-semibold">
-                {store.reservations.length}
+              <span
+                className={`ml-1 px-2 py-0.5 rounded-full text-xs font-semibold ${
+                  activeMainTab === 'reservations'
+                    ? 'bg-[#DFB76C]/20 text-[#DFB76C]'
+                    : 'bg-[#FBF5DF] text-[#1E293B]'
+                }`}
+              >
+                {currentReservations.length}
               </span>
             </button>
 
@@ -519,18 +565,27 @@ export default function ReceptionPage() {
               </span>
             </button>
 
-            {/* Tab 4: Staff Log History */}
+            {/* Tab 4: Reservation History */}
             <button
               type="button"
-              onClick={() => setActiveMainTab('logs')}
+              onClick={() => setActiveMainTab('history')}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
-                activeMainTab === 'logs'
+                activeMainTab === 'history'
                   ? 'bg-[#1A2B4C] text-[#DFB76C] border border-[#DFB76C]/40 shadow-xs font-bold'
                   : 'bg-white text-[#334155] border border-[#E5D8B0] hover:bg-white/5 hover:text-[#1E293B]'
               }`}
             >
               <History className="w-4 h-4 text-[#DFB76C]" />
-              <span>Log History</span>
+              <span>Reservation History</span>
+              <span
+                className={`ml-1 px-2 py-0.5 rounded-full text-xs font-semibold ${
+                  activeMainTab === 'history'
+                    ? 'bg-[#DFB76C]/20 text-[#DFB76C]'
+                    : 'bg-[#FBF5DF] text-[#1E293B]'
+                }`}
+              >
+                {allReservationHistory.length}
+              </span>
             </button>
           </nav>
         </div>
@@ -540,8 +595,8 @@ export default function ReceptionPage() {
           <RoomGrid
             rooms={store.rooms}
             activeStays={store.activeStays}
-            reservations={store.reservations}
-            auditLogs={store.auditLogs}
+            reservations={allReservationHistory}
+            auditLogs={[]}
             onUpdateHousekeeping={handleUpdateHousekeeping}
             onUpdateOccupancy={handleUpdateOccupancy}
             onInitiateCheckIn={handleStartCheckIn}
@@ -552,7 +607,7 @@ export default function ReceptionPage() {
 
         {activeMainTab === 'reservations' && (
           <ReservationsTable
-            reservations={store.reservations}
+            reservations={currentReservations}
             rooms={store.rooms}
             activeStays={store.activeStays}
             operationalDate={operationalDate}
@@ -729,13 +784,158 @@ export default function ReceptionPage() {
             </div>
           </div>
         )}
-        {activeMainTab === 'logs' && (
-          <StaffActivityLogPanel
-            scope="room_staff"
-            title="Room Staff Log History"
-            subtitle="Live database record of sign-ins/outs, bank transfer confirmations & rejections, room status toggles, housekeeping updates, check-ins/outs, and shift reports."
-            compactHeader
-          />
+        {activeMainTab === 'history' && (
+          <div className="space-y-4">
+            <div className="rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] p-4 sm:p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-[#1E293B] flex items-center gap-2">
+                    <History className="w-4 h-4 text-gold-700" />
+                    <span>Reservation History</span>
+                  </h2>
+                  <p className="text-xs text-[#475569]">
+                    Complete record of all past, completed, cancelled, and current bookings.
+                  </p>
+                </div>
+
+                <div className="relative w-full sm:w-72">
+                  <Search className="w-4 h-4 text-gold-700 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={historySearch}
+                    onChange={(e) => setHistorySearch(e.target.value)}
+                    placeholder="Search ref, guest, phone, room..."
+                    className="w-full min-h-[40px] pl-9 pr-8 py-1.5 rounded-xl bg-[#FDF8E7] border border-[#E5D8B0] text-xs text-[#1E293B] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/40"
+                  />
+                  {historySearch && (
+                    <button
+                      type="button"
+                      onClick={() => setHistorySearch('')}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#1E293B] cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {(
+                  [
+                    { id: 'all', label: `All Bookings (${allReservationHistory.length})` },
+                    {
+                      id: 'past',
+                      label: `Past Check-Out (${allReservationHistory.filter((r) => r.checkOutDate && r.checkOutDate < operationalDate).length})`,
+                    },
+                    {
+                      id: 'checked_out',
+                      label: `Checked Out (${allReservationHistory.filter((r) => r.status === 'checked_out').length})`,
+                    },
+                    {
+                      id: 'cancelled',
+                      label: `Cancelled (${allReservationHistory.filter((r) => r.status === 'cancelled').length})`,
+                    },
+                  ] as const
+                ).map((pill) => (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    onClick={() => setHistoryStatus(pill.id)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                      historyStatus === pill.id
+                        ? 'bg-[#1E293B] text-[#E5C158] border-[#1E293B]'
+                        : 'bg-[#FDF8E7] text-[#334155] border-[#E5D8B0] hover:border-[#D4AF37]'
+                    }`}
+                  >
+                    {pill.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#E5D8B0] bg-white shadow-sm overflow-hidden">
+              {filteredReservationHistory.length === 0 ? (
+                <div className="p-10 text-center text-xs text-[#475569]">
+                  No reservation history records match your filter.
+                </div>
+              ) : (
+                <>
+                  {/* Mobile History Cards */}
+                  <div className="md:hidden divide-y divide-[#E5D8B0]/60">
+                    {filteredReservationHistory.map((res) => (
+                      <div key={res.id} className="p-4 space-y-2 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-bold text-[#1E293B]">{res.reference}</span>
+                          <span className="px-2 py-0.5 rounded-full bg-[#FBF5DF] border border-[#E5D8B0] text-[10px] font-semibold capitalize text-[#1E293B]">
+                            {res.status.replace('_', ' ')}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-[#1E293B]">{res.guestName}</span>
+                          <span className="font-mono font-bold text-[#1E293B]">
+                            {formatCurrency(res.totalAmount)}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-[#475569]">
+                          <span>
+                            Room {res.roomNumber} · {res.roomCategory}
+                          </span>
+                          <span>
+                            {res.checkInDate} &rarr; {res.checkOutDate}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop History Table */}
+                  <div className="hidden md:block overflow-x-auto">
+                    <Table>
+                      <TableHeader className="bg-[#FDF8E7] border-b border-[#E5D8B0]">
+                        <TableRow className="hover:bg-transparent">
+                          <TableHead className="text-[#475569] text-[11px] uppercase tracking-wider">Ref</TableHead>
+                          <TableHead className="text-[#475569] text-[11px] uppercase tracking-wider">Guest</TableHead>
+                          <TableHead className="text-[#475569] text-[11px] uppercase tracking-wider">Room</TableHead>
+                          <TableHead className="text-[#475569] text-[11px] uppercase tracking-wider">Stay Dates</TableHead>
+                          <TableHead className="text-[#475569] text-[11px] uppercase tracking-wider">Total</TableHead>
+                          <TableHead className="text-[#475569] text-[11px] uppercase tracking-wider">Status</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody className="divide-y divide-[#E5D8B0]/60">
+                        {filteredReservationHistory.map((res) => (
+                          <TableRow key={res.id} className="hover:bg-[#FDF8E7]/60 transition-colors">
+                            <TableCell className="font-mono font-bold text-xs text-[#1E293B]">
+                              {res.reference}
+                            </TableCell>
+                            <TableCell>
+                              <p className="font-semibold text-xs text-[#1E293B]">{res.guestName}</p>
+                              <p className="text-[11px] text-[#475569]">{res.guestPhone}</p>
+                            </TableCell>
+                            <TableCell className="text-xs text-[#1E293B]">
+                              Room {res.roomNumber}{' '}
+                              <span className="text-[#475569]">({res.roomCategory})</span>
+                            </TableCell>
+                            <TableCell className="text-xs text-[#334155]">
+                              {res.checkInDate} &rarr; {res.checkOutDate}
+                            </TableCell>
+                            <TableCell className="font-mono font-bold text-xs text-[#1E293B]">
+                              {formatCurrency(res.totalAmount)}
+                            </TableCell>
+                            <TableCell>
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#FBF5DF] border border-[#E5D8B0] text-[10px] font-semibold capitalize text-[#1E293B]">
+                                {res.status.replace('_', ' ')}
+                              </span>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
         )}
       </div>
 
@@ -757,7 +957,7 @@ export default function ReceptionPage() {
         onClose={() => setIsCheckInOpen(false)}
         initialReservation={contextualReservation}
         initialRoom={contextualRoom}
-        reservations={store.reservations}
+        reservations={currentReservations}
         rooms={store.rooms}
         activeStays={store.activeStays}
         operationalDate={operationalDate}

@@ -33,7 +33,7 @@ export const SEED_ROOM_TYPES = [
     capacity: 2,
     bedType: '1 California King & Lounge',
     amenities: ['Private Lounge', 'Free Wi-Fi', 'Free Streaming Platforms', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
-    images: ['/IMG_1121_smoothed_v2.jpg', '/IMG_0764.JPG', '/IMG_0776.JPG', '/IMG_0714.JPG'],
+    images: ['/IMG_6330_edited.jpg', '/IMG_6335_smoothed_v2.jpg', '/IMG_6343.jpg', '/IMG_0714.JPG'],
   },
   {
     id: 'rt-apartment',

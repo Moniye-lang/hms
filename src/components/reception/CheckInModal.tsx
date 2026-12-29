@@ -66,10 +66,12 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
   } | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
 
-  // Confirmed reservations eligible for check-in
+  // Confirmed reservations eligible for check-in (exclude expired bookings whose check-out date passed)
   const eligibleReservations = useMemo(() => {
-    return reservations.filter((r) => r.status === 'confirmed');
-  }, [reservations]);
+    return reservations.filter(
+      (r) => r.status === 'confirmed' && (!r.checkOutDate || r.checkOutDate >= operationalDate)
+    );
+  }, [reservations, operationalDate]);
 
   // Sync initial reservation or room
   useEffect(() => {

@@ -1,34 +1,62 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { AlertOctagon, Sliders, CheckCircle2, Trash2 } from 'lucide-react';
+import { Sliders, CheckCircle2, Trash2 } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { useHotelStore } from '@/store';
-import type { InventoryItem } from '@/store/types';
+import { formatCurrency } from '@/lib/formatters';
 
 export interface WastageModalProps {
   isOpen: boolean;
   onClose: () => void;
   preselectedItemId?: string;
-  initialMode?: 'wastage' | 'adjustment';
+  initialMode?: 'adjustment' | 'wastage';
 }
+
+const UPDATE_REASONS = [
+  'Daily Stock Update (End of Day / Shift)',
+  'Weekly Stock Count Update',
+  'Kitchen / Bar Usage Update',
+  'Monthly Inventory Audit Correction',
+  'Supplier Delivery / Transfer Correction',
+  'Other Count Update',
+];
+
+const WASTAGE_REASONS = [
+  'Spoilage / Past Expiry',
+  'Dropped Plate / Kitchen Prep Error',
+  'Broken Bottle / Bar Spillage',
+  'Packaging Damage in Storage',
+  'Complimentary Tasting / Quality Check',
+  'Other Unrecoverable Loss',
+];
 
 export const WastageModal: React.FC<WastageModalProps> = ({
   isOpen,
   onClose,
   preselectedItemId,
-  initialMode = 'wastage',
+  initialMode = 'adjustment',
 }) => {
   const store = useHotelStore();
   const inventory = store.inventory;
 
-  const [mode, setMode] = useState<'wastage' | 'adjustment'>(initialMode);
+  const [mode, setMode] = useState<'adjustment' | 'wastage'>(initialMode);
   const [selectedItemId, setSelectedItemId] = useState<string>(preselectedItemId || '');
-  const [wastageQty, setWastageQty] = useState<number>(1);
   const [adjustedQty, setAdjustedQty] = useState<number>(0);
-  const [reasonCategory, setReasonCategory] = useState<string>('Spoilage / Past Expiry');
+  const [wastageQty, setWastageQty] = useState<number>(1);
+  const [reasonCategory, setReasonCategory] = useState<string>(
+    initialMode === 'wastage' ? WASTAGE_REASONS[0] : UPDATE_REASONS[0]
+  );
   const [notes, setNotes] = useState<string>('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setMode(initialMode);
+      setReasonCategory(initialMode === 'wastage' ? WASTAGE_REASONS[0] : UPDATE_REASONS[0]);
+      setNotes('');
+    }
+  }, [isOpen, initialMode]);
 
   useEffect(() => {
     if (preselectedItemId) {
@@ -45,23 +73,6 @@ export const WastageModal: React.FC<WastageModalProps> = ({
       setAdjustedQty(currentItem.currentStock);
     }
   }, [currentItem]);
-
-  const wastageReasons = [
-    'Spoilage / Past Expiry',
-    'Dropped Plate / Kitchen Prep Error',
-    'Broken Bottle / Bar Spillage',
-    'Packaging Damage in Storage',
-    'Complimentary Tasting / Quality Check',
-    'Other Unrecoverable Loss',
-  ];
-
-  const adjustmentReasons = [
-    'Weekly Physical Cycle Count Discrepancy',
-    'Monthly Inventory Audit Correction',
-    'Supplier Under-Shipment Correction',
-    'Internal Transfer Discrepancy',
-    'Other Count Realignment',
-  ];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,17 +98,19 @@ export const WastageModal: React.FC<WastageModalProps> = ({
       onClose={onClose}
       title={
         <div className="flex items-center gap-2">
-          {mode === 'wastage' ? (
-            <Trash2 className="w-5 h-5 text-danger-600" />
-          ) : (
+          {mode === 'adjustment' ? (
             <Sliders className="w-5 h-5 text-amber-600" />
+          ) : (
+            <Trash2 className="w-5 h-5 text-danger-600" />
           )}
           <span>
-            {mode === 'wastage' ? 'Log Inventory Wastage / Spoilage' : 'Physical Count Adjustment'}
+            {mode === 'adjustment'
+              ? 'Daily / Weekly Stock Update'
+              : 'Log Inventory Wastage / Spoilage'}
           </span>
         </div>
       }
-      description="Record stock write-offs or calibrate physical inventory levels against the digital ledger."
+      description="Update daily or weekly physical stock counts against the ledger, or record spoilage and wastage."
       maxWidth="md"
       footer={
         <>
@@ -111,41 +124,41 @@ export const WastageModal: React.FC<WastageModalProps> = ({
             className="flex items-center gap-2"
           >
             <CheckCircle2 className="w-4 h-4" />
-            {mode === 'wastage' ? 'Write Off Stock' : 'Apply Count Adjustment'}
+            {mode === 'adjustment' ? 'Save Stock Update' : 'Write Off Stock'}
           </Button>
         </>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Mode Toggle */}
+        {/* Mode Toggle — Daily / Weekly Stock Update First, Wastage Secondary */}
         <div className="grid grid-cols-2 gap-1 p-1 bg-ivory-200 rounded-lg text-xs">
           <button
             type="button"
             onClick={() => {
-              setMode('wastage');
-              setReasonCategory(wastageReasons[0]);
+              setMode('adjustment');
+              setReasonCategory(UPDATE_REASONS[0]);
             }}
-            className={`py-1.5 rounded font-medium transition-all ${
+            className={`py-1.5 rounded font-medium transition-all cursor-pointer ${
+              mode === 'adjustment'
+                ? 'bg-white text-[#1E293B] shadow-xs font-semibold'
+                : 'text-[#334155] hover:text-[#1E293B]'
+            }`}
+          >
+            Daily / Weekly Update
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode('wastage');
+              setReasonCategory(WASTAGE_REASONS[0]);
+            }}
+            className={`py-1.5 rounded font-medium transition-all cursor-pointer ${
               mode === 'wastage'
                 ? 'bg-white text-danger-700 shadow-xs font-semibold'
                 : 'text-[#334155] hover:text-[#1E293B]'
             }`}
           >
             Log Wastage / Spoilage
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('adjustment');
-              setReasonCategory(adjustmentReasons[0]);
-            }}
-            className={`py-1.5 rounded font-medium transition-all ${
-              mode === 'adjustment'
-                ? 'bg-white text-[#1E293B] shadow-xs font-semibold'
-                : 'text-[#334155] hover:text-[#1E293B]'
-            }`}
-          >
-            Physical Count Adjustment
           </button>
         </div>
 
@@ -171,20 +184,39 @@ export const WastageModal: React.FC<WastageModalProps> = ({
         {currentItem && (
           <div className="bg-[#FBF5DF] p-3 rounded-lg border border-[#E5D8B0]/60 text-xs flex justify-between items-center">
             <div>
-              <span className="text-charcoal-400 block text-[10px] uppercase">Current System Balance</span>
+              <span className="text-charcoal-400 block text-[10px] uppercase">
+                Current System Balance
+              </span>
               <span className="font-bold text-[#1E293B] text-sm">
                 {currentItem.currentStock} {currentItem.unit}
               </span>
             </div>
             <div className="text-right">
               <span className="text-charcoal-400 block text-[10px] uppercase">Unit Cost</span>
-              <span className="font-medium text-[#1E293B]">${currentItem.unitCost.toFixed(2)}</span>
+              <span className="font-semibold text-[#1E293B]">
+                {formatCurrency(currentItem.unitCost)}
+              </span>
             </div>
           </div>
         )}
 
         {/* Quantity Field */}
-        {mode === 'wastage' ? (
+        {mode === 'adjustment' ? (
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
+              Updated Physical Stock Count ({currentItem?.unit || 'units'})
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="any"
+              value={adjustedQty}
+              onChange={(e) => setAdjustedQty(parseFloat(e.target.value) || 0)}
+              required
+              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 font-bold text-[#1E293B]"
+            />
+          </div>
+        ) : (
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
               Quantity to Write Off ({currentItem?.unit || 'units'})
@@ -200,34 +232,19 @@ export const WastageModal: React.FC<WastageModalProps> = ({
               className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-danger-500/30 focus:border-danger-500 font-bold text-danger-700"
             />
           </div>
-        ) : (
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
-              Actual Counted Physical Stock ({currentItem?.unit || 'units'})
-            </label>
-            <input
-              type="number"
-              min="0"
-              step="any"
-              value={adjustedQty}
-              onChange={(e) => setAdjustedQty(parseFloat(e.target.value) || 0)}
-              required
-              className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 font-bold text-[#1E293B]"
-            />
-          </div>
         )}
 
         {/* Reason Selector */}
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
-            Reason Classification
+            Update Type / Reason
           </label>
           <select
             value={reasonCategory}
             onChange={(e) => setReasonCategory(e.target.value)}
             className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 bg-white"
           >
-            {(mode === 'wastage' ? wastageReasons : adjustmentReasons).map((r) => (
+            {(mode === 'adjustment' ? UPDATE_REASONS : WASTAGE_REASONS).map((r) => (
               <option key={r} value={r}>
                 {r}
               </option>
@@ -238,13 +255,17 @@ export const WastageModal: React.FC<WastageModalProps> = ({
         {/* Specific Notes */}
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
-            Details & Incident Notes
+            {mode === 'adjustment' ? 'Shift / Count Notes' : 'Details & Incident Notes'}
           </label>
           <textarea
             rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Add relevant notes (e.g. broken during evening rush, line cook initials, shelf location)..."
+            placeholder={
+              mode === 'adjustment'
+                ? 'Add shift or count notes (e.g. end-of-day kitchen count, weekly store check, staff initials)...'
+                : 'Add incident notes (e.g. broken during evening service, expired batch, shelf location)...'
+            }
             className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
           />
         </div>
@@ -252,11 +273,13 @@ export const WastageModal: React.FC<WastageModalProps> = ({
         {/* Projected Outcome Preview */}
         {currentItem && (
           <div className="p-3 bg-[#FBF5DF] rounded-lg border border-[#E5D8B0]/60 text-xs flex justify-between items-center">
-            <span className="text-[#334155]">Balance After Action:</span>
+            <span className="text-[#334155]">Balance After Update:</span>
             <span className="font-bold text-[#1E293B]">
               {mode === 'wastage'
                 ? `${Math.max(0, currentItem.currentStock - wastageQty)} ${currentItem.unit}`
-                : `${adjustedQty} ${currentItem.unit} (Delta: ${adjustedQty - currentItem.currentStock > 0 ? '+' : ''}${adjustedQty - currentItem.currentStock})`}
+                : `${adjustedQty} ${currentItem.unit} (Change: ${
+                    adjustedQty - currentItem.currentStock > 0 ? '+' : ''
+                  }${adjustedQty - currentItem.currentStock})`}
             </span>
           </div>
         )}

@@ -604,28 +604,38 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                 </div>
               </div>
 
-              {/* Recent Audit Logs & Activity */}
+              {/* Room Reservation History */}
               <div className="space-y-3 pt-3 border-t border-[#E5D8B0]/60">
                 <div className="flex items-center gap-1.5">
                   <History className="w-4 h-4 text-[#475569]" />
                   <h4 className="font-serif text-sm font-bold uppercase tracking-wider text-[#1E293B]">
-                    Recent Room Activity Log
+                    Room Reservation History
                   </h4>
                 </div>
-                {drawerRoomAuditLogs.length === 0 ? (
-                  <p className="text-xs text-[#334155] italic">No recent log events for this room.</p>
+                {drawerRoomReservations.length === 0 ? (
+                  <p className="text-xs text-[#334155] italic">No reservation history for this room yet.</p>
                 ) : (
                   <div className="space-y-2 text-xs">
-                    {drawerRoomAuditLogs.map((log) => (
+                    {drawerRoomReservations.map((res) => (
                       <div
-                        key={log.id}
-                        className="p-2.5 rounded-lg border border-[#E5D8B0]/60 bg-[#FDF8E7]/50 space-y-0.5"
+                        key={res.id}
+                        className="p-2.5 rounded-lg border border-[#E5D8B0]/60 bg-[#FDF8E7]/50 space-y-1"
                       >
-                        <div className="flex items-center justify-between text-[10px] text-[#334155]">
-                          <span className="font-semibold text-[#1E293B]">{log.action}</span>
-                          <span>{formatDateTime(log.timestamp)}</span>
+                        <div className="flex items-center justify-between gap-2 text-[10px] text-[#334155]">
+                          <span className="font-mono font-bold text-[#1E293B]">{res.reference}</span>
+                          <span className="px-2 py-0.5 rounded-full bg-white border border-[#E5D8B0] capitalize font-semibold text-[#1E293B]">
+                            {res.status.replace('_', ' ')}
+                          </span>
                         </div>
-                        <p className="text-[#334155] text-xs">{log.details}</p>
+                        <p className="font-semibold text-[#1E293B] text-xs">{res.guestName}</p>
+                        <div className="flex items-center justify-between text-[11px] text-[#475569]">
+                          <span>
+                            {res.checkInDate} &rarr; {res.checkOutDate}
+                          </span>
+                          <span className="font-mono font-semibold text-[#1E293B]">
+                            {formatCurrency(res.totalAmount)}
+                          </span>
+                        </div>
                       </div>
                     ))}
                   </div>

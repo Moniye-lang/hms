@@ -102,20 +102,27 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
   const [depositAmount, setDepositAmount] = useState(100);
   const [depositMethod, setDepositMethod] = useState<PaymentMethod>('credit_card');
 
+  // Automatically omit reservations whose check-out date has already passed
+  const currentReservations = useMemo(() => {
+    return reservations.filter(
+      (r) => !r.checkOutDate || r.checkOutDate >= operationalDate
+    );
+  }, [reservations, operationalDate]);
+
   // Tab count metrics
   const tabCounts = useMemo(() => {
     return {
-      all: reservations.length,
-      confirmed: reservations.filter((r) => r.status === 'confirmed').length,
-      checked_in: reservations.filter((r) => r.status === 'checked_in').length,
-      checked_out: reservations.filter((r) => r.status === 'checked_out').length,
-      cancelled: reservations.filter((r) => r.status === 'cancelled').length,
+      all: currentReservations.length,
+      confirmed: currentReservations.filter((r) => r.status === 'confirmed').length,
+      checked_in: currentReservations.filter((r) => r.status === 'checked_in').length,
+      checked_out: currentReservations.filter((r) => r.status === 'checked_out').length,
+      cancelled: currentReservations.filter((r) => r.status === 'cancelled').length,
     };
-  }, [reservations]);
+  }, [currentReservations]);
 
   // Filtered reservations
   const filteredReservations = useMemo(() => {
-    return reservations.filter((res) => {
+    return currentReservations.filter((res) => {
       // Tab status filter
       if (activeTab !== 'all' && res.status !== activeTab) {
         return false;
@@ -128,10 +135,6 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
         }
       } else if (dateFilter === 'UPCOMING') {
         if (res.checkInDate < operationalDate) {
-          return false;
-        }
-      } else if (dateFilter === 'PAST') {
-        if (res.checkOutDate >= operationalDate) {
           return false;
         }
       }
@@ -155,7 +158,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
 
       return true;
     });
-  }, [reservations, activeTab, dateFilter, sourceFilter, searchQuery, operationalDate]);
+  }, [currentReservations, activeTab, dateFilter, sourceFilter, searchQuery, operationalDate]);
 
   // Open Edit Modal
   const handleOpenEdit = (res: Reservation) => {
@@ -305,10 +308,9 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
             options={[
-              { value: 'ALL', label: 'All Dates' },
+              { value: 'ALL', label: 'All Current & Upcoming' },
               { value: 'TODAY', label: `Today (${operationalDate})` },
               { value: 'UPCOMING', label: 'Upcoming Only' },
-              { value: 'PAST', label: 'Past Stays' },
             ]}
           />
 

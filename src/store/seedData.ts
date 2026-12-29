@@ -49,7 +49,7 @@ export const initialRooms: Room[] = [
     amenities: ['Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
-    imageUrl: '/IMG_1121_smoothed_v2.jpg',
+    imageUrl: '/IMG_6330_edited.jpg',
     description: 'Generous Executive Suite with elevated comfort, refined modern finishes, and complimentary breakfast.',
   },
   // Classic — 102–107

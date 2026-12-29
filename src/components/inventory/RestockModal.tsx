@@ -146,7 +146,7 @@ export const RestockModal: React.FC<RestockModalProps> = ({
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
-              Unit Purchase Cost ($)
+              Unit Purchase Cost (₦)
             </label>
             <input
               type="number"

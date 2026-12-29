@@ -143,9 +143,12 @@ export function computeReceptionKPIs(
     (r) => r.housekeepingStatus === 'DIRTY' || r.housekeepingStatus === 'CLEANING'
   ).length;
 
-  // Expected Arrivals Today: confirmed reservations arriving on operationalDate
+  // Expected Arrivals Today: confirmed reservations arriving on operationalDate whose check-out hasn't passed
   const expectedArrivalsToday = reservations.filter(
-    (r) => r.status === 'confirmed' && r.checkInDate === operationalDate
+    (r) =>
+      r.status === 'confirmed' &&
+      r.checkInDate === operationalDate &&
+      (!r.checkOutDate || r.checkOutDate >= operationalDate)
   ).length;
 
   // Expected Departures Today: active stays or checked-in reservations departing on operationalDate

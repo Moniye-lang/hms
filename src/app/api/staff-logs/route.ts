@@ -19,7 +19,8 @@ const VALID_CATEGORIES: StaffLogCategory[] = [
 ];
 
 export async function GET(req: Request) {
-  const guard = await requirePortalSession(req, ['admin', 'room_staff', 'stock_staff']);
+  // Room Staff does not view activity logs (only Reservation History); Admin & Stock Staff retain log access
+  const guard = await requirePortalSession(req, ['admin', 'stock_staff']);
   if (!guard.ok) return guard.response;
 
   const { searchParams } = new URL(req.url);

@@ -19,71 +19,84 @@ interface GalleryItem {
   category: Exclude<GalleryCategory, 'All'>;
   src?: string;
   videoSrc?: string;
+  poster?: string;
   spanClass: string;
 }
 
 const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'gal-vid-01',
-    title: 'Paramount Place — Full Property Tour',
-    category: 'Pool & Grounds',
-    videoSrc: '/67AABA23-0ED3-4115-8A86-D43E75569E89.MP4',
-    spanClass: 'md:col-span-2 md:row-span-2',
-  },
-  {
-    id: 'gal-vid-02',
-    title: 'Classic Room Walkthrough',
+    title: 'Balcony Suite Walkthrough',
     category: 'Rooms & Suites',
-    videoSrc: '/IMG_0351.mov',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-vid-03',
-    title: 'Deluxe Room Walkthrough',
-    category: 'Rooms & Suites',
-    videoSrc: '/IMG_0356.mov',
-    spanClass: 'md:col-span-1 md:row-span-1',
-  },
-  {
-    id: 'gal-vid-04',
-    title: 'Executive Suite Tour',
-    category: 'Rooms & Suites',
-    videoSrc: '/IMG_0803.MOV',
+    videoSrc:
+      'https://res.cloudinary.com/o9jvbaut/video/upload/f_auto:video,q_auto/v1798541773/IMG_0383.mp4',
+    poster:
+      'https://res.cloudinary.com/o9jvbaut/video/upload/so_1,f_jpg,q_auto,w_800/v1798541773/IMG_0383.jpg',
     spanClass: 'md:col-span-1 md:row-span-2',
   },
   {
-    id: 'gal-vid-05',
-    title: 'Balcony Suite Walkthrough',
+    id: 'gal-vid-02',
+    title: 'Classic & Deluxe Room Walkthrough',
     category: 'Rooms & Suites',
-    videoSrc: '/IMG_0383.mov',
-    spanClass: 'md:col-span-1 md:row-span-1',
+    videoSrc:
+      'https://res.cloudinary.com/o9jvbaut/video/upload/f_auto:video,q_auto/v1798536219/IMG_0681.mp4',
+    poster:
+      'https://res.cloudinary.com/o9jvbaut/video/upload/so_50p,f_jpg,q_auto,w_800/v1798536219/IMG_0681.jpg',
+    spanClass: 'md:col-span-1 md:row-span-2',
   },
   {
-    id: 'gal-vid-06',
-    title: 'Evening Grounds & Pool Atmosphere',
+    id: 'gal-vid-03',
+    title: 'Open-Air Terrace & Lounge Ambience',
+    category: 'Lounge',
+    videoSrc:
+      'https://res.cloudinary.com/o9jvbaut/video/upload/f_auto:video,q_auto/v1798536288/IMG_0803.mp4',
+    poster:
+      'https://res.cloudinary.com/o9jvbaut/video/upload/so_50p,f_jpg,q_auto,w_800/v1798536288/IMG_0803.jpg',
+    spanClass: 'md:col-span-1 md:row-span-2',
+  },
+  {
+    id: 'gal-vid-04',
+    title: 'Illuminated Marble Staircase & Interior',
     category: 'Pool & Grounds',
-    videoSrc: '/IMG_0521.mov',
+    videoSrc:
+      'https://res.cloudinary.com/o9jvbaut/video/upload/f_auto:video,q_auto/v1798536284/IMG_0657.mp4',
+    poster:
+      'https://res.cloudinary.com/o9jvbaut/video/upload/so_1,f_jpg,q_auto,w_800/v1798536284/IMG_0657.jpg',
+    spanClass: 'md:col-span-1 md:row-span-2',
+  },
+  {
+    id: 'gal-38',
+    title: 'Paramount Place — Illuminated Entrance Sign',
+    category: 'Pool & Grounds',
+    src: '/IMG_6348.jpg',
+    spanClass: 'md:col-span-1 md:row-span-2',
+  },
+  {
+    id: 'gal-39',
+    title: 'Illuminated Courtyard Pool & Lounge Deck',
+    category: 'Pool & Grounds',
+    src: '/IMG_1257.jpg',
     spanClass: 'md:col-span-2 md:row-span-1',
   },
   {
-    id: 'gal-vid-07',
-    title: 'Lounge & Dining Ambience',
-    category: 'Lounge',
-    videoSrc: '/IMG_E0417.MOV',
+    id: 'gal-40',
+    title: 'Paramount Dining Hall & Table Settings',
+    category: 'Restaurant',
+    src: '/IMG_1252.jpg',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
-    id: 'gal-vid-08',
-    title: 'Evening Lounge Atmosphere',
+    id: 'gal-41',
+    title: 'Evening Lounge & Bar Interior',
     category: 'Lounge',
-    videoSrc: '/IMG_9480.mov',
-    spanClass: 'md:col-span-1 md:row-span-1',
+    src: '/IMG_1245.jpg',
+    spanClass: 'md:col-span-2 md:row-span-1',
   },
   {
-    id: 'gal-vid-09',
-    title: 'Paramount Nightlife & Bar',
-    category: 'Lounge',
-    videoSrc: '/IMG_0658.MOV',
+    id: 'gal-42',
+    title: 'Evening Poolside Waterfall & Terrace',
+    category: 'Pool & Grounds',
+    src: '/IMG_1255.jpg',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
@@ -125,7 +138,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     id: 'gal-06',
     title: 'Executive Suite — Room 101',
     category: 'Rooms & Suites',
-    src: '/IMG_1121_smoothed_v2.jpg',
+    src: '/IMG_6330_edited.jpg',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
@@ -230,7 +243,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     id: 'gal-21',
     title: 'Executive Suite Lounge',
     category: 'Rooms & Suites',
-    src: '/IMG_0764.JPG',
+    src: '/IMG_6343.jpg',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
@@ -256,9 +269,9 @@ const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: 'gal-25',
-    title: 'Executive Suite Detail',
+    title: 'Executive Suite Bedroom',
     category: 'Rooms & Suites',
-    src: '/IMG_0776.JPG',
+    src: '/IMG_6335_smoothed_v2.jpg',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
@@ -456,18 +469,30 @@ export default function GalleryPage() {
               }`}
           >
             {item.videoSrc ? (
-              <div className="w-full h-full bg-gradient-to-br from-[#1E293B] via-[#0F172A] to-[#1E293B] flex flex-col items-center justify-center p-5 text-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-[#D4AF37]/20 border border-[#E5C158]/60 text-[#E5C158] flex items-center justify-center text-base pl-0.5 transition-transform duration-300 group-hover:scale-110 group-hover:bg-[#D4AF37] group-hover:text-[#1E293B]">
+              <div className="relative w-full h-full bg-gradient-to-br from-[#1E293B] via-[#0F172A] to-[#1E293B] flex flex-col items-center justify-center p-5 text-center gap-3 overflow-hidden">
+                {item.poster && (
+                  <>
+                    <LazyImg
+                      src={item.poster}
+                      alt={item.title}
+                      shimmerTone="dark"
+                      wrapperClassName="absolute inset-0 block w-full h-full overflow-hidden"
+                      className="w-full h-full object-cover group-hover:scale-[1.04]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/35 to-[#0F172A]/25" />
+                  </>
+                )}
+                <div className="relative z-10 w-12 h-12 rounded-full bg-[#1E293B]/75 backdrop-blur-sm border border-[#E5C158]/80 text-[#E5C158] flex items-center justify-center text-base pl-0.5 transition-transform duration-300 group-hover:scale-110 group-hover:bg-[#D4AF37] group-hover:text-[#1E293B] shadow-lg">
                   ▶
                 </div>
-                <div className="space-y-1">
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/10 text-[10px] uppercase tracking-[0.16em] text-[#E5C158] font-semibold">
+                <div className="relative z-10 space-y-1">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#0F172A]/75 text-[10px] uppercase tracking-[0.16em] text-[#E5C158] font-semibold">
                     {item.category}
                   </span>
-                  <h2 className="text-sm font-bold text-white leading-snug line-clamp-2">
+                  <h2 className="text-sm font-bold text-white leading-snug line-clamp-2 drop-shadow-xs">
                     {item.title}
                   </h2>
-                  <p className="text-[11px] text-[#FDF8E7]/70">Tap to play video</p>
+                  <p className="text-[11px] text-[#FDF8E7]/85">Tap to play video</p>
                 </div>
               </div>
             ) : item.src ? (
@@ -548,6 +573,7 @@ export default function GalleryPage() {
                 <video
                   key={activeItem.videoSrc}
                   src={activeItem.videoSrc}
+                  poster={activeItem.poster}
                   controls
                   autoPlay
                   playsInline
@@ -565,7 +591,7 @@ export default function GalleryPage() {
                     sizes="100vw"
                     shimmerTone="dark"
                     unoptimized={activeItem.src.startsWith('/')}
-                    className="object-cover"
+                    className="object-contain"
                   />
                 ) : null}
               </div>

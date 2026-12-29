@@ -154,10 +154,15 @@ class BackendStore {
 
   private applySnapshot(parsed: Record<string, unknown>) {
     if (Array.isArray(parsed.roomTypes)) {
-      this.roomTypes = (parsed.roomTypes as DbRoomType[]).map((rt) => ({
-        ...rt,
-        capacity: 2,
-      }));
+      const seedById = new Map(SEED_ROOM_TYPES.map((s) => [s.id, s]));
+      this.roomTypes = (parsed.roomTypes as DbRoomType[]).map((rt) => {
+        const seed = seedById.get(rt.id);
+        return {
+          ...rt,
+          capacity: 2,
+          images: seed ? [...seed.images] : rt.images,
+        };
+      });
     }
     if (Array.isArray(parsed.rooms)) {
       this.rooms = normalizeRoomsToCanonical(parsed.rooms as DbRoom[]);

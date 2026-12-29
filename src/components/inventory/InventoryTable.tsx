@@ -210,7 +210,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                     className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] text-[#1E293B] text-xs font-semibold cursor-pointer"
                   >
                     <Sliders className="w-3.5 h-3.5" />
-                    <span>Adjust</span>
+                    <span>Update</span>
                   </button>
                 </div>
               </div>
@@ -334,10 +334,10 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                             type="button"
                             onClick={() => onOpenWastage(item.id)}
                             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FBF5DF] hover:bg-[#E5D8B0]/50 text-[#1E293B] border border-[#E5D8B0] text-xs font-semibold transition-colors cursor-pointer"
-                            title="Log Wastage or Adjust Count"
+                            title="Daily / Weekly Stock Update or Wastage"
                           >
                             <Sliders className="w-3.5 h-3.5 text-[#475569]" />
-                            <span>Adjust</span>
+                            <span>Update</span>
                           </button>
                         </div>
                       </td>

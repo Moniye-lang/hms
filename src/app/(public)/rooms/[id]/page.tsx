@@ -16,12 +16,9 @@ import {
   ArrowRight,
   ArrowLeft,
   CheckCircle,
-  Wifi,
-  Coffee,
   Tv,
   Bath,
   Shield,
-  Clock,
   Waves,
   Car,
   Compass,
@@ -298,24 +295,6 @@ export default function RoomDetailsPage() {
                   <span className="font-medium">{amenity}</span>
                 </div>
               ))}
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-[#E5D8B0]/60 text-xs text-charcoal-800">
-                <div className="w-7 h-7 rounded-lg bg-gold-100 text-gold-800 flex items-center justify-center shrink-0">
-                  <Wifi className="w-4 h-4 text-gold-600" />
-                </div>
-                <span className="font-medium">Gigabit Ultra-High-Speed Wi-Fi</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-[#E5D8B0]/60 text-xs text-charcoal-800">
-                <div className="w-7 h-7 rounded-lg bg-gold-100 text-gold-800 flex items-center justify-center shrink-0">
-                  <Coffee className="w-4 h-4 text-gold-600" />
-                </div>
-                <span className="font-medium">Nespresso Grand Cru Coffee Atelier</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-[#E5D8B0]/60 text-xs text-charcoal-800">
-                <div className="w-7 h-7 rounded-lg bg-gold-100 text-gold-800 flex items-center justify-center shrink-0">
-                  <Clock className="w-4 h-4 text-gold-600" />
-                </div>
-                <span className="font-medium">24/7 Dedicated Concierge &amp; Room Dining</span>
-              </div>
             </div>
           </div>
         </div>

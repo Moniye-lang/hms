@@ -22,21 +22,19 @@ export default function AdminOverviewPage() {
   const maintenanceTasks = useHotelStore((s) => s.maintenanceTasks);
   const staffReports = useHotelStore((s) => s.staffReports);
 
-  // Pending reservations are only sent/shown to Admin if unattended for 24+ hours
-  const adminVisibleReservations = reservations.filter(
-    (r) => r.status !== 'pending' || isPendingEscalated(r.createdAt)
-  );
-
   const today = getTodayDateString();
+
+  // Remove reservations whose check-out date has passed; pending bookings only escalate to Admin after 24h+
+  const adminVisibleReservations = reservations.filter((r) => {
+    if (r.checkOutDate && r.checkOutDate < today) return false;
+    return r.status !== 'pending' || isPendingEscalated(r.createdAt);
+  });
+
   const availableRooms = rooms.filter((r) => r.occupancyStatus === 'AVAILABLE').length;
   const bookedRooms = rooms.filter((r) => r.occupancyStatus !== 'AVAILABLE').length;
-  const activeReservations = adminVisibleReservations.filter((r) => {
-    if (r.status === 'checked_in') return true;
-    if (r.status === 'confirmed' || r.status === 'pending') {
-      return !r.checkOutDate || r.checkOutDate >= today;
-    }
-    return false;
-  });
+  const activeReservations = adminVisibleReservations.filter(
+    (r) => r.status === 'checked_in' || r.status === 'confirmed' || r.status === 'pending'
+  );
   const lowStockCount = inventory.filter(
     (i) => i.currentStock <= (i.reorderPoint ?? 5)
   ).length;
@@ -70,14 +68,20 @@ export default function AdminOverviewPage() {
           <p className="text-[11px] text-[#334155]">{bookedRooms} currently occupied / reserved</p>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-2">
+        <Link
+          href="/admin/reservations"
+          className="p-4 sm:p-5 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] hover:border-gold-500 transition-colors space-y-2 block"
+        >
           <div className="flex items-center justify-between text-[11px] sm:text-xs font-semibold text-[#334155]">
             <span>Reservations</span>
             <Users className="w-4 h-4 text-gold-700 shrink-0" />
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-[#1E293B]">{activeReservations.length}</p>
-          <p className="text-[11px] text-[#334155]">Active &amp; upcoming</p>
-        </div>
+          <p className="text-[11px] text-[#334155] inline-flex items-center gap-1">
+            <span>View reservations</span>
+            <ArrowRight className="w-3 h-3" />
+          </p>
+        </Link>
 
         <Link
           href="/admin/inventory"
@@ -176,6 +180,9 @@ export default function AdminOverviewPage() {
               Pending requests remain with reception and only escalate to Admin if unattended for 24+ hours.
             </p>
           </div>
+          <Link href="/admin/reservations" className="text-xs font-semibold text-gold-700 hover:underline">
+            View all reservations &rarr;
+          </Link>
         </div>
 
         {/* Mobile Cards */}

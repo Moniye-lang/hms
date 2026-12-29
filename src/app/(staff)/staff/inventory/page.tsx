@@ -4,7 +4,6 @@ import React, { useState, useMemo } from 'react';
 import {
   Package,
   PackagePlus,
-  Trash2,
   Sliders,
   History,
   Plus,
@@ -37,7 +36,7 @@ export default function InventoryPage() {
   const [isRestockOpen, setIsRestockOpen] = useState(false);
   const [isWastageOpen, setIsWastageOpen] = useState(false);
   const [selectedItemIdForModal, setSelectedItemIdForModal] = useState<string | undefined>(undefined);
-  const [wastageInitialMode, setWastageInitialMode] = useState<'wastage' | 'adjustment'>('wastage');
+  const [wastageInitialMode, setWastageInitialMode] = useState<'adjustment' | 'wastage'>('adjustment');
 
   // New stock item form
   const [newName, setNewName] = useState('');
@@ -81,7 +80,7 @@ export default function InventoryPage() {
 
   const handleOpenWastage = (itemId: string) => {
     setSelectedItemIdForModal(itemId);
-    setWastageInitialMode('wastage');
+    setWastageInitialMode('adjustment');
     setIsWastageOpen(true);
   };
 
@@ -166,7 +165,7 @@ export default function InventoryPage() {
             </Badge>
           </div>
           <p className="text-xs sm:text-sm text-[#475569] max-w-2xl leading-relaxed">
-            Add real hotel stock items, log restocks or wastage, and sync live counts to the Admin dashboard.
+            Add real hotel stock items, log daily or weekly stock updates, restocks, or wastage, and sync live counts to the Admin dashboard.
           </p>
         </div>
 
@@ -201,13 +200,13 @@ export default function InventoryPage() {
                 size="sm"
                 onClick={() => {
                   setSelectedItemIdForModal(undefined);
-                  setWastageInitialMode('wastage');
+                  setWastageInitialMode('adjustment');
                   setIsWastageOpen(true);
                 }}
                 className="min-h-[42px] px-4 rounded-xl border-[#E5D8B0] bg-white hover:bg-[#FBF5DF] text-[#1E293B] text-xs font-semibold flex items-center gap-2"
               >
-                <Trash2 className="w-4 h-4 text-rose-600" />
-                <span>Log Wastage</span>
+                <Sliders className="w-4 h-4 text-gold-700" />
+                <span>Daily / Weekly Update</span>
               </Button>
             </>
           )}

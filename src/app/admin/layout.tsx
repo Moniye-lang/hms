@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Compass,
+  Calendar,
   Users,
   Package,
   Sliders,
@@ -20,6 +21,7 @@ import { PortalAuthGate, PortalSignOutButton } from '@/components/auth/PortalAut
 
 const ADMIN_NAV = [
   { label: 'Overview', href: '/admin', icon: Compass, exact: true },
+  { label: 'Reservations', href: '/admin/reservations', icon: Calendar, exact: false },
   { label: 'Staff Reports', href: '/admin/reports', icon: ShieldCheck, exact: false },
   { label: 'Staff Management', href: '/admin/staff', icon: Users, exact: false },
   { label: 'Activity Logs', href: '/admin/logs', icon: History, exact: false },

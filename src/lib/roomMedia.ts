@@ -26,6 +26,13 @@ export const ROOM_CATEGORY_MEDIA: Record<RoomTierKey, RoomCategoryMediaConfig> =
       { src: '/IMG_1193.jpg', alt: 'Classic Room Interior' },
       { src: '/IMG_0680.JPG', alt: 'Courtyard Pool View' },
       { src: '/IMG_0682.JPG', alt: 'Paramount Place Grounds' },
+      {
+        src: 'https://res.cloudinary.com/o9jvbaut/video/upload/f_auto:video,q_auto/v1798536219/IMG_0681.mp4',
+        type: 'video',
+        alt: 'Classic Room Video Tour',
+        poster:
+          'https://res.cloudinary.com/o9jvbaut/video/upload/so_50p,f_jpg,q_auto,w_800/v1798536219/IMG_0681.jpg',
+      },
     ],
   },
   deluxe: {
@@ -38,17 +45,24 @@ export const ROOM_CATEGORY_MEDIA: Record<RoomTierKey, RoomCategoryMediaConfig> =
       { src: '/IMG_1193.jpg', alt: 'Deluxe Room Interior' },
       { src: '/IMG_0680.JPG', alt: 'Courtyard Pool View' },
       { src: '/IMG_0682.JPG', alt: 'Paramount Place Grounds' },
+      {
+        src: 'https://res.cloudinary.com/o9jvbaut/video/upload/f_auto:video,q_auto/v1798536219/IMG_0681.mp4',
+        type: 'video',
+        alt: 'Deluxe Room Video Tour',
+        poster:
+          'https://res.cloudinary.com/o9jvbaut/video/upload/so_50p,f_jpg,q_auto,w_800/v1798536219/IMG_0681.jpg',
+      },
     ],
   },
   executive: {
     id: 'executive',
     storeCategory: 'Executive Suite',
     fallbackRoomId: 'room-101',
-    primaryImage: '/IMG_1121_smoothed_v2.jpg',
+    primaryImage: '/IMG_6330_edited.jpg',
     slides: [
-      { src: '/IMG_1121_smoothed_v2.jpg', alt: 'Executive Suite' },
-      { src: '/IMG_0764.JPG', alt: 'Executive Suite Lounge' },
-      { src: '/IMG_0776.JPG', alt: 'Executive Suite Detail' },
+      { src: '/IMG_6330_edited.jpg', alt: 'Executive Suite' },
+      { src: '/IMG_6335_smoothed_v2.jpg', alt: 'Executive Suite Bedroom' },
+      { src: '/IMG_6343.jpg', alt: 'Executive Suite Lounge' },
       { src: '/IMG_0714.JPG', alt: 'Courtyard Pool View' },
     ],
   },
@@ -62,6 +76,13 @@ export const ROOM_CATEGORY_MEDIA: Record<RoomTierKey, RoomCategoryMediaConfig> =
       { src: '/IMG_1209.jpg', alt: 'Balcony Suite Living Space' },
       { src: '/IMG_0714.JPG', alt: 'Paramount Place View' },
       { src: '/IMG_0699.JPG', alt: 'Courtyard Pool View' },
+      {
+        src: 'https://res.cloudinary.com/o9jvbaut/video/upload/f_auto:video,q_auto/v1798541773/IMG_0383.mp4',
+        type: 'video',
+        alt: 'Balcony Suite Video Tour',
+        poster:
+          'https://res.cloudinary.com/o9jvbaut/video/upload/so_1,f_jpg,q_auto,w_800/v1798541773/IMG_0383.jpg',
+      },
     ],
   },
 };

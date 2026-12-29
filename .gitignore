@@ -5,3 +5,7 @@ node_modules/
 .env*.local
 /data/
 .secure_uploads/
+public/*.mov
+public/*.MOV
+public/*.mp4
+public/*.MP4
