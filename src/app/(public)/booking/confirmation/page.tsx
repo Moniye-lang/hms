@@ -121,7 +121,7 @@ export default function BookingConfirmationPage() {
           guestName: b.guestName,
           guestEmail: b.guestEmail,
           guestPhone: b.guestPhone,
-          bankName: prev?.bankName || 'Zenith Bank Plc',
+          bankName: prev?.bankName || 'Moniepoint',
         }));
 
         if (b.status === 'confirmed' || b.status === 'checked_in' || b.status === 'pre_checked_in') {
@@ -362,7 +362,7 @@ export default function BookingConfirmationPage() {
                   {formatCurrency(details.totalAmount)}
                 </strong>
                 <span className="block text-xs text-[#475569]">
-                  {details.bankName || 'Zenith Bank Plc'}
+                  {details.bankName || 'Moniepoint'}
                 </span>
               </div>
             </div>

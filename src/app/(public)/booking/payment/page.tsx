@@ -56,9 +56,9 @@ export interface BookingDraft {
   };
 }
 
-const BANK_NAME = 'Zenith Bank Plc';
-const ACCOUNT_NAME = 'Paramount Place Hospitality Ltd';
-const ACCOUNT_NUMBER = '1019283746';
+const BANK_NAME = 'Moniepoint';
+const ACCOUNT_NAME = 'Paramount Place Integrated Services Reception';
+const ACCOUNT_NUMBER = '5367156240';
 
 export default function BookingPaymentPage() {
   const router = useRouter();
