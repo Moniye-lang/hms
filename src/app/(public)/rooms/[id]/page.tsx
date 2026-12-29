@@ -205,11 +205,10 @@ export default function RoomDetailsPage() {
                   key={media.label}
                   type="button"
                   onClick={() => setActivePhotoIndex(idx)}
-                  className={`relative aspect-[16/10] w-24 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
-                    activePhotoIndex === idx
+                  className={`relative aspect-[16/10] w-24 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${activePhotoIndex === idx
                       ? 'border-gold-500 scale-105 shadow-md'
                       : 'border-[#E5D8B0] opacity-75 hover:opacity-100'
-                  }`}
+                    }`}
                 >
                   <LazyImg
                     src={media.type === 'video' ? media.poster || '/images/hero-hotel.jpg' : media.src}

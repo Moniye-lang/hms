@@ -91,7 +91,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     nightlyRate: 63000,
     description:
       'Our signature suite featuring a private outdoor balcony with serene balcony views and generous living space.',
-    amenities: ['Balcony View', 'Private Balcony', 'Complwmentary Breakfast', 'Free Swimming'],
+    amenities: ['Balcony View', 'Private Balcony', 'Complementary Breakfast', 'Free Swimming'],
     media: ROOM_CATEGORY_MEDIA.balcony.slides,
   },
 ];
