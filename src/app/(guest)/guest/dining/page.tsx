@@ -7,6 +7,7 @@ import { useHotelStore } from '@/store';
 import { LazyImg } from '@/components/ui/LazyImage';
 import type { DiningDestination, OrderItem, MenuItem } from '@/store/types';
 import { roundToCents } from '@/lib/ledgerCalculations';
+import { formatCurrency } from '@/lib/formatters';
 import {
   UtensilsCrossed,
   ShoppingBag,
@@ -280,7 +281,7 @@ export default function GuestDiningPage() {
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-sm font-semibold text-white font-serif leading-snug">{item.name}</h3>
                       <span className="text-sm font-mono font-bold text-gold-400 shrink-0">
-                        ${item.price.toFixed(2)}
+                        {formatCurrency(item.price)}
                       </span>
                     </div>
                     <span className="text-[9px] uppercase px-2 py-0.5 rounded-full bg-white/5 text-[#1E293B] border border-[#E5D8B0] font-mono inline-block">
@@ -352,7 +353,7 @@ export default function GuestDiningPage() {
               <span>View Dining Cart</span>
             </div>
             <span className="font-mono tracking-tight font-extrabold text-slate-950">
-              ${grandTotal.toFixed(2)} &rarr;
+              {formatCurrency(grandTotal)} &rarr;
             </span>
           </button>
         </div>
@@ -394,9 +395,9 @@ export default function GuestDiningPage() {
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-white truncate">{entry.name}</p>
                       <p className="text-[11px] text-slate-400">
-                        ${entry.price.toFixed(2)} each &bull;{' '}
+                        {formatCurrency(entry.price)} each &bull;{' '}
                         <strong className="text-gold-400 font-mono">
-                          ${(entry.price * entry.quantity).toFixed(2)}
+                          {formatCurrency(entry.price * entry.quantity)}
                         </strong>
                       </p>
                     </div>
@@ -553,11 +554,11 @@ export default function GuestDiningPage() {
               <div className="rounded-xl bg-slate-950 p-3 space-y-1.5 border border-slate-800 font-mono text-xs">
                 <div className="flex justify-between text-slate-400">
                   <span>Subtotal</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                  <span>{formatCurrency(subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-slate-400">
                   <span>Hospitality Tax (8.5%)</span>
-                  <span>${tax.toFixed(2)}</span>
+                  <span>{formatCurrency(tax)}</span>
                 </div>
                 <div className="flex justify-between text-slate-400">
                   <span>Delivery Fee</span>
@@ -565,7 +566,7 @@ export default function GuestDiningPage() {
                 </div>
                 <div className="flex justify-between text-white font-bold text-sm pt-1.5 border-t border-slate-800">
                   <span>Total Amount</span>
-                  <span className="text-gold-400">${grandTotal.toFixed(2)}</span>
+                  <span className="text-gold-400">{formatCurrency(grandTotal)}</span>
                 </div>
               </div>
             </div>
@@ -588,7 +589,7 @@ export default function GuestDiningPage() {
                 onClick={handlePlaceOrder}
                 className="flex-1"
               >
-                Place Order &bull; ${grandTotal.toFixed(2)}
+                Place Order &bull; {formatCurrency(grandTotal)}
               </Button>
             </div>
           </div>

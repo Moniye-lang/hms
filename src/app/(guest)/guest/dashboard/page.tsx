@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useHotelStore } from '@/store';
+import { formatCurrency } from '@/lib/formatters';
 import { AccessCodeWidget } from '@/components/guest/AccessCodeWidget';
 import {
   BedDouble,
@@ -149,15 +150,15 @@ export default function GuestDashboardPage() {
               data-testid="dashboard-outstanding-balance"
               className="text-3xl font-serif font-extrabold text-white mt-0.5 tracking-tight"
             >
-              ${folioSummary.outstandingBalance.toFixed(2)}
+              {formatCurrency(folioSummary.outstandingBalance)}
             </p>
           </div>
           <div className="text-right text-xs space-y-0.5">
             <p className="text-[#475569]">
-              Charges: <span className="text-[#1E293B] font-semibold font-mono">${folioSummary.totalCharges.toFixed(2)}</span>
+              Charges: <span className="text-[#1E293B] font-semibold font-mono">{formatCurrency(folioSummary.totalCharges)}</span>
             </p>
             <p className="text-[#475569]">
-              Payments: <span className="text-emerald-400 font-semibold font-mono">-${folioSummary.totalPayments.toFixed(2)}</span>
+              Payments: <span className="text-emerald-400 font-semibold font-mono">-{formatCurrency(folioSummary.totalPayments)}</span>
             </p>
           </div>
         </div>
@@ -307,7 +308,7 @@ export default function GuestDashboardPage() {
                   </div>
                   <div className="text-right shrink-0">
                     <span className="text-xs font-bold text-white block">
-                      ${order.total.toFixed(2)}
+                      {formatCurrency(order.total)}
                     </span>
                     <span className="text-[10px] text-gold-400 group-hover:underline">Track &rarr;</span>
                   </div>

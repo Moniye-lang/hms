@@ -308,7 +308,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
           {successResult.accessCode && (
             <div className="max-w-md mx-auto p-6 rounded-2xl bg-gradient-to-br from-[#101C33] via-[#121212] to-[#0A0A0A] text-white shadow-luxury-lg border border-[#D4AF37]/50 text-left space-y-3">
               <div className="flex items-center justify-between text-xs text-[#D4AF37]">
-                <span className="font-serif tracking-widest uppercase font-semibold">The Grand Paramount</span>
+                <span className="font-serif tracking-widest uppercase font-semibold">Paramount Place</span>
                 <span className="bg-[#D4AF37]/20 text-[#D4AF37] px-2.5 py-0.5 rounded text-[11px] font-bold">
                   ACTIVE STAY
                 </span>
@@ -603,7 +603,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
-                  label="Advance Deposit ($)"
+                  label="Advance Deposit (₦)"
                   type="number"
                   min={0}
                   max={totalAccommodationAmount}

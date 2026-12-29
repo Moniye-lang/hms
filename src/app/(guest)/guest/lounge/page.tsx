@@ -7,6 +7,7 @@ import { useHotelStore } from '@/store';
 import { LazyImg } from '@/components/ui/LazyImage';
 import type { DiningDestination, OrderItem, MenuItem } from '@/store/types';
 import { roundToCents } from '@/lib/ledgerCalculations';
+import { formatCurrency } from '@/lib/formatters';
 import {
   Wine,
   GlassWater,
@@ -231,11 +232,10 @@ export default function GuestLoungePage() {
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
-                isSelected
+              className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${isSelected
                   ? 'bg-gradient-to-r from-gold-400 to-gold-500 text-charcoal-950 font-bold shadow-md scale-102'
                   : 'bg-[#121826] hover:bg-[#1A2337] text-[#1E293B] border border-[#E5D8B0]'
-              }`}
+                }`}
             >
               {cat}
             </button>
@@ -274,7 +274,7 @@ export default function GuestLoungePage() {
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-sm font-semibold text-white font-serif leading-snug">{item.name}</h3>
                       <span className="text-sm font-mono font-bold text-gold-400 shrink-0">
-                        ${item.price.toFixed(2)}
+                        {formatCurrency(item.price)}
                       </span>
                     </div>
                     <span className="text-[9px] uppercase px-2 py-0.5 rounded-full bg-white/5 text-[#1E293B] border border-[#E5D8B0] font-mono inline-block">
@@ -346,7 +346,7 @@ export default function GuestLoungePage() {
               <span>View Lounge Order</span>
             </div>
             <span className="font-mono tracking-tight font-extrabold text-charcoal-950">
-              ${grandTotal.toFixed(2)} &rarr;
+              {formatCurrency(grandTotal)} &rarr;
             </span>
           </button>
         </div>
@@ -388,9 +388,9 @@ export default function GuestLoungePage() {
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-white truncate">{entry.name}</p>
                       <p className="text-[11px] text-[#334155]">
-                        ${entry.price.toFixed(2)} each &bull;{' '}
+                        {formatCurrency(entry.price)} each &bull;{' '}
                         <strong className="text-gold-400 font-mono">
-                          ${(entry.price * entry.quantity).toFixed(2)}
+                          {formatCurrency(entry.price * entry.quantity)}
                         </strong>
                       </p>
                     </div>
@@ -434,33 +434,30 @@ export default function GuestLoungePage() {
                   <button
                     type="button"
                     onClick={() => setDestination('room')}
-                    className={`py-2 px-2 rounded-xl text-xs font-medium border text-center transition-all ${
-                      destination === 'room'
+                    className={`py-2 px-2 rounded-xl text-xs font-medium border text-center transition-all ${destination === 'room'
                         ? 'bg-gold-500/20 border-gold-500 text-gold-300 font-bold'
                         : 'bg-[#F4F1EA] border-[#E5D8B0] text-[#334155] hover:text-charcoal-800'
-                    }`}
+                      }`}
                   >
                     Suite Room {roomNumber}
                   </button>
                   <button
                     type="button"
                     onClick={() => setDestination('lounge_seat')}
-                    className={`py-2 px-2 rounded-xl text-xs font-medium border text-center transition-all ${
-                      destination === 'lounge_seat'
+                    className={`py-2 px-2 rounded-xl text-xs font-medium border text-center transition-all ${destination === 'lounge_seat'
                         ? 'bg-gold-500/20 border-gold-500 text-gold-300 font-bold'
                         : 'bg-[#F4F1EA] border-[#E5D8B0] text-[#334155] hover:text-charcoal-800'
-                    }`}
+                      }`}
                   >
                     Lounge Seating
                   </button>
                   <button
                     type="button"
                     onClick={() => setDestination('pickup')}
-                    className={`py-2 px-2 rounded-xl text-xs font-medium border text-center transition-all ${
-                      destination === 'pickup'
+                    className={`py-2 px-2 rounded-xl text-xs font-medium border text-center transition-all ${destination === 'pickup'
                         ? 'bg-gold-500/20 border-gold-500 text-gold-300 font-bold'
                         : 'bg-[#F4F1EA] border-[#E5D8B0] text-[#334155] hover:text-charcoal-800'
-                    }`}
+                      }`}
                   >
                     Bar Pickup
                   </button>
@@ -484,11 +481,10 @@ export default function GuestLoungePage() {
                 </label>
                 <div className="space-y-2">
                   <label
-                    className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
-                      paymentOption === 'charge_to_room'
+                    className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${paymentOption === 'charge_to_room'
                         ? 'bg-gold-500/10 border-gold-500 text-white'
                         : 'bg-[#F4F1EA] border-[#E5D8B0] text-[#334155]'
-                    }`}
+                      }`}
                   >
                     <input
                       type="radio"
@@ -506,11 +502,10 @@ export default function GuestLoungePage() {
                   </label>
 
                   <label
-                    className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
-                      paymentOption === 'instant'
+                    className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${paymentOption === 'instant'
                         ? 'bg-gold-500/10 border-gold-500 text-white'
                         : 'bg-[#F4F1EA] border-[#E5D8B0] text-[#334155]'
-                    }`}
+                      }`}
                   >
                     <input
                       type="radio"
@@ -547,11 +542,11 @@ export default function GuestLoungePage() {
               <div className="rounded-xl bg-[#F4F1EA] p-3 space-y-1.5 border border-[#E5D8B0] font-mono text-xs">
                 <div className="flex justify-between text-[#334155]">
                   <span>Subtotal</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                  <span>{formatCurrency(subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-[#334155]">
                   <span>Beverage Tax (8.5%)</span>
-                  <span>${tax.toFixed(2)}</span>
+                  <span>{formatCurrency(tax)}</span>
                 </div>
                 <div className="flex justify-between text-[#334155]">
                   <span>Service &amp; Delivery</span>
@@ -559,7 +554,7 @@ export default function GuestLoungePage() {
                 </div>
                 <div className="flex justify-between text-white font-bold text-sm pt-1.5 border-t border-[#E5D8B0]">
                   <span>Total Amount</span>
-                  <span className="text-gold-400">${grandTotal.toFixed(2)}</span>
+                  <span className="text-gold-400">{formatCurrency(grandTotal)}</span>
                 </div>
               </div>
             </div>
@@ -582,7 +577,7 @@ export default function GuestLoungePage() {
                 onClick={handlePlaceOrder}
                 className="flex-1"
               >
-                Place Order &bull; ${grandTotal.toFixed(2)}
+                Place Order &bull; {formatCurrency(grandTotal)}
               </Button>
             </div>
           </div>

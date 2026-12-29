@@ -174,10 +174,9 @@ export const Step7Payment: React.FC<Step7PaymentProps> = ({
 
         {paymentType === 'bank_transfer' && (
           <div className="p-5 rounded-2xl bg-[#FDF8E7] border border-[#E5D8B0] text-xs space-y-2">
-            <span className="font-semibold text-[#1E293B] block">Paramount Treasury Wire Coordinates:</span>
-            <p className="font-mono text-[#1E293B]">Bank: J.P. Morgan Chase Private Wealth • Routing: 021000021</p>
-            <p className="font-mono text-[#1E293B]">Account: 9482-0192-3341 (The Grand Paramount Hotel &amp; Suites LLC)</p>
-            <p className="text-[#475569]">Immediate simulated transfer credit will be posted to your reservation folio.</p>
+            <span className="font-semibold text-[#1E293B] block">Paramount Place Bank Transfer Details:</span>
+            <p className="font-mono text-[#1E293B]">Paramount Place Hotel &amp; Suites &bull; Elewuro, Akobo, Ibadan</p>
+            <p className="text-[#475569]">Complete your transfer on the official booking payment page for Front Desk verification.</p>
           </div>
         )}
 

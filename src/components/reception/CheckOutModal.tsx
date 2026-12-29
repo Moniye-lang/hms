@@ -160,7 +160,7 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
             <div className="flex items-center justify-between border-b border-[#E5D8B0]/60 pb-4">
               <div>
                 <h4 className="font-serif text-base font-bold tracking-wider text-[#1E293B] uppercase">
-                  The Grand Paramount
+                  Paramount Place
                 </h4>
                 <span className="text-[10px] text-gold-700 uppercase tracking-widest font-semibold block">
                   Hotel &amp; Suites &bull; Official Guest Folio Statement

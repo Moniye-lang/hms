@@ -153,7 +153,7 @@ export const POSPaymentModal: React.FC<POSPaymentModalProps> = ({
           <div className="p-3 bg-[#FDF8E7] rounded-lg border border-[#E5D8B0]/60 space-y-3 text-xs">
             <div>
               <label className="block font-semibold text-[#1E293B] mb-1">
-                Cash Tendered ($)
+                Cash Tendered (₦)
               </label>
               <input
                 type="number"

@@ -153,13 +153,13 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({
                   const val = parseFloat(e.target.value) || 0;
                   setDiscountValue(val);
                   setReason(
-                    discountType === 'percent' ? `Custom Override (${val}%)` : `Custom Override ($${val})`
+                    discountType === 'percent' ? `Custom Override (${val}%)` : `Custom Override (₦${val})`
                   );
                 }}
                 className="w-full px-3 py-2 text-sm border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
               />
               <span className="absolute right-3 top-2.5 text-xs text-charcoal-400">
-                {discountType === 'percent' ? '%' : 'USD'}
+                {discountType === 'percent' ? '%' : 'NGN'}
               </span>
             </div>
           </div>

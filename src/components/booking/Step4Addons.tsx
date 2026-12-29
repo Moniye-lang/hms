@@ -128,7 +128,7 @@ export const Step4Addons: React.FC<Step4AddonsProps> = ({
                       </h3>
                       <span className="text-[11px] text-[#475569]">
                         {addon.priceType === 'per_night_guest'
-                          ? `$${addon.price} / guest / day`
+                          ? `${formatCurrency(addon.price)} / guest / day`
                           : 'One-time per stay'}
                       </span>
                     </div>
@@ -153,7 +153,7 @@ export const Step4Addons: React.FC<Step4AddonsProps> = ({
               <div className="pt-3 border-t border-[#E5D8B0]/60 mt-3 flex justify-between items-baseline text-xs pl-12">
                 <span className="text-[#475569]">
                   {addon.priceType === 'per_night_guest'
-                    ? `($${addon.price} × ${nights}n × ${totalGuests}g)`
+                    ? `(${formatCurrency(addon.price)} × ${nights}n × ${totalGuests}g)`
                     : 'Flat rate'}
                 </span>
                 <span className="font-serif text-base font-bold text-gold-700">

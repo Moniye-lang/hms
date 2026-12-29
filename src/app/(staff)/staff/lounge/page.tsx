@@ -916,7 +916,7 @@ export default function LoungePage() {
               <option value="">Choose item...</option>
               {loungeMenuItems.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.name} — ${item.price.toFixed(2)} ({item.category})
+                  {item.name} — ₦{item.price.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({item.category})
                 </option>
               ))}
             </select>

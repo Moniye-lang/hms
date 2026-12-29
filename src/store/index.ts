@@ -209,7 +209,7 @@ export const useHotelStore = create<HotelState>()(
         get().addNotification({
           type: 'system',
           title: 'Demo Data Reset',
-          message: 'The Grand Paramount hotel state has been restored to factory seed demo values.',
+          message: 'Paramount Place hotel state has been restored to clean defaults.',
           priority: 'medium',
         });
       },

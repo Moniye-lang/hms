@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useHotelStore } from '@/store';
+import { formatCurrency } from '@/lib/formatters';
 import type { FoodAndBeverageOrder, OrderPreparationStatus } from '@/store/types';
 import {
   Clock,
@@ -221,7 +222,7 @@ export default function GuestOrdersPage() {
 
                   <div className="text-right">
                     <span className="font-mono text-sm font-extrabold text-white block">
-                      ${order.total.toFixed(2)}
+                      {formatCurrency(order.total)}
                     </span>
                     <span
                       className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full inline-block mt-0.5 ${
@@ -336,7 +337,7 @@ export default function GuestOrdersPage() {
                             <span>
                               {item.quantity}x {item.name}
                             </span>
-                            <span className="font-mono">${item.totalPrice.toFixed(2)}</span>
+                            <span className="font-mono">{formatCurrency(item.totalPrice)}</span>
                           </div>
                         ))}
                       </div>

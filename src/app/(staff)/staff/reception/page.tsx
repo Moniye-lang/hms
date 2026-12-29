@@ -408,7 +408,7 @@ export default function ReceptionPage() {
                   Front Desk Reception &amp; Room Operations
                 </h1>
                 <p className="text-xs text-[#334155]">
-                  The Grand Paramount &bull; Live Inventory, Dual State Machine &amp; Folio Settlement
+                  Paramount Place &bull; Live Room Availability, Reservations &amp; Folio Settlement
                 </p>
               </div>
             </div>

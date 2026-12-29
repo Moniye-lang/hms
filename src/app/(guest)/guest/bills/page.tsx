@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useHotelStore } from '@/store';
 import type { LedgerTransaction, PaymentMethod } from '@/store/types';
 import { roundToCents } from '@/lib/ledgerCalculations';
+import { formatCurrency } from '@/lib/formatters';
 import { FolioStatementPrintView } from '@/components/guest/FolioStatementPrintView';
 import {
   Receipt,
@@ -151,7 +152,7 @@ export default function GuestBillsPage() {
               data-testid="folio-outstanding-balance"
               className="text-3xl font-serif font-extrabold text-white mt-1 tracking-tight"
             >
-              ${summary.outstandingBalance.toFixed(2)}
+              {formatCurrency(summary.outstandingBalance)}
             </p>
             <p className="text-[11px] text-[#475569] mt-1">
               {summary.outstandingBalance <= 0
@@ -195,15 +196,15 @@ export default function GuestBillsPage() {
           <div className="grid grid-cols-3 gap-2 text-center pt-1 text-xs">
             <div>
               <span className="text-[10px] text-[#475569] font-sans block">Total Charges</span>
-              <span className="text-white font-bold">${summary.totalCharges.toFixed(2)}</span>
+              <span className="text-white font-bold">{formatCurrency(summary.totalCharges)}</span>
             </div>
             <div>
               <span className="text-[10px] text-[#475569] font-sans block">Total Payments</span>
-              <span className="text-emerald-400 font-bold">-${summary.totalPayments.toFixed(2)}</span>
+              <span className="text-emerald-400 font-bold">-{formatCurrency(summary.totalPayments)}</span>
             </div>
             <div>
               <span className="text-[10px] text-[#475569] font-sans block">Due Balance</span>
-              <span className="text-gold-400 font-extrabold">${summary.outstandingBalance.toFixed(2)}</span>
+              <span className="text-gold-400 font-extrabold">{formatCurrency(summary.outstandingBalance)}</span>
             </div>
           </div>
         </div>
@@ -217,7 +218,7 @@ export default function GuestBillsPage() {
             <span>Room</span>
           </div>
           <p className="text-sm font-bold font-mono text-white mt-1">
-            ${(summary.accommodationCharges + summary.taxes).toFixed(2)}
+            {formatCurrency(summary.accommodationCharges + summary.taxes)}
           </p>
         </div>
 
@@ -227,7 +228,7 @@ export default function GuestBillsPage() {
             <span>Dining</span>
           </div>
           <p className="text-sm font-bold font-mono text-white mt-1">
-            ${summary.diningCharges.toFixed(2)}
+            {formatCurrency(summary.diningCharges)}
           </p>
         </div>
 
@@ -237,7 +238,7 @@ export default function GuestBillsPage() {
             <span>Lounge</span>
           </div>
           <p className="text-sm font-bold font-mono text-white mt-1">
-            ${summary.loungeCharges.toFixed(2)}
+            {formatCurrency(summary.loungeCharges)}
           </p>
         </div>
       </div>
@@ -324,7 +325,7 @@ export default function GuestBillsPage() {
                       isPayment ? 'text-emerald-400' : 'text-[#1E293B]'
                     }`}
                   >
-                    {isPayment ? `-$${tx.amount.toFixed(2)}` : `$${tx.amount.toFixed(2)}`}
+                    {isPayment ? `-${formatCurrency(tx.amount)}` : formatCurrency(tx.amount)}
                   </span>
                   <span className="text-[10px] text-[#334155] capitalize">
                     {tx.paymentStatus.replace(/_/g, ' ')}
@@ -364,7 +365,7 @@ export default function GuestBillsPage() {
               isLoading={isProcessingPay}
               onClick={handleProcessPayment}
             >
-              Authorize Payment (${parseFloat(payAmount || '0').toFixed(2)})
+              Authorize Payment ({formatCurrency(parseFloat(payAmount || '0'))})
             </Button>
           </div>
         }
@@ -374,7 +375,7 @@ export default function GuestBillsPage() {
             <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
             <h4 className="font-bold text-base">Payment Confirmed!</h4>
             <p className="text-xs text-emerald-700">
-              ${parseFloat(payAmount).toFixed(2)} has been credited to Stay Folio #{folio.id}.
+              {formatCurrency(parseFloat(payAmount || '0'))} has been credited to Stay Folio #{folio.id}.
             </p>
           </div>
         ) : (
@@ -382,10 +383,10 @@ export default function GuestBillsPage() {
             {/* Amount Input */}
             <div>
               <label className="block text-xs font-semibold text-[#1E293B] uppercase tracking-wide mb-1">
-                Payment Amount ($)
+                Payment Amount (₦)
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-2.5 text-[#334155] font-mono font-bold">$</span>
+                <span className="absolute left-3 top-2.5 text-[#334155] font-mono font-bold">₦</span>
                 <input
                   type="number"
                   step="0.01"
@@ -396,7 +397,7 @@ export default function GuestBillsPage() {
                 />
               </div>
               <p className="text-[11px] text-[#475569] mt-1">
-                Full outstanding balance: <strong>${summary.outstandingBalance.toFixed(2)}</strong>
+                Full outstanding balance: <strong>{formatCurrency(summary.outstandingBalance)}</strong>
               </p>
             </div>
 

@@ -325,7 +325,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ isOpen, 
 
           {/* Drawer Footer */}
           <div className="p-3 bg-[#FBF5DF] border-t border-[#E5D8B0]/60 flex items-center justify-between text-xs text-[#475569]">
-            <span>The Grand Paramount Notification Hub</span>
+            <span>Paramount Place Notification Hub</span>
             <button
               type="button"
               onClick={onClose}

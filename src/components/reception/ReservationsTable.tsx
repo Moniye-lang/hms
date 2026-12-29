@@ -918,7 +918,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                 )
                 .map((r) => ({
                   value: r.id,
-                  label: `Room ${r.roomNumber} - ${r.category} (${r.housekeepingStatus}, $${r.nightlyRate}/night)${
+                  label: `Room ${r.roomNumber} - ${r.category} (${r.housekeepingStatus}, ${formatCurrency(r.nightlyRate)}/night)${
                     r.id === selectedResForReassign.roomId ? ' (Current)' : ''
                   }`,
                 }))}
@@ -966,7 +966,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
             </div>
 
             <Input
-              label="Deposit Payment Amount ($)"
+              label="Deposit Payment Amount (₦)"
               type="number"
               min={1}
               max={selectedResForDeposit.totalAmount}

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { GuestFolio, FolioFinancialSummary, Stay } from '@/store/types';
+import { formatCurrency } from '@/lib/formatters';
 import { Printer, X, Building2, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
@@ -71,11 +72,11 @@ export const FolioStatementPrintView: React.FC<FolioStatementPrintViewProps> = (
             <div>
               <div className="flex items-center gap-2">
                 <div className="w-9 h-9 rounded-lg bg-slate-950 text-amber-500 font-serif font-extrabold text-base flex items-center justify-center">
-                  GP
+                  PP
                 </div>
                 <div>
                   <h1 className="font-serif text-lg font-bold tracking-wider text-slate-950 uppercase">
-                    The Grand Paramount
+                    Paramount Place
                   </h1>
                   <p className="text-[10px] tracking-widest text-amber-700 uppercase font-medium">
                     Hotel &amp; Suites &bull; Ibadan
@@ -164,7 +165,7 @@ export const FolioStatementPrintView: React.FC<FolioStatementPrintViewProps> = (
                             isPayment ? 'text-emerald-700' : 'text-slate-900'
                           }`}
                         >
-                          {isPayment ? `-$${tx.amount.toFixed(2)}` : `$${tx.amount.toFixed(2)}`}
+                          {isPayment ? `-${formatCurrency(tx.amount)}` : formatCurrency(tx.amount)}
                         </td>
                       </tr>
                     );
@@ -189,34 +190,34 @@ export const FolioStatementPrintView: React.FC<FolioStatementPrintViewProps> = (
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs space-y-1.5">
               <div className="flex justify-between text-slate-600">
                 <span>Room Charges</span>
-                <span>${summary.accommodationCharges.toFixed(2)}</span>
+                <span>{formatCurrency(summary.accommodationCharges)}</span>
               </div>
               <div className="flex justify-between text-slate-600">
                 <span>Dining Charges</span>
-                <span>${summary.diningCharges.toFixed(2)}</span>
+                <span>{formatCurrency(summary.diningCharges)}</span>
               </div>
               <div className="flex justify-between text-slate-600">
                 <span>Lounge Charges</span>
-                <span>${summary.loungeCharges.toFixed(2)}</span>
+                <span>{formatCurrency(summary.loungeCharges)}</span>
               </div>
               <div className="flex justify-between text-slate-600">
                 <span>Taxes &amp; Fees</span>
-                <span>${summary.taxes.toFixed(2)}</span>
+                <span>{formatCurrency(summary.taxes)}</span>
               </div>
               <div className="flex justify-between font-bold text-slate-900 pt-1 border-t border-slate-200">
                 <span>Total Charges</span>
-                <span>${summary.totalCharges.toFixed(2)}</span>
+                <span>{formatCurrency(summary.totalCharges)}</span>
               </div>
               <div className="flex justify-between text-emerald-700 font-bold">
                 <span>Total Payments &amp; Credits</span>
-                <span>-${summary.totalPayments.toFixed(2)}</span>
+                <span>-{formatCurrency(summary.totalPayments)}</span>
               </div>
               <div className="flex justify-between font-extrabold text-sm pt-1.5 border-t-2 border-slate-300 text-slate-950">
                 <span>Net Balance Due:</span>
                 <span
                   className={summary.outstandingBalance <= 0 ? 'text-emerald-600' : 'text-amber-800'}
                 >
-                  ${summary.outstandingBalance.toFixed(2)}
+                  {formatCurrency(summary.outstandingBalance)}
                 </span>
               </div>
               {summary.outstandingBalance <= 0 && (
@@ -231,8 +232,8 @@ export const FolioStatementPrintView: React.FC<FolioStatementPrintViewProps> = (
           {/* Footer Signature */}
           <div className="pt-6 border-t border-slate-200 flex justify-between items-end text-[10px] text-slate-400">
             <div>
-              <p>The Grand Paramount Hotel &amp; Suites &bull; Member of The Grand Heritage Collection</p>
-              <p>Thank you for choosing to stay with us, Mr. Vance.</p>
+              <p>Paramount Place Hotel &amp; Suites &bull; Elewuro, Akobo, Ibadan</p>
+              <p>Thank you for choosing to stay with us, {guestName}.</p>
             </div>
             <div className="text-right">
               <div className="w-32 border-b border-slate-400 mb-1" />
