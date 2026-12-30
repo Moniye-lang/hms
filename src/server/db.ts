@@ -62,6 +62,10 @@ export interface DbBooking {
   checkOut: string;
   guestsCount: number;
   totalPrice: number;
+  depositPaid?: number;
+  paymentStatus?: string;
+  paymentMethod?: string;
+  paymentTag?: string;
   status: DbBookingStatus;
   manageTokenHash: string;
   manageToken?: string;
@@ -329,6 +333,7 @@ class BackendStore {
     this.digitalKeys = [];
     this.staffUsers = [SEED_ADMIN_USER];
     this.auditLogs = [];
+    this.lastUpdatedAt = 0;
   }
 }
 

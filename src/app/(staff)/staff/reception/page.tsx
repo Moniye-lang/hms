@@ -23,6 +23,7 @@ import {
   History,
   Search,
   X,
+  Tag,
 } from 'lucide-react';
 import { useHotelStore, useHydratedHotelStore } from '@/store';
 import { logStaffActivity } from '@/lib/logStaffActivity';
@@ -33,6 +34,7 @@ import type {
   HousekeepingStatus,
   RoomOccupancyStatus,
   PaymentMethod,
+  PaymentStatus,
 } from '@/store/types';
 import {
   ReceptionKPIs,
@@ -43,9 +45,12 @@ import {
   CheckOutModal,
   computeReceptionKPIs,
 } from '@/components/reception';
+import type { PaymentTagPayload } from '@/components/reception/ReservationsTable';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Modal } from '@/components/ui/Modal';
 import {
   Table,
   TableHeader,
@@ -83,6 +88,13 @@ export default function ReceptionPage() {
   const [contextualRoom, setContextualRoom] = useState<Room | null>(null);
   const [contextualReservation, setContextualReservation] = useState<Reservation | null>(null);
   const [contextualStay, setContextualStay] = useState<Stay | null>(null);
+
+  // Shared Quick Payment Tag Editor Modal (used from Active Stays & Reservation History tabs)
+  const [paymentEditRes, setPaymentEditRes] = useState<Reservation | null>(null);
+  const [paymentEditAmount, setPaymentEditAmount] = useState<number>(0);
+  const [paymentEditStatus, setPaymentEditStatus] = useState<PaymentStatus>('pending');
+  const [paymentEditMethod, setPaymentEditMethod] = useState<PaymentMethod>('bank_transfer');
+  const [paymentEditTag, setPaymentEditTag] = useState<string>('');
 
   // Status Toast / Notification Banner (Zero CLS floating toast)
   const [feedbackMessage, setFeedbackMessage] = useState<{
@@ -135,8 +147,9 @@ export default function ReceptionPage() {
       return (
         r.reference.toLowerCase().includes(q) ||
         r.guestName.toLowerCase().includes(q) ||
-        r.guestEmail.toLowerCase().includes(q) ||
-        r.guestPhone.toLowerCase().includes(q) ||
+        (r.guestEmail || '').toLowerCase().includes(q) ||
+        (r.guestPhone || '').toLowerCase().includes(q) ||
+        (r.paymentTag || '').toLowerCase().includes(q) ||
         String(r.roomNumber || '').toLowerCase().includes(q)
       );
     });
@@ -341,33 +354,116 @@ export default function ReceptionPage() {
     if (!res) return;
 
     const newDeposit = res.depositPaid + amount;
-    const newStatus = newDeposit >= res.totalAmount ? 'paid' : 'partially_paid';
+    const newStatus: PaymentStatus = newDeposit >= res.totalAmount ? 'paid' : 'partially_paid';
+    handleUpdatePayment(resId, {
+      depositPaid: newDeposit,
+      paymentStatus: newStatus,
+      paymentMethod: method,
+      paymentTag: res.paymentTag || '',
+    });
+  };
 
-    useHotelStore.setState((state) => ({
-      reservations: state.reservations.map((r) =>
-        r.id === resId ? { ...r, depositPaid: newDeposit, paymentStatus: newStatus } : r
-      ),
-    }));
+  const handleUpdatePayment = (resId: string, payment: PaymentTagPayload) => {
+    const res = store.reservations.find((r) => r.id === resId);
+    if (!res) return;
+
+    const prevPaid = Number(res.depositPaid) || 0;
+    const nextPaid = Math.max(0, Number(payment.depositPaid) || 0);
+    const delta = Math.round((nextPaid - prevPaid) * 100) / 100;
+    const cleanTag = payment.paymentTag.trim();
+
+    useHotelStore.setState((state) => {
+      const nextReservations = state.reservations.map((r) =>
+        r.id === resId
+          ? {
+              ...r,
+              depositPaid: nextPaid,
+              paymentStatus: payment.paymentStatus,
+              paymentMethod: payment.paymentMethod,
+              paymentTag: cleanTag || undefined,
+            }
+          : r
+      );
+
+      // Keep active in-house stay folio synced if staff adjusts payment while guest is checked in
+      const matchingStay = state.activeStays.find(
+        (st) => st.reservationId === resId && st.status === 'active'
+      );
+      let nextFolios = state.folios;
+      if (matchingStay && delta !== 0 && state.folios[matchingStay.id]) {
+        const existingFolio = state.folios[matchingStay.id];
+        const tagNote = cleanTag ? ` — ${cleanTag}` : '';
+        nextFolios = {
+          ...state.folios,
+          [matchingStay.id]: {
+            ...existingFolio,
+            transactions: [
+              ...existingFolio.transactions,
+              {
+                id: `tx-pay-${Date.now()}`,
+                stayId: matchingStay.id,
+                folioId: existingFolio.id,
+                timestamp: new Date().toISOString(),
+                department: 'front_desk',
+                description:
+                  delta > 0
+                    ? `Customer Payment Tagged (${payment.paymentMethod.replace('_', ' ')})${tagNote}`
+                    : `Customer Payment Adjustment${tagNote}`,
+                amount: Math.abs(delta),
+                transactionType: delta > 0 ? 'payment' : 'refund',
+                paymentMethod: payment.paymentMethod,
+                paymentStatus: 'paid',
+                referenceId: res.reference,
+              },
+            ],
+          },
+        };
+      }
+
+      return {
+        reservations: nextReservations,
+        folios: nextFolios,
+      };
+    });
+
+    const methodLabel =
+      payment.paymentMethod === 'bank_transfer'
+        ? 'Bank Transfer'
+        : payment.paymentMethod === 'credit_card'
+        ? 'POS / Card'
+        : payment.paymentMethod === 'cash'
+        ? 'Cash'
+        : 'Online';
 
     store.recordAudit({
       userId: store.currentUser.id,
       userName: store.currentUser.name,
       role: store.currentUser.role,
-      action: 'DEPOSIT_RECORDED',
+      action: 'PAYMENT_TAG_UPDATED',
       department: 'front_desk',
-      details: `Recorded deposit of ${formatCurrency(amount)} via ${method} for ${res.guestName} (${res.reference})`,
+      details: `Updated payment for ${res.guestName} (${res.reference}): ${formatCurrency(nextPaid)} (${payment.paymentStatus.replace('_', ' ')}, ${methodLabel}${cleanTag ? `, Tag: ${cleanTag}` : ''})`,
       targetId: resId,
     });
 
     logStaffActivity({
       portal: 'room_staff',
       category: 'booking',
-      action: 'Recorded Deposit',
-      details: `Recorded ${formatCurrency(amount)} via ${method} for ${res.guestName} (${res.reference}).`,
+      action: 'Tagged / Edited Customer Payment',
+      details: `${res.guestName} (${res.reference}): ${formatCurrency(nextPaid)} of ${formatCurrency(res.totalAmount)} · ${payment.paymentStatus.replace('_', ' ')} · ${methodLabel}${cleanTag ? ` · Tag: "${cleanTag}"` : ''}.`,
       targetRef: res.reference,
     });
 
-    showFeedback(`Deposit of ${formatCurrency(amount)} recorded for ${res.guestName}.`);
+    showFeedback(
+      `Payment updated for ${res.guestName}: ${formatCurrency(nextPaid)} (${methodLabel}${cleanTag ? ` · ${cleanTag}` : ''}).`
+    );
+  };
+
+  const openQuickPaymentEditor = (res: Reservation) => {
+    setPaymentEditRes(res);
+    setPaymentEditAmount(Math.max(0, Number(res.depositPaid) || 0));
+    setPaymentEditStatus(res.paymentStatus || 'pending');
+    setPaymentEditMethod(res.paymentMethod || 'bank_transfer');
+    setPaymentEditTag(res.paymentTag || '');
   };
 
   // Active checked-in stays
@@ -620,6 +716,7 @@ export default function ReceptionPage() {
             onUpdateReservation={handleUpdateReservation}
             onCancelReservation={handleCancelReservation}
             onRecordDeposit={handleRecordDeposit}
+            onUpdatePayment={handleUpdatePayment}
             onReassignRoom={handleReassignRoom}
             onInitiateCheckIn={handleStartCheckIn}
           />
@@ -719,6 +816,7 @@ export default function ReceptionPage() {
                     activeStaysList.map((stay) => {
                       const folio = store.folios[stay.id];
                       const summary = calculateFolioSummary(folio);
+                      const linkedRes = store.reservations.find((r) => r.id === stay.reservationId);
                       const isDueToday = stay.expectedCheckOutDate === operationalDate;
 
                       return (
@@ -727,7 +825,13 @@ export default function ReceptionPage() {
                             Room {stay.roomNumber}
                           </TableCell>
                           <TableCell className="font-medium text-[#1E293B]">
-                            {stay.guestName}
+                            <span>{stay.guestName}</span>
+                            {linkedRes?.paymentTag && (
+                              <span className="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-gold-50 border border-gold-300 text-[10px] font-semibold text-[#1E293B] block w-fit">
+                                <Tag className="w-2.5 h-2.5 text-gold-700" />
+                                {linkedRes.paymentTag}
+                              </span>
+                            )}
                           </TableCell>
                           <TableCell className="font-mono text-xs text-[#475569]">
                             {stay.id}
@@ -772,14 +876,26 @@ export default function ReceptionPage() {
                             </strong>
                           </TableCell>
                           <TableCell className="text-right">
-                            <Button
-                              variant="navy"
-                              size="sm"
-                              onClick={() => handleStartCheckOut(stay)}
-                              className="text-xs h-8 px-3 font-semibold"
-                            >
-                              Check-Out &rarr;
-                            </Button>
+                            <div className="inline-flex items-center gap-1.5">
+                              {linkedRes && (
+                                <button
+                                  type="button"
+                                  onClick={() => openQuickPaymentEditor(linkedRes)}
+                                  className="h-8 px-2.5 rounded-lg bg-[#FBF5DF] hover:bg-[#1E293B] text-[#1E293B] hover:text-[#E5C158] border border-[#E5D8B0] text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                                >
+                                  <Tag className="w-3 h-3" />
+                                  <span>Payment</span>
+                                </button>
+                              )}
+                              <Button
+                                variant="navy"
+                                size="sm"
+                                onClick={() => handleStartCheckOut(stay)}
+                                className="text-xs h-8 px-3 font-semibold"
+                              >
+                                Check-Out &rarr;
+                              </Button>
+                            </div>
                           </TableCell>
                         </TableRow>
                       );
@@ -891,6 +1007,22 @@ export default function ReceptionPage() {
                             {res.checkInDate} &rarr; {res.checkOutDate}
                           </span>
                         </div>
+                        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E5D8B0]/60">
+                          <div className="text-[11px] text-[#334155]">
+                            Paid <strong className="text-emerald-700">{formatCurrency(res.depositPaid)}</strong>
+                            {res.paymentTag ? ` · ${res.paymentTag}` : ''}
+                          </div>
+                          {res.status !== 'cancelled' && (
+                            <button
+                              type="button"
+                              onClick={() => openQuickPaymentEditor(res)}
+                              className="px-2.5 py-1 rounded-lg bg-[#FBF5DF] border border-[#E5D8B0] text-[11px] font-semibold text-[#1E293B] inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Tag className="w-3 h-3 text-gold-700" />
+                              <span>Edit Payment</span>
+                            </button>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -904,8 +1036,9 @@ export default function ReceptionPage() {
                           <TableHead className="text-[#475569] text-[11px] uppercase tracking-wider">Guest</TableHead>
                           <TableHead className="text-[#475569] text-[11px] uppercase tracking-wider">Room</TableHead>
                           <TableHead className="text-[#475569] text-[11px] uppercase tracking-wider">Stay Dates</TableHead>
-                          <TableHead className="text-[#475569] text-[11px] uppercase tracking-wider">Total</TableHead>
+                          <TableHead className="text-[#475569] text-[11px] uppercase tracking-wider">Payment &amp; Tag</TableHead>
                           <TableHead className="text-[#475569] text-[11px] uppercase tracking-wider">Status</TableHead>
+                          <TableHead className="text-right text-[#475569] text-[11px] uppercase tracking-wider">Action</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody className="divide-y divide-[#E5D8B0]/60">
@@ -925,13 +1058,34 @@ export default function ReceptionPage() {
                             <TableCell className="text-xs text-[#334155]">
                               {res.checkInDate} &rarr; {res.checkOutDate}
                             </TableCell>
-                            <TableCell className="font-mono font-bold text-xs text-[#1E293B]">
-                              {formatCurrency(res.totalAmount)}
+                            <TableCell className="text-xs">
+                              <div className="font-mono font-bold text-[#1E293B]">
+                                {formatCurrency(res.depositPaid)}{' '}
+                                <span className="font-normal text-[#475569]">/ {formatCurrency(res.totalAmount)}</span>
+                              </div>
+                              {res.paymentTag && (
+                                <span className="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-gold-50 border border-gold-300 text-[10px] font-semibold text-[#1E293B]">
+                                  <Tag className="w-2.5 h-2.5 text-gold-700" />
+                                  {res.paymentTag}
+                                </span>
+                              )}
                             </TableCell>
                             <TableCell>
                               <span className="px-2.5 py-0.5 rounded-full bg-[#FBF5DF] border border-[#E5D8B0] text-[10px] font-semibold capitalize text-[#1E293B]">
                                 {res.status.replace('_', ' ')}
                               </span>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              {res.status !== 'cancelled' && (
+                                <button
+                                  type="button"
+                                  onClick={() => openQuickPaymentEditor(res)}
+                                  className="px-2.5 py-1 rounded-lg bg-[#FBF5DF] hover:bg-[#1E293B] text-[#1E293B] hover:text-[#E5C158] border border-[#E5D8B0] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                                >
+                                  <Tag className="w-3 h-3" />
+                                  <span>Edit Payment</span>
+                                </button>
+                              )}
                             </TableCell>
                           </TableRow>
                         ))}
@@ -979,6 +1133,151 @@ export default function ReceptionPage() {
         folios={store.folios}
         onConfirmCheckOut={handleConfirmCheckOut}
       />
+
+      {paymentEditRes && (
+        <Modal
+          isOpen={!!paymentEditRes}
+          onClose={() => setPaymentEditRes(null)}
+          title={`Tag & Edit Payment: ${paymentEditRes.guestName}`}
+          description={`${paymentEditRes.reference} · Room ${paymentEditRes.roomNumber} (${paymentEditRes.roomCategory})`}
+          footer={
+            <>
+              <Button variant="ghost" size="sm" onClick={() => setPaymentEditRes(null)}>
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  handleUpdatePayment(paymentEditRes.id, {
+                    depositPaid: paymentEditAmount,
+                    paymentStatus: paymentEditStatus,
+                    paymentMethod: paymentEditMethod,
+                    paymentTag: paymentEditTag,
+                  });
+                  setPaymentEditRes(null);
+                }}
+              >
+                Save Payment Tag
+              </Button>
+            </>
+          }
+        >
+          <div className="space-y-4">
+            <div className="p-3 rounded-lg bg-[#FBF5DF] border border-[#E5D8B0] text-xs space-y-1">
+              <div className="flex justify-between">
+                <span>Total Room Amount:</span>
+                <strong>{formatCurrency(paymentEditRes.totalAmount)}</strong>
+              </div>
+              <div className="flex justify-between">
+                <span>Balance Remaining:</span>
+                <strong className={paymentEditRes.totalAmount - paymentEditAmount <= 0 ? 'text-emerald-700' : 'text-amber-800'}>
+                  {formatCurrency(Math.max(0, paymentEditRes.totalAmount - paymentEditAmount))}
+                </strong>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Input
+                label="Total Amount Paid by Customer (₦)"
+                type="number"
+                min={0}
+                value={paymentEditAmount}
+                onChange={(e) => {
+                  const v = Math.max(0, parseFloat(e.target.value) || 0);
+                  setPaymentEditAmount(v);
+                  if (v >= paymentEditRes.totalAmount && paymentEditRes.totalAmount > 0) {
+                    setPaymentEditStatus('paid');
+                  } else if (v > 0) {
+                    setPaymentEditStatus('partially_paid');
+                  } else {
+                    setPaymentEditStatus('pending');
+                  }
+                }}
+              />
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaymentEditAmount(paymentEditRes.totalAmount);
+                    setPaymentEditStatus('paid');
+                  }}
+                  className="px-2.5 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold cursor-pointer"
+                >
+                  Mark Paid in Full ({formatCurrency(paymentEditRes.totalAmount)})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaymentEditAmount(0);
+                    setPaymentEditStatus('pending');
+                  }}
+                  className="px-2.5 py-1 rounded-md bg-[#FBF5DF] hover:bg-ivory-200 border border-[#E5D8B0] text-[#334155] text-[11px] font-semibold cursor-pointer"
+                >
+                  Set ₦0 (Unpaid)
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Select
+                label="Payment Status"
+                value={paymentEditStatus}
+                onChange={(e) => setPaymentEditStatus(e.target.value as PaymentStatus)}
+                options={[
+                  { value: 'paid', label: 'Paid in Full' },
+                  { value: 'partially_paid', label: 'Partially Paid' },
+                  { value: 'pending', label: 'Pending / Unpaid' },
+                  { value: 'refunded', label: 'Refunded' },
+                ]}
+              />
+              <Select
+                label="Payment Method"
+                value={paymentEditMethod}
+                onChange={(e) => setPaymentEditMethod(e.target.value as PaymentMethod)}
+                options={[
+                  { value: 'bank_transfer', label: 'Bank Transfer (Moniepoint)' },
+                  { value: 'credit_card', label: 'POS / Card' },
+                  { value: 'cash', label: 'Cash' },
+                  { value: 'online', label: 'Online Transfer' },
+                ]}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Input
+                label="Customer Payment Tag / Receipt Note"
+                placeholder="e.g. Moniepoint Ref #8821, POS Receipt, Cash at Desk..."
+                value={paymentEditTag}
+                onChange={(e) => setPaymentEditTag(e.target.value)}
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  'Moniepoint Transfer',
+                  'POS Terminal',
+                  'Cash Paid',
+                  'Balance Pending',
+                  'Company Billed',
+                  'Complimentary',
+                ].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setPaymentEditTag(preset)}
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-colors cursor-pointer ${
+                      paymentEditTag === preset
+                        ? 'bg-[#1E293B] text-[#E5C158] border-[#1E293B]'
+                        : 'bg-[#FDF8E7] text-[#334155] border-[#E5D8B0] hover:border-[#D4AF37]'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

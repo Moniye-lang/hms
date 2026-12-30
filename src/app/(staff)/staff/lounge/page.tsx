@@ -159,8 +159,8 @@ export default function LoungePage() {
     if (!menuItem) return;
 
     const subtotal = Math.round(menuItem.price * addQuantity * 100) / 100;
-    const tax = Math.round(subtotal * 0.09 * 100) / 100;
-    const total = Math.round((subtotal + tax) * 100) / 100;
+    const tax = 0;
+    const total = subtotal;
 
     const newOrder: FoodAndBeverageOrder = {
       id: `ord-lng-${Date.now()}`,

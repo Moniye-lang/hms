@@ -30,16 +30,29 @@ export const createRoomsSlice: StateCreator<HotelState, [], [], RoomsSlice> = (s
           housekeepingStatus: housekeeping ?? room.housekeepingStatus,
         };
       }),
-      // When staff explicitly frees a room to AVAILABLE, clear any stale pending/confirmed reservations holding it
+      // When staff explicitly frees a room to AVAILABLE, clear any active/confirmed reservations and stays holding it
       reservations:
         occupancy === 'AVAILABLE'
           ? state.reservations.map((res) =>
               (res.roomId === matchedId || res.roomNumber === matchedNum) &&
-              (res.status === 'pending' || res.status === 'confirmed')
+              (res.status === 'pending' || res.status === 'confirmed' || res.status === 'checked_in')
                 ? { ...res, status: 'checked_out' }
                 : res
             )
           : state.reservations,
+      activeStays:
+        occupancy === 'AVAILABLE'
+          ? state.activeStays.map((st) =>
+              (st.roomId === matchedId || st.roomNumber === matchedNum) && st.status === 'active'
+                ? {
+                    ...st,
+                    status: 'completed',
+                    accessCodeStatus: 'EXPIRED',
+                    checkOutTime: new Date().toISOString(),
+                  }
+                : st
+            )
+          : state.activeStays,
     }));
 
     // Sync immediately to backend MongoDB booking room status + notify other open tabs

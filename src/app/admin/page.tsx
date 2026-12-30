@@ -1,10 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useHotelStore } from '@/store';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
 import { getTodayDateString } from '@/lib/dateUtils';
+import { triggerHotelStatePull } from '@/components/layout/HotelStateSync';
 import { BedDouble, Users, Package, Sliders, ArrowRight, ShieldCheck } from 'lucide-react';
 import { AdminAppBanner } from '@/components/admin/AdminAppControls';
 
@@ -16,23 +17,71 @@ function isPendingEscalated(createdAt?: string): boolean {
   return Number.isFinite(ts) && Date.now() - ts >= ADMIN_ESCALATION_MS;
 }
 
+function getStatusPill(status: string) {
+  switch (status) {
+    case 'checked_in':
+      return { label: 'Checked In', cls: 'bg-sky-100 border-sky-200 text-sky-900' };
+    case 'confirmed':
+      return { label: 'Confirmed', cls: 'bg-emerald-100 border-emerald-200 text-emerald-800' };
+    case 'checked_out':
+      return { label: 'Checked Out', cls: 'bg-slate-100 border-slate-200 text-slate-700' };
+    case 'cancelled':
+      return { label: 'Cancelled', cls: 'bg-rose-100 border-rose-200 text-rose-800' };
+    case 'pending':
+      return { label: 'Escalated (24h+)', cls: 'bg-amber-100 border-amber-300 text-amber-900' };
+    default:
+      return { label: status.replace('_', ' '), cls: 'bg-[#FBF5DF] border-[#E5D8B0] text-[#1E293B]' };
+  }
+}
+
 export default function AdminOverviewPage() {
   const rooms = useHotelStore((s) => s.rooms);
   const reservations = useHotelStore((s) => s.reservations);
+  const activeStays = useHotelStore((s) => s.activeStays);
   const inventory = useHotelStore((s) => s.inventory);
   const maintenanceTasks = useHotelStore((s) => s.maintenanceTasks);
   const staffReports = useHotelStore((s) => s.staffReports);
 
+  // Pull live MongoDB state immediately on mount
+  useEffect(() => {
+    triggerHotelStatePull();
+  }, []);
+
   const today = getTodayDateString();
 
-  // Remove reservations whose check-out date has passed; pending bookings only escalate to Admin after 24h+
-  const adminVisibleReservations = reservations.filter((r) => {
-    if (r.checkOutDate && r.checkOutDate < today) return false;
-    return r.status !== 'pending' || isPendingEscalated(r.createdAt);
-  });
+  // Cross-reference active in-house stays, never hide actively checked-in guests,
+  // and keep pending bookings < 24h with reception until escalated
+  const adminVisibleReservations = useMemo(() => {
+    const activeStayResIds = new Set(
+      activeStays
+        .filter((st) => st.status === 'active' && st.reservationId)
+        .map((st) => st.reservationId)
+    );
+
+    return reservations
+      .map((r) =>
+        activeStayResIds.has(r.id) &&
+        r.status !== 'checked_in' &&
+        r.status !== 'checked_out' &&
+        r.status !== 'cancelled'
+          ? { ...r, status: 'checked_in' as const }
+          : r
+      )
+      .filter((r) => {
+        if (r.status !== 'checked_in' && r.checkOutDate && r.checkOutDate < today) return false;
+        return r.status !== 'pending' || isPendingEscalated(r.createdAt);
+      })
+      .sort((a, b) => {
+        const ta = new Date(a.createdAt || 0).getTime() || 0;
+        const tb = new Date(b.createdAt || 0).getTime() || 0;
+        return tb - ta;
+      });
+  }, [reservations, activeStays, today]);
 
   const availableRooms = rooms.filter((r) => r.occupancyStatus === 'AVAILABLE').length;
   const bookedRooms = rooms.filter((r) => r.occupancyStatus !== 'AVAILABLE').length;
+  const checkedInCount = adminVisibleReservations.filter((r) => r.status === 'checked_in').length;
+  const confirmedCount = adminVisibleReservations.filter((r) => r.status === 'confirmed').length;
   const activeReservations = adminVisibleReservations.filter(
     (r) => r.status === 'checked_in' || r.status === 'confirmed' || r.status === 'pending'
   );
@@ -80,9 +129,14 @@ export default function AdminOverviewPage() {
             <span>Reservations</span>
             <Users className="w-4 h-4 text-gold-700 shrink-0" />
           </div>
-          <p className="text-2xl sm:text-3xl font-bold text-[#1E293B]">{activeReservations.length}</p>
-          <p className="text-[11px] text-[#334155] inline-flex items-center gap-1">
-            <span>View reservations</span>
+          <p className="text-2xl sm:text-3xl font-bold text-[#1E293B]">
+            {activeReservations.length}
+          </p>
+          <p className="text-[11px] text-[#334155]">
+            {checkedInCount} checked in &middot; {confirmedCount} confirmed
+          </p>
+          <p className="text-[11px] font-semibold text-gold-700 inline-flex items-center gap-1">
+            <span>View all ({adminVisibleReservations.length})</span>
             <ArrowRight className="w-3 h-3" />
           </p>
         </Link>
@@ -194,35 +248,34 @@ export default function AdminOverviewPage() {
           {adminVisibleReservations.length === 0 ? (
             <p className="text-xs text-[#475569]">No confirmed or escalated bookings yet.</p>
           ) : (
-          adminVisibleReservations.slice(0, 6).map((res) => (
-            <div
-              key={res.id}
-              className="p-3.5 rounded-xl bg-[#FDF8E7] border border-[#E5D8B0] space-y-2 text-xs"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono font-semibold text-charcoal-800">{res.reference}</span>
-                <span
-                  className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold capitalize ${
-                    res.status === 'pending'
-                      ? 'bg-amber-100 border-amber-300 text-amber-900'
-                      : 'bg-[#FBF5DF] border-[#E5D8B0] text-[#1E293B]'
-                  }`}
-                >
-                  {res.status === 'pending' ? 'Escalated (24h+)' : res.status.replace('_', ' ')}
-                </span>
+          adminVisibleReservations.slice(0, 6).map((res) => {
+            const pill = getStatusPill(res.status);
+            return (
+              <div
+                key={res.id}
+                className="p-3.5 rounded-xl bg-[#FDF8E7] border border-[#E5D8B0] space-y-2 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-semibold text-charcoal-800">{res.reference}</span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${pill.cls}`}
+                  >
+                    {pill.label}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-[#1E293B]">{res.guestName}</span>
+                  <span className="font-bold text-[#1E293B]">{formatCurrency(res.totalAmount)}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[#475569]">
+                  <span>Unit {res.roomNumber}</span>
+                  <span>
+                    {res.checkInDate} &rarr; {res.checkOutDate}
+                  </span>
+                </div>
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-[#1E293B]">{res.guestName}</span>
-                <span className="font-bold text-[#1E293B]">{formatCurrency(res.totalAmount)}</span>
-              </div>
-              <div className="flex items-center justify-between gap-2 text-[11px] text-[#475569]">
-                <span>Unit {res.roomNumber}</span>
-                <span>
-                  {res.checkInDate} &rarr; {res.checkOutDate}
-                </span>
-              </div>
-            </div>
-          ))
+            );
+          })
           )}
         </div>
 
@@ -247,28 +300,29 @@ export default function AdminOverviewPage() {
                   </td>
                 </tr>
               ) : (
-              adminVisibleReservations.slice(0, 6).map((res) => (
-                <tr key={res.id}>
-                  <td className="py-3 pr-4 font-mono font-semibold text-charcoal-800">{res.reference}</td>
-                  <td className="py-3 pr-4 font-medium text-[#1E293B]">{res.guestName}</td>
-                  <td className="py-3 pr-4 text-[#1E293B]">{res.roomNumber}</td>
-                  <td className="py-3 pr-4 text-[#334155]">
-                    {res.checkInDate} &rarr; {res.checkOutDate}
-                  </td>
-                  <td className="py-3 pr-4 font-semibold text-[#1E293B]">
-                    {formatCurrency(res.totalAmount)}
-                  </td>
-                  <td className="py-3 capitalize text-[#1E293B]">
-                    {res.status === 'pending' ? (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-semibold">
-                        Escalated (24h+)
+              adminVisibleReservations.slice(0, 6).map((res) => {
+                const pill = getStatusPill(res.status);
+                return (
+                  <tr key={res.id}>
+                    <td className="py-3 pr-4 font-mono font-semibold text-charcoal-800">{res.reference}</td>
+                    <td className="py-3 pr-4 font-medium text-[#1E293B]">{res.guestName}</td>
+                    <td className="py-3 pr-4 text-[#1E293B]">{res.roomNumber}</td>
+                    <td className="py-3 pr-4 text-[#334155]">
+                      {res.checkInDate} &rarr; {res.checkOutDate}
+                    </td>
+                    <td className="py-3 pr-4 font-semibold text-[#1E293B]">
+                      {formatCurrency(res.totalAmount)}
+                    </td>
+                    <td className="py-3">
+                      <span
+                        className={`inline-flex px-2.5 py-0.5 rounded-full border text-[10px] font-semibold ${pill.cls}`}
+                      >
+                        {pill.label}
                       </span>
-                    ) : (
-                      res.status.replace('_', ' ')
-                    )}
-                  </td>
-                </tr>
-              ))
+                    </td>
+                  </tr>
+                );
+              })
               )}
             </tbody>
           </table>

@@ -112,6 +112,8 @@ export interface Reservation {
   totalAmount: number;
   depositPaid: number;
   paymentStatus: PaymentStatus;
+  paymentMethod?: PaymentMethod;
+  paymentTag?: string;
   status: ReservationStatus;
   bookingSource: BookingSource;
   createdAt: string;

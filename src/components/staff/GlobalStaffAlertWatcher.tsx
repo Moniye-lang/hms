@@ -14,6 +14,7 @@ const REMINDER_INTERVAL_MS = 60_000;
 const POLL_TICKS = 4;
 const ADMIN_ESCALATION_MS = 24 * 60 * 60 * 1000;
 const DISMISSED_STORAGE_KEY = 'paramount_dismissed_booking_popups_v1';
+const HELD_PENDING_STORAGE_KEY = 'paramount_held_pending_refs_v1';
 
 type ActivePortal = 'admin' | 'room_staff' | 'stock_staff' | null;
 
@@ -238,10 +239,21 @@ export function GlobalStaffAlertWatcher() {
       const data = (await res.json()) as { pending?: Array<any> };
       const now = Date.now();
 
+      const heldKeys = new Set<string>();
+      try {
+        const rawHeld = sessionStorage.getItem(HELD_PENDING_STORAGE_KEY);
+        const parsedHeld = rawHeld ? JSON.parse(rawHeld) : [];
+        if (Array.isArray(parsedHeld)) {
+          for (const k of parsedHeld) heldKeys.add(String(k).toUpperCase());
+        }
+      } catch {
+        // ignore
+      }
+
       const list: PendingMini[] = (data.pending || [])
         .filter((b) => {
           const refKey = String(b.reference || b.id).toUpperCase();
-          if (dismissedRefsRef.current.has(refKey)) return false;
+          if (dismissedRefsRef.current.has(refKey) || heldKeys.has(refKey)) return false;
           if (adminOnly) {
             const createdMs = new Date(b.createdAt).getTime();
             if (!Number.isFinite(createdMs) || now - createdMs < ADMIN_ESCALATION_MS) {

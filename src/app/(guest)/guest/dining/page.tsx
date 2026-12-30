@@ -95,9 +95,9 @@ export default function GuestDiningPage() {
   const subtotal = roundToCents(
     cartEntries.reduce((sum, item) => sum + item.price * item.quantity, 0)
   );
-  const tax = roundToCents(subtotal * 0.085);
+  const tax = 0;
   const deliveryFee = 0; // Complimentary for hotel guests
-  const grandTotal = roundToCents(subtotal + tax + deliveryFee);
+  const grandTotal = roundToCents(subtotal + deliveryFee);
 
   // Cart operations
   const handleAddToCart = (itemId: string, name: string, price: number) => {
@@ -555,10 +555,6 @@ export default function GuestDiningPage() {
                 <div className="flex justify-between text-slate-400">
                   <span>Subtotal</span>
                   <span>{formatCurrency(subtotal)}</span>
-                </div>
-                <div className="flex justify-between text-slate-400">
-                  <span>Hospitality Tax (8.5%)</span>
-                  <span>{formatCurrency(tax)}</span>
                 </div>
                 <div className="flex justify-between text-slate-400">
                   <span>Delivery Fee</span>

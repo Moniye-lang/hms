@@ -98,7 +98,8 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
 
   // Payment & Immediate Check-in
   const [depositAmount, setDepositAmount] = useState<number>(0);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('credit_card');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('bank_transfer');
+  const [paymentTag, setPaymentTag] = useState<string>('');
   const [checkInImmediately, setCheckInImmediately] = useState<boolean>(true);
 
   // State
@@ -123,6 +124,9 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
       setError('');
       setSuccessResult(null);
       setCopiedCode(false);
+      setDepositAmount(0);
+      setPaymentMethod('bank_transfer');
+      setPaymentTag('');
       setCheckInDate(operationalDate);
       try {
         const d = new Date(operationalDate);
@@ -189,9 +193,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
 
   const totalAccommodationAmount = useMemo(() => {
     if (!selectedRoom) return 0;
-    const roomCharge = selectedRoom.nightlyRate * nights;
-    const tax = Math.round(roomCharge * 0.08 * 100) / 100;
-    return roomCharge + tax;
+    return selectedRoom.nightlyRate * nights;
   }, [selectedRoom, nights]);
 
   // Form Submission
@@ -201,10 +203,6 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
 
     if (!guestName.trim()) {
       setError('Guest full name is required.');
-      return;
-    }
-    if (!guestEmail.trim()) {
-      setError('Guest email address is required.');
       return;
     }
     if (!guestPhone.trim()) {
@@ -254,6 +252,8 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
       totalAmount: totalAccommodationAmount,
       depositPaid: paid,
       paymentStatus: paid >= totalAccommodationAmount ? 'paid' : paid > 0 ? 'partially_paid' : 'pending',
+      paymentMethod,
+      paymentTag: paymentTag.trim() || undefined,
       status: 'confirmed',
       bookingSource: 'front_desk_walkin',
       specialRequests: [idDocument ? `ID/Doc: ${idDocument}` : '', specialRequests].filter(Boolean).join(' | '),
@@ -373,12 +373,11 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                 required
               />
               <Input
-                label="Email Address *"
+                label="Email Address (Optional)"
                 type="email"
-                placeholder="marcus.brody@example.com"
+                placeholder="Optional (for checkout thank-you email)"
                 value={guestEmail}
                 onChange={(e) => setGuestEmail(e.target.value)}
-                required
               />
               <Input
                 label="Phone Number *"
@@ -578,50 +577,102 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
               )}
           </div>
 
-          {/* Section 4: Billing & Deposit */}
+          {/* Section 4: Billing & Customer Payment Tag */}
           {selectedRoom && (
             <div className="space-y-3 pt-3 border-t border-[#E5D8B0]/60">
               <div className="flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-[#DFB76C] text-[#0A0A0A] font-bold text-xs inline-flex items-center justify-center shrink-0">4</span>
                 <h4 className="font-serif text-xs font-semibold uppercase tracking-wider text-[#1E293B]">
-                  Billing &amp; Deposit
+                  Billing &amp; Customer Payment Tag
                 </h4>
               </div>
 
               <div className="p-3.5 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] text-xs space-y-1.5">
                 <div className="flex justify-between text-[#334155]">
-                  <span>Room Rate ({nights} nights @ {formatCurrency(selectedRoom.nightlyRate)}):</span>
-                  <span>{formatCurrency(selectedRoom.nightlyRate * nights)}</span>
-                </div>
-                <div className="flex justify-between text-[#334155]">
-                  <span>Occupancy Tax (8%):</span>
-                  <span>{formatCurrency(Math.round(selectedRoom.nightlyRate * nights * 0.08 * 100) / 100)}</span>
+                  <span>Room Rate ({nights} {nights === 1 ? 'night' : 'nights'} @ {formatCurrency(selectedRoom.nightlyRate)}):</span>
+                  <span>{formatCurrency(totalAccommodationAmount)}</span>
                 </div>
                 <div className="flex justify-between font-serif font-bold text-sm text-[#1E293B] pt-1.5 border-t border-[#E5D8B0]/60">
-                  <span>Total Estimated Folio:</span>
+                  <span>Total Room Amount:</span>
                   <span>{formatCurrency(totalAccommodationAmount)}</span>
+                </div>
+                <div className="flex justify-between text-[11px] text-[#475569]">
+                  <span>Balance Remaining:</span>
+                  <strong className={totalAccommodationAmount - depositAmount <= 0 ? 'text-emerald-700' : 'text-amber-800'}>
+                    {formatCurrency(Math.max(0, totalAccommodationAmount - depositAmount))}
+                  </strong>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input
-                  label="Advance Deposit (₦)"
-                  type="number"
-                  min={0}
-                  max={totalAccommodationAmount}
-                  value={depositAmount}
-                  onChange={(e) => setDepositAmount(parseFloat(e.target.value) || 0)}
-                />
+                <div className="space-y-1.5">
+                  <Input
+                    label="Amount Paid (₦)"
+                    type="number"
+                    min={0}
+                    max={totalAccommodationAmount}
+                    value={depositAmount}
+                    onChange={(e) => setDepositAmount(parseFloat(e.target.value) || 0)}
+                  />
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setDepositAmount(totalAccommodationAmount)}
+                      className="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10px] font-bold cursor-pointer"
+                    >
+                      Paid in Full
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDepositAmount(0)}
+                      className="px-2 py-1 rounded-md bg-[#FBF5DF] hover:bg-ivory-200 border border-[#E5D8B0] text-[#334155] text-[10px] font-semibold cursor-pointer"
+                    >
+                      Unpaid (₦0)
+                    </button>
+                  </div>
+                </div>
                 <Select
                   label="Payment Method"
                   value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
                   options={[
-                    { value: 'credit_card', label: 'Credit Card' },
+                    { value: 'bank_transfer', label: 'Bank Transfer (Moniepoint)' },
+                    { value: 'credit_card', label: 'POS / Card' },
                     { value: 'cash', label: 'Cash' },
-                    { value: 'bank_transfer', label: 'Bank Transfer' },
                   ]}
                 />
+              </div>
+
+              {/* Payment Tag / Reference Note */}
+              <div className="space-y-1.5">
+                <Input
+                  label="Payment Tag / Reference (Editable Later)"
+                  placeholder="e.g. Paid via Moniepoint, POS Receipt #104, Cash at Desk..."
+                  value={paymentTag}
+                  onChange={(e) => setPaymentTag(e.target.value)}
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    'Moniepoint Transfer',
+                    'POS Terminal',
+                    'Cash at Desk',
+                    'Balance on Check-Out',
+                    'Company Billed',
+                  ].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setPaymentTag(preset)}
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-colors cursor-pointer ${
+                        paymentTag === preset
+                          ? 'bg-[#1E293B] text-[#E5C158] border-[#1E293B]'
+                          : 'bg-[#FDF8E7] text-[#334155] border-[#E5D8B0] hover:border-[#D4AF37]'
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Immediate Check-In Toggle */}

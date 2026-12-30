@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useHotelStore } from '@/store';
 import type { Reservation } from '@/store/types';
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/formatters';
 import { getTodayDateString } from '@/lib/dateUtils';
+import { triggerHotelStatePull } from '@/components/layout/HotelStateSync';
 import {
   Calendar,
   Search,
@@ -19,6 +20,8 @@ import {
   AlertCircle,
   Loader2,
   ShieldCheck,
+  Tag,
+  RefreshCw,
 } from 'lucide-react';
 
 const ADMIN_ESCALATION_MS = 24 * 60 * 60 * 1000;
@@ -74,6 +77,7 @@ function getStatusBadge(status: Reservation['status']) {
 
 export default function AdminReservationsPage() {
   const reservations = useHotelStore((s) => s.reservations);
+  const activeStays = useHotelStore((s) => s.activeStays);
   const acceptReservation = useHotelStore((s) => s.acceptReservation);
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -81,22 +85,70 @@ export default function AdminReservationsPage() {
   const [includePast, setIncludePast] = useState(false);
   const [selectedRes, setSelectedRes] = useState<Reservation | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null
   );
 
+  // Pull fresh live MongoDB state immediately on page visit
+  useEffect(() => {
+    triggerHotelStatePull();
+  }, []);
+
+  const handleManualRefresh = async () => {
+    setRefreshing(true);
+    try {
+      const res = await fetch('/api/hotel-state', { cache: 'no-store' });
+      if (res.ok) {
+        const payload = await res.json();
+        if (payload?.data && Array.isArray(payload.data.reservations)) {
+          useHotelStore.setState({
+            ...(Array.isArray(payload.data.rooms) ? { rooms: payload.data.rooms } : {}),
+            reservations: payload.data.reservations,
+            ...(Array.isArray(payload.data.activeStays) ? { activeStays: payload.data.activeStays } : {}),
+          });
+        }
+      }
+      triggerHotelStatePull();
+    } catch {
+      // ignore transient errors
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   const today = getTodayDateString();
+
+  // Cross-reference active in-house stays so any active stay is guaranteed to reflect checked_in
+  const normalizedReservations = useMemo(() => {
+    const activeStayResIds = new Set(
+      activeStays
+        .filter((st) => st.status === 'active' && st.reservationId)
+        .map((st) => st.reservationId)
+    );
+    return reservations.map((r) => {
+      if (
+        activeStayResIds.has(r.id) &&
+        r.status !== 'checked_in' &&
+        r.status !== 'checked_out' &&
+        r.status !== 'cancelled'
+      ) {
+        return { ...r, status: 'checked_in' as const };
+      }
+      return r;
+    });
+  }, [reservations, activeStays]);
 
   // Respect both rules:
   // 1. Pending requests < 24h stay with Room Staff (never sent to Admin until 24h+ unattended)
-  // 2. Bookings whose check-out date has passed are removed by default (optional toggle for archive lookup)
+  // 2. Bookings whose check-out date has passed are hidden by default (actively checked-in guests always stay visible)
   const scopedReservations = useMemo(() => {
-    return reservations
+    return normalizedReservations
       .filter((r) => {
         if (r.status === 'pending' && !isPendingEscalated(r.createdAt)) {
           return false;
         }
-        if (!includePast && r.checkOutDate && r.checkOutDate < today) {
+        if (!includePast && r.status !== 'checked_in' && r.checkOutDate && r.checkOutDate < today) {
           return false;
         }
         return true;
@@ -106,7 +158,7 @@ export default function AdminReservationsPage() {
         const tb = new Date(b.createdAt || 0).getTime() || 0;
         return tb - ta;
       });
-  }, [reservations, includePast, today]);
+  }, [normalizedReservations, includePast, today]);
 
   const counts = useMemo(() => {
     const confirmed = scopedReservations.filter((r) => r.status === 'confirmed').length;
@@ -114,9 +166,6 @@ export default function AdminReservationsPage() {
     const checkedOut = scopedReservations.filter((r) => r.status === 'checked_out').length;
     const cancelled = scopedReservations.filter((r) => r.status === 'cancelled').length;
     const escalated = scopedReservations.filter((r) => r.status === 'pending').length;
-    const activeRevenue = scopedReservations
-      .filter((r) => r.status === 'confirmed' || r.status === 'checked_in')
-      .reduce((sum, r) => sum + (Number(r.totalAmount) || 0), 0);
 
     return {
       all: scopedReservations.length,
@@ -125,7 +174,6 @@ export default function AdminReservationsPage() {
       checkedOut,
       cancelled,
       escalated,
-      activeRevenue,
     };
   }, [scopedReservations]);
 
@@ -142,8 +190,9 @@ export default function AdminReservationsPage() {
       return (
         r.reference.toLowerCase().includes(q) ||
         r.guestName.toLowerCase().includes(q) ||
-        r.guestEmail.toLowerCase().includes(q) ||
-        r.guestPhone.toLowerCase().includes(q) ||
+        (r.guestEmail || '').toLowerCase().includes(q) ||
+        (r.guestPhone || '').toLowerCase().includes(q) ||
+        (r.paymentTag || '').toLowerCase().includes(q) ||
         String(r.roomNumber || '').toLowerCase().includes(q) ||
         String(r.roomCategory || '').toLowerCase().includes(q)
       );
@@ -195,15 +244,27 @@ export default function AdminReservationsPage() {
           </p>
         </div>
 
-        <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] text-xs font-semibold text-[#1E293B] cursor-pointer select-none self-start sm:self-auto">
-          <input
-            type="checkbox"
-            checked={includePast}
-            onChange={(e) => setIncludePast(e.target.checked)}
-            className="rounded border-[#E5D8B0] accent-[#1E293B]"
-          />
-          <span>Include past check-outs</span>
-        </label>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => void handleManualRefresh()}
+            disabled={refreshing}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1E293B] hover:bg-[#334155] text-[#E5C158] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+            <span>{refreshing ? 'Syncing...' : 'Refresh'}</span>
+          </button>
+
+          <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] text-xs font-semibold text-[#1E293B] cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={includePast}
+              onChange={(e) => setIncludePast(e.target.checked)}
+              className="rounded border-[#E5D8B0] accent-[#1E293B]"
+            />
+            <span>Include past check-outs</span>
+          </label>
+        </div>
       </div>
 
       {/* Feedback Banner */}
@@ -234,43 +295,90 @@ export default function AdminReservationsPage() {
         </div>
       )}
 
-      {/* KPI Summary Strip */}
+      {/* 24h+ Escalated Alert Strip (shown only when overdue pending requests exist) */}
+      {counts.escalated > 0 && (
+        <div className="px-4 py-3 rounded-2xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+          <span className="inline-flex items-center gap-2 font-semibold text-amber-900">
+            <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+            {counts.escalated} unattended{' '}
+            {counts.escalated === 1 ? 'reservation has' : 'reservations have'} been pending for
+            24+ hours and escalated to Admin.
+          </span>
+          <button
+            type="button"
+            onClick={() => setStatusFilter('escalated')}
+            className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer"
+          >
+            Review Escalated
+          </button>
+        </div>
+      )}
+
+      {/* KPI Summary Strip (Operational Counts — No Booking Value) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-4 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-1">
+        <button
+          type="button"
+          onClick={() => setStatusFilter('all')}
+          className={`text-left p-4 rounded-2xl bg-[#FBF5DF] border transition-colors space-y-1 cursor-pointer ${
+            statusFilter === 'all'
+              ? 'border-[#1E293B] ring-1 ring-[#1E293B]/20'
+              : 'border-[#E5D8B0] hover:border-[#D4AF37]'
+          }`}
+        >
           <span className="text-[11px] font-semibold text-[#475569] block">
-            {includePast ? 'Total Shown' : 'Current & Upcoming'}
+            {includePast ? 'All Reservations' : 'Current & Upcoming'}
           </span>
           <p className="text-2xl font-bold text-[#1E293B]">{counts.all}</p>
-        </div>
-        <div className="p-4 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-1">
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatusFilter('checked_in')}
+          className={`text-left p-4 rounded-2xl bg-[#FBF5DF] border transition-colors space-y-1 cursor-pointer ${
+            statusFilter === 'checked_in'
+              ? 'border-sky-600 ring-1 ring-sky-600/20'
+              : 'border-[#E5D8B0] hover:border-[#D4AF37]'
+          }`}
+        >
           <span className="text-[11px] font-semibold text-[#475569] block">
-            Confirmed / Checked In
+            Checked In (In-House)
           </span>
-          <p className="text-2xl font-bold text-[#1E293B]">
-            {counts.confirmed}{' '}
-            <span className="text-xs font-medium text-[#475569]">/ {counts.checkedIn} in-house</span>
+          <p className={`text-2xl font-bold ${counts.checkedIn > 0 ? 'text-sky-800' : 'text-[#1E293B]'}`}>
+            {counts.checkedIn}
           </p>
-        </div>
-        <div className="p-4 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-1">
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatusFilter('confirmed')}
+          className={`text-left p-4 rounded-2xl bg-[#FBF5DF] border transition-colors space-y-1 cursor-pointer ${
+            statusFilter === 'confirmed'
+              ? 'border-emerald-600 ring-1 ring-emerald-600/20'
+              : 'border-[#E5D8B0] hover:border-[#D4AF37]'
+          }`}
+        >
           <span className="text-[11px] font-semibold text-[#475569] block">
-            Escalated (24h+ Unattended)
+            Confirmed (Upcoming)
           </span>
-          <p
-            className={`text-2xl font-bold ${
-              counts.escalated > 0 ? 'text-amber-700' : 'text-[#1E293B]'
-            }`}
-          >
-            {counts.escalated}
+          <p className={`text-2xl font-bold ${counts.confirmed > 0 ? 'text-emerald-800' : 'text-[#1E293B]'}`}>
+            {counts.confirmed}
           </p>
-        </div>
-        <div className="p-4 rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-1">
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatusFilter('checked_out')}
+          className={`text-left p-4 rounded-2xl bg-[#FBF5DF] border transition-colors space-y-1 cursor-pointer ${
+            statusFilter === 'checked_out'
+              ? 'border-[#1E293B] ring-1 ring-[#1E293B]/20'
+              : 'border-[#E5D8B0] hover:border-[#D4AF37]'
+          }`}
+        >
           <span className="text-[11px] font-semibold text-[#475569] block">
-            Active Booking Value
+            Checked Out
           </span>
-          <p className="text-xl sm:text-2xl font-bold text-[#1E293B] font-mono">
-            {formatCurrency(counts.activeRevenue)}
-          </p>
-        </div>
+          <p className="text-2xl font-bold text-[#1E293B]">{counts.checkedOut}</p>
+        </button>
       </div>
 
       {/* Search & Status Filter Toolbar */}
@@ -376,10 +484,22 @@ export default function AdminReservationsPage() {
                       <span>
                         {res.checkInDate} &rarr; {res.checkOutDate}
                       </span>
-                      <span className="font-mono font-bold text-[#1E293B]">
-                        {formatCurrency(res.totalAmount)}
-                      </span>
+                      <div className="text-right">
+                        <span className="font-mono font-bold text-[#1E293B] block">
+                          {formatCurrency(res.totalAmount)}
+                        </span>
+                        <span className="text-[10px] font-semibold text-emerald-700 block">
+                          Paid: {formatCurrency(res.depositPaid)}
+                        </span>
+                      </div>
                     </div>
+
+                    {res.paymentTag && (
+                      <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gold-50 border border-gold-300 text-[10px] font-semibold text-[#1E293B]">
+                        <Tag className="w-2.5 h-2.5 text-gold-700" />
+                        <span>{res.paymentTag}</span>
+                      </div>
+                    )}
 
                     <div className="flex items-center gap-2 pt-1">
                       <button
@@ -451,7 +571,16 @@ export default function AdminReservationsPage() {
                           </p>
                         </td>
                         <td className="py-3 pr-4 font-mono font-bold text-[#1E293B]">
-                          {formatCurrency(res.totalAmount)}
+                          <div>{formatCurrency(res.totalAmount)}</div>
+                          <div className="text-[10px] font-sans font-semibold text-emerald-700">
+                            Paid: {formatCurrency(res.depositPaid)}
+                          </div>
+                          {res.paymentTag && (
+                            <span className="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-gold-50 border border-gold-300 text-[10px] font-sans font-semibold text-[#1E293B]">
+                              <Tag className="w-2.5 h-2.5 text-gold-700" />
+                              {res.paymentTag}
+                            </span>
+                          )}
                         </td>
                         <td className="py-3 pr-4">
                           <span
@@ -566,11 +695,19 @@ export default function AdminReservationsPage() {
               <div className="p-3.5 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-2 text-xs">
                 <div className="flex items-center gap-2">
                   <Mail className="w-3.5 h-3.5 text-gold-700 shrink-0" />
-                  <span>{selectedRes.guestEmail}</span>
+                  <span>{selectedRes.guestEmail || 'No email provided'}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Phone className="w-3.5 h-3.5 text-gold-700 shrink-0" />
                   <span>{selectedRes.guestPhone}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Tag className="w-3.5 h-3.5 text-gold-700 shrink-0" />
+                  <span>
+                    Paid <strong className="text-emerald-700">{formatCurrency(selectedRes.depositPaid)}</strong> / {formatCurrency(selectedRes.totalAmount)}
+                    {selectedRes.paymentMethod ? ` (${selectedRes.paymentMethod.replace('_', ' ')})` : ''}
+                    {selectedRes.paymentTag ? ` · Tag: ${selectedRes.paymentTag}` : ''}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Users className="w-3.5 h-3.5 text-gold-700 shrink-0" />

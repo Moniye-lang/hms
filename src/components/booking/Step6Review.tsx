@@ -45,8 +45,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
   }, 0);
 
   const taxableTotal = roomSubtotal + addonsTotal;
-  const tax = Math.round(taxableTotal * 0.1 * 100) / 100;
-  const grandTotal = taxableTotal + tax;
+  const grandTotal = taxableTotal;
   const depositAmount = Math.min(500, Math.round(grandTotal * 0.25));
 
   const amountToPayNow = depositChoice === 'full' ? grandTotal : depositAmount;
@@ -122,7 +121,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
               <span className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
                 Itemized Summary
               </span>
-              <span className="text-[11px] text-[#475569] font-mono">USD</span>
+              <span className="text-[11px] text-[#475569] font-mono">NGN</span>
             </div>
 
             <div className="space-y-2.5 text-xs">
@@ -146,11 +145,6 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
               <div className="flex justify-between items-center text-[#334155] pt-2 border-t border-[#E5D8B0]/60">
                 <span>Subtotal Charges</span>
                 <span className="font-mono font-medium">{formatCurrency(taxableTotal)}</span>
-              </div>
-
-              <div className="flex justify-between items-center text-[#334155]">
-                <span>State &amp; City Occupancy Tax (10%)</span>
-                <span className="font-mono font-medium">{formatCurrency(tax)}</span>
               </div>
 
               <div className="flex justify-between items-baseline pt-3 border-t border-[#E5D8B0]">

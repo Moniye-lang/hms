@@ -157,13 +157,12 @@ export const createReservationsSlice: StateCreator<HotelState, [], [], Reservati
       folioId,
     };
 
-    // Calculate nights
+    // Calculate nights (zero tax — transparent direct nightly rates)
     const checkIn = new Date(reservation.checkInDate);
     const checkOut = new Date(reservation.checkOutDate);
     const nights = Math.max(1, Math.round((checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24)));
     const roomRate = room?.nightlyRate || Math.round(reservation.totalAmount / nights);
     const totalRoomCharge = roomRate * nights;
-    const taxAmount = Math.round(totalRoomCharge * 0.08 * 100) / 100;
 
     // Create Initial Folio for this Stay
     const initialTransactions: LedgerTransaction[] = [
@@ -178,30 +177,22 @@ export const createReservationsSlice: StateCreator<HotelState, [], [], Reservati
         transactionType: 'charge',
         paymentStatus: 'charged_to_room',
       },
-      {
-        id: `tx-tax-${Date.now() + 1}`,
-        stayId,
-        folioId,
-        timestamp: nowIso,
-        department: 'accommodation',
-        description: 'State & City Occupancy Tax (8%)',
-        amount: taxAmount,
-        transactionType: 'charge',
-        paymentStatus: 'charged_to_room',
-      },
     ];
 
     if (reservation.depositPaid > 0) {
+      const tagSuffix = reservation.paymentTag?.trim()
+        ? ` — ${reservation.paymentTag.trim()}`
+        : '';
       initialTransactions.push({
         id: `tx-dep-${Date.now() + 2}`,
         stayId,
         folioId,
         timestamp: nowIso,
         department: 'front_desk',
-        description: 'Reservation Advance Deposit Credited',
+        description: `Customer Payment Credited${tagSuffix}`,
         amount: reservation.depositPaid,
         transactionType: 'payment',
-        paymentMethod: 'online',
+        paymentMethod: reservation.paymentMethod || 'bank_transfer',
         paymentStatus: 'paid',
         referenceId: reservation.reference,
       });
@@ -329,7 +320,13 @@ export const createReservationsSlice: StateCreator<HotelState, [], [], Reservati
       ),
       reservations: s.reservations.map((res) =>
         res.id === stay.reservationId
-          ? { ...res, status: 'checked_out' }
+          ? {
+              ...res,
+              status: 'checked_out',
+              depositPaid: Math.max(Number(res.depositPaid) || 0, Number(res.totalAmount) || 0),
+              paymentStatus: 'paid',
+              paymentMethod: res.paymentMethod || finalPaymentMethod,
+            }
           : res
       ),
       rooms: s.rooms.map((rm) =>
@@ -395,9 +392,21 @@ export const createReservationsSlice: StateCreator<HotelState, [], [], Reservati
           checkOut: linkedReservation?.checkOutDate || stay.expectedCheckOutDate,
           receiptId,
         }),
-      }).catch(() => {
-        // Ignore transient network errors; room state still syncs cleanly
-      });
+      })
+        .then(() => {
+          try {
+            if (typeof BroadcastChannel !== 'undefined') {
+              const syncCh = new BroadcastChannel('paramount-room-sync');
+              syncCh.postMessage({ type: 'checkout', stayId });
+              syncCh.close();
+            }
+          } catch {
+            // ignore
+          }
+        })
+        .catch(() => {
+          // Ignore transient network errors; room state still syncs cleanly
+        });
     }
 
     return { folio: closedFolio, receiptId };

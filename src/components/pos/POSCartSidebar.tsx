@@ -72,8 +72,7 @@ export const POSCartSidebar: React.FC<POSCartSidebarProps> = ({
 }) => {
   const subtotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
   const taxableAmount = Math.max(0, subtotal - discountAmount);
-  const tax = Math.round(taxableAmount * 0.09 * 100) / 100;
-  const grandTotal = Math.max(0, Math.round((taxableAmount + tax) * 100) / 100);
+  const grandTotal = Math.max(0, Math.round(taxableAmount * 100) / 100);
 
   return (
     <div className="flex flex-col h-full bg-white border border-[#E5D8B0] rounded-2xl shadow-luxury-sm overflow-hidden text-[#1E293B]">
@@ -295,11 +294,6 @@ export const POSCartSidebar: React.FC<POSCartSidebarProps> = ({
             <span>₦0.00</span>
           </div>
         )}
-
-        <div className="flex justify-between text-[#334155]">
-          <span>Tax (9%):</span>
-          <span>{formatCurrency(tax)}</span>
-        </div>
 
         <div className="pt-2 border-t border-[#E5D8B0] flex justify-between font-serif font-bold text-base text-[#1E293B]">
           <span>Total:</span>

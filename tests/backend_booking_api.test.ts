@@ -697,4 +697,140 @@ describe('Backend Booking, Availability, Token & Check-In API', () => {
     expect(staffNotify.status).toBe(200);
     expect((await staffNotify.json()).ok).toBe(true);
   });
+
+  it('keeps checked_in online bookings, walk-ins, and payment tags visible on Admin GET /api/hotel-state without regression', async () => {
+    const roomStaffCookie = makeStaffCookieHeader('room_staff', 'frontdesk1');
+    const adminCookie = makeStaffCookieHeader('admin', 'owner');
+
+    // 1. Online booking created & accepted
+    const createOnline = await createBooking(
+      new Request('http://localhost:3000/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomTypeId: 'rt-apartment',
+          roomNumber: '201',
+          checkIn: '2027-06-10',
+          checkOut: '2027-06-12',
+          guestsCount: 2,
+          guestName: 'Kemi Adeola',
+          guestEmail: 'kemi@example.com',
+          guestPhone: '+2348039990001',
+        }),
+      })
+    );
+    expect(createOnline.status).toBe(201);
+    const { booking: onlineBooking } = await createOnline.json();
+
+    await decideBooking(
+      new Request(`http://localhost:3000/api/bookings/${onlineBooking.id}/decision`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', cookie: roomStaffCookie },
+        body: JSON.stringify({ decision: 'accept' }),
+      }),
+      { params: { id: onlineBooking.id } }
+    );
+
+    // 2. Room staff checks in online guest + adds a checked-in walk-in & pushes via POST /api/hotel-state
+    const walkInRes = {
+      id: 'res-walkin-live-1',
+      reference: 'RES-WALKIN-10101',
+      guestId: 'guest-walkin-1',
+      guestName: 'Seyi Balogun',
+      guestEmail: '',
+      guestPhone: '+2348039990002',
+      roomId: 'room-101',
+      roomNumber: '101',
+      roomCategory: 'Executive Suite',
+      checkInDate: '2027-06-10',
+      checkOutDate: '2027-06-11',
+      numberOfGuests: 2,
+      totalAmount: 58500,
+      depositPaid: 58500,
+      paymentStatus: 'paid',
+      paymentMethod: 'cash',
+      paymentTag: 'Cash Paid',
+      status: 'checked_in',
+      bookingSource: 'front_desk_walkin',
+      createdAt: new Date().toISOString(),
+    };
+
+    const checkedInOnline = {
+      id: onlineBooking.id,
+      reference: onlineBooking.reference,
+      guestId: 'guest-online-1',
+      guestName: onlineBooking.guestName,
+      guestEmail: onlineBooking.guestEmail,
+      guestPhone: onlineBooking.guestPhone,
+      roomId: 'room-201',
+      roomNumber: '201',
+      roomCategory: 'Balcony Suite',
+      checkInDate: onlineBooking.checkIn,
+      checkOutDate: onlineBooking.checkOut,
+      numberOfGuests: 2,
+      totalAmount: onlineBooking.totalPrice,
+      depositPaid: onlineBooking.totalPrice,
+      paymentStatus: 'paid',
+      paymentMethod: 'bank_transfer',
+      paymentTag: 'Moniepoint Transfer',
+      status: 'checked_in',
+      bookingSource: 'direct_web',
+      createdAt: onlineBooking.createdAt,
+    };
+
+    const postRes = await postHotelState(
+      new Request('http://localhost:3000/api/hotel-state', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', cookie: roomStaffCookie },
+        body: JSON.stringify({
+          data: {
+            reservations: [checkedInOnline, walkInRes],
+            activeStays: [
+              {
+                id: 'stay-online-1',
+                reservationId: onlineBooking.id,
+                guestId: 'guest-online-1',
+                guestName: onlineBooking.guestName,
+                roomId: 'room-201',
+                roomNumber: '201',
+                checkInTime: new Date().toISOString(),
+                expectedCheckOutDate: onlineBooking.checkOut,
+                status: 'active',
+                accessCode: 'A1B2C3',
+                accessCodeStatus: 'ACTIVE',
+                folioId: 'folio-online-1',
+              },
+            ],
+          },
+        }),
+      })
+    );
+    expect(postRes.status).toBe(200);
+
+    // 3. Simulate a later bookingDb timestamp bump with an older status on onlineBooking
+    db.lastUpdatedAt = Date.now() + 5000;
+
+    // 4. Admin fetches GET /api/hotel-state -> MUST see authenticated: true, both checked_in reservations & payment tags
+    const adminStateRes = await getHotelState(
+      new Request('http://localhost:3000/api/hotel-state', {
+        headers: { cookie: adminCookie },
+      })
+    );
+    expect(adminStateRes.status).toBe(200);
+    const adminJson = await adminStateRes.json();
+    expect(adminJson.authenticated).toBe(true);
+    const adminResList = adminJson.data.reservations as Array<any>;
+    const foundOnline = adminResList.find((r) => r.reference === onlineBooking.reference);
+    const foundWalkIn = adminResList.find((r) => r.reference === 'RES-WALKIN-10101');
+    expect(foundOnline?.status).toBe('checked_in');
+    expect(foundOnline?.paymentTag).toBe('Moniepoint Transfer');
+    expect(foundWalkIn?.status).toBe('checked_in');
+    expect(foundWalkIn?.paymentTag).toBe('Cash Paid');
+
+    // Public caller still gets authenticated: false and rooms only
+    const publicRes = await getHotelState(new Request('http://localhost:3000/api/hotel-state'));
+    const publicJson = await publicRes.json();
+    expect(publicJson.authenticated).toBe(false);
+    expect(Object.keys(publicJson.data)).toEqual(['rooms']);
+  });
 });

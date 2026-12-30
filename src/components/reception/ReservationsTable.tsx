@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Building,
   Users,
+  Tag,
 } from 'lucide-react';
 import type {
   Reservation,
@@ -51,6 +52,39 @@ import {
 } from '@/lib/formatters';
 import { isRoomAvailableForDates } from './receptionUtils';
 
+export interface PaymentTagPayload {
+  depositPaid: number;
+  paymentStatus: PaymentStatus;
+  paymentMethod: PaymentMethod;
+  paymentTag: string;
+}
+
+const PAYMENT_TAG_PRESETS = [
+  'Moniepoint Transfer',
+  'POS Terminal',
+  'Cash Paid',
+  'Balance Pending',
+  'Company Billed',
+  'Complimentary',
+] as const;
+
+function formatPaymentMethodLabel(method?: PaymentMethod): string {
+  switch (method) {
+    case 'bank_transfer':
+      return 'Bank Transfer';
+    case 'credit_card':
+      return 'POS / Card';
+    case 'cash':
+      return 'Cash';
+    case 'online':
+      return 'Online';
+    case 'charged_to_room':
+      return 'Room Charge';
+    default:
+      return '';
+  }
+}
+
 interface ReservationsTableProps {
   reservations: Reservation[];
   rooms: Room[];
@@ -59,6 +93,7 @@ interface ReservationsTableProps {
   onUpdateReservation: (reservationId: string, updates: Partial<Reservation>) => void;
   onCancelReservation: (reservationId: string) => void;
   onRecordDeposit: (reservationId: string, amount: number, method: PaymentMethod) => void;
+  onUpdatePayment?: (reservationId: string, payment: PaymentTagPayload) => void;
   onReassignRoom: (reservationId: string, newRoomId: string, newRoomNumber: string) => void;
   onInitiateCheckIn?: (reservation: Reservation) => void;
 }
@@ -71,6 +106,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
   onUpdateReservation,
   onCancelReservation,
   onRecordDeposit,
+  onUpdatePayment,
   onReassignRoom,
   onInitiateCheckIn,
 }) => {
@@ -99,8 +135,10 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
   const [reassignRoomId, setReassignRoomId] = useState('');
   const [reassignError, setReassignError] = useState('');
 
-  const [depositAmount, setDepositAmount] = useState(100);
-  const [depositMethod, setDepositMethod] = useState<PaymentMethod>('credit_card');
+  const [depositAmount, setDepositAmount] = useState(0);
+  const [depositMethod, setDepositMethod] = useState<PaymentMethod>('bank_transfer');
+  const [editPaymentStatus, setEditPaymentStatus] = useState<PaymentStatus>('pending');
+  const [editPaymentTag, setEditPaymentTag] = useState('');
 
   // Automatically omit reservations whose check-out date has already passed
   const currentReservations = useMemo(() => {
@@ -113,6 +151,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
   const tabCounts = useMemo(() => {
     return {
       all: currentReservations.length,
+      pending: currentReservations.filter((r) => r.status === 'pending').length,
       confirmed: currentReservations.filter((r) => r.status === 'confirmed').length,
       checked_in: currentReservations.filter((r) => r.status === 'checked_in').length,
       checked_out: currentReservations.filter((r) => r.status === 'checked_out').length,
@@ -144,14 +183,15 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
         return false;
       }
 
-      // Search query: guest name, reference, room number, email
+      // Search query: guest name, reference, room number, email, payment tag
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const matchesName = res.guestName.toLowerCase().includes(q);
         const matchesRef = res.reference.toLowerCase().includes(q);
         const matchesRoom = res.roomNumber.toLowerCase().includes(q);
-        const matchesEmail = res.guestEmail.toLowerCase().includes(q);
-        if (!matchesName && !matchesRef && !matchesRoom && !matchesEmail) {
+        const matchesEmail = (res.guestEmail || '').toLowerCase().includes(q);
+        const matchesTag = (res.paymentTag || '').toLowerCase().includes(q);
+        if (!matchesName && !matchesRef && !matchesRoom && !matchesEmail && !matchesTag) {
           return false;
         }
       }
@@ -237,18 +277,46 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
     setSelectedResForReassign(null);
   };
 
-  // Open Deposit Modal
+  // Open Editable Customer Payment & Tag Modal
   const handleOpenDeposit = (res: Reservation) => {
     setSelectedResForDeposit(res);
-    const remaining = Math.max(0, res.totalAmount - res.depositPaid);
-    setDepositAmount(remaining > 0 ? remaining : 100);
-    setDepositMethod('credit_card');
+    setDepositAmount(Math.max(0, Number(res.depositPaid) || 0));
+    setDepositMethod(res.paymentMethod || 'bank_transfer');
+    setEditPaymentStatus(res.paymentStatus || 'pending');
+    setEditPaymentTag(res.paymentTag || '');
+  };
+
+  const handlePaymentAmountChange = (val: number) => {
+    const safeVal = Math.max(0, val);
+    setDepositAmount(safeVal);
+    if (!selectedResForDeposit) return;
+    if (safeVal >= selectedResForDeposit.totalAmount && selectedResForDeposit.totalAmount > 0) {
+      setEditPaymentStatus('paid');
+    } else if (safeVal > 0) {
+      setEditPaymentStatus('partially_paid');
+    } else {
+      setEditPaymentStatus('pending');
+    }
   };
 
   const handleSaveDeposit = () => {
     if (!selectedResForDeposit) return;
-    if (depositAmount <= 0) return;
-    onRecordDeposit(selectedResForDeposit.id, depositAmount, depositMethod);
+    const payload: PaymentTagPayload = {
+      depositPaid: Math.max(0, Number(depositAmount) || 0),
+      paymentStatus: editPaymentStatus,
+      paymentMethod: depositMethod,
+      paymentTag: editPaymentTag.trim(),
+    };
+    if (onUpdatePayment) {
+      onUpdatePayment(selectedResForDeposit.id, payload);
+    } else {
+      onUpdateReservation(selectedResForDeposit.id, {
+        depositPaid: payload.depositPaid,
+        paymentStatus: payload.paymentStatus,
+        paymentMethod: payload.paymentMethod,
+        paymentTag: payload.paymentTag || undefined,
+      });
+    }
     setSelectedResForDeposit(null);
   };
 
@@ -259,6 +327,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
         <nav className="flex space-x-2 sm:space-x-6 overflow-x-auto no-scrollbar pb-1" aria-label="Reservation Status Tabs">
           {[
             { id: 'all', label: 'All Reservations', count: tabCounts.all },
+            { id: 'pending', label: 'Pending', count: tabCounts.pending },
             { id: 'confirmed', label: 'Confirmed (Upcoming)', count: tabCounts.confirmed },
             { id: 'checked_in', label: 'Checked In', count: tabCounts.checked_in },
             { id: 'checked_out', label: 'Checked Out', count: tabCounts.checked_out },
@@ -367,7 +436,9 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                     {/* Guest Info */}
                     <TableCell>
                       <div className="font-medium text-[#1E293B] line-clamp-1">{res.guestName}</div>
-                      <div className="text-[11px] text-charcoal-400 truncate max-w-[170px]">{res.guestEmail}</div>
+                      <div className="text-[11px] text-charcoal-400 truncate max-w-[170px]">
+                        {res.guestEmail || res.guestPhone || 'Walk-in guest'}
+                      </div>
                     </TableCell>
 
                     {/* Room */}
@@ -395,14 +466,33 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                       {res.numberOfGuests} {res.numberOfGuests === 1 ? 'Guest' : 'Guests'}
                     </TableCell>
 
-                    {/* Payment */}
+                    {/* Payment (Editable Customer Payment Tag) */}
                     <TableCell>
                       <div className="font-mono text-xs font-semibold text-[#1E293B]">
                         {formatCurrency(res.totalAmount)}
                       </div>
-                      <Badge variant={getPaymentBadgeVariant(res.paymentStatus)} size="sm">
-                        {res.paymentStatus.replace(/_/g, ' ')}
-                      </Badge>
+                      <div className="text-[10px] text-[#475569]">
+                        Paid: <strong className="text-emerald-700">{formatCurrency(res.depositPaid)}</strong>
+                        {res.totalAmount > res.depositPaid && (
+                          <span className="text-amber-700"> · Bal {formatCurrency(res.totalAmount - res.depositPaid)}</span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1 mt-1">
+                        <Badge variant={getPaymentBadgeVariant(res.paymentStatus)} size="sm">
+                          {res.paymentStatus.replace(/_/g, ' ')}
+                        </Badge>
+                        {res.paymentMethod && (
+                          <span className="px-1.5 py-0.5 rounded bg-[#FBF5DF] border border-[#E5D8B0] text-[10px] font-semibold text-[#334155]">
+                            {formatPaymentMethodLabel(res.paymentMethod)}
+                          </span>
+                        )}
+                      </div>
+                      {res.paymentTag && (
+                        <div className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded bg-gold-50 border border-gold-300 text-[10px] font-semibold text-[#1E293B] max-w-[180px] truncate" title={res.paymentTag}>
+                          <Tag className="w-2.5 h-2.5 text-gold-700 shrink-0" />
+                          <span className="truncate">{res.paymentTag}</span>
+                        </div>
+                      )}
                     </TableCell>
 
                     {/* Reservation Status */}
@@ -419,7 +509,20 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
 
                     {/* Consolidated Actions Column */}
                     <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex items-center justify-end gap-1.5">
+                        {/* Quick Edit / Tag Payment CTA */}
+                        {res.status !== 'cancelled' && (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenDeposit(res)}
+                            className="h-8 px-2.5 rounded-lg bg-[#FBF5DF] hover:bg-[#1E293B] text-[#1E293B] hover:text-[#E5C158] border border-[#E5D8B0] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                            title="Tag or edit customer payment"
+                          >
+                            <Tag className="w-3 h-3" />
+                            <span>Payment</span>
+                          </button>
+                        )}
+
                         {/* Primary Check-In CTA for Confirmed Bookings */}
                         {res.status === 'confirmed' && (
                           <Button
@@ -492,7 +595,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                                   </>
                                 )}
 
-                                {res.paymentStatus !== 'paid' && res.status !== 'cancelled' && (
+                                {res.status !== 'cancelled' && (
                                   <button
                                     type="button"
                                     onClick={() => {
@@ -501,8 +604,8 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                                     }}
                                     className="w-full text-left px-3.5 py-2 hover:bg-emerald-50 text-emerald-800 flex items-center gap-2 cursor-pointer"
                                   >
-                                    <DollarSign className="w-4 h-4 text-emerald-600" />
-                                    <span>Record Deposit</span>
+                                    <Tag className="w-4 h-4 text-emerald-600" />
+                                    <span>Tag / Edit Payment</span>
                                   </button>
                                 )}
 
@@ -591,23 +694,43 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-charcoal-400 block text-[10px]">Total Amount</span>
+                    <span className="text-charcoal-400 block text-[10px]">
+                      Paid {formatCurrency(res.depositPaid)} / {formatCurrency(res.totalAmount)}
+                    </span>
                     <span className="font-mono font-bold text-[#1E293B]">
-                      {formatCurrency(res.totalAmount)}
+                      {res.paymentMethod ? formatPaymentMethodLabel(res.paymentMethod) : formatCurrency(res.totalAmount)}
                     </span>
                   </div>
+                  {res.paymentTag && (
+                    <div className="col-span-2 pt-1.5 border-t border-[#E5D8B0]/60 flex items-center gap-1.5 text-[11px] font-semibold text-[#1E293B]">
+                      <Tag className="w-3 h-3 text-gold-700 shrink-0" />
+                      <span>{res.paymentTag}</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Actions Bar */}
                 <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#E5D8B0]/60">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedResForDetails(res)}
-                    className="h-9 px-3 rounded-lg text-xs font-medium text-[#1E293B] bg-[#FBF5DF] hover:bg-ivory-200 border border-[#E5D8B0] transition-colors flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Eye className="w-3.5 h-3.5 text-[#475569]" />
-                    <span>Details</span>
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedResForDetails(res)}
+                      className="h-9 px-3 rounded-lg text-xs font-medium text-[#1E293B] bg-[#FBF5DF] hover:bg-ivory-200 border border-[#E5D8B0] transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5 text-[#475569]" />
+                      <span>Details</span>
+                    </button>
+                    {res.status !== 'cancelled' && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenDeposit(res)}
+                        className="h-9 px-2.5 rounded-lg text-xs font-semibold text-[#1E293B] bg-gold-50 hover:bg-gold-100 border border-gold-300 transition-colors flex items-center gap-1 cursor-pointer"
+                      >
+                        <Tag className="w-3.5 h-3.5 text-gold-700" />
+                        <span>Payment</span>
+                      </button>
+                    )}
+                  </div>
 
                   <div className="flex items-center gap-1.5">
                     {res.status === 'confirmed' && (
@@ -668,7 +791,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                               </>
                             )}
 
-                            {res.paymentStatus !== 'paid' && res.status !== 'cancelled' && (
+                            {res.status !== 'cancelled' && (
                               <button
                                 type="button"
                                 onClick={() => {
@@ -677,8 +800,8 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                                 }}
                                 className="w-full text-left px-3.5 py-2 hover:bg-emerald-50 text-emerald-800 flex items-center gap-2"
                               >
-                                <DollarSign className="w-4 h-4 text-emerald-600" />
-                                <span>Record Deposit</span>
+                                <Tag className="w-4 h-4 text-emerald-600" />
+                                <span>Tag / Edit Payment</span>
                               </button>
                             )}
 
@@ -742,7 +865,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
               <div className="p-3 rounded-lg border border-[#E5D8B0]/60 bg-white">
                 <span className="text-charcoal-400 block mb-0.5">Primary Guest</span>
                 <strong className="text-sm font-semibold text-[#1E293B]">{selectedResForDetails.guestName}</strong>
-                <span className="block text-[#475569] mt-1">{selectedResForDetails.guestEmail}</span>
+                <span className="block text-[#475569] mt-1">{selectedResForDetails.guestEmail || 'No email provided'}</span>
                 <span className="block text-[#475569]">{selectedResForDetails.guestPhone}</span>
               </div>
 
@@ -757,17 +880,45 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
 
             {/* Financial Ledger Summary for Reservation */}
             <div className="p-3.5 rounded-lg border border-[#E5D8B0]/60 bg-white space-y-2 text-xs">
-              <span className="font-semibold text-charcoal-800 block">Financial Account</span>
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-charcoal-800">Customer Payment &amp; Tag</span>
+                {selectedResForDetails.status !== 'cancelled' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = selectedResForDetails;
+                      setSelectedResForDetails(null);
+                      handleOpenDeposit(target);
+                    }}
+                    className="text-gold-700 hover:text-[#1E293B] font-semibold underline inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Tag className="w-3 h-3" />
+                    <span>Edit Payment</span>
+                  </button>
+                )}
+              </div>
               <div className="flex justify-between text-[#334155]">
-                <span>Total Stated Amount:</span>
+                <span>Total Room Amount:</span>
                 <strong className="text-[#1E293B]">{formatCurrency(selectedResForDetails.totalAmount)}</strong>
               </div>
               <div className="flex justify-between text-[#334155]">
-                <span>Advance Deposit Paid:</span>
+                <span>Amount Paid:</span>
                 <span className="font-semibold text-emerald-700">{formatCurrency(selectedResForDetails.depositPaid)}</span>
               </div>
+              {selectedResForDetails.paymentMethod && (
+                <div className="flex justify-between text-[#334155]">
+                  <span>Payment Method:</span>
+                  <span className="font-semibold text-[#1E293B]">{formatPaymentMethodLabel(selectedResForDetails.paymentMethod)}</span>
+                </div>
+              )}
+              {selectedResForDetails.paymentTag && (
+                <div className="flex justify-between text-[#334155]">
+                  <span>Payment Tag:</span>
+                  <span className="font-semibold text-gold-800">{selectedResForDetails.paymentTag}</span>
+                </div>
+              )}
               <div className="flex justify-between text-[#334155] pt-1 border-t border-[#E5D8B0]/60">
-                <span>Remaining Balance at Check-in:</span>
+                <span>Remaining Balance:</span>
                 <strong className="font-bold text-[#1E293B]">
                   {formatCurrency(Math.max(0, selectedResForDetails.totalAmount - selectedResForDetails.depositPaid))}
                 </strong>
@@ -931,20 +1082,20 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
         </Modal>
       )}
 
-      {/* 4. Modal: Record Deposit */}
+      {/* 4. Modal: Tag & Edit Customer Payment */}
       {selectedResForDeposit && (
         <Modal
           isOpen={!!selectedResForDeposit}
           onClose={() => setSelectedResForDeposit(null)}
-          title={`Record Deposit: ${selectedResForDeposit.reference}`}
-          description={`Record front desk advance payment for ${selectedResForDeposit.guestName}.`}
+          title={`Tag & Edit Payment: ${selectedResForDeposit.guestName}`}
+          description={`${selectedResForDeposit.reference} · Room ${selectedResForDeposit.roomNumber} (${selectedResForDeposit.roomCategory})`}
           footer={
             <>
               <Button variant="ghost" size="sm" onClick={() => setSelectedResForDeposit(null)}>
                 Cancel
               </Button>
               <Button variant="primary" size="sm" onClick={handleSaveDeposit}>
-                Record Deposit
+                Save Payment Tag
               </Button>
             </>
           }
@@ -952,39 +1103,97 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
           <div className="space-y-4">
             <div className="p-3 rounded-lg bg-[#FBF5DF] border border-[#E5D8B0] text-xs space-y-1">
               <div className="flex justify-between">
-                <span>Total Amount:</span>
+                <span>Total Room Amount:</span>
                 <strong>{formatCurrency(selectedResForDeposit.totalAmount)}</strong>
               </div>
               <div className="flex justify-between">
-                <span>Already Paid:</span>
-                <span className="text-emerald-700 font-semibold">{formatCurrency(selectedResForDeposit.depositPaid)}</span>
+                <span>Recorded Paid Amount:</span>
+                <span className="text-emerald-700 font-semibold">{formatCurrency(depositAmount)}</span>
               </div>
               <div className="flex justify-between font-bold pt-1 border-t border-[#E5D8B0]/60">
-                <span>Remaining:</span>
-                <span>{formatCurrency(Math.max(0, selectedResForDeposit.totalAmount - selectedResForDeposit.depositPaid))}</span>
+                <span>Remaining Balance:</span>
+                <span className={selectedResForDeposit.totalAmount - depositAmount <= 0 ? 'text-emerald-700' : 'text-amber-800'}>
+                  {formatCurrency(Math.max(0, selectedResForDeposit.totalAmount - depositAmount))}
+                </span>
               </div>
             </div>
 
-            <Input
-              label="Deposit Payment Amount (₦)"
-              type="number"
-              min={1}
-              max={selectedResForDeposit.totalAmount}
-              value={depositAmount}
-              onChange={(e) => setDepositAmount(parseFloat(e.target.value) || 0)}
-            />
+            <div className="space-y-1.5">
+              <Input
+                label="Total Amount Paid by Customer (₦)"
+                type="number"
+                min={0}
+                value={depositAmount}
+                onChange={(e) => handlePaymentAmountChange(parseFloat(e.target.value) || 0)}
+              />
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handlePaymentAmountChange(selectedResForDeposit.totalAmount)}
+                  className="px-2.5 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold cursor-pointer"
+                >
+                  Mark Paid in Full ({formatCurrency(selectedResForDeposit.totalAmount)})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handlePaymentAmountChange(0)}
+                  className="px-2.5 py-1 rounded-md bg-[#FBF5DF] hover:bg-ivory-200 border border-[#E5D8B0] text-[#334155] text-[11px] font-semibold cursor-pointer"
+                >
+                  Set ₦0 (Unpaid)
+                </button>
+              </div>
+            </div>
 
-            <Select
-              label="Payment Method"
-              value={depositMethod}
-              onChange={(e) => setDepositMethod(e.target.value as PaymentMethod)}
-              options={[
-                { value: 'credit_card', label: 'Credit Card' },
-                { value: 'cash', label: 'Cash' },
-                { value: 'bank_transfer', label: 'Bank Transfer' },
-                { value: 'online', label: 'Online Gateway' },
-              ]}
-            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Select
+                label="Payment Status"
+                value={editPaymentStatus}
+                onChange={(e) => setEditPaymentStatus(e.target.value as PaymentStatus)}
+                options={[
+                  { value: 'paid', label: 'Paid in Full' },
+                  { value: 'partially_paid', label: 'Partially Paid' },
+                  { value: 'pending', label: 'Pending / Unpaid' },
+                  { value: 'refunded', label: 'Refunded' },
+                ]}
+              />
+
+              <Select
+                label="Payment Method"
+                value={depositMethod}
+                onChange={(e) => setDepositMethod(e.target.value as PaymentMethod)}
+                options={[
+                  { value: 'bank_transfer', label: 'Bank Transfer (Moniepoint)' },
+                  { value: 'credit_card', label: 'POS / Card' },
+                  { value: 'cash', label: 'Cash' },
+                  { value: 'online', label: 'Online Transfer' },
+                ]}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Input
+                label="Customer Payment Tag / Receipt Note"
+                placeholder="e.g. Moniepoint Ref #8821, Cash received by Tunde, Balance on checkout..."
+                value={editPaymentTag}
+                onChange={(e) => setEditPaymentTag(e.target.value)}
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {PAYMENT_TAG_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setEditPaymentTag(preset)}
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-colors cursor-pointer ${
+                      editPaymentTag === preset
+                        ? 'bg-[#1E293B] text-[#E5C158] border-[#1E293B]'
+                        : 'bg-[#FDF8E7] text-[#334155] border-[#E5D8B0] hover:border-[#D4AF37]'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </Modal>
       )}

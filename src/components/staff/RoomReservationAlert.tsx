@@ -22,6 +22,30 @@ import {
 const REMINDER_INTERVAL_MS = 60_000; // Remind every 1 minute if unattended
 const SERVER_POLL_TICKS = 4; // Poll every 4 seconds via unthrottled Web Worker
 const BOOKING_BROADCAST_CHANNEL = 'paramount-new-booking';
+const HELD_PENDING_STORAGE_KEY = 'paramount_held_pending_refs_v1';
+
+function loadHeldPendingKeys(): Set<string> {
+  if (typeof window === 'undefined') return new Set();
+  try {
+    const raw = sessionStorage.getItem(HELD_PENDING_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) {
+      return new Set(parsed.map((x) => String(x).toUpperCase()));
+    }
+  } catch {
+    // ignore
+  }
+  return new Set();
+}
+
+function saveHeldPendingKeys(keys: Set<string>) {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.setItem(HELD_PENDING_STORAGE_KEY, JSON.stringify(Array.from(keys)));
+  } catch {
+    // ignore
+  }
+}
 
 const REJECTION_REASONS = [
   'Bank transfer not received / not yet reflected',
@@ -77,6 +101,7 @@ export const RoomReservationAlert: React.FC = () => {
   const declineReservation = useHotelStore((s) => s.declineReservation);
 
   const [serverPending, setServerPending] = useState<PendingBookingItem[]>([]);
+  const [heldPendingKeys, setHeldPendingKeys] = useState<Set<string>>(() => loadHeldPendingKeys());
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [rejectTarget, setRejectTarget] = useState<PendingBookingItem | null>(null);
   const [selectedRejectReason, setSelectedRejectReason] = useState<string>(REJECTION_REASONS[0]);
@@ -99,7 +124,9 @@ export const RoomReservationAlert: React.FC = () => {
   const nextReminderAtRef = useRef<number | null>(null);
   const seenKeysRef = useRef<Set<string>>(new Set());
   const handledRefsRef = useRef<Set<string>>(new Set());
+  const heldPendingKeysRef = useRef<Set<string>>(loadHeldPendingKeys());
   const pendingCountRef = useRef(0);
+  const unheldCountRef = useRef(0);
   const pendingItemsRef = useRef<PendingBookingItem[]>([]);
   const tickCounterRef = useRef(0);
   const originalTitleRef = useRef<string>('');
@@ -213,16 +240,22 @@ export const RoomReservationAlert: React.FC = () => {
         }));
 
       // Detect newly arrived bookings immediately (even while tab is hidden!)
+      // Bookings the worker already clicked "Pending" on stay quietly in the queue without re-ringing
       let newestItem: PendingBookingItem | undefined;
       for (const item of mapped) {
         if (!seenKeysRef.current.has(item.key)) {
           seenKeysRef.current.add(item.key);
-          if (!newestItem) newestItem = item;
+          if (!newestItem && !heldPendingKeysRef.current.has(item.key)) {
+            newestItem = item;
+          }
         }
       }
 
+      const unheldMapped = mapped.filter((item) => !heldPendingKeysRef.current.has(item.key));
+
       if (newestItem) {
         pendingCountRef.current = Math.max(mapped.length, 1);
+        unheldCountRef.current = Math.max(unheldMapped.length, 1);
         pendingItemsRef.current = mapped;
         nextReminderAtRef.current = Date.now() + REMINDER_INTERVAL_MS;
         setReminderCount((c) => (c === 0 ? 1 : c));
@@ -230,7 +263,7 @@ export const RoomReservationAlert: React.FC = () => {
         startTenSecondRing({
           isReminder: false,
           item: newestItem,
-          totalCount: mapped.length,
+          totalCount: unheldMapped.length,
         });
       }
 
@@ -278,14 +311,19 @@ export const RoomReservationAlert: React.FC = () => {
   }, [serverPending, reservations]);
 
   useEffect(() => {
+    heldPendingKeysRef.current = heldPendingKeys;
+    const unheldItems = pendingItems.filter((item) => !heldPendingKeys.has(item.key));
     pendingCountRef.current = pendingItems.length;
+    unheldCountRef.current = unheldItems.length;
     pendingItemsRef.current = pendingItems;
 
-    if (pendingItems.length === 0) {
+    if (pendingItems.length === 0 || unheldItems.length === 0) {
       stopRing();
       nextReminderAtRef.current = null;
-      setReminderCount(0);
-      setSecondsToNextReminder(60);
+      if (pendingItems.length === 0) {
+        setReminderCount(0);
+        setSecondsToNextReminder(60);
+      }
       if (typeof document !== 'undefined' && originalTitleRef.current) {
         document.title = originalTitleRef.current;
       }
@@ -293,7 +331,7 @@ export const RoomReservationAlert: React.FC = () => {
     }
 
     let newestLocal: PendingBookingItem | undefined;
-    for (const item of pendingItems) {
+    for (const item of unheldItems) {
       if (!seenKeysRef.current.has(item.key)) {
         seenKeysRef.current.add(item.key);
         if (!newestLocal) newestLocal = item;
@@ -307,10 +345,10 @@ export const RoomReservationAlert: React.FC = () => {
       startTenSecondRing({
         isReminder: false,
         item: newestLocal,
-        totalCount: pendingItems.length,
+        totalCount: unheldItems.length,
       });
     }
-  }, [pendingItems, startTenSecondRing, stopRing]);
+  }, [pendingItems, heldPendingKeys, startTenSecondRing, stopRing]);
 
   // Listen to same-browser instant BroadcastChannel pings from /booking/payment
   useEffect(() => {
@@ -429,7 +467,7 @@ export const RoomReservationAlert: React.FC = () => {
         void fetchServerPending();
       }
 
-      const count = pendingCountRef.current;
+      const count = unheldCountRef.current;
       if (count > 0) {
         if (typeof document !== 'undefined') {
           document.title =
@@ -443,10 +481,13 @@ export const RoomReservationAlert: React.FC = () => {
         }
         const remainingMs = nextReminderAtRef.current - Date.now();
         if (remainingMs <= 0) {
+          const activeTarget = pendingItemsRef.current.find(
+            (p) => !heldPendingKeysRef.current.has(p.key)
+          );
           setReminderCount((c) => c + 1);
           nextReminderAtRef.current = Date.now() + REMINDER_INTERVAL_MS;
           setSecondsToNextReminder(60);
-          startTenSecondRing({ isReminder: true });
+          startTenSecondRing({ isReminder: true, item: activeTarget, totalCount: count });
         } else {
           setSecondsToNextReminder(Math.ceil(remainingMs / 1000));
         }
@@ -466,6 +507,30 @@ export const RoomReservationAlert: React.FC = () => {
     return () => clearInterval(fallbackTimer);
   }, [fetchServerPending, startTenSecondRing]);
 
+  const handleKeepPending = (item: PendingBookingItem) => {
+    const keyUpper = item.key.toUpperCase();
+    const next = new Set(heldPendingKeysRef.current);
+    next.add(keyUpper);
+    heldPendingKeysRef.current = next;
+    saveHeldPendingKeys(next);
+    setHeldPendingKeys(next);
+
+    const remainingUnheld = pendingItemsRef.current.filter((p) => !next.has(p.key));
+    unheldCountRef.current = remainingUnheld.length;
+    if (remainingUnheld.length === 0) {
+      stopRing();
+      nextReminderAtRef.current = null;
+      if (typeof document !== 'undefined' && originalTitleRef.current) {
+        document.title = originalTitleRef.current;
+      }
+    }
+
+    setFeedback({
+      type: 'success',
+      text: `${item.reference} kept Pending — not accepted or rejected. Click Confirm & Accept or Reject once you verify the transfer.`,
+    });
+  };
+
   const handleDecision = async (
     item: PendingBookingItem,
     decision: 'accept' | 'reject',
@@ -477,6 +542,13 @@ export const RoomReservationAlert: React.FC = () => {
     stopRing();
     handledRefsRef.current.add(refUpper);
     seenKeysRef.current.add(refUpper);
+    if (heldPendingKeysRef.current.has(refUpper)) {
+      const cleaned = new Set(heldPendingKeysRef.current);
+      cleaned.delete(refUpper);
+      heldPendingKeysRef.current = cleaned;
+      saveHeldPendingKeys(cleaned);
+      setHeldPendingKeys(cleaned);
+    }
 
     setBusyKey(item.key);
     setFeedback(null);
@@ -660,6 +732,8 @@ export const RoomReservationAlert: React.FC = () => {
                   <span>
                     {isRinging
                       ? 'Ringing now (10s alert)...'
+                      : pendingItems.every((p) => heldPendingKeys.has(p.key))
+                      ? 'Held pending — alarm silenced until you Confirm & Accept or Reject'
                       : `Reminder #${reminderCount} — next reminder in ${secondsToNextReminder}s if unattended`}
                   </span>
                 </p>
@@ -681,10 +755,13 @@ export const RoomReservationAlert: React.FC = () => {
           <div className="space-y-3">
             {pendingItems.map((item) => {
               const isBusy = busyKey === item.key;
+              const isHeldPending = heldPendingKeys.has(item.key);
               return (
                 <div
                   key={item.key}
-                  className="p-4 rounded-xl bg-white border border-[#E5D8B0] flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  className={`p-4 rounded-xl bg-white border flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+                    isHeldPending ? 'border-amber-300 bg-amber-50/30' : 'border-[#E5D8B0]'
+                  }`}
                 >
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -694,9 +771,16 @@ export const RoomReservationAlert: React.FC = () => {
                       <span className="text-sm sm:text-base font-bold text-[#1E293B]">
                         {item.guestName}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold uppercase">
-                        Verify Transfer
-                      </span>
+                      {isHeldPending ? (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 text-[11px] font-bold uppercase inline-flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          Pending Review
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold uppercase">
+                          Verify Transfer
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#334155]">
@@ -728,7 +812,21 @@ export const RoomReservationAlert: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      disabled={isBusy || isHeldPending}
+                      onClick={() => handleKeepPending(item)}
+                      title="Keep booking pending without accepting or rejecting"
+                      className={`flex-1 lg:flex-none min-h-[44px] px-4 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition-colors ${
+                        isHeldPending
+                          ? 'border-amber-300 bg-amber-100/80 text-amber-900 cursor-default'
+                          : 'border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-900 cursor-pointer'
+                      } disabled:opacity-80`}
+                    >
+                      <Clock className="w-4 h-4" />
+                      <span>{isHeldPending ? 'Pending' : 'Keep Pending'}</span>
+                    </button>
                     <button
                       type="button"
                       disabled={isBusy}

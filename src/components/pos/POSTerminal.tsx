@@ -120,8 +120,8 @@ export const POSTerminal: React.FC<POSTerminalProps> = ({
 
   const subtotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
   const taxableAmount = Math.max(0, subtotal - discountAmount);
-  const tax = Math.round(taxableAmount * 0.09 * 100) / 100;
-  const grandTotal = Math.max(0, Math.round((taxableAmount + tax) * 100) / 100);
+  const tax = 0;
+  const grandTotal = Math.max(0, Math.round(taxableAmount * 100) / 100);
 
   // Submit Order Helper
   const submitOrder = (

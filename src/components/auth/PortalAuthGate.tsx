@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useHotelStore } from '@/store';
+import { PORTAL_AUTHED_EVENT } from '@/components/layout/HotelStateSync';
 import {
   Lock,
   ShieldCheck,
@@ -108,6 +109,9 @@ export function PortalAuthGate({
             : 'front_desk',
       },
     });
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(PORTAL_AUTHED_EVENT));
+    }
   };
 
   useEffect(() => {

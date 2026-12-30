@@ -351,7 +351,7 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
               </label>
 
               {/* Departmental Breakdown Cards */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div className="p-3 rounded-xl border border-[#E5D8B0]/60 bg-white">
                   <span className="text-charcoal-400 block text-[10px]">Accommodation</span>
                   <strong className="text-sm font-semibold text-[#1E293B]">
@@ -370,13 +370,6 @@ export const CheckOutModal: React.FC<CheckOutModalProps> = ({
                   <span className="text-charcoal-400 block text-[10px]">Lounge Bar</span>
                   <strong className="text-sm font-semibold text-[#1E293B]">
                     {formatCurrency(folioSummary.loungeCharges)}
-                  </strong>
-                </div>
-
-                <div className="p-3 rounded-xl border border-[#E5D8B0]/60 bg-white">
-                  <span className="text-charcoal-400 block text-[10px]">Taxes &amp; Fees</span>
-                  <strong className="text-sm font-semibold text-[#1E293B]">
-                    {formatCurrency(folioSummary.taxes)}
                   </strong>
                 </div>
               </div>

@@ -200,10 +200,12 @@ export const FolioStatementPrintView: React.FC<FolioStatementPrintViewProps> = (
                 <span>Lounge Charges</span>
                 <span>{formatCurrency(summary.loungeCharges)}</span>
               </div>
-              <div className="flex justify-between text-slate-600">
-                <span>Taxes &amp; Fees</span>
-                <span>{formatCurrency(summary.taxes)}</span>
-              </div>
+              {summary.taxes > 0 && (
+                <div className="flex justify-between text-slate-600">
+                  <span>Taxes &amp; Fees</span>
+                  <span>{formatCurrency(summary.taxes)}</span>
+                </div>
+              )}
               <div className="flex justify-between font-bold text-slate-900 pt-1 border-t border-slate-200">
                 <span>Total Charges</span>
                 <span>{formatCurrency(summary.totalCharges)}</span>

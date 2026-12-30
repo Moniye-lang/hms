@@ -13,7 +13,42 @@ const SYNTHETIC_INVENTORY_ID_RE = /^inv-/i;
 const SYNTHETIC_RES_ID_RE = /^res-\d{3}$/i;
 const SYNTHETIC_STAY_ID_RE = /^stay-\d{3}$/i;
 
-function extractSyncedData(state: HotelState) {
+export const PORTAL_AUTHED_EVENT = 'paramount-portal-authed';
+export const FORCE_HOTEL_PULL_EVENT = 'paramount-force-pull';
+
+export function triggerHotelStatePull() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(FORCE_HOTEL_PULL_EVENT));
+  }
+}
+
+type SyncedData = {
+  rooms: HotelState['rooms'];
+  reservations: HotelState['reservations'];
+  activeStays: HotelState['activeStays'];
+  inventory: HotelState['inventory'];
+  inventoryMovements: HotelState['inventoryMovements'];
+  maintenanceTasks: HotelState['maintenanceTasks'];
+  staffReports: HotelState['staffReports'];
+  staffMembers: HotelState['staffMembers'];
+  notifications: HotelState['notifications'];
+  auditLogs: HotelState['auditLogs'];
+};
+
+const SYNCED_KEYS: Array<keyof SyncedData> = [
+  'rooms',
+  'reservations',
+  'activeStays',
+  'inventory',
+  'inventoryMovements',
+  'maintenanceTasks',
+  'staffReports',
+  'staffMembers',
+  'notifications',
+  'auditLogs',
+];
+
+function extractSyncedData(state: HotelState): SyncedData {
   return {
     rooms: state.rooms,
     reservations: state.reservations,
@@ -26,6 +61,14 @@ function extractSyncedData(state: HotelState) {
     notifications: state.notifications,
     auditLogs: state.auditLogs,
   };
+}
+
+function serializeSlices(data: SyncedData): Record<keyof SyncedData, string> {
+  const out = {} as Record<keyof SyncedData, string>;
+  for (const key of SYNCED_KEYS) {
+    out[key] = JSON.stringify(data[key]);
+  }
+  return out;
 }
 
 function stripSyntheticInventory(
@@ -96,30 +139,51 @@ export function HotelStateSync() {
   const pathname = usePathname() || '/';
   const shouldSync = SYNC_ROUTE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   const canPushState = STAFF_PUSH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+
+  const tabIdRef = useRef(`tab-${Math.random().toString(36).slice(2, 10)}`);
   const isApplyingRemoteRef = useRef(false);
-  const hasBootstrappedRef = useRef(false);
+  const hasAuthedHydrationRef = useRef(false);
   const lastSyncedAtRef = useRef(0);
   const lastLocalWriteAtRef = useRef(0);
   const inFlightPushesRef = useRef(0);
-  const lastSerializedRef = useRef('');
+  const lastSliceSerializedRef = useRef<Record<keyof SyncedData, string> | null>(null);
+  const pendingDiffKeysRef = useRef<Set<keyof SyncedData>>(new Set());
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!shouldSync) return;
     let cancelled = false;
 
-    const pushToServer = async (snapshot: ReturnType<typeof extractSyncedData>) => {
+    // Reset sync cursor whenever switching between public and staff/admin routes
+    // so an earlier public-only pull NEVER blocks loading full authenticated data.
+    lastSyncedAtRef.current = 0;
+    if (canPushState) {
+      hasAuthedHydrationRef.current = false;
+    }
+
+    const pushToServer = async (partialPayload: Partial<SyncedData>) => {
+      if (Object.keys(partialPayload).length === 0) return;
       inFlightPushesRef.current += 1;
       try {
         const res = await fetch('/api/hotel-state', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ data: snapshot }),
+          body: JSON.stringify({ data: partialPayload }),
         });
         if (!res.ok || cancelled) return;
         const result = (await res.json()) as { updatedAt?: number };
         if (typeof result.updatedAt === 'number') {
           lastSyncedAtRef.current = Math.max(lastSyncedAtRef.current, result.updatedAt);
+        }
+        // Notify other open portal tabs (e.g. /admin & /admin/reservations) right after DB save
+        try {
+          if (typeof BroadcastChannel !== 'undefined') {
+            const syncCh = new BroadcastChannel('paramount-room-sync');
+            syncCh.postMessage({ senderId: tabIdRef.current, updatedAt: result.updatedAt });
+            syncCh.close();
+          }
+        } catch {
+          // ignore if unsupported
         }
       } catch {
         // Ignore transient network errors
@@ -140,34 +204,43 @@ export function HotelStateSync() {
 
         const payload = (await stateRes.json()) as {
           updatedAt?: number;
+          authenticated?: boolean;
           data?: Partial<HotelState> | null;
         };
 
-        if (
-          payload &&
-          typeof payload.updatedAt === 'number' &&
-          payload.data &&
-          payload.updatedAt > lastSyncedAtRef.current
-        ) {
+        if (!payload || typeof payload.updatedAt !== 'number' || !payload.data) {
+          return;
+        }
+
+        const isAuthedPayload =
+          Boolean(payload.authenticated) || Array.isArray(payload.data.reservations);
+        const needsInitialAuthedHydration = canPushState && !hasAuthedHydrationRef.current && isAuthedPayload;
+        const isNewer = payload.updatedAt > lastSyncedAtRef.current;
+        const isForcedRefresh = force && isAuthedPayload && payload.updatedAt >= lastSyncedAtRef.current;
+
+        if (isNewer || needsInitialAuthedHydration || isForcedRefresh) {
           const norm = normalizeRemoteRooms(payload.data.rooms);
           const nextPatch: Partial<HotelState> = {
             rooms: norm.rooms,
           };
-          let migrated = norm.migrated;
+          const migratedKeys: Array<keyof SyncedData> = [];
+          if (norm.migrated) migratedKeys.push('rooms');
 
-          // Only apply operational slices when the server returned them (authenticated staff)
-          if (Array.isArray(payload.data.inventory) || Array.isArray(payload.data.inventoryMovements)) {
+          // Apply operational slices whenever server returned authenticated state
+          if (isAuthedPayload) {
             const cleanedInv = stripSyntheticInventory(
               payload.data.inventory,
               payload.data.inventoryMovements
             );
             nextPatch.inventory = cleanedInv.inventory;
             nextPatch.inventoryMovements = cleanedInv.inventoryMovements;
-            if (cleanedInv.stripped) migrated = true;
-          }
+            if (cleanedInv.stripped) {
+              migratedKeys.push('inventory', 'inventoryMovements');
+            }
 
-          if (Array.isArray(payload.data.reservations)) {
-            const rawRes = payload.data.reservations;
+            const rawRes = Array.isArray(payload.data.reservations)
+              ? payload.data.reservations
+              : [];
             const cleanedRes = rawRes.filter(
               (r) =>
                 !SYNTHETIC_RES_ID_RE.test(r.id) &&
@@ -175,83 +248,107 @@ export function HotelStateSync() {
                 !r.guestName?.includes('Alexander Vance')
             );
             nextPatch.reservations = cleanedRes;
-            if (cleanedRes.length !== rawRes.length) migrated = true;
-          }
+            if (cleanedRes.length !== rawRes.length) migratedKeys.push('reservations');
 
-          if (Array.isArray(payload.data.activeStays)) {
-            const rawStays = payload.data.activeStays;
+            const rawStays = Array.isArray(payload.data.activeStays)
+              ? payload.data.activeStays
+              : [];
             const cleanedStays = rawStays.filter(
               (s) => !SYNTHETIC_STAY_ID_RE.test(s.id) && !s.guestName?.includes('Alexander Vance')
             );
             nextPatch.activeStays = cleanedStays;
-            if (cleanedStays.length !== rawStays.length) migrated = true;
-          }
+            if (cleanedStays.length !== rawStays.length) migratedKeys.push('activeStays');
 
-          if (Array.isArray(payload.data.maintenanceTasks)) {
-            nextPatch.maintenanceTasks = payload.data.maintenanceTasks;
-          }
-          if (Array.isArray(payload.data.staffReports)) {
-            nextPatch.staffReports = payload.data.staffReports;
-          }
-          if (Array.isArray(payload.data.staffMembers)) {
-            nextPatch.staffMembers = payload.data.staffMembers;
-          }
-          if (Array.isArray(payload.data.notifications)) {
-            nextPatch.notifications = payload.data.notifications;
-          }
-          if (Array.isArray(payload.data.auditLogs)) {
-            nextPatch.auditLogs = payload.data.auditLogs;
+            if (Array.isArray(payload.data.maintenanceTasks)) {
+              nextPatch.maintenanceTasks = payload.data.maintenanceTasks;
+            }
+            if (Array.isArray(payload.data.staffReports)) {
+              nextPatch.staffReports = payload.data.staffReports;
+            }
+            if (Array.isArray(payload.data.staffMembers)) {
+              nextPatch.staffMembers = payload.data.staffMembers;
+            }
+            if (Array.isArray(payload.data.notifications)) {
+              nextPatch.notifications = payload.data.notifications;
+            }
+            if (Array.isArray(payload.data.auditLogs)) {
+              nextPatch.auditLogs = payload.data.auditLogs;
+            }
           }
 
           isApplyingRemoteRef.current = true;
           try {
             useHotelStore.setState(nextPatch);
-            lastSyncedAtRef.current = payload.updatedAt;
-            lastSerializedRef.current = JSON.stringify(
+            if (isAuthedPayload) {
+              hasAuthedHydrationRef.current = true;
+              lastSyncedAtRef.current = payload.updatedAt;
+            } else if (!canPushState) {
+              // On public pages only track room timestamp; staff routes wait for authed pull
+              lastSyncedAtRef.current = payload.updatedAt;
+            }
+            lastSliceSerializedRef.current = serializeSlices(
               extractSyncedData(useHotelStore.getState())
             );
           } finally {
             isApplyingRemoteRef.current = false;
           }
 
-          if (migrated && canPushState) {
-            void pushToServer(extractSyncedData(useHotelStore.getState()));
+          if (migratedKeys.length > 0 && canPushState && isAuthedPayload) {
+            const snapshot = extractSyncedData(useHotelStore.getState());
+            const migrationPatch: Partial<SyncedData> = {};
+            for (const k of migratedKeys) {
+              (migrationPatch as Record<string, unknown>)[k] = snapshot[k];
+            }
+            void pushToServer(migrationPatch);
           }
-        } else if (!hasBootstrappedRef.current) {
-          lastSerializedRef.current = JSON.stringify(
-            extractSyncedData(useHotelStore.getState())
-          );
         }
       } catch {
         // Ignore transient network errors; local state remains intact
-      } finally {
-        hasBootstrappedRef.current = true;
       }
     };
 
     // Initial pull
     void pullFromServer(true);
 
-    // Subscribe to local mutations and push to server (ONLY on authenticated staff/admin routes)
+    // Subscribe to local mutations and push ONLY changed slices (strictly after authed hydration)
     const unsubscribe = useHotelStore.subscribe((state) => {
-      if (!canPushState || isApplyingRemoteRef.current || !hasBootstrappedRef.current) return;
+      if (!canPushState || isApplyingRemoteRef.current || !hasAuthedHydrationRef.current) return;
 
       const snapshot = extractSyncedData(state);
-      const serialized = JSON.stringify(snapshot);
-      if (serialized === lastSerializedRef.current) return;
+      const nextSerialized = serializeSlices(snapshot);
+      const prevSerialized = lastSliceSerializedRef.current;
 
-      lastSerializedRef.current = serialized;
+      const changedKeys: Array<keyof SyncedData> = [];
+      for (const key of SYNCED_KEYS) {
+        if (!prevSerialized || nextSerialized[key] !== prevSerialized[key]) {
+          changedKeys.push(key);
+        }
+      }
+
+      if (changedKeys.length === 0) return;
+
+      lastSliceSerializedRef.current = nextSerialized;
       lastLocalWriteAtRef.current = Date.now();
+      for (const key of changedKeys) {
+        pendingDiffKeysRef.current.add(key);
+      }
 
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current);
       }
       debounceTimerRef.current = setTimeout(() => {
-        void pushToServer(snapshot);
-      }, 200);
+        const latestSnapshot = extractSyncedData(useHotelStore.getState());
+        const diffPayload: Partial<SyncedData> = {};
+        const keysToFlush = Array.from(pendingDiffKeysRef.current);
+        pendingDiffKeysRef.current.clear();
+        for (const key of keysToFlush) {
+          (diffPayload as Record<string, unknown>)[key] = latestSnapshot[key];
+        }
+        void pushToServer(diffPayload);
+      }, 150);
     });
 
-    // Live polling every 4s + immediate refresh on focus
+    // Live polling every 4s + immediate refresh on focus, auth completion, or manual force pull
     const pollInterval = setInterval(() => {
       if (document.visibilityState === 'visible') {
         void pullFromServer(false);
@@ -259,22 +356,30 @@ export function HotelStateSync() {
     }, 4000);
 
     const handleFocus = () => {
-      void pullFromServer(false);
+      void pullFromServer(true);
+    };
+
+    const handleAuthedOrForcePull = () => {
+      lastSyncedAtRef.current = 0;
+      void pullFromServer(true);
     };
 
     window.addEventListener('focus', handleFocus);
+    window.addEventListener(PORTAL_AUTHED_EVENT, handleAuthedOrForcePull);
+    window.addEventListener(FORCE_HOTEL_PULL_EVENT, handleAuthedOrForcePull);
 
     let roomSyncChannel: BroadcastChannel | null = null;
     let bookingChannel: BroadcastChannel | null = null;
     try {
       if (typeof BroadcastChannel !== 'undefined') {
         roomSyncChannel = new BroadcastChannel('paramount-room-sync');
-        roomSyncChannel.onmessage = () => {
-          setTimeout(() => void pullFromServer(true), 350);
+        roomSyncChannel.onmessage = (evt) => {
+          if (evt?.data?.senderId && evt.data.senderId === tabIdRef.current) return;
+          setTimeout(() => void pullFromServer(true), 200);
         };
         bookingChannel = new BroadcastChannel('paramount-new-booking');
         bookingChannel.onmessage = () => {
-          setTimeout(() => void pullFromServer(true), 350);
+          setTimeout(() => void pullFromServer(true), 250);
         };
       }
     } catch {
@@ -286,6 +391,8 @@ export function HotelStateSync() {
       unsubscribe();
       clearInterval(pollInterval);
       window.removeEventListener('focus', handleFocus);
+      window.removeEventListener(PORTAL_AUTHED_EVENT, handleAuthedOrForcePull);
+      window.removeEventListener(FORCE_HOTEL_PULL_EVENT, handleAuthedOrForcePull);
       if (roomSyncChannel) roomSyncChannel.close();
       if (bookingChannel) bookingChannel.close();
       if (debounceTimerRef.current) {
@@ -293,6 +400,12 @@ export function HotelStateSync() {
       }
     };
   }, [shouldSync, canPushState]);
+
+  // Also force a fresh pull whenever navigating between staff/admin pages (e.g. /admin -> /admin/reservations)
+  useEffect(() => {
+    if (!canPushState) return;
+    triggerHotelStatePull();
+  }, [pathname, canPushState]);
 
   return null;
 }

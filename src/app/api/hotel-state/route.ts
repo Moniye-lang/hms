@@ -161,6 +161,14 @@ function mapBookingStatusToPaymentStatus(status: DbBookingStatus): string {
   return 'pending';
 }
 
+const RESERVATION_STATUS_RANK: Record<string, number> = {
+  pending: 1,
+  confirmed: 2,
+  checked_in: 3,
+  checked_out: 4,
+  cancelled: 5,
+};
+
 function dbBookingToReservation(b: DbBooking): Record<string, unknown> {
   const matchedRoom =
     (b.roomId ? initialRooms.find((r) => r.id === b.roomId) : undefined) ||
@@ -184,8 +192,10 @@ function dbBookingToReservation(b: DbBooking): Record<string, unknown> {
     checkOutDate: b.checkOut,
     numberOfGuests: b.guestsCount || 2,
     totalAmount: b.totalPrice,
-    depositPaid: b.totalPrice,
-    paymentStatus: mapBookingStatusToPaymentStatus(b.status),
+    depositPaid: typeof b.depositPaid === 'number' ? b.depositPaid : b.totalPrice,
+    paymentStatus: b.paymentStatus || mapBookingStatusToPaymentStatus(b.status),
+    paymentMethod: b.paymentMethod || 'bank_transfer',
+    paymentTag: b.paymentTag || '',
     status: mapBookingStatusToReservationStatus(b.status),
     bookingSource: 'direct_web',
     specialRequests: b.specialRequests,
@@ -200,9 +210,37 @@ function mergeBookingDbIntoHotelState(
 ): { data: Record<string, unknown>; updatedAt: number; changed: boolean } {
   const baseData: Record<string, unknown> = data
     ? { ...data }
-    : { rooms: initialRooms, reservations: [] };
+    : {
+        rooms: initialRooms,
+        reservations: [],
+        activeStays: [],
+        inventory: [],
+        inventoryMovements: [],
+        maintenanceTasks: [],
+        staffReports: [],
+        notifications: [],
+        auditLogs: [],
+      };
   let changed = false;
   let nextUpdatedAt = stateUpdatedAt;
+
+  // Track active in-house stays so stale bookingDb snapshots never regress OCCUPIED/checked_in
+  const activeStayResIds = new Set<string>();
+  const activeStayRoomKeys = new Set<string>();
+  if (Array.isArray(baseData.activeStays)) {
+    for (const s of baseData.activeStays as Array<{
+      reservationId?: string;
+      roomId?: string;
+      roomNumber?: string;
+      status?: string;
+    }>) {
+      if (s?.status === 'active') {
+        if (s.reservationId) activeStayResIds.add(String(s.reservationId));
+        if (s.roomId) activeStayRoomKeys.add(String(s.roomId));
+        if (s.roomNumber) activeStayRoomKeys.add(String(s.roomNumber));
+      }
+    }
+  }
 
   // 1. Overlay newer bookingDb room statuses
   if (Array.isArray(baseData.rooms) && bookingDb.lastUpdatedAt > stateUpdatedAt) {
@@ -214,6 +252,13 @@ function mergeBookingDbIntoHotelState(
         byId.get(String(room.id || '')) ?? byNum.get(String(room.roomNumber || ''));
       if (!dbStatus) return room;
       const mappedOcc = mapDbStatusToOccupancy(dbStatus);
+      // Do not regress an actively occupied room back to RESERVED
+      const hasActiveStay =
+        activeStayRoomKeys.has(String(room.id || '')) ||
+        activeStayRoomKeys.has(String(room.roomNumber || ''));
+      if (hasActiveStay && room.occupancyStatus === 'OCCUPIED' && mappedOcc === 'RESERVED') {
+        return room;
+      }
       if (room.occupancyStatus !== mappedOcc) {
         roomsChanged = true;
         return { ...room, occupancyStatus: mappedOcc };
@@ -228,7 +273,8 @@ function mergeBookingDbIntoHotelState(
   }
 
   // 2. Always ensure every booking in bookingDb.bookings (hotel_bookings) exists in hotel_state.reservations
-  //    and sync status/dates whenever bookingDb was updated more recently (e.g. accept/reject/cancel/modify).
+  //    and sync status/dates whenever bookingDb was updated more recently (e.g. accept/reject/cancel/modify/checkout),
+  //    without ever regressing checked_in/checked_out back to confirmed or wiping staff payment tags.
   if (bookingDb.bookings.length > 0) {
     const existingList: Array<Record<string, unknown>> = Array.isArray(baseData.reservations)
       ? [...(baseData.reservations as Array<Record<string, unknown>>)]
@@ -258,14 +304,50 @@ function mergeBookingDbIntoHotelState(
         resChanged = true;
       } else if (bookingDbIsNewer) {
         const current = existingList[existingIdx];
-        const nextStatus = mapped.status;
-        const nextPayment = mapped.paymentStatus;
+        const currentStatus = String(current.status || 'pending');
+        const mappedStatus = String(mapped.status || 'pending');
+        const currentRank = RESERVATION_STATUS_RANK[currentStatus] || 0;
+        const mappedRank = RESERVATION_STATUS_RANK[mappedStatus] || 0;
+
+        // Allow forward lifecycle transitions and explicit cancellations; never regress checked_in/checked_out
+        let nextStatus = currentStatus;
+        if (mappedStatus === 'cancelled' || mappedRank >= currentRank) {
+          nextStatus = mappedStatus;
+        }
+        if (
+          activeStayResIds.has(String(current.id || '')) &&
+          currentStatus === 'checked_in' &&
+          mappedStatus === 'confirmed'
+        ) {
+          nextStatus = 'checked_in';
+        }
+
+        const nextPayment =
+          nextStatus === 'cancelled'
+            ? 'refunded'
+            : nextStatus === 'checked_out'
+            ? 'paid'
+            : b.paymentStatus || current.paymentStatus || mapped.paymentStatus;
+        const nextDeposit =
+          typeof b.depositPaid === 'number'
+            ? b.depositPaid
+            : typeof current.depositPaid === 'number'
+            ? current.depositPaid
+            : mapped.depositPaid;
+        const nextMethod = b.paymentMethod || current.paymentMethod || mapped.paymentMethod;
+        const nextTag =
+          (typeof b.paymentTag === 'string' && b.paymentTag.trim()) ||
+          (typeof current.paymentTag === 'string' ? current.paymentTag : '');
+
         if (
           current.status !== nextStatus ||
           current.checkInDate !== mapped.checkInDate ||
           current.checkOutDate !== mapped.checkOutDate ||
           current.totalAmount !== mapped.totalAmount ||
-          current.paymentStatus !== nextPayment
+          current.paymentStatus !== nextPayment ||
+          current.depositPaid !== nextDeposit ||
+          current.paymentMethod !== nextMethod ||
+          (current.paymentTag || '') !== nextTag
         ) {
           existingList[existingIdx] = {
             ...current,
@@ -274,6 +356,9 @@ function mergeBookingDbIntoHotelState(
             checkOutDate: mapped.checkOutDate,
             totalAmount: mapped.totalAmount,
             paymentStatus: nextPayment,
+            depositPaid: nextDeposit,
+            paymentMethod: nextMethod,
+            paymentTag: nextTag || undefined,
           };
           resChanged = true;
         }
@@ -299,60 +384,91 @@ async function mirrorRoomStatusesToBookingDb(
   roomsPayload: unknown,
   reservationsPayload?: unknown
 ): Promise<void> {
-  await bookingDb.ensureLoaded(true);
-  let changed = false;
+  if (!Array.isArray(roomsPayload) && !Array.isArray(reservationsPayload)) {
+    return;
+  }
 
-  if (Array.isArray(roomsPayload)) {
-    for (const item of roomsPayload as Array<{
-      id?: string;
-      roomNumber?: string;
-      occupancyStatus?: string;
-    }>) {
-      const nextStatus = mapOccupancyToDbStatus(item.occupancyStatus);
-      if (!nextStatus) continue;
-      const target = bookingDb.rooms.find(
-        (r) =>
-          (item.id && r.id === item.id) ||
-          (item.roomNumber && r.roomNumber === item.roomNumber)
-      );
-      if (target && target.status !== nextStatus) {
-        target.status = nextStatus;
-        changed = true;
+  await bookingDb.withBookingLock(async () => {
+    if (Array.isArray(roomsPayload)) {
+      for (const item of roomsPayload as Array<{
+        id?: string;
+        roomNumber?: string;
+        occupancyStatus?: string;
+      }>) {
+        const nextStatus = mapOccupancyToDbStatus(item.occupancyStatus);
+        if (!nextStatus) continue;
+        const target = bookingDb.rooms.find(
+          (r) =>
+            (item.id && r.id === item.id) ||
+            (item.roomNumber && r.roomNumber === item.roomNumber)
+        );
+        if (target && target.status !== nextStatus) {
+          target.status = nextStatus;
+        }
       }
     }
-  }
 
-  if (Array.isArray(reservationsPayload)) {
-    const validDbStatuses = new Set<DbBookingStatus>([
-      'pending',
-      'confirmed',
-      'pre_checked_in',
-      'checked_in',
-      'checked_out',
-      'cancelled',
-    ]);
-    for (const item of reservationsPayload as Array<{
-      id?: string;
-      reference?: string;
-      status?: string;
-    }>) {
-      if (!item.status || !validDbStatuses.has(item.status as DbBookingStatus)) continue;
-      const refUpper = String(item.reference || '').trim().toUpperCase();
-      const target = bookingDb.bookings.find(
-        (b) =>
-          (item.id && b.id === item.id) ||
-          (refUpper && b.reference.toUpperCase() === refUpper)
-      );
-      if (target && target.status !== item.status) {
-        target.status = item.status as DbBookingStatus;
-        changed = true;
+    if (Array.isArray(reservationsPayload)) {
+      const validDbStatuses = new Set<DbBookingStatus>([
+        'pending',
+        'confirmed',
+        'pre_checked_in',
+        'checked_in',
+        'checked_out',
+        'cancelled',
+      ]);
+      for (const item of reservationsPayload as Array<{
+        id?: string;
+        reference?: string;
+        status?: string;
+        depositPaid?: number;
+        paymentStatus?: string;
+        paymentMethod?: string;
+        paymentTag?: string;
+        roomId?: string;
+        roomNumber?: string;
+        checkInDate?: string;
+        checkOutDate?: string;
+      }>) {
+        if (!item.status || !validDbStatuses.has(item.status as DbBookingStatus)) continue;
+        const refUpper = String(item.reference || '').trim().toUpperCase();
+        const target = bookingDb.bookings.find(
+          (b) =>
+            (item.id && b.id === item.id) ||
+            (refUpper && b.reference.toUpperCase() === refUpper)
+        );
+        if (target) {
+          if (target.status !== item.status) {
+            target.status = item.status as DbBookingStatus;
+          }
+          if (item.roomId && target.roomId !== item.roomId) {
+            target.roomId = item.roomId;
+          }
+          if (item.roomNumber && target.roomNumber !== item.roomNumber) {
+            target.roomNumber = item.roomNumber;
+          }
+          if (item.checkInDate && target.checkIn !== item.checkInDate) {
+            target.checkIn = item.checkInDate;
+          }
+          if (item.checkOutDate && target.checkOut !== item.checkOutDate) {
+            target.checkOut = item.checkOutDate;
+          }
+          if (typeof item.depositPaid === 'number' && target.depositPaid !== item.depositPaid) {
+            target.depositPaid = item.depositPaid;
+          }
+          if (typeof item.paymentStatus === 'string' && target.paymentStatus !== item.paymentStatus) {
+            target.paymentStatus = item.paymentStatus;
+          }
+          if (typeof item.paymentMethod === 'string' && target.paymentMethod !== item.paymentMethod) {
+            target.paymentMethod = item.paymentMethod;
+          }
+          if (typeof item.paymentTag === 'string' && target.paymentTag !== item.paymentTag) {
+            target.paymentTag = item.paymentTag;
+          }
+        }
       }
     }
-  }
-
-  if (changed) {
-    await bookingDb.persistAsync();
-  }
+  });
 }
 
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -445,6 +561,7 @@ export async function GET(request: Request) {
         return NextResponse.json(
           {
             updatedAt: Math.max(stateUpdatedAt, merged.updatedAt),
+            authenticated: Boolean(staffActor),
             data: staffActor ? merged.data : filterPublicRoomsOnly(merged.data),
             storage: 'mongodb',
           },
@@ -467,6 +584,7 @@ export async function GET(request: Request) {
   return NextResponse.json(
     {
       updatedAt: Math.max(stateUpdatedAt, merged.updatedAt),
+      authenticated: Boolean(staffActor),
       data: staffActor ? merged.data : filterPublicRoomsOnly(merged.data),
       storage: 'local',
     },
@@ -488,7 +606,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
     }
 
-    const updatedAt = Date.now();
+    // Mirror room/reservation mutations into bookingDb FIRST so hotel_state.updatedAt
+    // is strictly newer than bookingDb.lastUpdatedAt and cannot be regressed on next GET.
+    await mirrorRoomStatusesToBookingDb(body.data.rooms, body.data.reservations);
+    const updatedAt = Math.max(Date.now(), bookingDb.lastUpdatedAt + 1);
 
     if (isMongoConfigured()) {
       try {
@@ -506,8 +627,6 @@ export async function POST(request: Request) {
             { $set: { updatedAt, data: mergedData } },
             { upsert: true }
           );
-
-          await mirrorRoomStatusesToBookingDb(body.data.rooms, body.data.reservations);
 
           return NextResponse.json({
             ok: true,
@@ -527,7 +646,6 @@ export async function POST(request: Request) {
     };
 
     writeLocalState({ updatedAt, data: mergedData });
-    await mirrorRoomStatusesToBookingDb(body.data.rooms, body.data.reservations);
 
     return NextResponse.json({
       ok: true,

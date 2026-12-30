@@ -85,11 +85,10 @@ export default function RoomDetailsPage() {
     );
   }
 
-  // Calculate nights and pricing for widget
+  // Calculate nights and pricing for widget (no added tax)
   const nights = calculateNights(widgetCheckIn, widgetCheckOut);
   const subtotal = room.nightlyRate * nights;
-  const tax = Math.round(subtotal * 0.1 * 100) / 100;
-  const grandTotal = subtotal + tax;
+  const grandTotal = subtotal;
 
   const handleProceedToBooking = (e: React.FormEvent) => {
     e.preventDefault();
@@ -373,10 +372,6 @@ export default function RoomDetailsPage() {
                     {formatCurrency(room.nightlyRate)} × {nights} night{nights > 1 ? 's' : ''}
                   </span>
                   <span className="font-medium text-[#1E293B]">{formatCurrency(subtotal)}</span>
-                </div>
-                <div className="flex justify-between text-[#334155]">
-                  <span>Taxes &amp; Hotel Fee (10%)</span>
-                  <span className="font-medium text-[#1E293B]">{formatCurrency(tax)}</span>
                 </div>
                 <div className="flex justify-between text-sm font-bold text-[#1E293B] pt-2 border-t border-ivory-100">
                   <span>Estimated Total</span>

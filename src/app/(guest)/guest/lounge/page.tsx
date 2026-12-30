@@ -95,9 +95,9 @@ export default function GuestLoungePage() {
   const subtotal = roundToCents(
     cartEntries.reduce((sum, item) => sum + item.price * item.quantity, 0)
   );
-  const tax = roundToCents(subtotal * 0.085);
+  const tax = 0;
   const deliveryFee = 0;
-  const grandTotal = roundToCents(subtotal + tax + deliveryFee);
+  const grandTotal = roundToCents(subtotal + deliveryFee);
 
   // Cart actions
   const handleAddToCart = (itemId: string, name: string, price: number) => {
@@ -543,10 +543,6 @@ export default function GuestLoungePage() {
                 <div className="flex justify-between text-[#334155]">
                   <span>Subtotal</span>
                   <span>{formatCurrency(subtotal)}</span>
-                </div>
-                <div className="flex justify-between text-[#334155]">
-                  <span>Beverage Tax (8.5%)</span>
-                  <span>{formatCurrency(tax)}</span>
                 </div>
                 <div className="flex justify-between text-[#334155]">
                   <span>Service &amp; Delivery</span>
