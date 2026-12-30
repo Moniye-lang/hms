@@ -317,6 +317,13 @@ const GALLERY_ITEMS: GalleryItem[] = [
     spanClass: 'md:col-span-2 md:row-span-1',
   },
   {
+    id: 'gal-45',
+    title: 'Executive Suite — Evening Ambience',
+    category: 'Rooms & Suites',
+    src: '/IMG_1261_edited_v2.jpg',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
     id: 'gal-37',
     title: 'Garden Wing Architecture',
     category: 'Pool & Grounds',
@@ -488,44 +495,25 @@ export default function GalleryPage() {
                   <>
                     <LazyImg
                       src={item.poster}
+                      alt={item.title}
                       shimmerTone="dark"
                       wrapperClassName="absolute inset-0 block w-full h-full overflow-hidden"
                       className="w-full h-full object-cover group-hover:scale-[1.04]"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/35 to-[#0F172A]/25" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/65 via-[#0F172A]/20 to-[#0F172A]/15" />
                   </>
                 )}
                 <div className="relative z-10 w-12 h-12 rounded-full bg-[#1E293B]/75 backdrop-blur-sm border border-[#E5C158]/80 text-[#E5C158] flex items-center justify-center text-base pl-0.5 transition-transform duration-300 group-hover:scale-110 group-hover:bg-[#D4AF37] group-hover:text-[#1E293B] shadow-lg">
                   ▶
                 </div>
-                <div className="relative z-10 space-y-1">
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#0F172A]/75 text-[10px] uppercase tracking-[0.16em] text-[#E5C158] font-semibold">
-                    {item.category}
-                  </span>
-                  <h2 className="text-sm font-bold text-white leading-snug line-clamp-2 drop-shadow-xs">
-                    {item.title}
-                  </h2>
-                  <p className="text-[11px] text-[#FDF8E7]/85">Tap to play video</p>
-                </div>
               </div>
             ) : item.src ? (
-              <>
-                <LazyImg
-                  src={item.src}
-                  alt={item.title}
-                  shimmerTone="warm"
-                  className="w-full h-full object-cover group-hover:scale-[1.04]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1E293B]/80 via-[#1E293B]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#1E293B]/80 text-[10px] uppercase tracking-[0.16em] text-[#E5C158] font-semibold">
-                    {item.category}
-                  </span>
-                  <h2 className="text-sm sm:text-base font-bold text-white mt-1.5 leading-snug">
-                    {item.title}
-                  </h2>
-                </div>
-              </>
+              <LazyImg
+                src={item.src}
+                alt={item.title}
+                shimmerTone="warm"
+                className="w-full h-full object-cover group-hover:scale-[1.04]"
+              />
             ) : null}
 
             {item.videoSrc && (
@@ -616,9 +604,6 @@ export default function GalleryPage() {
                 <span className="text-[11px] uppercase tracking-[0.16em] text-gold-700 font-semibold block">
                   {activeItem.category}
                 </span>
-                <h3 className="text-base sm:text-lg font-bold text-[#1E293B]">
-                  {activeItem.title}
-                </h3>
               </div>
 
               <div className="flex items-center gap-3">

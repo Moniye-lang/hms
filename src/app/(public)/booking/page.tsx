@@ -496,18 +496,13 @@ function BookingEngineContent() {
                 }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5D8B0]/60">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-[#1E293B] text-gold-400 flex items-center justify-center font-bold text-sm shadow-xs">
-                    1
-                  </div>
-                  <div>
-                    <h2 className="text-lg sm:text-xl font-bold text-[#1E293B]">
-                      Stay Dates &amp; Guests
-                    </h2>
-                    <p className="text-xs text-[#475569]">
-                      Select arrival, departure, and guest count.
-                    </p>
-                  </div>
+                <div>
+                  <h2 className="text-lg sm:text-xl font-bold text-[#1E293B]">
+                    Stay Dates &amp; Guests
+                  </h2>
+                  <p className="text-xs text-[#475569]">
+                    Select arrival, departure, and guest count.
+                  </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant="gold" size="sm">
@@ -642,18 +637,13 @@ function BookingEngineContent() {
                 }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E5D8B0]/60">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-[#1E293B] text-gold-400 flex items-center justify-center font-bold text-sm shadow-xs">
-                    2
-                  </div>
-                  <div>
-                    <h2 className="text-lg sm:text-xl font-bold text-[#1E293B]">
-                      Select Your Suite
-                    </h2>
-                    <p className="text-xs text-[#475569]">
-                      Live availability verified against existing reservations.
-                    </p>
-                  </div>
+                <div>
+                  <h2 className="text-lg sm:text-xl font-bold text-[#1E293B]">
+                    Select Your Suite
+                  </h2>
+                  <p className="text-xs text-[#475569]">
+                    Live availability verified against existing reservations.
+                  </p>
                 </div>
                 <Badge variant="gold" size="sm">
                   {availableCount} Available for Selected Dates
@@ -804,18 +794,13 @@ function BookingEngineContent() {
                   : 'border-[#E5D8B0]'
                 }`}
             >
-              <div className="flex items-center gap-2.5 pb-4 border-b border-[#E5D8B0]/60">
-                <div className="w-8 h-8 rounded-xl bg-[#1E293B] text-gold-400 flex items-center justify-center font-bold text-sm shadow-xs">
-                  4
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-[#1E293B]">
-                    Primary Guest Details
-                  </h2>
-                  <p className="text-sm text-[#475569]">
-                    Registered guest contact for reservation confirmation and dynamic access key delivery.
-                  </p>
-                </div>
+              <div className="pb-4 border-b border-[#E5D8B0]/60">
+                <h2 className="text-lg sm:text-xl font-bold text-[#1E293B]">
+                  Primary Guest Details
+                </h2>
+                <p className="text-xs text-[#475569]">
+                  Registered guest contact for reservation confirmation and dynamic access key delivery.
+                </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-6 gap-4 pt-4">

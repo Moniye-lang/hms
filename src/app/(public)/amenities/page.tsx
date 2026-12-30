@@ -26,7 +26,7 @@ const AMENITY_CARDS = [
     metaRightValue: 'Complimentary Towel Service',
     ctaLabel: 'Reserve a Suite',
     href: '/booking',
-    image: '/IMG_0743.JPG',
+    image: '/IMG_08231.webp',
   },
   {
     id: 'dining',

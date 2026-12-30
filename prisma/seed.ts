@@ -12,7 +12,7 @@ export const SEED_ROOM_TYPES = [
     basePrice: 40500,
     capacity: 2,
     bedType: '1 King Bed',
-    amenities: ['Free Wi-Fi', 'Free Streaming Platforms', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
+    amenities: ['24/7 Power', 'Free Wi-Fi', 'Free Streaming Platforms', 'Complimentary Breakfast', 'Free Swimming', 'Free Gym', 'Free Laundry'],
     images: ['/Smoothly Made Hotel Room Bed.png', '/IMG_1193.jpg', '/IMG_0680.JPG', '/IMG_0682.JPG'],
   },
   {
@@ -22,7 +22,7 @@ export const SEED_ROOM_TYPES = [
     basePrice: 49500,
     capacity: 2,
     bedType: '1 King Bed',
-    amenities: ['Free Wi-Fi', 'Free Streaming Platforms', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
+    amenities: ['24/7 Power', 'Free Wi-Fi', 'Free Streaming Platforms', 'Complimentary Breakfast', 'Free Swimming', 'Free Gym', 'Free Laundry'],
     images: ['/Smoothly Made Hotel Room Bed.png', '/IMG_1193.jpg', '/IMG_0680.JPG', '/IMG_0682.JPG'],
   },
   {
@@ -32,8 +32,8 @@ export const SEED_ROOM_TYPES = [
     basePrice: 58500,
     capacity: 2,
     bedType: '1 California King & Lounge',
-    amenities: ['Private Lounge', 'Free Wi-Fi', 'Free Streaming Platforms', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
-    images: ['/IMG_6330_edited.jpg', '/IMG_6335_smoothed_v2.jpg', '/IMG_6343.jpg', '/IMG_0714.JPG'],
+    amenities: ['Private Lounge', '24/7 Power', 'Free Wi-Fi', 'Free Streaming Platforms', 'Complimentary Breakfast', 'Free Swimming', 'Free Gym', 'Free Laundry'],
+    images: ['/IMG_6330_edited.jpg', '/IMG_1261_edited_v2.jpg', '/IMG_6335_smoothed_v2.jpg', '/IMG_6343.jpg', '/IMG_0714.JPG'],
   },
   {
     id: 'rt-apartment',
@@ -42,7 +42,7 @@ export const SEED_ROOM_TYPES = [
     basePrice: 63000,
     capacity: 2,
     bedType: '1 Super King & Balcony View',
-    amenities: ['Balcony View', 'Private Balcony', 'Free Wi-Fi', 'Complimentary Breakfast', 'Free Swimming', 'Free Laundry'],
+    amenities: ['Balcony View', 'Private Balcony', '24/7 Power', 'Free Wi-Fi', 'Free Streaming Platforms', 'Complimentary Breakfast', 'Free Swimming', 'Free Gym', 'Free Laundry'],
     images: ['/IMG_1221_smoothed_v3.jpg', '/IMG_1209.jpg', '/IMG_0714.JPG', '/IMG_0699.JPG'],
   },
 ];

@@ -43,7 +43,7 @@ const HOTEL_SPACES = [
     hours: '24 Hours',
     description:
       'A calm outdoor swimming pool framed by shaded loungers and poolside refreshment service.',
-    image: '/IMG_0743.JPG',
+    image: '/IMG_08231.webp',
     href: '/amenities',
   },
   {

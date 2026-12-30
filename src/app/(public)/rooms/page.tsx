@@ -29,6 +29,15 @@ interface SuiteCategoryCard {
   media: MediaSlide[];
 }
 
+const STANDARD_ROOM_FEATURES = [
+  '24/7 Power',
+  'Free Wi-Fi & Streaming',
+  'Complimentary Breakfast',
+  'Free Swimming',
+  'Free Gym',
+  'Free Laundry',
+];
+
 const SUITE_CATEGORIES: SuiteCategoryCard[] = [
   {
     id: 'classic',
@@ -43,7 +52,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     nightlyRate: 40500,
     description:
       'Calm limestone tones, blackout drapery, and comfortable bedding for restful solo or couple stays.',
-    amenities: ['24/7 Power', 'Free Wi-Fi & Streaming', 'Complimentary Breakfast', 'Free Swimming'],
+    amenities: [...STANDARD_ROOM_FEATURES],
     media: ROOM_CATEGORY_MEDIA.classic.slides,
   },
   {
@@ -59,7 +68,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     nightlyRate: 49500,
     description:
       'Spacious layout with modern finishes, comfortable seating, and smart TV for relaxed stays.',
-    amenities: ['Expanded Space', 'Free Wi-Fi & Streaming', 'Complimentary Breakfast', 'Free Laundry'],
+    amenities: ['Expanded Space', ...STANDARD_ROOM_FEATURES],
     media: ROOM_CATEGORY_MEDIA.deluxe.slides,
   },
   {
@@ -75,7 +84,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     nightlyRate: 58500,
     description:
       'Generous suite layout with elevated comfort, smart TV, and complimentary breakfast.',
-    amenities: ['Spacious Suite', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming'],
+    amenities: ['Spacious Suite', 'Smart TV', ...STANDARD_ROOM_FEATURES],
     media: ROOM_CATEGORY_MEDIA.executive.slides,
   },
   {
@@ -91,7 +100,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     nightlyRate: 63000,
     description:
       'Our signature suite featuring a private outdoor balcony with serene balcony views and generous living space.',
-    amenities: ['Balcony View', 'Private Balcony', 'Complementary Breakfast', 'Free Swimming'],
+    amenities: ['Private Balcony', 'Balcony View', ...STANDARD_ROOM_FEATURES],
     media: ROOM_CATEGORY_MEDIA.balcony.slides,
   },
 ];
@@ -113,7 +122,7 @@ export default function RoomsCatalogPage() {
           Rooms &amp; Suites
         </h1>
         <p className="mt-3 text-sm text-[#334155] leading-relaxed font-light">
-          Four thoughtfully crafted categories in Elewuro, Akobo, Ibadan — each with complimentary breakfast, free swimming, free Wi-Fi, and 24/7 power.
+          Four thoughtfully crafted categories in Elewuro, Akobo, Ibadan — each with complimentary breakfast, free swimming, free gym, free laundry, free Wi-Fi &amp; streaming, and 24/7 power.
         </p>
       </div>
 

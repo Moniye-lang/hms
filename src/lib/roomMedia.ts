@@ -61,6 +61,7 @@ export const ROOM_CATEGORY_MEDIA: Record<RoomTierKey, RoomCategoryMediaConfig> =
     primaryImage: '/IMG_6330_edited.jpg',
     slides: [
       { src: '/IMG_6330_edited.jpg', alt: 'Executive Suite' },
+      { src: '/IMG_1261_edited_v2.jpg', alt: 'Executive Suite Ambient View' },
       { src: '/IMG_6335_smoothed_v2.jpg', alt: 'Executive Suite Bedroom' },
       { src: '/IMG_6343.jpg', alt: 'Executive Suite Lounge' },
       { src: '/IMG_0714.JPG', alt: 'Courtyard Pool View' },

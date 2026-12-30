@@ -160,6 +160,7 @@ class BackendStore {
         return {
           ...rt,
           capacity: 2,
+          amenities: seed ? [...seed.amenities] : rt.amenities,
           images: seed ? [...seed.images] : rt.images,
         };
       });
