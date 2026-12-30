@@ -46,11 +46,11 @@ export const initialRooms: Room[] = [
     nightlyRate: 58500,
     capacity: 4,
     bedConfiguration: '1 California King',
-    amenities: ['24/7 Power', 'Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Gym', 'Free Laundry'],
+    amenities: ['Living Room Area', '24/7 Power', 'Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Gym', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
     imageUrl: '/IMG_6330_edited.jpg',
-    description: 'Generous Executive Suite with elevated comfort, refined modern finishes, and complimentary breakfast.',
+    description: 'Generous Executive Suite with a dedicated living room area, refined modern finishes, and complimentary breakfast.',
   },
   // Classic — 102–107
   {
@@ -146,11 +146,11 @@ export const initialRooms: Room[] = [
     nightlyRate: 63000,
     capacity: 4,
     bedConfiguration: '1 Super King & Balcony View',
-    amenities: ['Private Balcony', 'Balcony View', '24/7 Power', 'Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Gym', 'Free Laundry'],
+    amenities: ['Living Room Area', 'Private Balcony', 'Balcony View', '24/7 Power', 'Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Gym', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
     imageUrl: '/IMG_1221_smoothed_v3.jpg',
-    description: 'Signature Balcony Suite with private outdoor balcony and serene balcony views.',
+    description: 'Signature Balcony Suite with a dedicated living room area, private outdoor balcony, and serene balcony views.',
   },
   {
     id: 'room-202',
@@ -160,11 +160,11 @@ export const initialRooms: Room[] = [
     nightlyRate: 63000,
     capacity: 4,
     bedConfiguration: '1 Super King & Balcony View',
-    amenities: ['Private Balcony', 'Balcony View', '24/7 Power', 'Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Gym', 'Free Laundry'],
+    amenities: ['Living Room Area', 'Private Balcony', 'Balcony View', '24/7 Power', 'Free Wi-Fi', 'Free Streaming', 'Smart TV', 'Complimentary Breakfast', 'Free Swimming', 'Free Gym', 'Free Laundry'],
     occupancyStatus: 'AVAILABLE',
     housekeepingStatus: 'CLEAN',
     imageUrl: '/IMG_1221_smoothed_v3.jpg',
-    description: 'Signature Balcony Suite featuring a private balcony, generous space, and elevated comfort.',
+    description: 'Signature Balcony Suite featuring a dedicated living room area, private balcony, and elevated comfort.',
   },
   // Classic — 203–207
   {

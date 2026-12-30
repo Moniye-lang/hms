@@ -68,6 +68,8 @@ function normalizeRemoteRooms(remoteRooms?: Room[]): { rooms: Room[]; migrated: 
     byId.get('room-102')?.capacity !== 2 ||
     byId.get('room-208')?.capacity !== 2 ||
     !byId.get('room-101')?.amenities?.includes('Free Gym') ||
+    !byId.get('room-101')?.amenities?.includes('Living Room Area') ||
+    !byId.get('room-201')?.amenities?.includes('Living Room Area') ||
     !byId.get('room-208')?.amenities?.includes('Free Laundry') ||
     !byId.has('room-208');
 

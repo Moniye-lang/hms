@@ -55,7 +55,7 @@ const SHOWCASE_CARDS: ShowcaseRoomCard[] = [
     tag: 'Executive · 10% Off',
     title: 'Executive Suite',
     subtitle:
-      'Generous suite layout with elevated comfort, smart TV, and complimentary breakfast.',
+      'Generous suite with a dedicated living room area, smart TV, and complimentary breakfast.',
     originalPrice: 65000,
     price: 58500,
     capacity: 4,
@@ -69,7 +69,7 @@ const SHOWCASE_CARDS: ShowcaseRoomCard[] = [
     tag: 'Balcony View · 10% Off',
     title: 'Balcony Suite',
     subtitle:
-      'Our signature suite featuring a private outdoor balcony with scenic balcony views and generous living space.',
+      'Our signature suite featuring a dedicated living room area, private outdoor balcony, and scenic balcony views.',
     originalPrice: 70000,
     price: 63000,
     capacity: 4,

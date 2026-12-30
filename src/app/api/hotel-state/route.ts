@@ -60,6 +60,9 @@ function sanitizeHotelStateData(data: Record<string, unknown> | null): {
       Number(byId.get('room-208')?.capacity) !== 2 ||
       !Array.isArray(byId.get('room-101')?.amenities) ||
       !(byId.get('room-101')?.amenities as string[]).includes('Free Gym') ||
+      !(byId.get('room-101')?.amenities as string[]).includes('Living Room Area') ||
+      !Array.isArray(byId.get('room-201')?.amenities) ||
+      !(byId.get('room-201')?.amenities as string[]).includes('Living Room Area') ||
       !Array.isArray(byId.get('room-208')?.amenities) ||
       !(byId.get('room-208')?.amenities as string[]).includes('Free Laundry') ||
       !byId.has('room-208');

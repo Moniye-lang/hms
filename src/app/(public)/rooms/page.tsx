@@ -83,8 +83,8 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     originalRate: 65000,
     nightlyRate: 58500,
     description:
-      'Generous suite layout with elevated comfort, smart TV, and complimentary breakfast.',
-    amenities: ['Spacious Suite', 'Smart TV', ...STANDARD_ROOM_FEATURES],
+      'Generous suite with a dedicated living room area, elevated comfort, smart TV, and complimentary breakfast.',
+    amenities: ['Living Room Area', 'Spacious Suite', 'Smart TV', ...STANDARD_ROOM_FEATURES],
     media: ROOM_CATEGORY_MEDIA.executive.slides,
   },
   {
@@ -99,8 +99,8 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     originalRate: 70000,
     nightlyRate: 63000,
     description:
-      'Our signature suite featuring a private outdoor balcony with serene balcony views and generous living space.',
-    amenities: ['Private Balcony', 'Balcony View', ...STANDARD_ROOM_FEATURES],
+      'Our signature suite featuring a dedicated living room area, private outdoor balcony, and serene balcony views.',
+    amenities: ['Living Room Area', 'Private Balcony', 'Balcony View', ...STANDARD_ROOM_FEATURES],
     media: ROOM_CATEGORY_MEDIA.balcony.slides,
   },
 ];
