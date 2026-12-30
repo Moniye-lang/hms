@@ -167,6 +167,7 @@ export default function BookingPaymentPage() {
         guestEmail: draft.guestInfo.email,
         guestPhone: draft.guestInfo.phone,
         bankName: BANK_NAME,
+        accountName: ACCOUNT_NAME,
       };
 
       sessionStorage.setItem(
@@ -518,7 +519,7 @@ export default function BookingPaymentPage() {
               ) : (
                 <>
                   <span>
-                    I have transferred {formatCurrency(draft.grandTotal)} to {BANK_NAME}
+                    I have transferred {formatCurrency(draft.grandTotal)} to {ACCOUNT_NAME}
                   </span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
                 </>

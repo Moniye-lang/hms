@@ -38,6 +38,7 @@ interface StoredConfirmation {
   guestEmail: string;
   guestPhone?: string;
   bankName?: string;
+  accountName?: string;
 }
 
 const ESCALATION_PHONE =
@@ -122,6 +123,8 @@ export default function BookingConfirmationPage() {
           guestEmail: b.guestEmail,
           guestPhone: b.guestPhone,
           bankName: prev?.bankName || 'Moniepoint',
+          accountName:
+            prev?.accountName || 'Paramount Place Integrated Services Reception',
         }));
 
         if (b.status === 'confirmed' || b.status === 'checked_in' || b.status === 'pre_checked_in') {
@@ -362,7 +365,7 @@ export default function BookingConfirmationPage() {
                   {formatCurrency(details.totalAmount)}
                 </strong>
                 <span className="block text-xs text-[#475569]">
-                  {details.bankName || 'Moniepoint'}
+                  {details.accountName || 'Paramount Place Integrated Services Reception'} ({details.bankName || 'Moniepoint'})
                 </span>
               </div>
             </div>
