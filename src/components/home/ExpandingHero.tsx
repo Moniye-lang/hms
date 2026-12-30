@@ -5,13 +5,14 @@ import Link from 'next/link';
 import { LazyNextImage, LazyImg } from '@/components/ui/LazyImage';
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
 import { ArrowUpRight, ChevronDown, Calendar, Star } from 'lucide-react';
+import { ROOM_CATEGORY_MEDIA } from '@/lib/roomMedia';
 
 const HERO_SLIDES = [
   {
     id: 'day',
     label: 'Day',
     desktopSrc: '/IMG_0738.JPG',
-    mobileSrc: '/hotel-phone-size-1080x1440.webp',
+    mobileSrc: '/IMG_1136.jpg',
     alt: 'Paramount Place by Day — Elewuro, Akobo, Ibadan',
   },
   {
@@ -39,8 +40,8 @@ interface FloaterItem {
 const FLOATERS: FloaterItem[] = [
   {
     id: 'fl-1',
-    src: '/IMG_0674.JPG',
-    title: 'Standard Deluxe Room',
+    src: ROOM_CATEGORY_MEDIA.classic.primaryImage,
+    title: 'Classic & Deluxe Room',
     top: '13%',
     left: '7%',
     width: 'clamp(115px, 13vw, 195px)',
@@ -49,8 +50,8 @@ const FLOATERS: FloaterItem[] = [
   },
   {
     id: 'fl-2',
-    src: '/IMG_0777.JPG',
-    title: 'Executive Suite Salon',
+    src: ROOM_CATEGORY_MEDIA.executive.primaryImage,
+    title: 'Executive Suite',
     top: '11%',
     left: '74%',
     width: 'clamp(125px, 14vw, 210px)',
@@ -89,8 +90,8 @@ const FLOATERS: FloaterItem[] = [
   },
   {
     id: 'fl-6',
-    src: '/IMG_0697.JPG',
-    title: 'Signature Residence Suite',
+    src: ROOM_CATEGORY_MEDIA.balcony.primaryImage,
+    title: 'Balcony Suite',
     top: '60%',
     left: '76%',
     width: 'clamp(125px, 14vw, 210px)',

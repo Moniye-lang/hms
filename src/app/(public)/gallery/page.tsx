@@ -75,7 +75,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     id: 'gal-39',
     title: 'Illuminated Courtyard Pool & Lounge Deck',
     category: 'Pool & Grounds',
-    src: '/IMG_1257.jpg',
+    src: '\IMG_1185_no_shadow.jpg',
     spanClass: 'md:col-span-2 md:row-span-1',
   },
   {
@@ -173,7 +173,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     id: 'gal-11',
     title: 'Courtyard Infinity Pool & Sun Deck',
     category: 'Pool & Grounds',
-    src: '/IMG_0674.JPG',
+    src: '/IMG_0743.JPG',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
@@ -356,6 +356,20 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Garden Wing Architecture',
     category: 'Pool & Grounds',
     src: '/IMG_0738.JPG',
+    spanClass: 'md:col-span-2 md:row-span-1',
+  },
+  {
+    id: 'gal-38',
+    title: 'Garden Wing Architecture',
+    category: 'Pool & Grounds',
+    src: '/IMG_0738.JPG',
+    spanClass: 'md:col-span-2 md:row-span-1',
+  },
+  {
+    id: 'gal-39',
+    title: 'Garden Wing Architecture',
+    category: 'Pool & Grounds',
+    src: '\IMG_1148.jpg',
     spanClass: 'md:col-span-2 md:row-span-1',
   },
 ];

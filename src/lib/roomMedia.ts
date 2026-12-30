@@ -24,7 +24,7 @@ export const ROOM_CATEGORY_MEDIA: Record<RoomTierKey, RoomCategoryMediaConfig> =
     slides: [
       { src: '/Smoothly Made Hotel Room Bed.png', alt: 'Classic Room' },
       { src: '/IMG_1193.jpg', alt: 'Classic Room Interior' },
-      { src: '/IMG_0680.JPG', alt: 'Courtyard Pool View' },
+      { src: '/IMG_1188_edited.jpg', alt: 'Courtyard Pool View' },
       { src: '/IMG_0682.JPG', alt: 'Paramount Place Grounds' },
       {
         src: 'https://res.cloudinary.com/o9jvbaut/video/upload/f_mp4,vc_h264,ac_aac,q_auto,w_720/v1798536219/IMG_0681.mp4',
