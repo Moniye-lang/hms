@@ -135,10 +135,15 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
   const [reassignRoomId, setReassignRoomId] = useState('');
   const [reassignError, setReassignError] = useState('');
 
-  const [depositAmount, setDepositAmount] = useState(0);
+  const [depositAmountInput, setDepositAmountInput] = useState('');
   const [depositMethod, setDepositMethod] = useState<PaymentMethod>('bank_transfer');
   const [editPaymentStatus, setEditPaymentStatus] = useState<PaymentStatus>('pending');
   const [editPaymentTag, setEditPaymentTag] = useState('');
+
+  const depositAmount = useMemo(() => {
+    const parsed = parseFloat(depositAmountInput);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  }, [depositAmountInput]);
 
   // Automatically omit reservations whose check-out date has already passed
   const currentReservations = useMemo(() => {
@@ -280,16 +285,18 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
   // Open Editable Customer Payment & Tag Modal
   const handleOpenDeposit = (res: Reservation) => {
     setSelectedResForDeposit(res);
-    setDepositAmount(Math.max(0, Number(res.depositPaid) || 0));
+    const existingPaid = Math.max(0, Number(res.depositPaid) || 0);
+    setDepositAmountInput(existingPaid > 0 ? String(existingPaid) : '');
     setDepositMethod(res.paymentMethod || 'bank_transfer');
     setEditPaymentStatus(res.paymentStatus || 'pending');
     setEditPaymentTag(res.paymentTag || '');
   };
 
-  const handlePaymentAmountChange = (val: number) => {
-    const safeVal = Math.max(0, val);
-    setDepositAmount(safeVal);
+  const handlePaymentAmountInputChange = (raw: string) => {
+    const cleaned = raw === '' ? '' : raw.replace(/^0+(?=\d)/, '');
+    setDepositAmountInput(cleaned);
     if (!selectedResForDeposit) return;
+    const safeVal = cleaned === '' ? 0 : Math.max(0, parseFloat(cleaned) || 0);
     if (safeVal >= selectedResForDeposit.totalAmount && selectedResForDeposit.totalAmount > 0) {
       setEditPaymentStatus('paid');
     } else if (safeVal > 0) {
@@ -1123,20 +1130,21 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                 label="Total Amount Paid by Customer (₦)"
                 type="number"
                 min={0}
-                value={depositAmount}
-                onChange={(e) => handlePaymentAmountChange(parseFloat(e.target.value) || 0)}
+                placeholder="0"
+                value={depositAmountInput}
+                onChange={(e) => handlePaymentAmountInputChange(e.target.value)}
               />
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => handlePaymentAmountChange(selectedResForDeposit.totalAmount)}
+                  onClick={() => handlePaymentAmountInputChange(String(selectedResForDeposit.totalAmount))}
                   className="px-2.5 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold cursor-pointer"
                 >
                   Mark Paid in Full ({formatCurrency(selectedResForDeposit.totalAmount)})
                 </button>
                 <button
                   type="button"
-                  onClick={() => handlePaymentAmountChange(0)}
+                  onClick={() => handlePaymentAmountInputChange('')}
                   className="px-2.5 py-1 rounded-md bg-[#FBF5DF] hover:bg-ivory-200 border border-[#E5D8B0] text-[#334155] text-[11px] font-semibold cursor-pointer"
                 >
                   Set ₦0 (Unpaid)

@@ -91,10 +91,15 @@ export default function ReceptionPage() {
 
   // Shared Quick Payment Tag Editor Modal (used from Active Stays & Reservation History tabs)
   const [paymentEditRes, setPaymentEditRes] = useState<Reservation | null>(null);
-  const [paymentEditAmount, setPaymentEditAmount] = useState<number>(0);
+  const [paymentEditAmountInput, setPaymentEditAmountInput] = useState<string>('');
   const [paymentEditStatus, setPaymentEditStatus] = useState<PaymentStatus>('pending');
   const [paymentEditMethod, setPaymentEditMethod] = useState<PaymentMethod>('bank_transfer');
   const [paymentEditTag, setPaymentEditTag] = useState<string>('');
+
+  const paymentEditAmount = useMemo(() => {
+    const parsed = parseFloat(paymentEditAmountInput);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  }, [paymentEditAmountInput]);
 
   // Status Toast / Notification Banner (Zero CLS floating toast)
   const [feedbackMessage, setFeedbackMessage] = useState<{
@@ -460,7 +465,8 @@ export default function ReceptionPage() {
 
   const openQuickPaymentEditor = (res: Reservation) => {
     setPaymentEditRes(res);
-    setPaymentEditAmount(Math.max(0, Number(res.depositPaid) || 0));
+    const existingPaid = Math.max(0, Number(res.depositPaid) || 0);
+    setPaymentEditAmountInput(existingPaid > 0 ? String(existingPaid) : '');
     setPaymentEditStatus(res.paymentStatus || 'pending');
     setPaymentEditMethod(res.paymentMethod || 'bank_transfer');
     setPaymentEditTag(res.paymentTag || '');
@@ -1182,10 +1188,13 @@ export default function ReceptionPage() {
                 label="Total Amount Paid by Customer (₦)"
                 type="number"
                 min={0}
-                value={paymentEditAmount}
+                placeholder="0"
+                value={paymentEditAmountInput}
                 onChange={(e) => {
-                  const v = Math.max(0, parseFloat(e.target.value) || 0);
-                  setPaymentEditAmount(v);
+                  const raw = e.target.value;
+                  const cleaned = raw === '' ? '' : raw.replace(/^0+(?=\d)/, '');
+                  setPaymentEditAmountInput(cleaned);
+                  const v = cleaned === '' ? 0 : Math.max(0, parseFloat(cleaned) || 0);
                   if (v >= paymentEditRes.totalAmount && paymentEditRes.totalAmount > 0) {
                     setPaymentEditStatus('paid');
                   } else if (v > 0) {
@@ -1199,7 +1208,7 @@ export default function ReceptionPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setPaymentEditAmount(paymentEditRes.totalAmount);
+                    setPaymentEditAmountInput(String(paymentEditRes.totalAmount));
                     setPaymentEditStatus('paid');
                   }}
                   className="px-2.5 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold cursor-pointer"
@@ -1209,7 +1218,7 @@ export default function ReceptionPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setPaymentEditAmount(0);
+                    setPaymentEditAmountInput('');
                     setPaymentEditStatus('pending');
                   }}
                   className="px-2.5 py-1 rounded-md bg-[#FBF5DF] hover:bg-ivory-200 border border-[#E5D8B0] text-[#334155] text-[11px] font-semibold cursor-pointer"

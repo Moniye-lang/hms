@@ -96,11 +96,16 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
   const [selectedRoomId, setSelectedRoomId] = useState<string>(initialRoom?.id || '');
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
 
-  // Payment & Immediate Check-in
-  const [depositAmount, setDepositAmount] = useState<number>(0);
+  // Payment & Immediate Check-in (string input so leading 0 can always be deleted cleanly)
+  const [depositAmountInput, setDepositAmountInput] = useState<string>('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('bank_transfer');
   const [paymentTag, setPaymentTag] = useState<string>('');
   const [checkInImmediately, setCheckInImmediately] = useState<boolean>(true);
+
+  const depositAmount = useMemo(() => {
+    const parsed = parseFloat(depositAmountInput);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  }, [depositAmountInput]);
 
   // State
   const [error, setError] = useState<string>('');
@@ -111,32 +116,39 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
   } | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
 
-  // Sync initial room if passed
-  useEffect(() => {
-    if (initialRoom) {
-      setSelectedRoomId(initialRoom.id);
+  const resetForm = () => {
+    setGuestName('');
+    setGuestEmail('');
+    setGuestPhone('');
+    setIdDocument('');
+    setSpecialRequests('');
+    setNumberOfGuests(1);
+    setCategoryFilter('ALL');
+    setSelectedRoomId(initialRoom?.id || '');
+    setDepositAmountInput('');
+    setPaymentMethod('bank_transfer');
+    setPaymentTag('');
+    setCheckInImmediately(true);
+    setError('');
+    setSuccessResult(null);
+    setCopiedCode(false);
+    setCheckInDate(operationalDate);
+    try {
+      const d = new Date(operationalDate);
+      d.setDate(d.getDate() + 1);
+      setCheckOutDate(d.toISOString().slice(0, 10));
+    } catch {
+      setCheckOutDate('2026-11-15');
     }
-  }, [initialRoom]);
+  };
 
-  // Reset when opened
+  // Reset every field cleanly whenever the modal opens
   useEffect(() => {
     if (isOpen) {
-      setError('');
-      setSuccessResult(null);
-      setCopiedCode(false);
-      setDepositAmount(0);
-      setPaymentMethod('bank_transfer');
-      setPaymentTag('');
-      setCheckInDate(operationalDate);
-      try {
-        const d = new Date(operationalDate);
-        d.setDate(d.getDate() + 1);
-        setCheckOutDate(d.toISOString().slice(0, 10));
-      } catch {
-        setCheckOutDate('2026-11-15');
-      }
+      resetForm();
     }
-  }, [isOpen, operationalDate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, operationalDate, initialRoom?.id]);
 
   // Dynamically compute available rooms for selected dates (STRICT COLLISION PREVENTION)
   const availableRooms = useMemo(() => {
@@ -340,8 +352,11 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
             </div>
           )}
 
-          <div className="flex justify-center pt-2">
-            <Button variant="primary" onClick={onClose} className="px-6 font-semibold">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <Button variant="outline" type="button" onClick={resetForm} className="px-5 font-semibold">
+              Book Another Walk-In
+            </Button>
+            <Button variant="primary" type="button" onClick={onClose} className="px-6 font-semibold">
               Done &amp; Return to Desk
             </Button>
           </div>
@@ -611,20 +626,29 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                     type="number"
                     min={0}
                     max={totalAccommodationAmount}
-                    value={depositAmount}
-                    onChange={(e) => setDepositAmount(parseFloat(e.target.value) || 0)}
+                    placeholder="0"
+                    value={depositAmountInput}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      if (raw === '') {
+                        setDepositAmountInput('');
+                        return;
+                      }
+                      const sanitized = raw.replace(/^0+(?=\d)/, '');
+                      setDepositAmountInput(sanitized);
+                    }}
                   />
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => setDepositAmount(totalAccommodationAmount)}
+                      onClick={() => setDepositAmountInput(String(totalAccommodationAmount))}
                       className="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10px] font-bold cursor-pointer"
                     >
                       Paid in Full
                     </button>
                     <button
                       type="button"
-                      onClick={() => setDepositAmount(0)}
+                      onClick={() => setDepositAmountInput('')}
                       className="px-2 py-1 rounded-md bg-[#FBF5DF] hover:bg-ivory-200 border border-[#E5D8B0] text-[#334155] text-[10px] font-semibold cursor-pointer"
                     >
                       Unpaid (₦0)
