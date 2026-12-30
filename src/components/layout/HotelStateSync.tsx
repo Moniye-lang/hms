@@ -62,7 +62,11 @@ function normalizeRemoteRooms(remoteRooms?: Room[]): { rooms: Room[]; migrated: 
     byId.get('room-208')?.imageUrl !== '/Smoothly Made Hotel Room Bed.png' ||
     byId.get('room-201')?.category !== 'Balcony Suite' ||
     byId.get('room-202')?.category !== 'Balcony Suite' ||
-    remoteRooms.some((r) => r.capacity !== 2) ||
+    byId.get('room-101')?.capacity !== 4 ||
+    byId.get('room-201')?.capacity !== 4 ||
+    byId.get('room-202')?.capacity !== 4 ||
+    byId.get('room-102')?.capacity !== 2 ||
+    byId.get('room-208')?.capacity !== 2 ||
     !byId.get('room-101')?.amenities?.includes('Free Gym') ||
     !byId.get('room-208')?.amenities?.includes('Free Laundry') ||
     !byId.has('room-208');

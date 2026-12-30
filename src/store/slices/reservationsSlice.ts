@@ -173,7 +173,7 @@ export const createReservationsSlice: StateCreator<HotelState, [], [], Reservati
         folioId,
         timestamp: nowIso,
         department: 'accommodation',
-        description: `Accommodation Room ${resolvedRoomNumber} (${nights} Night${nights > 1 ? 's' : ''} @ $${roomRate.toFixed(2)}/night)`,
+        description: `Accommodation Room ${resolvedRoomNumber} (${nights} Night${nights > 1 ? 's' : ''} @ ₦${roomRate.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/night)`,
         amount: totalRoomCharge,
         transactionType: 'charge',
         paymentStatus: 'charged_to_room',
@@ -273,6 +273,8 @@ export const createReservationsSlice: StateCreator<HotelState, [], [], Reservati
       throw new Error(`Active stay not found: ${stayId}`);
     }
 
+    const linkedReservation = state.reservations.find((r) => r.id === stay.reservationId);
+
     const nowIso = new Date().toISOString();
     const receiptId = `RCP-${Date.now().toString().slice(-6)}`;
     const currentFolio = state.folios[stayId] || {
@@ -370,6 +372,33 @@ export const createReservationsSlice: StateCreator<HotelState, [], [], Reservati
       details: `Checked out ${stay.guestName} from Room ${stay.roomNumber} via ${finalPaymentMethod.replace('_', ' ').toUpperCase()}. Receipt: ${receiptId}. Room marked DIRTY.`,
       targetRef: receiptId,
     });
+
+    // Sync checkout to backend & automatically send post-stay appreciation email
+    const isTestEnv =
+      typeof process !== 'undefined' &&
+      (process.env?.NODE_ENV === 'test' || Boolean(process.env?.VITEST));
+
+    if (!isTestEnv && typeof window !== 'undefined' && typeof fetch === 'function') {
+      void fetch('/api/bookings/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingId: linkedReservation?.id,
+          reference: linkedReservation?.reference,
+          stayId: stay.id,
+          guestName: linkedReservation?.guestName || stay.guestName,
+          guestEmail: linkedReservation?.guestEmail,
+          roomId: stay.roomId,
+          roomNumber: stay.roomNumber,
+          roomCategory: linkedReservation?.roomCategory,
+          checkIn: linkedReservation?.checkInDate,
+          checkOut: linkedReservation?.checkOutDate || stay.expectedCheckOutDate,
+          receiptId,
+        }),
+      }).catch(() => {
+        // Ignore transient network errors; room state still syncs cleanly
+      });
+    }
 
     return { folio: closedFolio, receiptId };
   },

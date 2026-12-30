@@ -56,6 +56,12 @@ export default function BookingConfirmationPage() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const confettiFiredRef = useRef(false);
 
+  // Always jump back to top when arriving at /booking/confirmation
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, []);
+
   // Hydrate token & stored confirmation summary on mount
   useEffect(() => {
     if (typeof window === 'undefined') return;

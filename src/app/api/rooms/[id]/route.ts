@@ -2,6 +2,13 @@ import { NextResponse } from 'next/server';
 import { db, type DbRoomStatus } from '@/server/db';
 import { requirePortalSession } from '@/server/portalGuard';
 import { appendStaffLog } from '@/server/staffLogs';
+import {
+  emailProvider,
+  buildCheckoutAppreciationEmail,
+  getPublicBaseUrl,
+} from '@/server/email';
+
+const VALID_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function mapToDbRoomStatus(raw: string): DbRoomStatus | null {
   const normalized = raw.trim().toLowerCase();
@@ -66,6 +73,7 @@ export async function PATCH(
 
   const actorUsername = guard.actor.username;
   const actorName = guard.actor.displayName;
+  const bookAgainUrl = `${getPublicBaseUrl(req)}/booking`;
 
   const updated = await db.withBookingLock(async () => {
     const room = db.rooms.find((r) => r.id === params.id || r.roomNumber === params.id);
@@ -73,22 +81,64 @@ export async function PATCH(
     const prevStatus = room.status;
     room.status = nextStatus;
 
-    // When staff explicitly marks a room AVAILABLE, clear any stale active booking holding that room
+    const rt = db.roomTypes.find((t) => t.id === room.roomTypeId);
+    const roomTypeName = rt?.name || 'Suite';
+    const thankedGuests: Array<{ guestName: string; guestEmail: string; reference: string }> = [];
+
+    // When staff explicitly marks a room AVAILABLE, clear any active booking holding that room
+    // and send a one-time appreciation email to checked-out confirmed/in-house guests
     if (nextStatus === 'available') {
       for (const b of db.bookings) {
         const matchesRoom =
           b.roomId === room.id ||
           (b.roomNumber && b.roomNumber.toLowerCase() === room.roomNumber.toLowerCase()) ||
-          (!b.roomId && b.roomTypeId === room.roomTypeId);
-        if (matchesRoom && (b.status === 'pending' || b.status === 'confirmed')) {
+          (!b.roomId && !b.roomNumber && b.roomTypeId === room.roomTypeId);
+
+        if (
+          matchesRoom &&
+          (b.status === 'pending' ||
+            b.status === 'confirmed' ||
+            b.status === 'pre_checked_in' ||
+            b.status === 'checked_in')
+        ) {
+          const wasConfirmedOrInHouse =
+            b.status === 'confirmed' ||
+            b.status === 'pre_checked_in' ||
+            b.status === 'checked_in';
           b.status = 'checked_out';
+
+          if (
+            prevStatus !== 'available' &&
+            wasConfirmedOrInHouse &&
+            !b.appreciationEmailSentAt &&
+            VALID_EMAIL_RE.test((b.guestEmail || '').trim())
+          ) {
+            const emailTo = b.guestEmail.trim().toLowerCase();
+            await emailProvider.send(
+              buildCheckoutAppreciationEmail({
+                to: emailTo,
+                guestName: b.guestName || 'Valued Guest',
+                reference: b.reference,
+                roomLabel: `${roomTypeName} (Room ${room.roomNumber})`,
+                checkIn: b.checkIn,
+                checkOut: b.checkOut,
+                bookAgainUrl,
+              })
+            );
+            b.appreciationEmailSentAt = new Date().toISOString();
+            db.logAudit(actorUsername, 'CHECKOUT_APPRECIATION_EMAIL_SENT', b.reference);
+            thankedGuests.push({
+              guestName: b.guestName,
+              guestEmail: emailTo,
+              reference: b.reference,
+            });
+          }
         }
       }
     }
 
-    const rt = db.roomTypes.find((t) => t.id === room.roomTypeId);
     db.logAudit(actorUsername, 'ROOM_STATUS_SYNCED', `Room ${room.roomNumber} -> ${nextStatus}`);
-    return { room, prevStatus, roomTypeName: rt?.name || 'Suite' };
+    return { room, prevStatus, roomTypeName, thankedGuests };
   });
 
   if (!updated) {
@@ -106,15 +156,23 @@ export async function PATCH(
       ? 'Marked Room Out of Service'
       : 'Updated Room Status';
 
+  const thankYouSuffix =
+    updated.thankedGuests.length > 0
+      ? ` Appreciation email sent to ${updated.thankedGuests.map((g) => g.guestEmail).join(', ')}.`
+      : '';
+
   await appendStaffLog({
     actorUsername,
     actorName,
     portal: 'room_staff',
     category: 'room',
     action: actionLabel,
-    details: `Room ${updated.room.roomNumber} (${updated.roomTypeName}) changed from ${updated.prevStatus.toUpperCase()} to ${nextStatus.toUpperCase()}.`,
+    details: `Room ${updated.room.roomNumber} (${updated.roomTypeName}) changed from ${updated.prevStatus.toUpperCase()} to ${nextStatus.toUpperCase()}.${thankYouSuffix}`,
     targetRef: `Room ${updated.room.roomNumber}`,
   });
 
-  return NextResponse.json({ room: updated.room });
+  return NextResponse.json({
+    room: updated.room,
+    appreciationEmailsSent: updated.thankedGuests.length,
+  });
 }

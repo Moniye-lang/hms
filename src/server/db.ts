@@ -66,6 +66,7 @@ export interface DbBooking {
   manageTokenHash: string;
   manageToken?: string;
   rejectionReason?: string;
+  appreciationEmailSentAt?: string;
   createdAt: string;
 }
 
@@ -159,7 +160,7 @@ class BackendStore {
         const seed = seedById.get(rt.id);
         return {
           ...rt,
-          capacity: 2,
+          capacity: seed ? seed.capacity : rt.capacity,
           amenities: seed ? [...seed.amenities] : rt.amenities,
           images: seed ? [...seed.images] : rt.images,
         };

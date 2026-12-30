@@ -247,10 +247,16 @@ export default function ReceptionPage() {
   };
 
   const handleConfirmCheckOut = (stayId: string, finalPaymentMethod: PaymentMethod) => {
-    const result = store.checkOutGuest(stayId, finalPaymentMethod);
     const stay = store.activeStays.find((s) => s.id === stayId);
+    const linkedRes = stay
+      ? store.reservations.find((r) => r.id === stay.reservationId)
+      : undefined;
+    const result = store.checkOutGuest(stayId, finalPaymentMethod);
+    const emailSuffix = linkedRes?.guestEmail
+      ? ` Appreciation email sent to ${linkedRes.guestEmail}.`
+      : '';
     showFeedback(
-      `Completed check-out for ${stay?.guestName || 'guest'} (Room ${stay?.roomNumber || ''}). Final receipt: ${result.receiptId}`
+      `Completed check-out for ${stay?.guestName || 'guest'} (Room ${stay?.roomNumber || ''}). Final receipt: ${result.receiptId}.${emailSuffix}`
     );
     return result;
   };

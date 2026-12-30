@@ -5,6 +5,7 @@ import { GET as getAvailability } from '@/app/api/availability/route';
 import { POST as createBooking } from '@/app/api/bookings/route';
 import { GET as getPendingBookings } from '@/app/api/bookings/pending/route';
 import { POST as decideBooking } from '@/app/api/bookings/[id]/decision/route';
+import { POST as checkoutBooking } from '@/app/api/bookings/checkout/route';
 import { PATCH as patchRoomStatus } from '@/app/api/rooms/[id]/route';
 import { GET as getHotelState, POST as postHotelState } from '@/app/api/hotel-state/route';
 import {
@@ -61,6 +62,67 @@ describe('Backend Booking, Availability, Token & Check-In API', () => {
     );
     const data2 = await res2.json();
     expect(data2.availableRoomTypes.some((r: any) => r.roomType.id === 'rt-standard')).toBe(false);
+
+    // 3. Query for 4 guests returns ONLY Executive Suite (rt-grand) and Balcony Suite (rt-apartment)
+    const res4 = await getAvailability(
+      new Request('http://localhost:3000/api/availability?checkIn=2026-12-20&checkOut=2026-12-22&guests=4')
+    );
+    expect(res4.status).toBe(200);
+    const data4 = await res4.json();
+    const fourGuestIds = data4.availableRoomTypes.map((r: any) => r.roomType.id).sort();
+    expect(fourGuestIds).toEqual(['rt-apartment', 'rt-grand']);
+
+    // 4. Booking 4 guests succeeds for Executive/Balcony and rejects Classic/Deluxe with 400
+    const classic4Res = await createBooking(
+      new Request('http://localhost:3000/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomTypeId: 'rt-standard',
+          checkIn: '2026-12-26',
+          checkOut: '2026-12-27',
+          guestsCount: 4,
+          guestName: 'Too Many Guests',
+          guestEmail: 'toomany@example.com',
+          guestPhone: '+2348000000001',
+        }),
+      })
+    );
+    expect(classic4Res.status).toBe(400);
+
+    const exec4Res = await createBooking(
+      new Request('http://localhost:3000/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomTypeId: 'rt-grand',
+          checkIn: '2026-12-26',
+          checkOut: '2026-12-27',
+          guestsCount: 4,
+          guestName: 'Executive Family',
+          guestEmail: 'exec4@example.com',
+          guestPhone: '+2348000000002',
+        }),
+      })
+    );
+    expect(exec4Res.status).toBe(201);
+
+    const balcony4Res = await createBooking(
+      new Request('http://localhost:3000/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomTypeId: 'rt-apartment',
+          checkIn: '2026-12-26',
+          checkOut: '2026-12-27',
+          guestsCount: 4,
+          guestName: 'Balcony Family',
+          guestEmail: 'balcony4@example.com',
+          guestPhone: '+2348000000003',
+        }),
+      })
+    );
+    expect(balcony4Res.status).toBe(201);
   });
 
   it('prevents double-booking under concurrent POST /api/bookings requests', async () => {
@@ -415,5 +477,166 @@ describe('Backend Booking, Availability, Token & Check-In API', () => {
       { params: { id: 'bkg-fake' } }
     );
     expect(forbiddenDecision.status).toBe(403);
+  });
+
+  it('sends a one-time checkout appreciation email upon checkout without duplicates or pending-booking leaks', async () => {
+    devEmailOutbox.length = 0;
+    const staffCookie = makeStaffCookieHeader('room_staff');
+    const stockCookie = makeStaffCookieHeader('stock_staff', 'storekeeper1');
+
+    // Auth checks on POST /api/bookings/checkout
+    const unauthRes = await checkoutBooking(
+      new Request('http://localhost:3000/api/bookings/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reference: 'HX-00000' }),
+      })
+    );
+    expect(unauthRes.status).toBe(401);
+
+    const wrongRoleRes = await checkoutBooking(
+      new Request('http://localhost:3000/api/bookings/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', cookie: stockCookie },
+        body: JSON.stringify({ reference: 'HX-00000' }),
+      })
+    );
+    expect(wrongRoleRes.status).toBe(403);
+
+    // 1. Confirmed guest checks out via POST /api/bookings/checkout -> sends 1 appreciation email
+    const create1 = await createBooking(
+      new Request('http://localhost:3000/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomTypeId: 'rt-grand',
+          roomNumber: '101',
+          checkIn: '2027-05-01',
+          checkOut: '2027-05-03',
+          guestsCount: 2,
+          guestName: 'Bola Balogun',
+          guestEmail: 'bola@example.com',
+          guestPhone: '+2348091234567',
+        }),
+      })
+    );
+    const { booking: b1 } = await create1.json();
+
+    await decideBooking(
+      new Request(`http://localhost:3000/api/bookings/${b1.id}/decision`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', cookie: staffCookie },
+        body: JSON.stringify({ decision: 'accept' }),
+      }),
+      { params: { id: b1.id } }
+    );
+    devEmailOutbox.length = 0;
+
+    const checkoutRes1 = await checkoutBooking(
+      new Request('http://localhost:3000/api/bookings/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', cookie: staffCookie },
+        body: JSON.stringify({
+          bookingId: b1.id,
+          reference: b1.reference,
+          roomId: 'room-101',
+          roomNumber: '101',
+        }),
+      })
+    );
+    expect(checkoutRes1.status).toBe(200);
+    const checkoutData1 = await checkoutRes1.json();
+    expect(checkoutData1.emailSent).toBe(true);
+    expect(checkoutData1.recipient).toBe('bola@example.com');
+    expect(devEmailOutbox.length).toBe(1);
+    expect(devEmailOutbox[0].template).toBe('checkout_appreciation');
+    expect(devEmailOutbox[0].subject).toContain('Thank You for Staying With Us');
+    expect(devEmailOutbox[0].html).toContain('Bola Balogun');
+    expect(db.rooms.find((r) => r.id === 'room-101')?.status).toBe('available');
+
+    // Calling checkout or Set Available again must NOT send a duplicate email
+    const dupCheckout = await checkoutBooking(
+      new Request('http://localhost:3000/api/bookings/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', cookie: staffCookie },
+        body: JSON.stringify({ bookingId: b1.id, reference: b1.reference }),
+      })
+    );
+    expect((await dupCheckout.json()).emailSent).toBe(false);
+    expect(devEmailOutbox.length).toBe(1);
+
+    // 2. Confirmed guest checked out via 1-click "Set Available" (PATCH /api/rooms/[id]) -> sends appreciation email
+    const create2 = await createBooking(
+      new Request('http://localhost:3000/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomTypeId: 'rt-executive',
+          roomNumber: '208',
+          checkIn: '2027-05-04',
+          checkOut: '2027-05-05',
+          guestsCount: 2,
+          guestName: 'Chidi Nwosu',
+          guestEmail: 'chidi@example.com',
+          guestPhone: '+2348035556666',
+        }),
+      })
+    );
+    const { booking: b2 } = await create2.json();
+    await decideBooking(
+      new Request(`http://localhost:3000/api/bookings/${b2.id}/decision`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', cookie: staffCookie },
+        body: JSON.stringify({ decision: 'accept' }),
+      }),
+      { params: { id: b2.id } }
+    );
+    devEmailOutbox.length = 0;
+
+    const freeRoomRes = await patchRoomStatus(
+      new Request('http://localhost:3000/api/rooms/room-208', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', cookie: staffCookie },
+        body: JSON.stringify({ occupancyStatus: 'AVAILABLE' }),
+      }),
+      { params: { id: 'room-208' } }
+    );
+    expect(freeRoomRes.status).toBe(200);
+    expect((await freeRoomRes.json()).appreciationEmailsSent).toBe(1);
+    expect(devEmailOutbox.length).toBe(1);
+    expect(devEmailOutbox[0].to).toBe('chidi@example.com');
+    expect(devEmailOutbox[0].template).toBe('checkout_appreciation');
+
+    // 3. Unconfirmed pending booking cleared by Set Available must NOT receive a thank-you email
+    const create3 = await createBooking(
+      new Request('http://localhost:3000/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomTypeId: 'rt-standard',
+          roomNumber: '102',
+          checkIn: '2027-05-06',
+          checkOut: '2027-05-07',
+          guestsCount: 1,
+          guestName: 'Pending Guest',
+          guestEmail: 'pending@example.com',
+          guestPhone: '+2348037778888',
+        }),
+      })
+    );
+    expect(create3.status).toBe(201);
+    devEmailOutbox.length = 0;
+
+    const clearPendingRes = await patchRoomStatus(
+      new Request('http://localhost:3000/api/rooms/room-102', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', cookie: staffCookie },
+        body: JSON.stringify({ occupancyStatus: 'AVAILABLE' }),
+      }),
+      { params: { id: 'room-102' } }
+    );
+    expect(clearPendingRes.status).toBe(200);
+    expect((await clearPendingRes.json()).appreciationEmailsSent).toBe(0);
+    expect(devEmailOutbox.length).toBe(0);
   });
 });

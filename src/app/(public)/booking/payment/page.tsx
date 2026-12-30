@@ -71,6 +71,12 @@ export default function BookingPaymentPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  // Always jump back to top when landing on /booking/payment
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [hydrated]);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {

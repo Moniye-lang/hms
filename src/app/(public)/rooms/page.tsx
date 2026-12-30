@@ -79,7 +79,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     fallbackRoomId: 'room-101',
     dimensions: ' King Bed',
     bedConfiguration: '1 California King',
-    capacity: 2,
+    capacity: 4,
     originalRate: 65000,
     nightlyRate: 58500,
     description:
@@ -95,7 +95,7 @@ const SUITE_CATEGORIES: SuiteCategoryCard[] = [
     fallbackRoomId: 'room-201',
     dimensions: ' Balcony View',
     bedConfiguration: '1 Super King Bed',
-    capacity: 2,
+    capacity: 4,
     originalRate: 70000,
     nightlyRate: 63000,
     description:
@@ -195,7 +195,7 @@ export default function RoomsCatalogPage() {
                       {cat.name}
                     </h3>
                     <p className="text-xs text-[#475569] mt-0.5">
-                      {cat.bedConfiguration}
+                      {cat.bedConfiguration} &bull; Up to {cat.capacity} Guests
                     </p>
                     <p className="text-xs sm:text-sm text-[#334155] mt-2 leading-relaxed">
                       {cat.description}

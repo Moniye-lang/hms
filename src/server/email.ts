@@ -29,7 +29,12 @@ export interface EmailMessage {
   replyTo?: string;
   subject: string;
   html: string;
-  template: 'confirmation' | 'cancellation' | 'modification' | 'checkin_link';
+  template:
+    | 'confirmation'
+    | 'cancellation'
+    | 'modification'
+    | 'checkin_link'
+    | 'checkout_appreciation';
 }
 
 export interface EmailProvider {
@@ -275,7 +280,7 @@ function renderEmailLayout(options: {
                 Included For All Lodgers
               </div>
               <div style="font-size:12px;color:#334155;line-height:1.6;">
-                Complimentary Breakfast &middot; Free Swimming &middot; Free Wi-Fi &amp; Streaming &middot; Free Laundry &middot; 24/7 Power
+                Complimentary Breakfast &middot; Free Swimming &middot; Free Gym &middot; Free Wi-Fi &amp; Streaming &middot; Free Laundry &middot; 24/7 Power
               </div>
             </td>
           </tr>
@@ -484,6 +489,53 @@ export function buildContactInquiryEmail(params: {
         { label: 'Department', value: params.department },
       ],
       footerNote: 'Submitted via the Paramount Place Ibadan contact form.',
+    }),
+  };
+}
+
+export function buildCheckoutAppreciationEmail(params: {
+  to: string;
+  guestName: string;
+  reference?: string;
+  roomLabel?: string;
+  checkIn?: string;
+  checkOut?: string;
+  bookAgainUrl: string;
+}): EmailMessage {
+  const frontDeskPhone =
+    process.env.NEXT_PUBLIC_REFUND_PHONE?.trim() || '07078819420';
+  const replyToEmail =
+    process.env.CONTACT_EMAIL?.trim() || 'Paramountplace664@gmail.com';
+
+  const details: Array<{ label: string; value: string; highlight?: boolean }> = [];
+  if (params.roomLabel) {
+    details.push({ label: 'Suite Stayed In', value: params.roomLabel });
+  }
+  if (params.checkIn) {
+    details.push({ label: 'Check-In Date', value: params.checkIn });
+  }
+  if (params.checkOut) {
+    details.push({ label: 'Check-Out Date', value: params.checkOut });
+  }
+  details.push({ label: '24/7 Front Desk', value: frontDeskPhone, highlight: true });
+
+  const subjectRef = params.reference ? ` — ${params.reference}` : '';
+
+  return {
+    to: params.to,
+    replyTo: replyToEmail,
+    template: 'checkout_appreciation',
+    subject: `Thank You for Staying With Us${subjectRef} | Paramount Place`,
+    html: renderEmailLayout({
+      eyebrow: 'Thank You For Your Stay',
+      heading: 'We Truly Appreciate You',
+      introHtml: `Dear <strong>${escapeHtml(params.guestName)}</strong>,<br/><br/>Thank you for choosing <strong>Paramount Place Hotel &amp; Suites</strong> for your recent stay in Elewuro, Akobo, Ibadan. It was a genuine pleasure hosting you, and we hope your time with us was peaceful, comfortable, and memorable.<br/><br/>We wish you safe travels ahead and would love to welcome you back whenever you are in Ibadan. If there is any feedback you would like to share or anything we can prepare for your next visit, simply reply to this email or call our front desk at <strong>${escapeHtml(frontDeskPhone)}</strong>.`,
+      reference: params.reference,
+      details,
+      ctaLabel: 'Book Your Next Stay',
+      ctaUrl: params.bookAgainUrl,
+      footerNote:
+        'Thank you once again for staying at Paramount Place Hotel & Suites. We look forward to welcoming you home again soon.',
     }),
   };
 }

@@ -130,7 +130,7 @@ const HOTEL_JSON_LD = {
           name: 'How much are hotel rooms at Paramount Place in Akobo?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Direct online rates start from ₦40,500 per night for Classic Rooms, ₦49,500 for Deluxe Rooms, ₦58,500 for the Executive Suite, and ₦63,000 for Balcony Suites (up to 2 guests per room).',
+            text: 'Direct online rates start from ₦40,500 per night for Classic Rooms, ₦49,500 for Deluxe Rooms, ₦58,500 for the Executive Suite, and ₦63,000 for Balcony Suites (up to 2 guests for Classic & Deluxe rooms, and up to 4 guests for Executive & Balcony Suites).',
           },
         },
         {

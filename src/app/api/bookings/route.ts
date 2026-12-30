@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     checkOut <= checkIn ||
     !guestsCount ||
     Number(guestsCount) < 1 ||
-    Number(guestsCount) > 2 ||
+    Number(guestsCount) > 4 ||
     !guestName?.trim() ||
     !guestEmail?.includes('@') ||
     !guestPhone?.trim()
@@ -47,6 +47,17 @@ export async function POST(req: Request) {
   }
 
   const result = await db.withBookingLock(async () => {
+    const roomType = db.roomTypes.find((rt) => rt.id === roomTypeId);
+    if (!roomType) {
+      return { error: 'Invalid room type', status: 400 as const };
+    }
+    if (Number(guestsCount) > roomType.capacity) {
+      return {
+        error: `${roomType.name} accommodates up to ${roomType.capacity} guests.`,
+        status: 400 as const,
+      };
+    }
+
     const calc = calculateAvailabilityForType({ roomTypeId, checkIn, checkOut });
     if (!calc || calc.availableCount < 1) {
       return { error: 'No rooms available for the selected dates and room type', status: 409 as const };

@@ -56,8 +56,8 @@ export const Step2Guests: React.FC<Step2GuestsProps> = ({
             </span>
             <button
               type="button"
-              disabled={totalGuests >= 2}
-              onClick={() => onAdultsChange(Math.min(2 - childrenCount, adults + 1))}
+              disabled={totalGuests >= 4}
+              onClick={() => onAdultsChange(Math.min(4 - childrenCount, adults + 1))}
               className="w-9 h-9 rounded-full bg-white border border-charcoal-300 flex items-center justify-center text-[#1E293B] hover:bg-ivory-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               <Plus className="w-4 h-4" />
@@ -86,8 +86,8 @@ export const Step2Guests: React.FC<Step2GuestsProps> = ({
             </span>
             <button
               type="button"
-              disabled={totalGuests >= 2}
-              onClick={() => onChildrenChange(Math.min(2 - adults, childrenCount + 1))}
+              disabled={totalGuests >= 4}
+              onClick={() => onChildrenChange(Math.min(4 - adults, childrenCount + 1))}
               className="w-9 h-9 rounded-full bg-white border border-charcoal-300 flex items-center justify-center text-[#1E293B] hover:bg-ivory-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               <Plus className="w-4 h-4" />
