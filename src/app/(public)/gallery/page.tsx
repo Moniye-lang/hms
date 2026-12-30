@@ -107,6 +107,13 @@ const GALLERY_ITEMS: GalleryItem[] = [
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
+    id: 'gal-46',
+    title: 'Paramount Illuminated Bar & Spirits Display',
+    category: 'Lounge',
+    src: '/IMG_1158.jpg',
+    spanClass: 'md:col-span-2 md:row-span-1',
+  },
+  {
     id: 'gal-43',
     title: 'Gold-Napkin Dining Table Setting',
     category: 'Restaurant',
@@ -146,6 +153,13 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Whole Charcoal-Grilled Fish',
     category: 'Restaurant',
     src: '/IMG_0717.JPG',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-47',
+    title: 'Open-Air Terrace Lounge Seating',
+    category: 'Lounge',
+    src: '/IMG_1166.jpg',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
@@ -202,6 +216,13 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Smoky Asun & Pepper Grill',
     category: 'Restaurant',
     src: '/IMG_0752.JPG',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-48',
+    title: 'Curated Spirits & Sweet Wine Shelf',
+    category: 'Lounge',
+    src: '/IMG_1155.jpg',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
@@ -268,6 +289,13 @@ const GALLERY_ITEMS: GalleryItem[] = [
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
+    id: 'gal-49',
+    title: 'Outdoor Terrace Café & Lounge Tables',
+    category: 'Lounge',
+    src: '/IMG_1167.jpg',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
     id: 'gal-25',
     title: 'Executive Suite Bedroom',
     category: 'Rooms & Suites',
@@ -307,6 +335,13 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Spice-Rubbed Fish BBQ',
     category: 'Restaurant',
     src: '/IMG_0669.JPG',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-50',
+    title: 'Curated Wine Shelf at Paramount Bar',
+    category: 'Lounge',
+    src: '/IMG_1156.jpg',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
@@ -356,6 +391,13 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: '24/7 Solar Power Array & Grounds',
     category: 'Pool & Grounds',
     src: '/IMG_1237.jpg',
+    spanClass: 'md:col-span-1 md:row-span-1',
+  },
+  {
+    id: 'gal-51',
+    title: 'Rosé & Non-Alcoholic Wine Display',
+    category: 'Lounge',
+    src: '/IMG_1157.jpg',
     spanClass: 'md:col-span-1 md:row-span-1',
   },
   {
