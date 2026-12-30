@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
 import { requirePortalSession } from '@/server/portalGuard';
+import { sendStaffPushNotification } from '@/server/webPush';
 
 const ADMIN_ESCALATION_MS = 24 * 60 * 60 * 1000;
 
@@ -19,6 +20,43 @@ export async function GET(req: Request) {
   // that have gone unattended for 24+ hours.
   const applyAdmin24hFilter =
     scope === 'admin' || (scope !== 'room_staff' && guard.actor.portal === 'admin');
+
+  const escalatedToPush: Array<{
+    reference: string;
+    guestName: string;
+    roomText: string;
+    totalPrice: number;
+    hours: number;
+  }> = [];
+
+  for (const b of db.bookings) {
+    if (b.status !== 'pending' || b.adminEscalationPushSentAt) continue;
+    const createdMs = new Date(b.createdAt).getTime();
+    if (Number.isFinite(createdMs) && now - createdMs >= ADMIN_ESCALATION_MS) {
+      b.adminEscalationPushSentAt = new Date().toISOString();
+      const rt = db.roomTypes.find((t) => t.id === b.roomTypeId);
+      escalatedToPush.push({
+        reference: b.reference,
+        guestName: b.guestName,
+        roomText: b.roomNumber ? `Room ${b.roomNumber} (${rt?.name || 'Suite'})` : rt?.name || 'Suite',
+        totalPrice: b.totalPrice,
+        hours: Math.floor((now - createdMs) / (60 * 60 * 1000)),
+      });
+    }
+  }
+
+  if (escalatedToPush.length > 0) {
+    await db.persistAsync();
+    for (const esc of escalatedToPush) {
+      void sendStaffPushNotification({
+        title: `Overdue Reservation (${esc.hours}h+) — ${esc.reference}`,
+        body: `${esc.guestName} · ${esc.roomText} · ₦${Number(esc.totalPrice || 0).toLocaleString('en-NG')} is still awaiting verification.`,
+        url: '/admin/reservations',
+        tag: `admin-escalation-${esc.reference}`,
+        targetPortal: 'admin',
+      });
+    }
+  }
 
   const pending = db.bookings
     .filter((b) => {

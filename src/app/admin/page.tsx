@@ -6,6 +6,7 @@ import { useHotelStore } from '@/store';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
 import { getTodayDateString } from '@/lib/dateUtils';
 import { BedDouble, Users, Package, Sliders, ArrowRight, ShieldCheck } from 'lucide-react';
+import { AdminAppBanner } from '@/components/admin/AdminAppControls';
 
 const ADMIN_ESCALATION_MS = 24 * 60 * 60 * 1000;
 
@@ -54,6 +55,9 @@ export default function AdminOverviewPage() {
           Live summary of room availability, staff, stock alerts, and hotel maintenance.
         </p>
       </div>
+
+      {/* Add to Home Screen & Push Notifications Quick Bar */}
+      <AdminAppBanner />
 
       {/* 4 Clean KPI Cards (Mobile-First 2-col Grid) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">

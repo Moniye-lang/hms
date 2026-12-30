@@ -45,6 +45,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid push subscription object' }, { status: 400 });
   }
 
+  const resolvedPortal =
+    body.portal === 'admin' && guard.actor.portal === 'admin'
+      ? 'admin'
+      : body.portal === 'room_staff'
+      ? 'room_staff'
+      : guard.actor.portal === 'admin'
+      ? 'admin'
+      : 'room_staff';
+
   await savePushSubscription({
     endpoint: sub.endpoint,
     expirationTime: sub.expirationTime ?? null,
@@ -52,20 +61,25 @@ export async function POST(req: Request) {
       p256dh: sub.keys.p256dh,
       auth: sub.keys.auth,
     },
-    // Respect explicit room_staff subscription clicked from /room-staff even when signed in as admin
-    portal: body.portal === 'room_staff' ? 'room_staff' : guard.actor.portal || 'room_staff',
+    portal: resolvedPortal,
   });
 
   if (body.sendTest) {
+    const isAdminTest = resolvedPortal === 'admin';
     await sendStaffPushNotification({
-      title: 'Background Alerts Enabled — Paramount Place',
-      body: 'You will now receive instant room reservation alerts with sound even when this page is closed.',
-      url: '/room-staff',
-      tag: 'paramount-test-push',
+      title: isAdminTest
+        ? 'Admin Notifications Active — Paramount Place'
+        : 'Background Alerts Enabled — Paramount Place',
+      body: isAdminTest
+        ? 'You will receive staff reports and 24h+ escalated reservation alerts even when Paramount Admin is closed.'
+        : 'You will now receive instant room reservation alerts with sound even when this page is closed.',
+      url: isAdminTest ? '/admin' : '/room-staff',
+      tag: isAdminTest ? 'paramount-admin-test-push' : 'paramount-test-push',
+      endpointOnly: sub.endpoint,
     });
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, portal: resolvedPortal });
 }
 
 export async function DELETE(req: Request) {

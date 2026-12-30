@@ -1,0 +1,25 @@
+{
+  "id": "/admin",
+  "name": "Paramount Admin — Paramount Place",
+  "short_name": "Paramount Admin",
+  "description": "Executive Dashboard & Alerts for Paramount Place Hotel & Suites, Elewuro, Akobo, Ibadan",
+  "start_url": "/portal-access?from=admin-app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FDF8E7",
+  "theme_color": "#1E293B",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

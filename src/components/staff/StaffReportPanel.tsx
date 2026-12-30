@@ -71,17 +71,39 @@ export const StaffReportPanel: React.FC<StaffReportPanelProps> = ({ department }
     e.preventDefault();
     if (!title.trim() || !summary.trim()) return;
 
+    const cleanTitle = title.trim();
+    const cleanSummary = summary.trim();
+    const reporter =
+      reportedBy.trim() ||
+      currentUser?.name ||
+      (isRoomDept ? 'Room Management Staff' : 'Stock Report Staff');
+
     submitStaffReport({
       department,
-      title: title.trim(),
-      summary: summary.trim(),
-      reportedBy:
-        reportedBy.trim() ||
-        currentUser?.name ||
-        (isRoomDept ? 'Room Management Staff' : 'Stock Report Staff'),
+      title: cleanTitle,
+      summary: cleanSummary,
+      reportedBy: reporter,
       priority,
       metrics: liveMetrics,
     });
+
+    // Notify Admin devices via Web Push (even if Admin app is closed)
+    if (typeof window !== 'undefined' && typeof fetch === 'function') {
+      void fetch('/api/push/admin-notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: cleanTitle,
+          body: cleanSummary,
+          department,
+          priority,
+          reportedBy: reporter,
+          url: '/admin/reports',
+        }),
+      }).catch(() => {
+        // Non-blocking: report is already saved in state
+      });
+    }
 
     setTitle('');
     setSummary('');

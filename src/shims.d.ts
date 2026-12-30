@@ -34,6 +34,9 @@ declare module 'lucide-react' {
   export const UserCheck: React.FC<any>;
   export const Check: React.FC<any>;
   export const Bell: React.FC<any>;
+  export const BellOff: React.FC<any>;
+  export const Share: React.FC<any>;
+  export const Smartphone: React.FC<any>;
   export const CheckCheck: React.FC<any>;
   export const Info: React.FC<any>;
   export const CheckCircle: React.FC<any>;

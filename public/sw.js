@@ -1,4 +1,4 @@
-/* Paramount Place Hotel & Suites — Staff Reservation Push Service Worker */
+/* Paramount Place Hotel & Suites — Staff & Admin Push Service Worker */
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -10,10 +10,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('push', (event) => {
   let data = {
-    title: 'New Room Reservation — Paramount Place',
-    body: 'A guest has submitted a bank transfer. Tap to verify and accept.',
+    title: 'Paramount Place Alert',
+    body: 'You have a new update waiting in your Paramount Place portal.',
     url: '/room-staff',
-    tag: 'paramount-reservation-alert',
+    tag: 'paramount-portal-alert',
   };
 
   try {
@@ -30,9 +30,9 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: '/logo.jpg',
-      badge: '/logo.jpg',
-      tag: data.tag || 'paramount-reservation-alert',
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag: data.tag || 'paramount-portal-alert',
       renotify: true,
       requireInteraction: true,
       silent: false,
@@ -45,11 +45,19 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl = (event.notification.data && event.notification.data.url) || '/room-staff';
+  const targetPrefix = targetUrl.startsWith('/admin')
+    ? '/admin'
+    : targetUrl.startsWith('/room-staff')
+    ? '/room-staff'
+    : targetUrl;
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if (client.url.includes('/room-staff') && 'focus' in client) {
+        if (client.url.includes(targetPrefix) && 'focus' in client) {
+          if ('navigate' in client && !client.url.endsWith(targetUrl)) {
+            return client.navigate(targetUrl).then(() => client.focus());
+          }
           return client.focus();
         }
       }

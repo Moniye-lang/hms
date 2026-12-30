@@ -6,6 +6,8 @@ import { POST as createBooking } from '@/app/api/bookings/route';
 import { GET as getPendingBookings } from '@/app/api/bookings/pending/route';
 import { POST as decideBooking } from '@/app/api/bookings/[id]/decision/route';
 import { POST as checkoutBooking } from '@/app/api/bookings/checkout/route';
+import { POST as subscribePush } from '@/app/api/push/subscribe/route';
+import { POST as notifyAdminPush } from '@/app/api/push/admin-notify/route';
 import { PATCH as patchRoomStatus } from '@/app/api/rooms/[id]/route';
 import { GET as getHotelState, POST as postHotelState } from '@/app/api/hotel-state/route';
 import {
@@ -638,5 +640,61 @@ describe('Backend Booking, Availability, Token & Check-In API', () => {
     expect(clearPendingRes.status).toBe(200);
     expect((await clearPendingRes.json()).appreciationEmailsSent).toBe(0);
     expect(devEmailOutbox.length).toBe(0);
+  });
+
+  it('allows admin push subscription and staff-to-admin report notifications while enforcing auth', async () => {
+    const adminCookie = makeStaffCookieHeader('admin', 'owner');
+    const stockCookie = makeStaffCookieHeader('stock_staff', 'storekeeper1');
+    const fakeSub = {
+      endpoint: 'https://push.example.com/sub/admin-device-1',
+      keys: { p256dh: 'test-p256dh-key', auth: 'test-auth-key' },
+    };
+
+    // Unauthenticated subscribe rejected
+    const unauthSub = await subscribePush(
+      new Request('http://localhost:3000/api/push/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subscription: fakeSub, portal: 'admin' }),
+      })
+    );
+    expect(unauthSub.status).toBe(401);
+
+    // Admin can subscribe with portal: 'admin'
+    const adminSub = await subscribePush(
+      new Request('http://localhost:3000/api/push/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', cookie: adminCookie },
+        body: JSON.stringify({ subscription: fakeSub, portal: 'admin', sendTest: true }),
+      })
+    );
+    expect(adminSub.status).toBe(200);
+    expect((await adminSub.json()).portal).toBe('admin');
+
+    // Unauthenticated admin-notify rejected
+    const unauthNotify = await notifyAdminPush(
+      new Request('http://localhost:3000/api/push/admin-notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Test', body: 'Test' }),
+      })
+    );
+    expect(unauthNotify.status).toBe(401);
+
+    // Stock staff can trigger admin report notification
+    const staffNotify = await notifyAdminPush(
+      new Request('http://localhost:3000/api/push/admin-notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', cookie: stockCookie },
+        body: JSON.stringify({
+          title: 'Low Stock Alert',
+          body: 'Bag of rice is running low',
+          department: 'stock_inventory',
+          priority: 'urgent',
+        }),
+      })
+    );
+    expect(staffNotify.status).toBe(200);
+    expect((await staffNotify.json()).ok).toBe(true);
   });
 });

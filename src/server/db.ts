@@ -67,6 +67,7 @@ export interface DbBooking {
   manageToken?: string;
   rejectionReason?: string;
   appreciationEmailSentAt?: string;
+  adminEscalationPushSentAt?: string;
   createdAt: string;
 }
 

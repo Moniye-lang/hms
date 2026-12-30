@@ -132,22 +132,32 @@ export async function sendStaffPushNotification(payload: {
   url?: string;
   tag?: string;
   includeAdmin?: boolean;
+  targetPortal?: 'room_staff' | 'admin' | 'all';
+  endpointOnly?: string;
 }): Promise<{ sent: number; failed: number }> {
   if (IS_TEST_ENV || !ensureVapid()) {
     return { sent: 0, failed: 0 };
   }
 
   const allSubs = await listPushSubscriptions();
-  // Immediate reservation pushes target Room Staff only (never sent to Admin unless explicitly escalated)
-  const subs = payload.includeAdmin
-    ? allSubs
-    : allSubs.filter((s) => s.portal !== 'admin');
+  let subs: StoredPushSubscription[];
+  if (payload.endpointOnly) {
+    subs = allSubs.filter((s) => s.endpoint === payload.endpointOnly);
+  } else if (payload.targetPortal === 'admin') {
+    subs = allSubs.filter((s) => s.portal === 'admin');
+  } else if (payload.targetPortal === 'all' || payload.includeAdmin) {
+    subs = allSubs;
+  } else {
+    // Immediate reservation pushes target Room Staff only (never sent to Admin unless explicitly escalated)
+    subs = allSubs.filter((s) => s.portal !== 'admin');
+  }
   if (subs.length === 0) return { sent: 0, failed: 0 };
 
+  const defaultUrl = payload.targetPortal === 'admin' ? '/admin' : '/room-staff';
   const jsonPayload = JSON.stringify({
     title: payload.title,
     body: payload.body,
-    url: payload.url || '/room-staff',
+    url: payload.url || defaultUrl,
     tag: payload.tag || 'paramount-reservation-alert',
   });
 

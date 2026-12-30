@@ -1,8 +1,10 @@
 {
+  "id": "/room-staff",
   "name": "Paramount Place Hotel & Suites",
   "short_name": "Paramount Place",
   "description": "Paramount Place Hotel & Suites — Elewuro, Akobo, Ibadan",
   "start_url": "/room-staff",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#FDF8E7",
   "theme_color": "#1E293B",

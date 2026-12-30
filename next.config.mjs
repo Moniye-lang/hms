@@ -43,6 +43,7 @@ const nextConfig = {
         '/menu-admin/:path*',
         '/staff/:path*',
         '/portal-access/:path*',
+        '/admin-manifest.json',
       ].map((source) => ({
         source,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
