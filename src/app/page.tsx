@@ -200,7 +200,7 @@ export default function HomePage() {
               Why Paramount Place
             </h2>
             <p className="text-sm sm:text-base text-[#334155] font-light leading-relaxed">
-              Thoughtful hospitality in Ibadan — built around calm spaces, transparent billing, and attentive service.
+              Thoughtful hospitality in Akobo, Ibadan — one of the calmest luxury hotels in Elewuro, Akobo, built around serene spaces, transparent billing, and attentive service.
             </p>
           </div>
 
@@ -356,13 +356,13 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
             <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.22em] text-gold-700 block">
-              Ibadan · Oyo State
+              Akobo · Ibadan · Oyo State
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#1E293B] tracking-tight leading-tight">
-              A Calm Address in Oyo State
+              A Premier Hotel in Akobo, Ibadan
             </h2>
             <p className="text-sm sm:text-base text-[#334155] font-light leading-relaxed">
-              Newly opened in Elewuro, Akobo, Ibadan, Paramount Place brings together well-proportioned rooms and suites around a serene courtyard pool.
+              Located in Elewuro, Akobo, Ibadan, Paramount Place stands out among hotels in Akobo with well-proportioned rooms and suites, a serene courtyard swimming pool, restaurant, lounge, and 24/7 uninterrupted power.
             </p>
 
             <div className="border-y border-[#E5D8B0] divide-y divide-[#E5D8B0] pt-1">
@@ -417,7 +417,7 @@ export default function HomePage() {
             <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#E5D8B0] shadow-luxury-lg">
               <LazyNextImage
                 src="/hotel-night-phone-1080x1440.webp"
-                alt="Paramount Place Courtyard Pool, Oyo State"
+                alt="Paramount Place — Luxury Hotel and Courtyard Pool in Elewuro, Akobo, Ibadan"
                 fill
                 sizes="(max-width: 1024px) 100vw, 600px"
                 className="object-cover"
@@ -428,6 +428,53 @@ export default function HomePage() {
       </section>
 
       <PricingSection />
+
+      {/* 6. Local FAQ — Staying at Paramount Place in Akobo, Ibadan */}
+      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#FBF5DF] border-t border-[#E5D8B0]">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+            <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.22em] text-gold-700 block">
+              Guest Information · Akobo, Ibadan
+            </span>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1E293B] tracking-tight">
+              Frequently Asked Questions
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            {[
+              {
+                q: 'Where is Paramount Place Hotel located in Akobo, Ibadan?',
+                a: 'Paramount Place Hotel & Suites is located in Elewuro, Akobo, Ibadan, Oyo State, Nigeria — easily accessible from Akobo main road and surrounding Ibadan districts.',
+              },
+              {
+                q: 'How much are hotel rooms at Paramount Place in Akobo?',
+                a: 'Direct online rates start from ₦40,500 per night for Classic Rooms, ₦49,500 for Deluxe Rooms, ₦58,500 for the Executive Suite, and ₦63,000 for Balcony Suites (up to 2 guests per room).',
+              },
+              {
+                q: 'What amenities are included when staying at Paramount Place Akobo?',
+                a: 'Every room stay includes complimentary breakfast, free swimming pool access, free Wi-Fi, free streaming platforms, resident gym access, complimentary laundry, and 24/7 power supply.',
+              },
+              {
+                q: 'What are check-in and check-out times, and how do I book a room?',
+                a: 'Check-in starts from 12:00 PM and check-out is by 12:00 PM with a 24-hour front desk. You can book directly online on our website or call 07078819420.',
+              },
+            ].map((faq) => (
+              <div
+                key={faq.q}
+                className="p-5 sm:p-6 rounded-2xl bg-[#FDF8E7] border border-[#E5D8B0] space-y-2"
+              >
+                <h3 className="text-sm sm:text-base font-bold text-[#1E293B] leading-snug">
+                  {faq.q}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#475569] leading-relaxed font-light">
+                  {faq.a}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <PublicFooter />
     </div>

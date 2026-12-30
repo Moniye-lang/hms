@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import { PublicMenuPage } from '@/components/menu/PublicMenuPage';
 
 export const metadata: Metadata = {
-  title: 'Restaurant & Lounge Menu | Paramount Place Hotel & Suites — Ibadan',
+  title: 'Dining & Lounge in Akobo, Ibadan',
   description:
-    'Explore the live Paramount Place Restaurant & Lounge menu — Nigerian classics, continental dishes, grills, cocktails, wines, and fine spirits.',
+    'Dine at Paramount Place Hotel in Elewuro, Akobo, Ibadan — freshly prepared Nigerian classics, Suya, grilled fish, continental dishes, cocktails, and evening lounge.',
+  alternates: { canonical: '/dining' },
 };
 
 export default function DiningRoutePage() {
