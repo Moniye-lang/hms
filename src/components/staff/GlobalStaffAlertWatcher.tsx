@@ -135,10 +135,12 @@ export function GlobalStaffAlertWatcher() {
     };
   }, [pathname]);
 
-  // Prepare dual WAV + Web Audio API 10-second chime + silent keep-alive engine
+  // Prepare dual WAV + Web Audio API 10-second chime engine
+  // Never run silent keep-alive <audio> on Admin (or mobile/PWA) so OS never shows a "0:02 audio playing" media player
   useEffect(() => {
     if (!isWatchEnabled) return;
     const engine = createReservationAlarmEngine({
+      enableKeepAlive: portal === 'room_staff',
       onUnlockChange: (u) => setAudioUnlocked(u),
       onRingingChange: (r) => setIsRinging(r),
     });
@@ -148,7 +150,7 @@ export function GlobalStaffAlertWatcher() {
       engine.dispose();
       alarmRef.current = null;
     };
-  }, [isWatchEnabled]);
+  }, [isWatchEnabled, portal]);
 
   // Continuously listen for user gesture until audio is genuinely unlocked (retries blocked alarms immediately)
   useEffect(() => {

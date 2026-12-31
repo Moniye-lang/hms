@@ -74,6 +74,28 @@ function createSilentKeepAliveWavUrl(): string | null {
   return buildPcmWavBlobUrl(2, 8000, (_t, i) => (i % 2 === 0 ? 1 / 32767 : -1 / 32767));
 }
 
+function isMobileOrStandalonePwa(): boolean {
+  if (typeof window === 'undefined') return false;
+  const standalone =
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
+  const ua = navigator.userAgent || '';
+  const isMobile = /android|iphone|ipad|ipod|mobile/i.test(ua);
+  return standalone || isMobile;
+}
+
+function clearMediaSessionState() {
+  if (typeof navigator === 'undefined') return;
+  try {
+    if ('mediaSession' in navigator && navigator.mediaSession) {
+      navigator.mediaSession.playbackState = 'none';
+      navigator.mediaSession.metadata = null;
+    }
+  } catch {
+    // ignore unsupported MediaSession properties
+  }
+}
+
 export interface ReservationAlarmEngine {
   unlock: () => Promise<boolean>;
   playTenSeconds: () => Promise<boolean>;
@@ -83,15 +105,22 @@ export interface ReservationAlarmEngine {
 
 /**
  * Dual-engine 10-second reception bell alarm:
- * 1. Pre-rendered WAV <audio> + near-silent keep-alive <audio> (prevents Chrome/Edge background tab throttling)
+ * 1. Pre-rendered WAV <audio> (+ optional near-silent keep-alive <audio> ONLY on desktop reception tabs,
+ *    disabled on Admin and all mobile/Home Screen PWAs so the OS never shows a "0:02 audio playing" media widget)
  * 2. Automatic Web Audio API oscillator fallback if <audio> playback fails or is blocked
  */
 export function createReservationAlarmEngine(callbacks: {
   onUnlockChange?: (unlocked: boolean) => void;
   onRingingChange?: (ringing: boolean) => void;
+  enableKeepAlive?: boolean;
 }): ReservationAlarmEngine {
+  const shouldKeepAlive =
+    callbacks.enableKeepAlive !== undefined
+      ? callbacks.enableKeepAlive && !isMobileOrStandalonePwa()
+      : !isMobileOrStandalonePwa();
+
   const chimeUrl = createTenSecondChimeWavUrl();
-  const keepAliveUrl = createSilentKeepAliveWavUrl();
+  const keepAliveUrl = shouldKeepAlive ? createSilentKeepAliveWavUrl() : null;
   const urls = [chimeUrl, keepAliveUrl].filter(Boolean) as string[];
 
   let chimeAudio: HTMLAudioElement | null = null;
@@ -107,6 +136,9 @@ export function createReservationAlarmEngine(callbacks: {
     chimeAudio.volume = 1.0;
     chimeAudio.addEventListener('ended', () => {
       callbacks.onRingingChange?.(false);
+      if (!shouldKeepAlive) {
+        clearMediaSessionState();
+      }
     });
   }
 
@@ -258,16 +290,25 @@ export function createReservationAlarmEngine(callbacks: {
       }
     }
     stopWebAudio();
+    if (!shouldKeepAlive) {
+      clearMediaSessionState();
+    }
     callbacks.onRingingChange?.(false);
   };
 
   const playTenSeconds = async (): Promise<boolean> => {
-    // Keep background tab alive
+    // Keep desktop background reception tab alive only when keep-alive is enabled
     if (keepAliveAudio && keepAliveAudio.paused) {
       keepAliveAudio.play().catch(() => {});
     }
 
-    // Primary: WAV <audio>
+    // Prefer Web Audio API when keep-alive is off (Admin / mobile PWA) to avoid OS media-player cards
+    if (!shouldKeepAlive) {
+      const playedWeb = await playWebAudioChime();
+      if (playedWeb) return true;
+    }
+
+    // Primary for desktop reception (or fallback): WAV <audio>
     if (chimeAudio) {
       try {
         stopWebAudio();
