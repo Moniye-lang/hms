@@ -212,7 +212,7 @@ export default function ReceptionPage() {
     }
     return computeReceptionKPIs(
       store.rooms,
-      currentReservations,
+      store.reservations,
       store.activeStays,
       store.folios,
       operationalDate

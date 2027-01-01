@@ -4,9 +4,76 @@
  */
 
 import type { Reservation, Room, Stay } from '@/store/types';
-import { getTodayDateString } from '@/lib/dateUtils';
+import { getHotelDateString, getTodayDateString } from '@/lib/dateUtils';
 
 export const ADMIN_ESCALATION_MS = 24 * 60 * 60 * 1000;
+
+export interface HotelRevenueMetrics {
+  totalCollected: number;
+  totalBooked: number;
+  todayCollected: number;
+  todayBooked: number;
+  todayBookingsCount: number;
+  monthCollected: number;
+  outstandingBalance: number;
+}
+
+/**
+ * Single Source of Truth for Room Revenue shared by /admin Overview and /room-staff Reception KPIs.
+ * Counts confirmed, checked-in, and completed stays (never includes ghost floor-toggled rooms with no booking).
+ */
+export function computeHotelRevenueMetrics(
+  reservations: Reservation[],
+  targetDate: string = getTodayDateString()
+): HotelRevenueMetrics {
+  const currentMonth = targetDate.slice(0, 7); // YYYY-MM
+  let totalCollected = 0;
+  let totalBooked = 0;
+  let todayCollected = 0;
+  let todayBooked = 0;
+  let todayBookingsCount = 0;
+  let monthCollected = 0;
+  let outstandingBalance = 0;
+
+  for (const r of reservations) {
+    if (r.status === 'cancelled' || r.status === 'pending') continue;
+    const total = Math.max(0, Number(r.totalAmount) || 0);
+    const paid = Math.max(0, Number(r.depositPaid) || 0);
+    const effectivePaid = r.paymentStatus === 'paid' && paid === 0 ? total : paid;
+
+    totalBooked += total;
+    totalCollected += effectivePaid;
+
+    if (r.status === 'confirmed' || r.status === 'checked_in') {
+      outstandingBalance += Math.max(0, total - effectivePaid);
+    }
+
+    const bookingHotelDay = r.createdAt
+      ? getHotelDateString(new Date(r.createdAt))
+      : r.checkInDate;
+    if (bookingHotelDay === targetDate || r.checkInDate === targetDate) {
+      todayCollected += effectivePaid;
+      todayBooked += total;
+      todayBookingsCount += 1;
+    }
+    if (
+      (bookingHotelDay && bookingHotelDay.startsWith(currentMonth)) ||
+      (r.checkInDate && r.checkInDate.startsWith(currentMonth))
+    ) {
+      monthCollected += effectivePaid;
+    }
+  }
+
+  return {
+    totalCollected,
+    totalBooked,
+    todayCollected,
+    todayBooked,
+    todayBookingsCount,
+    monthCollected,
+    outstandingBalance,
+  };
+}
 
 export function isPendingEscalated(createdAt?: string, nowMs: number = Date.now()): boolean {
   if (!createdAt) return false;

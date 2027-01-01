@@ -311,9 +311,12 @@ export default function AdminReservationsPage() {
           }`}
         >
           <span className="text-[11px] font-semibold text-[#475569] block">
-            {includePast ? 'All Reservations' : 'Current & Upcoming'}
+            {includePast ? 'All Reservations' : 'Total Reservations'}
           </span>
           <p className="text-2xl font-bold text-[#1E293B]">{counts.all}</p>
+          <span className="text-[10px] text-[#475569] block">
+            {counts.active} active &middot; {counts.checkedOut} checked out
+          </span>
         </button>
 
         <button

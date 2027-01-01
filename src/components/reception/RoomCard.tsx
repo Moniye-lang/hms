@@ -177,7 +177,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
           </Badge>
         </div>
 
-        {/* In-House Guest Pill if OCCUPIED */}
+        {/* In-House Guest Pill if OCCUPIED with active stay */}
         {room.occupancyStatus === 'OCCUPIED' && activeStay && (
           <div className="mt-3.5 p-3 rounded-xl bg-[#DFB76C]/10 border border-[#DFB76C]/30 text-xs">
             <div className="flex items-center justify-between gap-2">
@@ -201,6 +201,19 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                 Folio &amp; Out &rarr;
               </button>
             </div>
+          </div>
+        )}
+
+        {/* Warning if OCCUPIED manually without an active guest check-in record */}
+        {room.occupancyStatus === 'OCCUPIED' && !activeStay && (
+          <div className="mt-3.5 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 space-y-1.5">
+            <div className="flex items-center gap-1.5 font-semibold">
+              <ShieldAlert className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+              <span>Manual Occupied (No check-in record)</span>
+            </div>
+            <p className="text-[11px] text-amber-800 leading-snug">
+              Not counted in Checked-In list or Revenue. Attach a Walk-In or mark Available if empty.
+            </p>
           </div>
         )}
 
@@ -255,29 +268,25 @@ export const RoomCard: React.FC<RoomCardProps> = ({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap justify-end">
-          {/* 1-Click Available / Booked Toggle for Front Desk */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              const nextStatus: RoomOccupancyStatus =
-                room.occupancyStatus === 'AVAILABLE' ? 'OCCUPIED' : 'AVAILABLE';
-              if (onUpdateOccupancy) {
-                onUpdateOccupancy(room.id, nextStatus);
-              } else {
-                useHotelStore
-                  .getState()
-                  .updateRoomStatus(room.id, nextStatus, room.housekeepingStatus);
-              }
-            }}
-            className={`h-9 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-              room.occupancyStatus === 'AVAILABLE'
-                ? 'bg-[#1E293B] text-[#E5C158] border-[#1E293B] hover:bg-[#334155]'
-                : 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
-            }`}
-          >
-            {room.occupancyStatus === 'AVAILABLE' ? 'Set Booked' : 'Set Available'}
-          </button>
+          {/* 1-Click Set Available on Occupied / Reserved / Out-of-Service rooms (never create guestless OCCUPIED rooms from Available) */}
+          {room.occupancyStatus !== 'AVAILABLE' && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onUpdateOccupancy) {
+                  onUpdateOccupancy(room.id, 'AVAILABLE');
+                } else {
+                  useHotelStore
+                    .getState()
+                    .updateRoomStatus(room.id, 'AVAILABLE', room.housekeepingStatus);
+                }
+              }}
+              className="h-9 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100"
+            >
+              Set Available
+            </button>
+          )}
 
           {/* Quick Housekeeping Advance Button (h-9, 36px height) */}
           <button
@@ -290,8 +299,9 @@ export const RoomCard: React.FC<RoomCardProps> = ({
             <span>{hkActionLabel}</span>
           </button>
 
-          {/* Contextual Action: Book walk-in if Available (h-9, 36px height) */}
-          {room.occupancyStatus === 'AVAILABLE' && (
+          {/* Contextual Action: Walk-In / Check-In if Available or manually occupied without check-in */}
+          {(room.occupancyStatus === 'AVAILABLE' ||
+            (room.occupancyStatus === 'OCCUPIED' && !activeStay)) && (
             <button
               type="button"
               onClick={(e) => {
@@ -300,7 +310,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
               }}
               className="h-9 px-3.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#DFB76C] text-[#0A0A0A] text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm hover:brightness-105 cursor-pointer"
             >
-              <span>Walk-In</span>
+              <span>{room.occupancyStatus === 'AVAILABLE' ? 'Walk-In' : 'Attach Walk-In'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}

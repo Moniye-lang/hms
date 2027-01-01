@@ -13,6 +13,7 @@ import type {
 } from '@/store/types';
 import { roundToCents } from '@/lib/ledgerCalculations';
 import { getTodayDateString } from '@/lib/dateUtils';
+import { computeAdminMetrics, computeHotelRevenueMetrics } from '@/lib/adminMetrics';
 
 export const DEFAULT_OPERATIONAL_DATE = getTodayDateString();
 
@@ -132,13 +133,19 @@ export function computeReceptionKPIs(
   rooms: Room[],
   reservations: Reservation[],
   activeStays: Stay[],
-  folios: Record<string, GuestFolio>,
+  _folios: Record<string, GuestFolio>,
   operationalDate: string = getTodayDateString()
 ): ReceptionKPIStats {
-  const totalRooms = rooms.length;
-  const availableRooms = rooms.filter((r) => r.occupancyStatus === 'AVAILABLE').length;
-  const occupiedRooms = rooms.filter((r) => r.occupancyStatus === 'OCCUPIED').length;
-  const reservedRooms = rooms.filter((r) => r.occupancyStatus === 'RESERVED').length;
+  const adminMetrics = computeAdminMetrics(rooms, reservations, activeStays, {
+    today: operationalDate,
+    includePast: false,
+  });
+  const revMetrics = computeHotelRevenueMetrics(reservations, operationalDate);
+
+  const totalRooms = adminMetrics.totalRooms;
+  const availableRooms = adminMetrics.availableRooms;
+  const occupiedRooms = adminMetrics.occupiedRooms;
+  const reservedRooms = adminMetrics.reservedRooms;
   const roomsNeedingCleaning = rooms.filter(
     (r) => r.housekeepingStatus === 'DIRTY' || r.housekeepingStatus === 'CLEANING'
   ).length;
@@ -151,7 +158,7 @@ export function computeReceptionKPIs(
       (!r.checkOutDate || r.checkOutDate >= operationalDate)
   ).length;
 
-  // Expected Departures Today: active stays or checked-in reservations departing on operationalDate
+  // Expected Departures Today: active stays departing on operationalDate
   const expectedDeparturesToday = activeStays.filter(
     (s) => s.status === 'active' && s.expectedCheckOutDate === operationalDate
   ).length;
@@ -159,32 +166,8 @@ export function computeReceptionKPIs(
   // Occupancy Rate (%)
   const occupancyRate = totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0;
 
-  // Today's Accommodation Revenue: run-rate of all currently occupied rooms
-  // plus any accommodation charges logged in folios for today
-  let todayAccommodationRevenue = 0;
-  for (const r of rooms) {
-    if (r.occupancyStatus === 'OCCUPIED') {
-      todayAccommodationRevenue += r.nightlyRate;
-    }
-  }
-
-  // Check if any additional accommodation charges were posted today
-  for (const folio of Object.values(folios)) {
-    if (folio && Array.isArray(folio.transactions)) {
-      for (const tx of folio.transactions) {
-        if (
-          tx.department === 'accommodation' &&
-          tx.transactionType === 'charge' &&
-          tx.timestamp &&
-          tx.timestamp.startsWith(operationalDate)
-        ) {
-          // Note: occupied run-rate already reflects daily stay rate, avoid duplicate adding
-        }
-      }
-    }
-  }
-
-  todayAccommodationRevenue = roundToCents(todayAccommodationRevenue);
+  // Today's Revenue uses the exact same real collected revenue metric as /admin Overview
+  const todayAccommodationRevenue = roundToCents(revMetrics.todayCollected);
 
   return {
     totalRooms,

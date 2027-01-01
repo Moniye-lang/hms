@@ -4,8 +4,7 @@ import React, { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useHotelStore } from '@/store';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
-import { getHotelDateString } from '@/lib/dateUtils';
-import { computeAdminMetrics } from '@/lib/adminMetrics';
+import { computeAdminMetrics, computeHotelRevenueMetrics } from '@/lib/adminMetrics';
 import { triggerHotelStatePull } from '@/components/layout/HotelStateSync';
 import {
   BedDouble,
@@ -71,53 +70,11 @@ export default function AdminOverviewPage() {
   const openMaintenance = maintenanceTasks.filter((t) => t.status !== 'resolved').length;
   const pendingReports = staffReports.filter((r) => r.status === 'pending').length;
 
-  // Live Revenue Summary across ALL confirmed, checked-in, and completed stays (never drops checked-out revenue)
-  const revenueMetrics = useMemo(() => {
-    const currentMonth = today.slice(0, 7); // YYYY-MM
-    let totalCollected = 0;
-    let totalBooked = 0;
-    let todayCollected = 0;
-    let todayBookingsCount = 0;
-    let monthCollected = 0;
-    let outstandingBalance = 0;
-
-    for (const r of reservations) {
-      if (r.status === 'cancelled' || r.status === 'pending') continue;
-      const total = Math.max(0, Number(r.totalAmount) || 0);
-      const paid = Math.max(0, Number(r.depositPaid) || 0);
-      const effectivePaid = r.paymentStatus === 'paid' && paid === 0 ? total : paid;
-
-      totalBooked += total;
-      totalCollected += effectivePaid;
-
-      if (r.status === 'confirmed' || r.status === 'checked_in') {
-        outstandingBalance += Math.max(0, total - effectivePaid);
-      }
-
-      const bookingHotelDay = r.createdAt
-        ? getHotelDateString(new Date(r.createdAt))
-        : r.checkInDate;
-      if (bookingHotelDay === today || r.checkInDate === today) {
-        todayCollected += effectivePaid;
-        todayBookingsCount += 1;
-      }
-      if (
-        (bookingHotelDay && bookingHotelDay.startsWith(currentMonth)) ||
-        (r.checkInDate && r.checkInDate.startsWith(currentMonth))
-      ) {
-        monthCollected += effectivePaid;
-      }
-    }
-
-    return {
-      totalCollected,
-      totalBooked,
-      todayCollected,
-      todayBookingsCount,
-      monthCollected,
-      outstandingBalance,
-    };
-  }, [reservations, today]);
+  // Live Revenue Summary shared with /room-staff (never drops checked-out revenue or counts ghost manual-occupied rooms)
+  const revenueMetrics = useMemo(
+    () => computeHotelRevenueMetrics(reservations, today),
+    [reservations, today]
+  );
 
   return (
     <div className="space-y-8">
