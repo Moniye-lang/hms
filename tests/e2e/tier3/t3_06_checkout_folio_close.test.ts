@@ -27,6 +27,7 @@ import {
   getNextDayDateString,
   isStayDueForAutoCheckout,
 } from '@/lib/dateUtils';
+import { computeAdminMetrics } from '@/lib/adminMetrics';
 
 describe('Tier 3: T3-06 Checkout Settlement + Code Expiration + Room Turnaround', () => {
   beforeEach(() => {
@@ -308,5 +309,59 @@ describe('Tier 3: T3-06 Checkout Settlement + Code Expiration + Room Turnaround'
     expect(getCheckoutDeadlineMs('2027-01-01', '12:00')).toBe(
       new Date('2027-01-01T12:00:00+01:00').getTime()
     );
+  });
+
+  it('T3-06-8: Admin metrics reconcile room availability & check-ins consistently and checkInGuest closes superseded same-room stays', () => {
+    const store = getStore();
+    const room105 = findRoom('105')!;
+    const room206 = findRoom('206')!;
+    store.updateRoomStatus(room105.id, 'AVAILABLE', 'CLEAN');
+    store.updateRoomStatus(room206.id, 'OCCUPIED', 'CLEAN'); // Manual floor-occupied without reservation
+
+    // First stay on Room 105
+    const r1 = createTestReservation({
+      roomId: room105.id,
+      roomNumber: room105.roomNumber,
+      checkInDate: '2026-12-30',
+      checkOutDate: '2026-12-31',
+      totalAmount: 40500,
+      depositPaid: 40500,
+      paymentStatus: 'paid',
+    });
+    const { stay: s1 } = store.checkInGuest(r1.id, room105.id);
+
+    // Second check-in on same Room 105 must close superseded s1 so only 1 active stay occupies Room 105
+    const r2 = createTestReservation({
+      roomId: room105.id,
+      roomNumber: room105.roomNumber,
+      checkInDate: '2027-01-01',
+      checkOutDate: '2027-01-02',
+      totalAmount: 40500,
+      depositPaid: 40500,
+      paymentStatus: 'paid',
+    });
+    const { stay: s2 } = store.checkInGuest(r2.id, room105.id);
+
+    expect(findStay(s1.id)?.status).toBe('completed');
+    expect(findReservation(r1.id)?.status).toBe('checked_out');
+    expect(findStay(s2.id)?.status).toBe('active');
+    expect(findReservation(r2.id)?.status).toBe('checked_in');
+
+    // Compute unified Admin metrics shared by /admin and /admin/reservations
+    const state = getStore();
+    const m = computeAdminMetrics(state.rooms, state.reservations, state.activeStays, {
+      today: '2027-01-01',
+      includePast: false,
+    });
+
+    expect(m.totalRooms).toBe(17);
+    expect(m.occupiedWithCheckInRooms.map((r) => r.roomNumber)).toEqual(['105']);
+    expect(m.manualOccupiedRooms.map((r) => r.roomNumber)).toEqual(['206']);
+    expect(m.occupiedRooms).toBe(2);
+    expect(m.availableRooms).toBe(15);
+    expect(
+      m.availableRooms + m.occupiedRooms + m.reservedRooms + m.outOfServiceRooms
+    ).toBe(m.totalRooms);
+    expect(m.counts.checkedIn).toBe(1);
   });
 });

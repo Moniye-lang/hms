@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useHotelStore } from '@/store';
 import type { Reservation } from '@/store/types';
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/formatters';
-import { getTodayDateString } from '@/lib/dateUtils';
+import { computeAdminMetrics } from '@/lib/adminMetrics';
 import { triggerHotelStatePull } from '@/components/layout/HotelStateSync';
 import {
   Calendar,
@@ -24,8 +24,6 @@ import {
   RefreshCw,
 } from 'lucide-react';
 
-const ADMIN_ESCALATION_MS = 24 * 60 * 60 * 1000;
-
 type StatusFilter =
   | 'all'
   | 'confirmed'
@@ -33,12 +31,6 @@ type StatusFilter =
   | 'checked_out'
   | 'cancelled'
   | 'escalated';
-
-function isPendingEscalated(createdAt?: string): boolean {
-  if (!createdAt) return false;
-  const ts = new Date(createdAt).getTime();
-  return Number.isFinite(ts) && Date.now() - ts >= ADMIN_ESCALATION_MS;
-}
 
 function getStatusBadge(status: Reservation['status']) {
   switch (status) {
@@ -76,6 +68,7 @@ function getStatusBadge(status: Reservation['status']) {
 }
 
 export default function AdminReservationsPage() {
+  const rooms = useHotelStore((s) => s.rooms);
   const reservations = useHotelStore((s) => s.reservations);
   const activeStays = useHotelStore((s) => s.activeStays);
   const acceptReservation = useHotelStore((s) => s.acceptReservation);
@@ -117,65 +110,14 @@ export default function AdminReservationsPage() {
     }
   };
 
-  const today = getTodayDateString();
+  // Single source of truth shared with /admin Overview so Available Rooms & Reservation counts match 100%
+  const metrics = useMemo(
+    () => computeAdminMetrics(rooms, reservations, activeStays, { includePast }),
+    [rooms, reservations, activeStays, includePast]
+  );
 
-  // Cross-reference active in-house stays so any active stay is guaranteed to reflect checked_in
-  const normalizedReservations = useMemo(() => {
-    const activeStayResIds = new Set(
-      activeStays
-        .filter((st) => st.status === 'active' && st.reservationId)
-        .map((st) => st.reservationId)
-    );
-    return reservations.map((r) => {
-      if (
-        activeStayResIds.has(r.id) &&
-        r.status !== 'checked_in' &&
-        r.status !== 'checked_out' &&
-        r.status !== 'cancelled'
-      ) {
-        return { ...r, status: 'checked_in' as const };
-      }
-      return r;
-    });
-  }, [reservations, activeStays]);
-
-  // Respect both rules:
-  // 1. Pending requests < 24h stay with Room Staff (never sent to Admin until 24h+ unattended)
-  // 2. Bookings whose check-out date has passed are hidden by default (actively checked-in guests always stay visible)
-  const scopedReservations = useMemo(() => {
-    return normalizedReservations
-      .filter((r) => {
-        if (r.status === 'pending' && !isPendingEscalated(r.createdAt)) {
-          return false;
-        }
-        if (!includePast && r.status !== 'checked_in' && r.checkOutDate && r.checkOutDate < today) {
-          return false;
-        }
-        return true;
-      })
-      .sort((a, b) => {
-        const ta = new Date(a.createdAt || 0).getTime() || 0;
-        const tb = new Date(b.createdAt || 0).getTime() || 0;
-        return tb - ta;
-      });
-  }, [normalizedReservations, includePast, today]);
-
-  const counts = useMemo(() => {
-    const confirmed = scopedReservations.filter((r) => r.status === 'confirmed').length;
-    const checkedIn = scopedReservations.filter((r) => r.status === 'checked_in').length;
-    const checkedOut = scopedReservations.filter((r) => r.status === 'checked_out').length;
-    const cancelled = scopedReservations.filter((r) => r.status === 'cancelled').length;
-    const escalated = scopedReservations.filter((r) => r.status === 'pending').length;
-
-    return {
-      all: scopedReservations.length,
-      confirmed,
-      checkedIn,
-      checkedOut,
-      cancelled,
-      escalated,
-    };
-  }, [scopedReservations]);
+  const scopedReservations = metrics.scopedReservations;
+  const counts = metrics.counts;
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -313,6 +255,49 @@ export default function AdminReservationsPage() {
           </button>
         </div>
       )}
+
+      {/* Live Room Availability Sync Strip (matches /admin Overview 100%) */}
+      <div className="rounded-2xl bg-[#1E293B] text-[#FDF8E7] border border-[#D4AF37]/45 px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="inline-flex items-center gap-2">
+            <BedDouble className="w-4 h-4 text-[#E5C158] shrink-0" />
+            <span className="text-[#CBD5E1]">Available Rooms:</span>
+            <strong className="text-sm sm:text-base font-bold text-emerald-300">
+              {metrics.availableRooms} / {metrics.totalRooms}
+            </strong>
+          </div>
+          <span className="text-[#CBD5E1]">
+            Occupied:{' '}
+            <strong className="text-white">{metrics.occupiedRooms}</strong>{' '}
+            <span className="text-[#94A3B8]">
+              ({metrics.occupiedWithCheckInRooms.length} with check-in
+              {metrics.manualOccupiedRooms.length > 0
+                ? ` + ${metrics.manualOccupiedRooms.length} manual floor`
+                : ''}
+              )
+            </span>
+          </span>
+          <span className="text-[#CBD5E1]">
+            Reserved: <strong className="text-amber-300">{metrics.reservedRooms}</strong>
+          </span>
+          {metrics.outOfServiceRooms > 0 && (
+            <span className="text-[#CBD5E1]">
+              Out of Service:{' '}
+              <strong className="text-rose-300">{metrics.outOfServiceRooms}</strong>
+            </span>
+          )}
+        </div>
+
+        {metrics.manualOccupiedRooms.length > 0 && (
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-medium">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-300" />
+            <span>
+              Marked Occupied on Room Grid without reservation: Room{' '}
+              <strong>{metrics.manualOccupiedRooms.map((r) => r.roomNumber).join(', ')}</strong>
+            </span>
+          </div>
+        )}
+      </div>
 
       {/* KPI Summary Strip (Operational Counts — No Booking Value) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

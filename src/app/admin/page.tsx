@@ -4,7 +4,8 @@ import React, { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useHotelStore } from '@/store';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
-import { getHotelDateString, getTodayDateString } from '@/lib/dateUtils';
+import { getHotelDateString } from '@/lib/dateUtils';
+import { computeAdminMetrics } from '@/lib/adminMetrics';
 import { triggerHotelStatePull } from '@/components/layout/HotelStateSync';
 import {
   BedDouble,
@@ -19,14 +20,6 @@ import {
   Clock,
 } from 'lucide-react';
 import { AdminAppBanner } from '@/components/admin/AdminAppControls';
-
-const ADMIN_ESCALATION_MS = 24 * 60 * 60 * 1000;
-
-function isPendingEscalated(createdAt?: string): boolean {
-  if (!createdAt) return false;
-  const ts = new Date(createdAt).getTime();
-  return Number.isFinite(ts) && Date.now() - ts >= ADMIN_ESCALATION_MS;
-}
 
 function getStatusPill(status: string) {
   switch (status) {
@@ -58,44 +51,20 @@ export default function AdminOverviewPage() {
     triggerHotelStatePull();
   }, []);
 
-  const today = getTodayDateString();
-
-  // Cross-reference active in-house stays, never hide actively checked-in guests,
-  // and keep pending bookings < 24h with reception until escalated
-  const adminVisibleReservations = useMemo(() => {
-    const activeStayResIds = new Set(
-      activeStays
-        .filter((st) => st.status === 'active' && st.reservationId)
-        .map((st) => st.reservationId)
-    );
-
-    return reservations
-      .map((r) =>
-        activeStayResIds.has(r.id) &&
-        r.status !== 'checked_in' &&
-        r.status !== 'checked_out' &&
-        r.status !== 'cancelled'
-          ? { ...r, status: 'checked_in' as const }
-          : r
-      )
-      .filter((r) => {
-        if (r.status !== 'checked_in' && r.checkOutDate && r.checkOutDate < today) return false;
-        return r.status !== 'pending' || isPendingEscalated(r.createdAt);
-      })
-      .sort((a, b) => {
-        const ta = new Date(a.createdAt || 0).getTime() || 0;
-        const tb = new Date(b.createdAt || 0).getTime() || 0;
-        return tb - ta;
-      });
-  }, [reservations, activeStays, today]);
-
-  const availableRooms = rooms.filter((r) => r.occupancyStatus === 'AVAILABLE').length;
-  const bookedRooms = rooms.filter((r) => r.occupancyStatus !== 'AVAILABLE').length;
-  const checkedInCount = adminVisibleReservations.filter((r) => r.status === 'checked_in').length;
-  const confirmedCount = adminVisibleReservations.filter((r) => r.status === 'confirmed').length;
-  const activeReservations = adminVisibleReservations.filter(
-    (r) => r.status === 'checked_in' || r.status === 'confirmed' || r.status === 'pending'
+  // Single source of truth shared with /admin/reservations so numbers always match 100%
+  const metrics = useMemo(
+    () => computeAdminMetrics(rooms, reservations, activeStays, { includePast: false }),
+    [rooms, reservations, activeStays]
   );
+
+  const today = metrics.today;
+  const adminVisibleReservations = metrics.scopedReservations;
+  const availableRooms = metrics.availableRooms;
+  const occupiedRooms = metrics.occupiedRooms;
+  const reservedRooms = metrics.reservedRooms;
+  const checkedInCount = metrics.counts.checkedIn;
+  const confirmedCount = metrics.counts.confirmed;
+  const activeReservationsCount = metrics.counts.active;
   const lowStockCount = inventory.filter(
     (i) => i.currentStock <= (i.reorderPoint ?? 5)
   ).length;
@@ -175,9 +144,18 @@ export default function AdminOverviewPage() {
             <BedDouble className="w-4 h-4 text-gold-700 shrink-0" />
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-[#1E293B]">
-            {availableRooms} <span className="text-xs sm:text-sm font-normal text-[#334155]">/ {rooms.length}</span>
+            {availableRooms} <span className="text-xs sm:text-sm font-normal text-[#334155]">/ {metrics.totalRooms}</span>
           </p>
-          <p className="text-[11px] text-[#334155]">{bookedRooms} currently occupied / reserved</p>
+          <p className="text-[11px] text-[#334155]">
+            {occupiedRooms} occupied{reservedRooms > 0 ? ` · ${reservedRooms} reserved` : ''}
+            {metrics.outOfServiceRooms > 0 ? ` · ${metrics.outOfServiceRooms} OOS` : ''}
+          </p>
+          {metrics.manualOccupiedRooms.length > 0 && (
+            <p className="text-[10px] text-amber-800 font-medium leading-snug">
+              Incl. {metrics.manualOccupiedRooms.length} manual floor-occupied (Rm{' '}
+              {metrics.manualOccupiedRooms.map((r) => r.roomNumber).join(', ')})
+            </p>
+          )}
         </div>
 
         <Link
@@ -189,7 +167,7 @@ export default function AdminOverviewPage() {
             <Users className="w-4 h-4 text-gold-700 shrink-0" />
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-[#1E293B]">
-            {activeReservations.length}
+            {activeReservationsCount}
           </p>
           <p className="text-[11px] text-[#334155]">
             {checkedInCount} checked in &middot; {confirmedCount} confirmed

@@ -587,6 +587,76 @@ function applyAutomaticTimeCheckouts(
   };
 }
 
+/**
+ * Reconciles physical room occupancy flags with active stays & reservations so
+ * rooms with an active check-in are always OCCUPIED and stale RESERVED flags
+ * with no pending/confirmed bookings are released back to AVAILABLE.
+ * Manual OCCUPIED and OUT_OF_SERVICE overrides set by staff on the floor grid are preserved.
+ */
+function reconcileRoomOccupancyWithStays(
+  data: Record<string, unknown>
+): { data: Record<string, unknown>; changed: boolean } {
+  const rooms = Array.isArray(data.rooms)
+    ? (data.rooms as Array<Record<string, unknown>>)
+    : null;
+  if (!rooms || rooms.length === 0) return { data, changed: false };
+
+  const stays = Array.isArray(data.activeStays)
+    ? (data.activeStays as Array<Record<string, unknown>>)
+    : [];
+  const reservations = Array.isArray(data.reservations)
+    ? (data.reservations as Array<Record<string, unknown>>)
+    : [];
+
+  const checkedInRoomIds = new Set<string>();
+  const checkedInRoomNums = new Set<string>();
+  for (const st of stays) {
+    if (st?.status === 'active') {
+      if (st.roomId) checkedInRoomIds.add(String(st.roomId));
+      if (st.roomNumber) checkedInRoomNums.add(String(st.roomNumber).toLowerCase());
+    }
+  }
+  for (const r of reservations) {
+    if (r?.status === 'checked_in') {
+      if (r.roomId) checkedInRoomIds.add(String(r.roomId));
+      if (r.roomNumber) checkedInRoomNums.add(String(r.roomNumber).toLowerCase());
+    }
+  }
+
+  const reservedRoomIds = new Set<string>();
+  const reservedRoomNums = new Set<string>();
+  for (const r of reservations) {
+    if (r?.status === 'pending' || r?.status === 'confirmed') {
+      if (r.roomId) reservedRoomIds.add(String(r.roomId));
+      if (r.roomNumber) reservedRoomNums.add(String(r.roomNumber).toLowerCase());
+    }
+  }
+
+  let changed = false;
+  const reconciledRooms = rooms.map((rm) => {
+    const id = String(rm.id || '');
+    const numKey = String(rm.roomNumber || '').toLowerCase();
+    const occ = String(rm.occupancyStatus || 'AVAILABLE');
+    if (occ === 'OUT_OF_SERVICE') return rm;
+
+    const hasActiveCheckIn = checkedInRoomIds.has(id) || checkedInRoomNums.has(numKey);
+    const hasPendingOrConfirmed = reservedRoomIds.has(id) || reservedRoomNums.has(numKey);
+
+    if (hasActiveCheckIn && occ !== 'OCCUPIED') {
+      changed = true;
+      return { ...rm, occupancyStatus: 'OCCUPIED' };
+    }
+    if (!hasActiveCheckIn && occ === 'RESERVED' && !hasPendingOrConfirmed) {
+      changed = true;
+      return { ...rm, occupancyStatus: 'AVAILABLE' };
+    }
+    return rm;
+  });
+
+  if (!changed) return { data, changed: false };
+  return { data: { ...data, rooms: reconciledRooms }, changed: true };
+}
+
 async function finalizeAutoCheckoutsSideEffects(
   records: AutoCheckoutRecord[],
   updatedRooms: unknown,
@@ -829,7 +899,8 @@ export async function GET(request: Request) {
         let stateUpdatedAt = doc?.updatedAt ?? 0;
         const merged = mergeBookingDbIntoHotelState(sanitized.data, stateUpdatedAt);
         const autoOut = applyAutomaticTimeCheckouts(merged.data);
-        const finalData = autoOut.data;
+        const reconciled = reconcileRoomOccupancyWithStays(autoOut.data);
+        const finalData = reconciled.data;
 
         if (autoOut.changed) {
           await finalizeAutoCheckoutsSideEffects(
@@ -837,10 +908,12 @@ export async function GET(request: Request) {
             finalData.rooms,
             finalData.reservations
           );
+        } else if (reconciled.changed) {
+          await mirrorRoomStatusesToBookingDb(finalData.rooms, finalData.reservations);
         }
 
-        // Permanently persist sanitized cleanup, newly synced bookings, OR automatic 12pm checkouts
-        if ((sanitized.changed || merged.changed || autoOut.changed) && finalData) {
+        // Permanently persist sanitized cleanup, newly synced bookings, reconciled rooms, OR automatic 12pm checkouts
+        if ((sanitized.changed || merged.changed || autoOut.changed || reconciled.changed) && finalData) {
           stateUpdatedAt = Math.max(
             merged.updatedAt || 0,
             Date.now(),
@@ -875,7 +948,8 @@ export async function GET(request: Request) {
   let stateUpdatedAt = current.updatedAt;
   const merged = mergeBookingDbIntoHotelState(sanitized.data, stateUpdatedAt);
   const autoOut = applyAutomaticTimeCheckouts(merged.data);
-  const finalData = autoOut.data;
+  const reconciled = reconcileRoomOccupancyWithStays(autoOut.data);
+  const finalData = reconciled.data;
 
   if (autoOut.changed) {
     await finalizeAutoCheckoutsSideEffects(
@@ -883,9 +957,11 @@ export async function GET(request: Request) {
       finalData.rooms,
       finalData.reservations
     );
+  } else if (reconciled.changed) {
+    await mirrorRoomStatusesToBookingDb(finalData.rooms, finalData.reservations);
   }
 
-  if ((sanitized.changed || merged.changed || autoOut.changed) && finalData) {
+  if ((sanitized.changed || merged.changed || autoOut.changed || reconciled.changed) && finalData) {
     stateUpdatedAt = Math.max(
       merged.updatedAt || 0,
       Date.now(),

@@ -229,23 +229,56 @@ export const createReservationsSlice: StateCreator<HotelState, [], [], Reservati
       transactions: initialTransactions,
     };
 
+    // Close any superseded active stay already sitting on this exact room so one physical room
+    // never holds two stacked active check-ins at the same time
+    const supersededStayIds = new Set<string>();
+    const supersededResIds = new Set<string>();
+    for (const existingStay of state.activeStays) {
+      if (
+        existingStay.status === 'active' &&
+        existingStay.reservationId !== reservation.id &&
+        (existingStay.roomId === resolvedRoomId || existingStay.roomNumber === resolvedRoomNumber)
+      ) {
+        supersededStayIds.add(existingStay.id);
+        if (existingStay.reservationId) {
+          supersededResIds.add(existingStay.reservationId);
+        }
+      }
+    }
+
     // Update state
     set((s) => ({
-      reservations: s.reservations.map((r) =>
-        r.id === reservation.id
-          ? {
-              ...r,
-              status: 'checked_in',
-              roomId: resolvedRoomId,
-              roomNumber: resolvedRoomNumber,
-              checkOutDate: safeCheckOutDate,
-              expectedCheckOutTime: safeCheckOutTime,
-              totalAmount: totalRoomCharge,
-              accessCode,
-            }
-          : r
-      ),
-      activeStays: [newStay, ...s.activeStays],
+      reservations: s.reservations.map((r) => {
+        if (r.id === reservation.id) {
+          return {
+            ...r,
+            status: 'checked_in',
+            roomId: resolvedRoomId,
+            roomNumber: resolvedRoomNumber,
+            checkOutDate: safeCheckOutDate,
+            expectedCheckOutTime: safeCheckOutTime,
+            totalAmount: totalRoomCharge,
+            accessCode,
+          };
+        }
+        if (supersededResIds.has(r.id) && r.status === 'checked_in') {
+          return { ...r, status: 'checked_out' };
+        }
+        return r;
+      }),
+      activeStays: [
+        newStay,
+        ...s.activeStays.map((st) =>
+          supersededStayIds.has(st.id)
+            ? {
+                ...st,
+                status: 'completed' as const,
+                accessCodeStatus: 'EXPIRED' as const,
+                checkOutTime: nowIso,
+              }
+            : st
+        ),
+      ],
       rooms: s.rooms.map((rm) =>
         rm.id === resolvedRoomId
           ? { ...rm, occupancyStatus: 'OCCUPIED' }
