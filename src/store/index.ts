@@ -154,6 +154,25 @@ export const useHotelStore = create<HotelState>()(
             ...state.staffMembers,
           ],
         })),
+      updateStaffMemberName: (staffId, newName) => {
+        const clean = newName.trim();
+        if (!clean) return;
+        const target = get().staffMembers.find((m) => m.id === staffId);
+        set((state) => ({
+          staffMembers: state.staffMembers.map((m) =>
+            m.id === staffId ? { ...m, name: clean } : m
+          ),
+        }));
+        if (target && target.name !== clean) {
+          logStaffActivity({
+            portal: 'admin',
+            category: 'account',
+            action: 'Updated Staff Roster Name',
+            details: `Renamed team member "${target.name}" to "${clean}" (${target.department.replace('_', ' ')}).`,
+            targetRef: clean,
+          });
+        }
+      },
       toggleStaffMemberActive: (staffId) =>
         set((state) => ({
           staffMembers: state.staffMembers.map((m) =>

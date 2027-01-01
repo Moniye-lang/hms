@@ -4,6 +4,7 @@ import {
   listPortalAccounts,
   createPortalAccount,
   updatePortalAccountPassword,
+  updatePortalAccountDetails,
   deletePortalAccount,
 } from '@/server/portalAccounts';
 import { requirePortalSession } from '@/server/portalGuard';
@@ -75,15 +76,25 @@ export async function PATCH(req: Request) {
   const guard = await requirePortalSession(req, ['admin']);
   if (!guard.ok) return guard.response;
 
-  let body: { id?: string; newPassword?: string };
+  let body: {
+    id?: string;
+    newPassword?: string;
+    displayName?: string;
+    username?: string;
+  };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
-  if (!body.id || !body.newPassword) {
+
+  const hasPasswordUpdate = typeof body.newPassword === 'string' && body.newPassword.length > 0;
+  const hasProfileUpdate =
+    typeof body.displayName === 'string' || typeof body.username === 'string';
+
+  if (!body.id || (!hasPasswordUpdate && !hasProfileUpdate)) {
     return NextResponse.json(
-      { error: 'Account id and newPassword are required' },
+      { error: 'Account id and either displayName/username or newPassword are required' },
       { status: 400 }
     );
   }
@@ -91,24 +102,51 @@ export async function PATCH(req: Request) {
   const allBefore = await listPortalAccounts();
   const target = allBefore.find((a) => a.id === body.id);
 
-  const updated = await updatePortalAccountPassword(body.id, body.newPassword);
-  if (!updated.ok) {
-    return NextResponse.json({ error: updated.error }, { status: 400 });
+  let updatedAccount = target || null;
+
+  if (hasProfileUpdate) {
+    const profileResult = await updatePortalAccountDetails(body.id, {
+      displayName: body.displayName,
+      username: body.username,
+    });
+    if (!profileResult.ok) {
+      return NextResponse.json({ error: profileResult.error }, { status: 400 });
+    }
+    updatedAccount = profileResult.account;
+
+    await appendStaffLog({
+      actorUsername: guard.actor.username,
+      actorName: guard.actor.displayName,
+      portal: 'admin',
+      category: 'account',
+      action: 'Updated Staff Account Name',
+      details: target
+        ? `Updated ${ROLE_TEXT[target.role]} account from "${target.displayName}" (@${target.username}) to "${profileResult.account.displayName}" (@${profileResult.account.username}).`
+        : `Updated account name to "${profileResult.account.displayName}" (@${profileResult.account.username}).`,
+      targetRef: profileResult.account.username,
+    });
   }
 
-  await appendStaffLog({
-    actorUsername: guard.actor.username,
-    actorName: guard.actor.displayName,
-    portal: 'admin',
-    category: 'account',
-    action: 'Reset Account Password',
-    details: target
-      ? `Reset password & revoked old sessions for ${target.displayName} (@${target.username}, ${ROLE_TEXT[target.role]}).`
-      : `Reset password for account ${body.id}.`,
-    targetRef: target?.username || body.id,
-  });
+  if (hasPasswordUpdate && body.newPassword) {
+    const updated = await updatePortalAccountPassword(body.id, body.newPassword);
+    if (!updated.ok) {
+      return NextResponse.json({ error: updated.error }, { status: 400 });
+    }
 
-  return NextResponse.json({ ok: true });
+    await appendStaffLog({
+      actorUsername: guard.actor.username,
+      actorName: guard.actor.displayName,
+      portal: 'admin',
+      category: 'account',
+      action: 'Reset Account Password',
+      details: updatedAccount
+        ? `Reset password & revoked old sessions for ${updatedAccount.displayName} (@${updatedAccount.username}, ${ROLE_TEXT[updatedAccount.role]}).`
+        : `Reset password for account ${body.id}.`,
+      targetRef: updatedAccount?.username || body.id,
+    });
+  }
+
+  return NextResponse.json({ ok: true, account: updatedAccount });
 }
 
 export async function DELETE(req: Request) {

@@ -16,6 +16,7 @@ import {
   AlertCircle,
   Check,
   X,
+  Edit,
 } from 'lucide-react';
 
 interface PortalAccountItem {
@@ -65,6 +66,12 @@ export default function AdminStaffPage() {
   const [showCreatePassword, setShowCreatePassword] = useState(false);
   const [creatingLogin, setCreatingLogin] = useState(false);
 
+  // Edit name / username inline state (Portal Accounts)
+  const [editAccountId, setEditAccountId] = useState<string | null>(null);
+  const [editDisplayName, setEditDisplayName] = useState('');
+  const [editUsername, setEditUsername] = useState('');
+  const [savingAccountEdit, setSavingAccountEdit] = useState(false);
+
   // Password reset inline state
   const [resetId, setResetId] = useState<string | null>(null);
   const [resetPassword, setResetPassword] = useState('');
@@ -77,10 +84,13 @@ export default function AdminStaffPage() {
   // Team directory (hotel store)
   const staff = useHotelStore((s) => s.staffMembers);
   const addStaffMember = useHotelStore((s) => s.addStaffMember);
+  const updateStaffMemberName = useHotelStore((s) => s.updateStaffMemberName);
   const toggleStaffMemberActive = useHotelStore((s) => s.toggleStaffMemberActive);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [department, setDepartment] = useState<StaffMember['department']>('front_desk');
+  const [editRosterId, setEditRosterId] = useState<string | null>(null);
+  const [editRosterName, setEditRosterName] = useState('');
 
   const fetchAccounts = useCallback(async () => {
     setLoadingAccounts(true);
@@ -148,6 +158,52 @@ export default function AdminStaffPage() {
       setAccountError('Network error while creating portal login.');
     } finally {
       setCreatingLogin(false);
+    }
+  };
+
+  const handleSaveAccountName = async (id: string) => {
+    setAccountError('');
+    setAccountSuccess('');
+    const cleanName = editDisplayName.trim();
+    const cleanUser = editUsername.trim();
+    if (!cleanName) {
+      setAccountError('Full name cannot be empty.');
+      return;
+    }
+    if (cleanUser.length < 3) {
+      setAccountError('Username must be at least 3 characters.');
+      return;
+    }
+
+    setSavingAccountEdit(true);
+    try {
+      const res = await fetch('/api/portal-auth/accounts', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id,
+          displayName: cleanName,
+          username: cleanUser,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAccountError(data.error || 'Could not update staff name.');
+        return;
+      }
+      if (data.account) {
+        setAccounts((prev) =>
+          prev.map((a) => (a.id === id ? data.account : a))
+        );
+      }
+      setAccountSuccess(`Updated staff account to "${cleanName}" (${cleanUser}).`);
+      setEditAccountId(null);
+      setEditDisplayName('');
+      setEditUsername('');
+    } catch {
+      setAccountError('Network error while updating account name.');
+    } finally {
+      setSavingAccountEdit(false);
     }
   };
 
@@ -382,6 +438,7 @@ export default function AdminStaffPage() {
                 {accounts.map((acc) => {
                   const roleMeta = ROLE_LABELS[acc.role];
                   const isLastAdmin = acc.role === 'admin' && adminCount <= 1;
+                  const isEditingName = editAccountId === acc.id;
                   const isResetting = resetId === acc.id;
                   const isConfirmingDelete = confirmDeleteId === acc.id;
 
@@ -404,7 +461,46 @@ export default function AdminStaffPage() {
                         </span>
                       </div>
 
-                      {isResetting ? (
+                      {isEditingName ? (
+                        <div className="space-y-2 pt-2 border-t border-[#E5D8B0]/60">
+                          <input
+                            type="text"
+                            placeholder="Full name"
+                            value={editDisplayName}
+                            onChange={(e) => setEditDisplayName(e.target.value)}
+                            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-[#E5D8B0] bg-white text-xs text-[#1E293B]"
+                          />
+                          <input
+                            type="text"
+                            minLength={3}
+                            placeholder="Username"
+                            value={editUsername}
+                            onChange={(e) => setEditUsername(e.target.value)}
+                            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-[#E5D8B0] bg-white font-mono text-xs text-[#1E293B]"
+                          />
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              disabled={savingAccountEdit}
+                              onClick={() => handleSaveAccountName(acc.id)}
+                              className="px-3 py-1.5 rounded-lg bg-[#1E293B] text-[#E5C158] font-semibold text-[11px] cursor-pointer"
+                            >
+                              {savingAccountEdit ? 'Saving...' : 'Save Name'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditAccountId(null);
+                                setEditDisplayName('');
+                                setEditUsername('');
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg border border-[#E5D8B0] bg-white text-[#475569] text-[11px] cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : isResetting ? (
                         <div className="flex items-center gap-2 pt-2 border-t border-[#E5D8B0]/60">
                           <input
                             type="password"
@@ -434,12 +530,28 @@ export default function AdminStaffPage() {
                           </button>
                         </div>
                       ) : (
-                        <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5D8B0]/60">
+                        <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#E5D8B0]/60">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditAccountId(acc.id);
+                              setEditDisplayName(acc.displayName);
+                              setEditUsername(acc.username);
+                              setResetId(null);
+                              setConfirmDeleteId(null);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E5D8B0] bg-white hover:bg-[#FBF5DF] text-[11px] font-semibold text-[#1E293B] cursor-pointer"
+                          >
+                            <Edit className="w-3 h-3" />
+                            <span>Edit Name</span>
+                          </button>
+
                           <button
                             type="button"
                             onClick={() => {
                               setResetId(acc.id);
                               setResetPassword('');
+                              setEditAccountId(null);
                               setConfirmDeleteId(null);
                             }}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E5D8B0] bg-white hover:bg-[#FBF5DF] text-[11px] font-semibold text-[#1E293B] cursor-pointer"
@@ -499,15 +611,39 @@ export default function AdminStaffPage() {
                     {accounts.map((acc) => {
                       const roleMeta = ROLE_LABELS[acc.role];
                       const isLastAdmin = acc.role === 'admin' && adminCount <= 1;
+                      const isEditingName = editAccountId === acc.id;
                       const isResetting = resetId === acc.id;
                       const isConfirmingDelete = confirmDeleteId === acc.id;
 
                       return (
                         <tr key={acc.id}>
                           <td className="py-3 pr-4 font-semibold text-[#1E293B]">
-                            {acc.displayName}
+                            {isEditingName ? (
+                              <input
+                                type="text"
+                                value={editDisplayName}
+                                onChange={(e) => setEditDisplayName(e.target.value)}
+                                placeholder="Full name"
+                                className="w-44 px-2.5 py-1.5 rounded-lg border border-[#D4AF37] bg-white text-xs text-[#1E293B] focus:outline-none"
+                              />
+                            ) : (
+                              acc.displayName
+                            )}
                           </td>
-                          <td className="py-3 pr-4 font-mono text-[#334155]">{acc.username}</td>
+                          <td className="py-3 pr-4 font-mono text-[#334155]">
+                            {isEditingName ? (
+                              <input
+                                type="text"
+                                minLength={3}
+                                value={editUsername}
+                                onChange={(e) => setEditUsername(e.target.value)}
+                                placeholder="Username"
+                                className="w-40 px-2.5 py-1.5 rounded-lg border border-[#D4AF37] bg-white font-mono text-xs text-[#1E293B] focus:outline-none"
+                              />
+                            ) : (
+                              acc.username
+                            )}
+                          </td>
                           <td className="py-3 pr-4">
                             <span
                               className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${roleMeta.badgeClass}`}
@@ -516,7 +652,29 @@ export default function AdminStaffPage() {
                             </span>
                           </td>
                           <td className="py-3 text-right">
-                            {isResetting ? (
+                            {isEditingName ? (
+                              <div className="inline-flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  disabled={savingAccountEdit}
+                                  onClick={() => handleSaveAccountName(acc.id)}
+                                  className="px-3 py-1.5 rounded-lg bg-[#1E293B] text-[#E5C158] font-semibold text-[11px] cursor-pointer"
+                                >
+                                  {savingAccountEdit ? 'Saving...' : 'Save'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditAccountId(null);
+                                    setEditDisplayName('');
+                                    setEditUsername('');
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-lg border border-[#E5D8B0] bg-white text-[#475569] text-[11px] cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : isResetting ? (
                               <div className="inline-flex items-center gap-2">
                                 <input
                                   type="password"
@@ -550,8 +708,24 @@ export default function AdminStaffPage() {
                                 <button
                                   type="button"
                                   onClick={() => {
+                                    setEditAccountId(acc.id);
+                                    setEditDisplayName(acc.displayName);
+                                    setEditUsername(acc.username);
+                                    setResetId(null);
+                                    setConfirmDeleteId(null);
+                                  }}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E5D8B0] bg-[#FDF8E7] hover:bg-white text-[11px] font-semibold text-[#1E293B] transition-colors cursor-pointer"
+                                >
+                                  <Edit className="w-3 h-3" />
+                                  <span>Edit Name</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
                                     setResetId(acc.id);
                                     setResetPassword('');
+                                    setEditAccountId(null);
                                     setConfirmDeleteId(null);
                                   }}
                                   className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E5D8B0] bg-[#FDF8E7] hover:bg-white text-[11px] font-semibold text-[#1E293B] transition-colors cursor-pointer"
@@ -676,45 +850,99 @@ export default function AdminStaffPage() {
         <div className="rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] p-4 sm:p-6">
           {/* Mobile Staff Cards */}
           <div className="md:hidden space-y-3">
-            {staff.map((member) => (
-              <div
-                key={member.id}
-                className="p-3.5 rounded-xl bg-[#FDF8E7] border border-[#E5D8B0] space-y-2.5 text-xs"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-bold text-[#1E293B] truncate">{member.name}</p>
-                    <p className="text-[11px] text-[#475569] truncate">{member.email}</p>
+            {staff.map((member) => {
+              const isEditingRoster = editRosterId === member.id;
+              return (
+                <div
+                  key={member.id}
+                  className="p-3.5 rounded-xl bg-[#FDF8E7] border border-[#E5D8B0] space-y-2.5 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      {isEditingRoster ? (
+                        <input
+                          type="text"
+                          value={editRosterName}
+                          onChange={(e) => setEditRosterName(e.target.value)}
+                          placeholder="Full name"
+                          className="w-full min-h-[34px] px-2.5 py-1 rounded-lg border border-[#D4AF37] bg-white text-xs text-[#1E293B]"
+                        />
+                      ) : (
+                        <p className="font-bold text-[#1E293B] truncate">{member.name}</p>
+                      )}
+                      <p className="text-[11px] text-[#475569] truncate mt-0.5">{member.email}</p>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
+                        member.isActive
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-charcoal-200 text-[#1E293B]'
+                      }`}
+                    >
+                      {member.isActive ? (
+                        <UserCheck className="w-3 h-3" />
+                      ) : (
+                        <UserX className="w-3 h-3" />
+                      )}
+                      {member.isActive ? 'Active' : 'Inactive'}
+                    </span>
                   </div>
-                  <span
-                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
-                      member.isActive
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-charcoal-200 text-[#1E293B]'
-                    }`}
-                  >
-                    {member.isActive ? (
-                      <UserCheck className="w-3 h-3" />
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E5D8B0]/60">
+                    <span className="capitalize text-[11px] font-medium text-[#334155]">
+                      {member.department.replace('_', ' ')}
+                    </span>
+                    {isEditingRoster ? (
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (editRosterName.trim()) {
+                              updateStaffMemberName(member.id, editRosterName.trim());
+                            }
+                            setEditRosterId(null);
+                            setEditRosterName('');
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#1E293B] text-[#E5C158] text-[11px] font-semibold cursor-pointer"
+                        >
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditRosterId(null);
+                            setEditRosterName('');
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg border border-[#E5D8B0] bg-white text-[11px] text-[#475569] cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
                     ) : (
-                      <UserX className="w-3 h-3" />
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditRosterId(member.id);
+                            setEditRosterName(member.name);
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E5D8B0] bg-white hover:bg-[#FBF5DF] text-[11px] font-semibold text-[#1E293B] cursor-pointer"
+                        >
+                          <Edit className="w-3 h-3" />
+                          <span>Rename</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleStaffMemberActive(member.id)}
+                          className="px-3 py-1.5 rounded-lg border border-[#E5D8B0] bg-white hover:bg-[#FBF5DF] text-[11px] font-semibold text-[#1E293B] cursor-pointer"
+                        >
+                          {member.isActive ? 'Deactivate' : 'Activate'}
+                        </button>
+                      </div>
                     )}
-                    {member.isActive ? 'Active' : 'Inactive'}
-                  </span>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t border-[#E5D8B0]/60">
-                  <span className="capitalize text-[11px] font-medium text-[#334155]">
-                    {member.department.replace('_', ' ')}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => toggleStaffMemberActive(member.id)}
-                    className="px-3 py-1.5 rounded-lg border border-[#E5D8B0] bg-white hover:bg-[#FBF5DF] text-[11px] font-semibold text-[#1E293B] cursor-pointer"
-                  >
-                    {member.isActive ? 'Deactivate' : 'Activate'}
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Desktop Staff Table */}
@@ -730,40 +958,96 @@ export default function AdminStaffPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5D8B0]/60">
-                {staff.map((member) => (
-                  <tr key={member.id}>
-                    <td className="py-3 pr-4 font-semibold text-[#1E293B]">{member.name}</td>
-                    <td className="py-3 pr-4 text-[#334155]">{member.email}</td>
-                    <td className="py-3 pr-4 capitalize text-[#1E293B]">
-                      {member.department.replace('_', ' ')}
-                    </td>
-                    <td className="py-3 pr-4">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                          member.isActive
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-charcoal-200 text-[#1E293B]'
-                        }`}
-                      >
-                        {member.isActive ? (
-                          <UserCheck className="w-3 h-3" />
+                {staff.map((member) => {
+                  const isEditingRoster = editRosterId === member.id;
+                  return (
+                    <tr key={member.id}>
+                      <td className="py-3 pr-4 font-semibold text-[#1E293B]">
+                        {isEditingRoster ? (
+                          <input
+                            type="text"
+                            value={editRosterName}
+                            onChange={(e) => setEditRosterName(e.target.value)}
+                            placeholder="Full name"
+                            className="w-48 px-2.5 py-1.5 rounded-lg border border-[#D4AF37] bg-white text-xs text-[#1E293B] focus:outline-none"
+                          />
                         ) : (
-                          <UserX className="w-3 h-3" />
+                          member.name
                         )}
-                        {member.isActive ? 'Active' : 'Inactive'}
-                      </span>
-                    </td>
-                    <td className="py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => toggleStaffMemberActive(member.id)}
-                        className="px-3 py-1.5 rounded-lg border border-[#E5D8B0] bg-[#FDF8E7] hover:bg-white text-[11px] font-semibold text-[#1E293B] transition-colors cursor-pointer"
-                      >
-                        {member.isActive ? 'Deactivate' : 'Activate'}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="py-3 pr-4 text-[#334155]">{member.email}</td>
+                      <td className="py-3 pr-4 capitalize text-[#1E293B]">
+                        {member.department.replace('_', ' ')}
+                      </td>
+                      <td className="py-3 pr-4">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                            member.isActive
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-charcoal-200 text-[#1E293B]'
+                          }`}
+                        >
+                          {member.isActive ? (
+                            <UserCheck className="w-3 h-3" />
+                          ) : (
+                            <UserX className="w-3 h-3" />
+                          )}
+                          {member.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                      </td>
+                      <td className="py-3 text-right">
+                        {isEditingRoster ? (
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (editRosterName.trim()) {
+                                  updateStaffMemberName(member.id, editRosterName.trim());
+                                }
+                                setEditRosterId(null);
+                                setEditRosterName('');
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-[#1E293B] text-[#E5C158] text-[11px] font-semibold cursor-pointer"
+                            >
+                              Save
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditRosterId(null);
+                                setEditRosterName('');
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg border border-[#E5D8B0] bg-white text-[11px] text-[#475569] cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditRosterId(member.id);
+                                setEditRosterName(member.name);
+                              }}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E5D8B0] bg-[#FDF8E7] hover:bg-white text-[11px] font-semibold text-[#1E293B] transition-colors cursor-pointer"
+                            >
+                              <Edit className="w-3 h-3" />
+                              <span>Edit Name</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleStaffMemberActive(member.id)}
+                              className="px-3 py-1.5 rounded-lg border border-[#E5D8B0] bg-[#FDF8E7] hover:bg-white text-[11px] font-semibold text-[#1E293B] transition-colors cursor-pointer"
+                            >
+                              {member.isActive ? 'Deactivate' : 'Activate'}
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -43,17 +43,21 @@ export const WastageModal: React.FC<WastageModalProps> = ({
 
   const [mode, setMode] = useState<'adjustment' | 'wastage'>(initialMode);
   const [selectedItemId, setSelectedItemId] = useState<string>(preselectedItemId || '');
-  const [adjustedQty, setAdjustedQty] = useState<number>(0);
-  const [wastageQty, setWastageQty] = useState<number>(1);
+  const [adjustedQtyInput, setAdjustedQtyInput] = useState<string>('');
+  const [wastageQtyInput, setWastageQtyInput] = useState<string>('1');
   const [reasonCategory, setReasonCategory] = useState<string>(
     initialMode === 'wastage' ? WASTAGE_REASONS[0] : UPDATE_REASONS[0]
   );
   const [notes, setNotes] = useState<string>('');
 
+  const adjustedQty = Math.max(0, parseFloat(adjustedQtyInput) || 0);
+  const wastageQty = Math.max(0, parseFloat(wastageQtyInput) || 0);
+
   useEffect(() => {
     if (isOpen) {
       setMode(initialMode);
       setReasonCategory(initialMode === 'wastage' ? WASTAGE_REASONS[0] : UPDATE_REASONS[0]);
+      setWastageQtyInput('1');
       setNotes('');
     }
   }, [isOpen, initialMode]);
@@ -70,7 +74,7 @@ export const WastageModal: React.FC<WastageModalProps> = ({
 
   useEffect(() => {
     if (currentItem) {
-      setAdjustedQty(currentItem.currentStock);
+      setAdjustedQtyInput(String(currentItem.currentStock));
     }
   }, [currentItem]);
 
@@ -210,8 +214,12 @@ export const WastageModal: React.FC<WastageModalProps> = ({
               type="number"
               min="0"
               step="any"
-              value={adjustedQty}
-              onChange={(e) => setAdjustedQty(parseFloat(e.target.value) || 0)}
+              placeholder="0"
+              value={adjustedQtyInput}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setAdjustedQtyInput(raw === '' ? '' : raw.replace(/^0+(?=\d)/, ''));
+              }}
               required
               className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 font-bold text-[#1E293B]"
             />
@@ -226,8 +234,12 @@ export const WastageModal: React.FC<WastageModalProps> = ({
               min="0.1"
               max={currentItem?.currentStock || 1000}
               step="any"
-              value={wastageQty}
-              onChange={(e) => setWastageQty(parseFloat(e.target.value) || 0)}
+              placeholder="0"
+              value={wastageQtyInput}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setWastageQtyInput(raw === '' ? '' : raw.replace(/^0+(?=\d)/, ''));
+              }}
               required
               className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-danger-500/30 focus:border-danger-500 font-bold text-danger-700"
             />

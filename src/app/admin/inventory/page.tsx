@@ -1,24 +1,65 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useHotelStore } from '@/store';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
-import { AlertTriangle, History } from 'lucide-react';
+import { triggerHotelStatePull } from '@/components/layout/HotelStateSync';
+import { AlertTriangle, History, RefreshCw } from 'lucide-react';
 
 export default function AdminInventoryPage() {
   const inventory = useHotelStore((s) => s.inventory);
   const inventoryMovements = useHotelStore((s) => s.inventoryMovements);
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    triggerHotelStatePull();
+  }, []);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      const res = await fetch('/api/hotel-state', { cache: 'no-store' });
+      if (res.ok) {
+        const payload = await res.json();
+        if (payload?.data) {
+          useHotelStore.setState({
+            ...(Array.isArray(payload.data.inventory) ? { inventory: payload.data.inventory } : {}),
+            ...(Array.isArray(payload.data.inventoryMovements)
+              ? { inventoryMovements: payload.data.inventoryMovements }
+              : {}),
+          });
+        }
+      }
+      triggerHotelStatePull();
+    } catch {
+      // ignore transient network errors
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   return (
     <div className="space-y-8">
-      <div className="space-y-1">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-700 block">
-          Live Stock Monitor
-        </span>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#1E293B]">Stock &amp; Inventory</h1>
-        <p className="text-xs sm:text-sm text-[#334155] font-light">
-          Real-time stock levels updated by the Inventory worker team.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="space-y-1">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-700 block">
+            Live Stock Monitor
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#1E293B]">Stock &amp; Inventory</h1>
+          <p className="text-xs sm:text-sm text-[#334155] font-light">
+            Real-time stock levels updated by the Stock Staff portal.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => void handleRefresh()}
+          disabled={refreshing}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1E293B] hover:bg-[#334155] text-[#E5C158] text-xs font-semibold transition-colors cursor-pointer self-start sm:self-auto disabled:opacity-60"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+          <span>{refreshing ? 'Syncing...' : 'Refresh'}</span>
+        </button>
       </div>
 
       <div className="rounded-2xl bg-[#FBF5DF] border border-[#E5D8B0] p-4 sm:p-6">

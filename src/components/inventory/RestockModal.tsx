@@ -23,10 +23,20 @@ export const RestockModal: React.FC<RestockModalProps> = ({
   const inventory = store.inventory;
 
   const [selectedItemId, setSelectedItemId] = useState<string>(preselectedItemId || '');
-  const [quantity, setQuantity] = useState<number>(10);
-  const [unitCost, setUnitCost] = useState<number>(0);
+  const [quantityInput, setQuantityInput] = useState<string>('10');
+  const [unitCostInput, setUnitCostInput] = useState<string>('');
   const [supplier, setSupplier] = useState<string>('');
   const [invoiceRef, setInvoiceRef] = useState<string>('');
+
+  const quantity = Math.max(0, parseFloat(quantityInput) || 0);
+  const unitCost = Math.max(0, parseFloat(unitCostInput) || 0);
+
+  useEffect(() => {
+    if (isOpen) {
+      setQuantityInput('10');
+      setInvoiceRef('');
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (preselectedItemId) {
@@ -40,7 +50,7 @@ export const RestockModal: React.FC<RestockModalProps> = ({
 
   useEffect(() => {
     if (currentItem) {
-      setUnitCost(currentItem.unitCost);
+      setUnitCostInput(currentItem.unitCost > 0 ? String(currentItem.unitCost) : '');
       setSupplier(currentItem.supplier);
     }
   }, [currentItem]);
@@ -137,8 +147,12 @@ export const RestockModal: React.FC<RestockModalProps> = ({
               type="number"
               min="0.1"
               step="any"
-              value={quantity}
-              onChange={(e) => setQuantity(parseFloat(e.target.value) || 0)}
+              placeholder="0"
+              value={quantityInput}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setQuantityInput(raw === '' ? '' : raw.replace(/^0+(?=\d)/, ''));
+              }}
               required
               className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
             />
@@ -152,8 +166,12 @@ export const RestockModal: React.FC<RestockModalProps> = ({
               type="number"
               min="0"
               step="0.01"
-              value={unitCost}
-              onChange={(e) => setUnitCost(parseFloat(e.target.value) || 0)}
+              placeholder="0"
+              value={unitCostInput}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setUnitCostInput(raw === '' ? '' : raw.replace(/^0+(?=\d)/, ''));
+              }}
               required
               className="w-full px-3 py-2 text-xs border border-[#E5D8B0] rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500"
             />

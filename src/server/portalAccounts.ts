@@ -208,6 +208,81 @@ export async function updatePortalAccountPassword(
   return { ok: true };
 }
 
+export async function updatePortalAccountDetails(
+  id: string,
+  updates: { displayName?: string; username?: string }
+): Promise<{ ok: true; account: SafePortalAccount; usernameChanged: boolean } | { ok: false; error: string }> {
+  const all = await getAllRawAccounts();
+  const idx = all.findIndex((a) => a.id === id);
+  if (idx === -1) return { ok: false, error: 'Account not found.' };
+
+  const current = all[idx];
+  const nextDisplayName =
+    updates.displayName !== undefined ? updates.displayName.trim() : current.displayName;
+  const nextUsername =
+    updates.username !== undefined ? updates.username.trim() : current.username;
+
+  if (!nextDisplayName) {
+    return { ok: false, error: 'Display name cannot be empty.' };
+  }
+  if (nextUsername.length < 3) {
+    return { ok: false, error: 'Username must be at least 3 characters.' };
+  }
+
+  const usernameChanged = nextUsername.toLowerCase() !== current.username.toLowerCase();
+  if (usernameChanged) {
+    const duplicate = all.find(
+      (a) => a.id !== id && a.username.toLowerCase() === nextUsername.toLowerCase()
+    );
+    if (duplicate) {
+      return { ok: false, error: `Username "${nextUsername}" is already in use.` };
+    }
+  }
+
+  const updatedAt = new Date().toISOString();
+  const nextVersion = usernameChanged
+    ? (current.tokenVersion || 1) + 1
+    : current.tokenVersion || 1;
+
+  const updatedRecord: PortalAccountRecord = {
+    ...current,
+    displayName: nextDisplayName,
+    username: nextUsername,
+    tokenVersion: nextVersion,
+    updatedAt,
+  };
+
+  if (isMongoConfigured()) {
+    try {
+      const mongoDb = await getMongoDb();
+      if (mongoDb) {
+        await mongoDb
+          .collection<PortalAccountRecord & { _id: string }>(COLLECTION_NAME)
+          .updateOne(
+            { _id: id },
+            {
+              $set: {
+                displayName: nextDisplayName,
+                username: nextUsername,
+                tokenVersion: nextVersion,
+                updatedAt,
+              },
+            }
+          );
+        const { passwordHash: _h, ...safe } = updatedRecord;
+        return { ok: true, account: safe, usernameChanged };
+      }
+    } catch (err) {
+      console.error('[portalAccounts] MongoDB update failed, using local fallback:', err);
+    }
+  }
+
+  all[idx] = updatedRecord;
+  writeLocalAccounts(all);
+  const { passwordHash: _h, ...safe } = updatedRecord;
+  return { ok: true, account: safe, usernameChanged };
+}
+
 export async function deletePortalAccount(
   id: string
 ): Promise<{ ok: true } | { ok: false; error: string }> {

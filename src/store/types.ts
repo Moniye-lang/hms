@@ -491,6 +491,7 @@ export interface HotelState {
   markStaffReportReviewed: (reportId: string) => void;
   staffMembers: StaffMember[];
   addStaffMember: (member: Omit<StaffMember, 'id'>) => void;
+  updateStaffMemberName: (staffId: string, name: string) => void;
   toggleStaffMemberActive: (staffId: string) => void;
   guestSession: GuestAuthSession | null;
   signInGuest: (session: Omit<GuestAuthSession, 'id' | 'signedInAt'>) => void;

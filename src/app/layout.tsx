@@ -7,11 +7,22 @@ import { GlobalStaffAlertWatcher } from '@/components/staff/GlobalStaffAlertWatc
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.paramountplaceng.com'),
   title: {
-    default: 'Paramount Place — Luxury Hotel in Akobo, Ibadan | Rooms, Pool & Lounge',
+    default: 'Paramount Place Hotel & Suites | Akobo, Ibadan',
     template: '%s | Paramount Place Akobo, Ibadan',
   },
   description:
-    'Looking for the best hotels in Akobo, Ibadan? Paramount Place Hotel & Suites in Elewuro, Akobo offers modern rooms & suites, a courtyard swimming pool, restaurant, evening lounge, gym, and 24/7 power. Book direct online.',
+    'Paramount Place Hotel & Suites in Elewuro, Akobo, Ibadan. Modern rooms & suites, courtyard swimming pool, restaurant, evening lounge, gym, and 24/7 power.',
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+      'max-video-preview': -1,
+    },
+  },
   keywords: [
     'hotels in Akobo',
     'hotel in Akobo Ibadan',
@@ -26,7 +37,7 @@ export const metadata: Metadata = {
   applicationName: 'Paramount Place',
   manifest: '/manifest.json',
   alternates: {
-    canonical: '/',
+    canonical: 'https://www.paramountplaceng.com',
   },
   icons: {
     icon: [
@@ -43,9 +54,9 @@ export const metadata: Metadata = {
     locale: 'en_NG',
     url: 'https://www.paramountplaceng.com',
     siteName: 'Paramount Place',
-    title: 'Paramount Place — Luxury Hotel in Akobo, Ibadan | Rooms, Pool & Lounge',
+    title: 'Paramount Place Hotel & Suites | Akobo, Ibadan',
     description:
-      'Stay at Paramount Place Hotel & Suites in Elewuro, Akobo, Ibadan — luxury rooms & suites, courtyard swimming pool, restaurant, evening lounge, fitness studio, and 24/7 power.',
+      'Paramount Place Hotel & Suites in Elewuro, Akobo, Ibadan. Modern rooms & suites, courtyard swimming pool, restaurant, evening lounge, gym, and 24/7 power.',
     images: [
       {
         url: '/IMG_1232.jpg',
@@ -57,9 +68,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Paramount Place — Luxury Hotel in Akobo, Ibadan',
+    title: 'Paramount Place Hotel & Suites | Akobo, Ibadan',
     description:
-      'Modern rooms & suites, courtyard pool, restaurant, lounge, gym, and 24/7 power in Elewuro, Akobo, Ibadan.',
+      'Paramount Place Hotel & Suites in Elewuro, Akobo, Ibadan. Modern rooms & suites, courtyard swimming pool, restaurant, evening lounge, gym, and 24/7 power.',
     images: ['/IMG_1232.jpg'],
   },
 };

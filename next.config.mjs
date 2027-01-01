@@ -17,6 +17,16 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'paramountplaceng.com' }],
+        destination: 'https://www.paramountplaceng.com/:path*',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

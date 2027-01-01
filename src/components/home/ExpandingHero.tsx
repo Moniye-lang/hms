@@ -241,8 +241,8 @@ export function ExpandingHero() {
           <div className="absolute inset-0 bg-gradient-to-b from-[#FDF8E7]/60 via-[#FDF8E7]/35 to-[#FDF8E7]/80" />
         </div>
 
-        {/* 1. Split Wordmark */}
-        <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none overflow-hidden select-none px-4 w-full max-w-full">
+        {/* 1. Split Wordmark + Visible Editorial Intro (visible at scroll=0 for both guests & Googlebot snippets) */}
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center pointer-events-none overflow-hidden select-none px-4 w-full max-w-full">
           <div className="flex items-baseline justify-center flex-nowrap transform-gpu gap-1.5 sm:gap-4">
             <motion.span
               aria-hidden="true"
@@ -260,7 +260,13 @@ export function ExpandingHero() {
               <span className="inline-block w-2.5 h-2.5 sm:w-4 sm:h-4 rounded-full bg-gold-500 ml-1 sm:ml-2 align-baseline" />
             </motion.span>
           </div>
-          <span className="sr-only">Paramount Place — Oyo State, Nigeria</span>
+          <motion.p
+            style={{ opacity: titleOpacity }}
+            className="mt-3 sm:mt-4 max-w-xl text-center text-[11px] sm:text-xs font-medium tracking-[0.14em] text-[#334155]/90 px-4"
+          >
+            Hotel &amp; Suites in Elewuro, Akobo, Ibadan &mdash; modern rooms, courtyard swimming pool, restaurant, evening lounge, gym &amp; 24/7 power.
+          </motion.p>
+          <span className="sr-only">Paramount Place Hotel &amp; Suites — Elewuro, Akobo, Ibadan, Oyo State, Nigeria</span>
         </div>
 
         {/* 2. Floating Hospitality Cards */}
