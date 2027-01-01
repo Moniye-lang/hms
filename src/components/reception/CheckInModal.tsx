@@ -23,7 +23,14 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Badge } from '@/components/ui/Badge';
 import { formatCurrency, getHousekeepingBadgeVariant } from '@/lib/formatters';
-import { getTodayDateString } from '@/lib/dateUtils';
+import {
+  DEFAULT_CHECKOUT_TIME,
+  addDays,
+  calculateNights,
+  getNextDayDateString,
+  getTodayDateString,
+  normalizeCheckoutTime,
+} from '@/lib/dateUtils';
 import { isRoomAvailableForDates } from './receptionUtils';
 
 interface CheckInModalProps {
@@ -39,6 +46,7 @@ interface CheckInModalProps {
     reservationId: string,
     assignedRoomId: string
   ) => { stay: Stay; accessCode: string };
+  onUpdateReservation?: (reservationId: string, updates: Partial<Reservation>) => void;
   onUpdateHousekeeping?: (roomId: string, status: HousekeepingStatus) => void;
 }
 
@@ -52,11 +60,16 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
   activeStays,
   operationalDate = getTodayDateString(),
   onConfirmCheckIn,
+  onUpdateReservation,
   onUpdateHousekeeping,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedResId, setSelectedResId] = useState<string>('');
   const [assignedRoomId, setAssignedRoomId] = useState<string>('');
+  const [editCheckInDate, setEditCheckInDate] = useState<string>('');
+  const [editCheckOutDate, setEditCheckOutDate] = useState<string>('');
+  const [editCheckOutTime, setEditCheckOutTime] = useState<string>(DEFAULT_CHECKOUT_TIME);
+  const [editGuestsCount, setEditGuestsCount] = useState<number>(1);
   const [isReassigning, setIsReassigning] = useState(false);
   const [error, setError] = useState('');
   const [successData, setSuccessData] = useState<{
@@ -108,10 +121,20 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
     return reservations.find((r) => r.id === selectedResId);
   }, [reservations, selectedResId]);
 
-  // When selected reservation changes, update assigned room
+  // When selected reservation changes, sync editable check-in fields
   useEffect(() => {
     if (selectedReservation) {
       setAssignedRoomId(selectedReservation.roomId);
+      const liveToday = getTodayDateString();
+      const cin = selectedReservation.checkInDate || liveToday;
+      const cout =
+        selectedReservation.checkOutDate && selectedReservation.checkOutDate > cin
+          ? selectedReservation.checkOutDate
+          : getNextDayDateString(cin);
+      setEditCheckInDate(cin);
+      setEditCheckOutDate(cout);
+      setEditCheckOutTime(normalizeCheckoutTime(selectedReservation.expectedCheckOutTime));
+      setEditGuestsCount(selectedReservation.numberOfGuests || 1);
     }
   }, [selectedReservation]);
 
@@ -139,11 +162,22 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
       return;
     }
 
-    if (assignedRoom.id !== selectedReservation.roomId) {
+    const finalCheckIn = editCheckInDate || selectedReservation.checkInDate;
+    const finalCheckOut = editCheckOutDate || selectedReservation.checkOutDate;
+    if (!finalCheckOut || finalCheckOut <= finalCheckIn) {
+      setError('Check-out date must be strictly after check-in date.');
+      return;
+    }
+
+    if (
+      assignedRoom.id !== selectedReservation.roomId ||
+      finalCheckIn !== selectedReservation.checkInDate ||
+      finalCheckOut !== selectedReservation.checkOutDate
+    ) {
       const isAvail = isRoomAvailableForDates(
         assignedRoom.id,
-        selectedReservation.checkInDate,
-        selectedReservation.checkOutDate,
+        finalCheckIn,
+        finalCheckOut,
         reservations,
         activeStays,
         rooms,
@@ -156,11 +190,40 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
     }
 
     try {
+      const nextNights = calculateNights(finalCheckIn, finalCheckOut);
+      const nextTotal = assignedRoom.nightlyRate * nextNights;
+      const hasEdits =
+        finalCheckIn !== selectedReservation.checkInDate ||
+        finalCheckOut !== selectedReservation.checkOutDate ||
+        editCheckOutTime !== normalizeCheckoutTime(selectedReservation.expectedCheckOutTime) ||
+        editGuestsCount !== selectedReservation.numberOfGuests ||
+        assignedRoom.id !== selectedReservation.roomId;
+
+      if (hasEdits && onUpdateReservation) {
+        onUpdateReservation(selectedReservation.id, {
+          checkInDate: finalCheckIn,
+          checkOutDate: finalCheckOut,
+          expectedCheckOutTime: editCheckOutTime,
+          numberOfGuests: editGuestsCount,
+          roomId: assignedRoom.id,
+          roomNumber: assignedRoom.roomNumber,
+          roomCategory: assignedRoom.category,
+          totalAmount: nextTotal,
+        });
+      }
+
       const result = onConfirmCheckIn(selectedReservation.id, assignedRoom.id);
       setSuccessData({
         stay: result.stay,
         accessCode: result.accessCode,
-        reservation: selectedReservation,
+        reservation: {
+          ...selectedReservation,
+          checkInDate: finalCheckIn,
+          checkOutDate: finalCheckOut,
+          expectedCheckOutTime: editCheckOutTime,
+          numberOfGuests: editGuestsCount,
+          totalAmount: nextTotal,
+        },
       });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Check-in failed.');
@@ -352,21 +415,92 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
                 2. Guest &amp; Room Verification
               </label>
 
-              {/* Guest Profile Summary */}
-              <div className="p-3.5 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] grid grid-cols-2 gap-3">
-                <div>
-                  <span className="text-[#334155] block text-[11px]">Guest Identity</span>
-                  <strong className="text-sm font-semibold text-[#1E293B] block">{selectedReservation.guestName}</strong>
-                  <span className="text-[#475569]">{selectedReservation.guestEmail}</span>
-                  <span className="text-[#475569] block">{selectedReservation.guestPhone}</span>
+              {/* Guest Profile & Editable Stay Dates Summary */}
+              <div className="p-3.5 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <span className="text-[#334155] block text-[11px]">Guest Identity</span>
+                    <strong className="text-sm font-semibold text-[#1E293B] block">{selectedReservation.guestName}</strong>
+                    {selectedReservation.guestEmail && (
+                      <span className="text-[#475569] block">{selectedReservation.guestEmail}</span>
+                    )}
+                    <span className="text-[#475569] block">{selectedReservation.guestPhone}</span>
+                  </div>
+                  <div className="flex flex-col justify-between">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#334155] text-[11px]">Quick Extend Stay</span>
+                      <div className="flex items-center gap-1">
+                        {[1, 2].map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            onClick={() =>
+                              setEditCheckOutDate(
+                                addDays(
+                                  editCheckOutDate > editCheckInDate
+                                    ? editCheckOutDate
+                                    : getNextDayDateString(editCheckInDate),
+                                  n
+                                )
+                              )
+                            }
+                            className="px-2 py-0.5 rounded bg-[#1E293B] text-[#E5C158] text-[10px] font-bold cursor-pointer"
+                          >
+                            +{n} Night{n > 1 ? 's' : ''}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <span className="text-[11px] text-[#475569]">
+                      Source: <strong className="capitalize">{selectedReservation.bookingSource.replace(/_/g, ' ')}</strong>
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-[#334155] block text-[11px]">Stay Duration</span>
-                  <strong className="text-[#1E293B] block">
-                    {selectedReservation.checkInDate} to {selectedReservation.checkOutDate}
-                  </strong>
-                  <span className="text-[#475569]">Guests: {selectedReservation.numberOfGuests}</span>
-                  <span className="text-[#475569] block">Source: {selectedReservation.bookingSource}</span>
+
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-2 border-t border-[#E5D8B0]/60">
+                  <Input
+                    label="Check-In Date"
+                    type="date"
+                    value={editCheckInDate}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setEditCheckInDate(val);
+                      if (val >= editCheckOutDate) {
+                        setEditCheckOutDate(getNextDayDateString(val));
+                      }
+                    }}
+                  />
+                  <Input
+                    label="Check-Out Date"
+                    type="date"
+                    min={getNextDayDateString(editCheckInDate)}
+                    value={editCheckOutDate}
+                    onChange={(e) => setEditCheckOutDate(e.target.value)}
+                  />
+                  <Select
+                    label="Auto Check-Out"
+                    value={editCheckOutTime}
+                    onChange={(e) => setEditCheckOutTime(e.target.value)}
+                    options={[
+                      { value: '12:00', label: '12:00 PM' },
+                      { value: '13:00', label: '1:00 PM' },
+                      { value: '14:00', label: '2:00 PM' },
+                      { value: '15:00', label: '3:00 PM' },
+                      { value: '16:00', label: '4:00 PM' },
+                      { value: '18:00', label: '6:00 PM' },
+                    ]}
+                  />
+                  <Select
+                    label="Guests"
+                    value={String(editGuestsCount)}
+                    onChange={(e) => setEditGuestsCount(parseInt(e.target.value, 10) || 1)}
+                    options={[
+                      { value: '1', label: '1 Guest' },
+                      { value: '2', label: '2 Guests' },
+                      { value: '3', label: '3 Guests' },
+                      { value: '4', label: '4 Guests' },
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -451,26 +585,30 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
               </div>
 
               {/* Financial Account Breakdown */}
-              <div className="p-3.5 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-1.5">
-                <div className="flex justify-between text-[#334155]">
-                  <span>Total Accommodation Fee:</span>
-                  <strong className="text-[#1E293B]">{formatCurrency(selectedReservation.totalAmount)}</strong>
-                </div>
-                <div className="flex justify-between text-[#334155]">
-                  <span>Advance Deposit Paid:</span>
-                  <span className="font-semibold text-emerald-700">
-                    {formatCurrency(selectedReservation.depositPaid)}
-                  </span>
-                </div>
-                <div className="flex justify-between font-bold text-[#1E293B] pt-1 border-t border-[#E5D8B0]/60">
-                  <span>Outstanding Balance (Due at Checkout):</span>
-                  <span>
-                    {formatCurrency(
-                      Math.max(0, selectedReservation.totalAmount - selectedReservation.depositPaid)
-                    )}
-                  </span>
-                </div>
-              </div>
+              {(() => {
+                const liveNights = calculateNights(editCheckInDate, editCheckOutDate);
+                const liveTotal = assignedRoom.nightlyRate * liveNights;
+                return (
+                  <div className="p-3.5 rounded-xl bg-[#FBF5DF] border border-[#E5D8B0] space-y-1.5">
+                    <div className="flex justify-between text-[#334155]">
+                      <span>Total Accommodation Fee ({liveNights} night{liveNights > 1 ? 's' : ''}):</span>
+                      <strong className="text-[#1E293B]">{formatCurrency(liveTotal)}</strong>
+                    </div>
+                    <div className="flex justify-between text-[#334155]">
+                      <span>Advance Deposit Paid:</span>
+                      <span className="font-semibold text-emerald-700">
+                        {formatCurrency(selectedReservation.depositPaid)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between font-bold text-[#1E293B] pt-1 border-t border-[#E5D8B0]/60">
+                      <span>Outstanding Balance (Due at Checkout):</span>
+                      <span>
+                        {formatCurrency(Math.max(0, liveTotal - selectedReservation.depositPaid))}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
 

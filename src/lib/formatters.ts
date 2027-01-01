@@ -34,7 +34,18 @@ export function formatCurrency(amount: number): string {
 export function formatDate(dateString?: string | null): string {
   if (!dateString) return '—';
   try {
-    const date = new Date(dateString);
+    const trimmed = dateString.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+      const date = new Date(`${trimmed}T12:00:00Z`);
+      if (isNaN(date.getTime())) return dateString;
+      return new Intl.DateTimeFormat('en-US', {
+        timeZone: 'UTC',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(date);
+    }
+    const date = new Date(trimmed);
     if (isNaN(date.getTime())) return dateString;
     return new Intl.DateTimeFormat('en-US', {
       month: 'short',

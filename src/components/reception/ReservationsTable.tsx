@@ -96,6 +96,7 @@ interface ReservationsTableProps {
   onUpdatePayment?: (reservationId: string, payment: PaymentTagPayload) => void;
   onReassignRoom: (reservationId: string, newRoomId: string, newRoomNumber: string) => void;
   onInitiateCheckIn?: (reservation: Reservation) => void;
+  onEditActiveStay?: (reservation: Reservation) => void;
 }
 
 export const ReservationsTable: React.FC<ReservationsTableProps> = ({
@@ -109,6 +110,7 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
   onUpdatePayment,
   onReassignRoom,
   onInitiateCheckIn,
+  onEditActiveStay,
 }) => {
   // Filters
   const [activeTab, setActiveTab] = useState<string>('all');
@@ -145,10 +147,10 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
     return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
   }, [depositAmountInput]);
 
-  // Automatically omit reservations whose check-out date has already passed
+  // Automatically omit reservations whose check-out date has already passed (never hide actively checked-in guests)
   const currentReservations = useMemo(() => {
     return reservations.filter(
-      (r) => !r.checkOutDate || r.checkOutDate >= operationalDate
+      (r) => r.status === 'checked_in' || !r.checkOutDate || r.checkOutDate >= operationalDate
     );
   }, [reservations, operationalDate]);
 
@@ -542,6 +544,19 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                           </Button>
                         )}
 
+                        {/* Edit / Extend Stay CTA for Checked-In Guests */}
+                        {res.status === 'checked_in' && onEditActiveStay && (
+                          <button
+                            type="button"
+                            onClick={() => onEditActiveStay(res)}
+                            className="h-8 px-2.5 rounded-lg bg-[#1E293B] hover:bg-[#334155] text-[#E5C158] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                            title="Edit or extend checked-in stay"
+                          >
+                            <Edit className="w-3 h-3" />
+                            <span>Edit Stay</span>
+                          </button>
+                        )}
+
                         {/* Consolidated 3-Dot Dropdown Menu (36x36px touch target) */}
                         <div className="relative">
                           <button
@@ -573,6 +588,20 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                                   <Eye className="w-4 h-4 text-charcoal-400" />
                                   <span>View Details</span>
                                 </button>
+
+                                {res.status === 'checked_in' && onEditActiveStay && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setActiveActionMenuId(null);
+                                      onEditActiveStay(res);
+                                    }}
+                                    className="w-full text-left px-3.5 py-2 hover:bg-[#FBF5DF] flex items-center gap-2 cursor-pointer font-semibold"
+                                  >
+                                    <Edit className="w-4 h-4 text-gold-700" />
+                                    <span>Edit / Extend Stay</span>
+                                  </button>
+                                )}
 
                                 {res.status === 'confirmed' && (
                                   <>
@@ -613,6 +642,20 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                                   >
                                     <Tag className="w-4 h-4 text-emerald-600" />
                                     <span>Tag / Edit Payment</span>
+                                  </button>
+                                )}
+
+                                {res.status === 'checked_in' && onEditActiveStay && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setActiveActionMenuId(null);
+                                      onEditActiveStay(res);
+                                    }}
+                                    className="w-full text-left px-3.5 py-2 hover:bg-[#FBF5DF] flex items-center gap-2 cursor-pointer font-semibold"
+                                  >
+                                    <Edit className="w-4 h-4 text-gold-700" />
+                                    <span>Edit / Extend Stay</span>
                                   </button>
                                 )}
 
@@ -749,6 +792,17 @@ export const ReservationsTable: React.FC<ReservationsTableProps> = ({
                       >
                         Check-In
                       </Button>
+                    )}
+
+                    {res.status === 'checked_in' && onEditActiveStay && (
+                      <button
+                        type="button"
+                        onClick={() => onEditActiveStay(res)}
+                        className="h-9 px-3 rounded-lg bg-[#1E293B] text-[#E5C158] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Edit className="w-3.5 h-3.5" />
+                        <span>Edit Stay</span>
+                      </button>
                     )}
 
                     {/* Secondary Actions Trigger for Mobile */}

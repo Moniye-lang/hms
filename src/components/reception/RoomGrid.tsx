@@ -40,6 +40,7 @@ import {
   getOccupancyBadgeVariant,
   getHousekeepingBadgeVariant,
 } from '@/lib/formatters';
+import { formatCheckoutTime12h } from '@/lib/dateUtils';
 
 interface RoomGridProps {
   rooms: Room[];
@@ -50,6 +51,7 @@ interface RoomGridProps {
   onUpdateOccupancy: (roomId: string, status: RoomOccupancyStatus) => void;
   onInitiateCheckIn?: (room: Room) => void;
   onInitiateCheckOut?: (stay: Stay) => void;
+  onEditStay?: (stay: Stay) => void;
   onInitiateWalkIn?: (room: Room) => void;
 }
 
@@ -62,6 +64,7 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
   onUpdateOccupancy,
   onInitiateCheckIn,
   onInitiateCheckOut,
+  onEditStay,
   onInitiateWalkIn,
 }) => {
   // Filters state
@@ -524,10 +527,26 @@ export const RoomGrid: React.FC<RoomGridProps> = ({
                       <strong>Check-In:</strong> {formatDateTime(drawerRoomStay.checkInTime)}
                     </p>
                     <p>
-                      <strong>Scheduled Checkout:</strong> {drawerRoomStay.expectedCheckOutDate}
+                      <strong>Scheduled Checkout:</strong> {drawerRoomStay.expectedCheckOutDate}{' '}
+                      <span className="text-[#475569]">
+                        (Auto {formatCheckoutTime12h(drawerRoomStay.expectedCheckOutTime)})
+                      </span>
                     </p>
                   </div>
-                  <div className="pt-2 flex gap-2">
+                  <div className="pt-2 flex flex-wrap gap-2">
+                    {onEditStay && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setActiveDrawerRoom(null);
+                          onEditStay(drawerRoomStay);
+                        }}
+                        className="text-xs bg-white"
+                      >
+                        Edit / Extend Stay
+                      </Button>
+                    )}
                     <Button
                       variant="primary"
                       size="sm"

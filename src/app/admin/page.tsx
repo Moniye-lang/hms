@@ -4,9 +4,20 @@ import React, { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useHotelStore } from '@/store';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
-import { getTodayDateString } from '@/lib/dateUtils';
+import { getHotelDateString, getTodayDateString } from '@/lib/dateUtils';
 import { triggerHotelStatePull } from '@/components/layout/HotelStateSync';
-import { BedDouble, Users, Package, Sliders, ArrowRight, ShieldCheck } from 'lucide-react';
+import {
+  BedDouble,
+  Users,
+  Package,
+  Sliders,
+  ArrowRight,
+  ShieldCheck,
+  DollarSign,
+  Calendar,
+  CheckCircle2,
+  Clock,
+} from 'lucide-react';
 import { AdminAppBanner } from '@/components/admin/AdminAppControls';
 
 const ADMIN_ESCALATION_MS = 24 * 60 * 60 * 1000;
@@ -91,6 +102,54 @@ export default function AdminOverviewPage() {
   const openMaintenance = maintenanceTasks.filter((t) => t.status !== 'resolved').length;
   const pendingReports = staffReports.filter((r) => r.status === 'pending').length;
 
+  // Live Revenue Summary across ALL confirmed, checked-in, and completed stays (never drops checked-out revenue)
+  const revenueMetrics = useMemo(() => {
+    const currentMonth = today.slice(0, 7); // YYYY-MM
+    let totalCollected = 0;
+    let totalBooked = 0;
+    let todayCollected = 0;
+    let todayBookingsCount = 0;
+    let monthCollected = 0;
+    let outstandingBalance = 0;
+
+    for (const r of reservations) {
+      if (r.status === 'cancelled' || r.status === 'pending') continue;
+      const total = Math.max(0, Number(r.totalAmount) || 0);
+      const paid = Math.max(0, Number(r.depositPaid) || 0);
+      const effectivePaid = r.paymentStatus === 'paid' && paid === 0 ? total : paid;
+
+      totalBooked += total;
+      totalCollected += effectivePaid;
+
+      if (r.status === 'confirmed' || r.status === 'checked_in') {
+        outstandingBalance += Math.max(0, total - effectivePaid);
+      }
+
+      const bookingHotelDay = r.createdAt
+        ? getHotelDateString(new Date(r.createdAt))
+        : r.checkInDate;
+      if (bookingHotelDay === today || r.checkInDate === today) {
+        todayCollected += effectivePaid;
+        todayBookingsCount += 1;
+      }
+      if (
+        (bookingHotelDay && bookingHotelDay.startsWith(currentMonth)) ||
+        (r.checkInDate && r.checkInDate.startsWith(currentMonth))
+      ) {
+        monthCollected += effectivePaid;
+      }
+    }
+
+    return {
+      totalCollected,
+      totalBooked,
+      todayCollected,
+      todayBookingsCount,
+      monthCollected,
+      outstandingBalance,
+    };
+  }, [reservations, today]);
+
   return (
     <div className="space-y-8">
       <div className="space-y-1">
@@ -170,6 +229,76 @@ export default function AdminOverviewPage() {
             <ArrowRight className="w-3 h-3" />
           </p>
         </Link>
+      </div>
+
+      {/* Live Room Revenue Overview */}
+      <div className="rounded-2xl bg-[#1E293B] text-[#FDF8E7] border border-[#D4AF37]/45 p-4 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <DollarSign className="w-4 h-4 text-[#E5C158]" />
+            <h2 className="text-base sm:text-lg font-bold text-white">Room Revenue Overview</h2>
+          </div>
+          <span className="text-[11px] text-[#CBD5E1]">
+            Confirmed, in-house &amp; checked-out stays
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="p-3.5 sm:p-4 rounded-xl bg-white/5 border border-white/10 space-y-1">
+            <span className="text-[11px] font-semibold text-[#CBD5E1] flex items-center justify-between gap-1">
+              <span>Today&rsquo;s Revenue</span>
+              <Calendar className="w-3.5 h-3.5 text-[#E5C158] shrink-0" />
+            </span>
+            <p className="text-lg sm:text-xl font-bold font-mono text-[#E5C158] break-words">
+              {formatCurrency(revenueMetrics.todayCollected)}
+            </p>
+            <p className="text-[10px] text-[#94A3B8]">
+              {revenueMetrics.todayBookingsCount}{' '}
+              {revenueMetrics.todayBookingsCount === 1 ? 'stay' : 'stays'} today
+            </p>
+          </div>
+
+          <div className="p-3.5 sm:p-4 rounded-xl bg-white/5 border border-white/10 space-y-1">
+            <span className="text-[11px] font-semibold text-[#CBD5E1] flex items-center justify-between gap-1">
+              <span>This Month</span>
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            </span>
+            <p className="text-lg sm:text-xl font-bold font-mono text-white break-words">
+              {formatCurrency(revenueMetrics.monthCollected)}
+            </p>
+            <p className="text-[10px] text-[#94A3B8]">Collected in {today.slice(0, 7)}</p>
+          </div>
+
+          <div className="p-3.5 sm:p-4 rounded-xl bg-white/5 border border-white/10 space-y-1">
+            <span className="text-[11px] font-semibold text-[#CBD5E1] flex items-center justify-between gap-1">
+              <span>Total Collected</span>
+              <DollarSign className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            </span>
+            <p className="text-lg sm:text-xl font-bold font-mono text-emerald-300 break-words">
+              {formatCurrency(revenueMetrics.totalCollected)}
+            </p>
+            <p className="text-[10px] text-[#94A3B8]">
+              Of {formatCurrency(revenueMetrics.totalBooked)} booked
+            </p>
+          </div>
+
+          <div className="p-3.5 sm:p-4 rounded-xl bg-white/5 border border-white/10 space-y-1">
+            <span className="text-[11px] font-semibold text-[#CBD5E1] flex items-center justify-between gap-1">
+              <span>Outstanding Balance</span>
+              <Clock className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            </span>
+            <p
+              className={`text-lg sm:text-xl font-bold font-mono break-words ${
+                revenueMetrics.outstandingBalance > 0 ? 'text-amber-300' : 'text-emerald-300'
+              }`}
+            >
+              {formatCurrency(revenueMetrics.outstandingBalance)}
+            </p>
+            <p className="text-[10px] text-[#94A3B8]">
+              {revenueMetrics.outstandingBalance > 0 ? 'Unpaid on active stays' : 'All active stays settled'}
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Incoming Staff Reports Preview */}

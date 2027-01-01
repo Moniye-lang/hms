@@ -5,6 +5,19 @@ import { getMongoDb, isMongoConfigured } from '@/server/mongodb';
 import { db as bookingDb, type DbBooking, type DbBookingStatus, type DbRoomStatus } from '@/server/db';
 import { initialRooms } from '@/store/seedData';
 import { getVerifiedPortalActor, requirePortalSession } from '@/server/portalGuard';
+import { appendStaffLog } from '@/server/staffLogs';
+import {
+  DEFAULT_CHECKOUT_TIME,
+  formatCheckoutTime12h,
+  getCheckoutDeadlineMs,
+  isStayDueForAutoCheckout,
+} from '@/lib/dateUtils';
+import {
+  emailProvider,
+  buildCheckoutAppreciationEmail,
+} from '@/server/email';
+
+const VALID_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function mapOccupancyToDbStatus(occ?: string): DbRoomStatus | null {
   const s = (occ || '').toUpperCase();
@@ -380,6 +393,276 @@ function mergeBookingDbIntoHotelState(
   return { data: baseData, updatedAt: nextUpdatedAt, changed };
 }
 
+interface AutoCheckoutRecord {
+  stayId?: string;
+  reservationId?: string;
+  reference?: string;
+  guestName: string;
+  guestEmail?: string;
+  roomId?: string;
+  roomNumber?: string;
+  roomCategory?: string;
+  checkIn?: string;
+  checkOut: string;
+  checkOutTime: string;
+}
+
+/**
+ * Automatically checks out any active stays or checked-in reservations whose scheduled
+ * checkout date & time (default 12:00 PM Africa/Lagos WAT) has passed.
+ * Runs server-side on GET /api/hotel-state so rooms free up on time even if no desk tab is open.
+ */
+function applyAutomaticTimeCheckouts(
+  data: Record<string, unknown>,
+  nowMs: number = Date.now()
+): { data: Record<string, unknown>; changed: boolean; autoCheckedOut: AutoCheckoutRecord[] } {
+  const stays = Array.isArray(data.activeStays)
+    ? [...(data.activeStays as Array<Record<string, unknown>>)]
+    : [];
+  const reservations = Array.isArray(data.reservations)
+    ? [...(data.reservations as Array<Record<string, unknown>>)]
+    : [];
+  const rooms = Array.isArray(data.rooms)
+    ? [...(data.rooms as Array<Record<string, unknown>>)]
+    : [];
+
+  const dueStayIds = new Set<string>();
+  const dueResIds = new Set<string>();
+  const autoCheckedOut: AutoCheckoutRecord[] = [];
+  const resById = new Map<string, Record<string, unknown>>();
+  for (const r of reservations) {
+    if (r?.id) resById.set(String(r.id), r);
+  }
+
+  for (const st of stays) {
+    if (
+      isStayDueForAutoCheckout(
+        {
+          status: String(st.status || ''),
+          expectedCheckOutDate: String(st.expectedCheckOutDate || ''),
+          expectedCheckOutTime: st.expectedCheckOutTime
+            ? String(st.expectedCheckOutTime)
+            : DEFAULT_CHECKOUT_TIME,
+          checkInTime: st.checkInTime ? String(st.checkInTime) : undefined,
+        },
+        nowMs
+      )
+    ) {
+      const stayId = String(st.id || '');
+      const resId = String(st.reservationId || '');
+      dueStayIds.add(stayId);
+      if (resId) dueResIds.add(resId);
+      const linked = resId ? resById.get(resId) : undefined;
+      autoCheckedOut.push({
+        stayId,
+        reservationId: resId || undefined,
+        reference: linked?.reference ? String(linked.reference) : undefined,
+        guestName: String(linked?.guestName || st.guestName || 'Guest'),
+        guestEmail: linked?.guestEmail ? String(linked.guestEmail) : undefined,
+        roomId: String(st.roomId || linked?.roomId || ''),
+        roomNumber: String(st.roomNumber || linked?.roomNumber || ''),
+        roomCategory: linked?.roomCategory ? String(linked.roomCategory) : undefined,
+        checkIn: linked?.checkInDate ? String(linked.checkInDate) : undefined,
+        checkOut: String(st.expectedCheckOutDate || ''),
+        checkOutTime: st.expectedCheckOutTime
+          ? String(st.expectedCheckOutTime)
+          : DEFAULT_CHECKOUT_TIME,
+      });
+    }
+  }
+
+  // Also check any checked_in reservation that doesn't have an activeStay row
+  const activeStayResIds = new Set(
+    stays
+      .filter((s) => s.status === 'active' && s.reservationId)
+      .map((s) => String(s.reservationId))
+  );
+  for (const r of reservations) {
+    const id = String(r.id || '');
+    if (r.status !== 'checked_in' || dueResIds.has(id) || activeStayResIds.has(id)) continue;
+    const checkOutDate = String(r.checkOutDate || '');
+    const checkOutTime = r.expectedCheckOutTime
+      ? String(r.expectedCheckOutTime)
+      : DEFAULT_CHECKOUT_TIME;
+    const deadlineMs = getCheckoutDeadlineMs(checkOutDate, checkOutTime);
+    const createdMs = r.createdAt ? new Date(String(r.createdAt)).getTime() : 0;
+    if (Number.isFinite(createdMs) && createdMs >= deadlineMs) continue;
+    if (nowMs >= deadlineMs) {
+      dueResIds.add(id);
+      autoCheckedOut.push({
+        reservationId: id,
+        reference: r.reference ? String(r.reference) : undefined,
+        guestName: String(r.guestName || 'Guest'),
+        guestEmail: r.guestEmail ? String(r.guestEmail) : undefined,
+        roomId: r.roomId ? String(r.roomId) : undefined,
+        roomNumber: r.roomNumber ? String(r.roomNumber) : undefined,
+        roomCategory: r.roomCategory ? String(r.roomCategory) : undefined,
+        checkIn: r.checkInDate ? String(r.checkInDate) : undefined,
+        checkOut: checkOutDate,
+        checkOutTime,
+      });
+    }
+  }
+
+  if (autoCheckedOut.length === 0) {
+    return { data, changed: false, autoCheckedOut: [] };
+  }
+
+  const nowIso = new Date(nowMs).toISOString();
+
+  // Keep any room OCCUPIED if another still-active stay occupies it
+  const stillOccupiedRoomIds = new Set<string>();
+  const stillOccupiedRoomNums = new Set<string>();
+  for (const st of stays) {
+    if (st.status === 'active' && !dueStayIds.has(String(st.id || ''))) {
+      if (st.roomId) stillOccupiedRoomIds.add(String(st.roomId));
+      if (st.roomNumber) stillOccupiedRoomNums.add(String(st.roomNumber));
+    }
+  }
+
+  const freedRoomIds = new Set<string>();
+  const freedRoomNums = new Set<string>();
+  for (const item of autoCheckedOut) {
+    if (
+      item.roomId &&
+      !stillOccupiedRoomIds.has(item.roomId) &&
+      (!item.roomNumber || !stillOccupiedRoomNums.has(item.roomNumber))
+    ) {
+      freedRoomIds.add(item.roomId);
+    }
+    if (
+      item.roomNumber &&
+      !stillOccupiedRoomNums.has(item.roomNumber) &&
+      (!item.roomId || !stillOccupiedRoomIds.has(item.roomId))
+    ) {
+      freedRoomNums.add(item.roomNumber);
+    }
+  }
+
+  const nextStays = stays.map((st) =>
+    dueStayIds.has(String(st.id || ''))
+      ? {
+          ...st,
+          status: 'completed',
+          accessCodeStatus: 'EXPIRED',
+          checkOutTime: nowIso,
+          autoCheckedOut: true,
+        }
+      : st
+  );
+
+  const nextReservations = reservations.map((r) => {
+    if (!dueResIds.has(String(r.id || ''))) return r;
+    const fullyPaid = (Number(r.depositPaid) || 0) >= (Number(r.totalAmount) || 0);
+    return {
+      ...r,
+      status: 'checked_out',
+      autoCheckedOut: true,
+      paymentStatus: fullyPaid ? 'paid' : r.paymentStatus,
+    };
+  });
+
+  const nextRooms = rooms.map((rm) => {
+    const rmId = String(rm.id || '');
+    const rmNum = String(rm.roomNumber || '');
+    if (freedRoomIds.has(rmId) || freedRoomNums.has(rmNum)) {
+      return {
+        ...rm,
+        occupancyStatus: 'AVAILABLE',
+        housekeepingStatus: 'DIRTY',
+      };
+    }
+    return rm;
+  });
+
+  return {
+    data: {
+      ...data,
+      activeStays: nextStays,
+      reservations: nextReservations,
+      rooms: nextRooms,
+    },
+    changed: true,
+    autoCheckedOut,
+  };
+}
+
+async function finalizeAutoCheckoutsSideEffects(
+  records: AutoCheckoutRecord[],
+  updatedRooms: unknown,
+  updatedReservations: unknown
+): Promise<void> {
+  if (records.length === 0) return;
+  try {
+    await mirrorRoomStatusesToBookingDb(updatedRooms, updatedReservations);
+  } catch (err) {
+    console.error('[auto-checkout] mirrorRoomStatusesToBookingDb failed:', err);
+  }
+
+  const isTestEnv = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST);
+
+  for (const rec of records) {
+    const timeLabel = formatCheckoutTime12h(rec.checkOutTime);
+    if (!isTestEnv) {
+      await appendStaffLog({
+        actorUsername: 'system',
+        actorName: 'Automatic Checkout',
+        portal: 'room_staff',
+        category: 'booking',
+        action: `Auto Check-Out (${timeLabel})`,
+        details: `Automatically checked out ${rec.guestName} from Room ${rec.roomNumber || '—'}${rec.reference ? ` (${rec.reference})` : ''} after ${rec.checkOut} ${timeLabel}. Room released for housekeeping.`,
+        targetRef: rec.reference || (rec.roomNumber ? `Room ${rec.roomNumber}` : undefined),
+      }).catch(() => {});
+    }
+
+    // One-time post-stay appreciation email if guest provided a valid email
+    const emailTo = (rec.guestEmail || '').trim().toLowerCase();
+    if (!VALID_EMAIL_RE.test(emailTo)) continue;
+
+    const dedupKey = (rec.reference || rec.stayId || rec.reservationId || emailTo).trim();
+    const matchedBooking = bookingDb.bookings.find(
+      (b) =>
+        (rec.reservationId && b.id === rec.reservationId) ||
+        (rec.reference && b.reference.toUpperCase() === rec.reference.toUpperCase())
+    );
+    const alreadySent =
+      Boolean(matchedBooking?.appreciationEmailSentAt) ||
+      bookingDb.auditLogs.some(
+        (log) => log.action === 'CHECKOUT_APPRECIATION_EMAIL_SENT' && log.entity === dedupKey
+      );
+
+    if (!alreadySent) {
+      try {
+        const roomLabel = rec.roomCategory
+          ? rec.roomNumber
+            ? `${rec.roomCategory} (Room ${rec.roomNumber})`
+            : rec.roomCategory
+          : rec.roomNumber
+          ? `Room ${rec.roomNumber}`
+          : undefined;
+
+        await emailProvider.send(
+          buildCheckoutAppreciationEmail({
+            to: emailTo,
+            guestName: rec.guestName || 'Valued Guest',
+            reference: rec.reference,
+            roomLabel,
+            checkIn: rec.checkIn,
+            checkOut: rec.checkOut,
+            bookAgainUrl: 'https://www.paramountplaceng.com/booking',
+          })
+        );
+        if (matchedBooking) {
+          matchedBooking.appreciationEmailSentAt = new Date().toISOString();
+        }
+        bookingDb.logAudit('system', 'CHECKOUT_APPRECIATION_EMAIL_SENT', dedupKey);
+      } catch {
+        // Never block GET /api/hotel-state if email fails
+      }
+    }
+  }
+}
+
 async function mirrorRoomStatusesToBookingDb(
   roomsPayload: unknown,
   reservationsPayload?: unknown
@@ -545,15 +828,29 @@ export async function GET(request: Request) {
         const sanitized = sanitizeHotelStateData(doc?.data ?? null);
         let stateUpdatedAt = doc?.updatedAt ?? 0;
         const merged = mergeBookingDbIntoHotelState(sanitized.data, stateUpdatedAt);
+        const autoOut = applyAutomaticTimeCheckouts(merged.data);
+        const finalData = autoOut.data;
 
-        // Permanently persist sanitized cleanup OR newly synced bookings back to MongoDB
-        if ((sanitized.changed || merged.changed) && merged.data) {
-          stateUpdatedAt = merged.updatedAt || Date.now();
+        if (autoOut.changed) {
+          await finalizeAutoCheckoutsSideEffects(
+            autoOut.autoCheckedOut,
+            finalData.rooms,
+            finalData.reservations
+          );
+        }
+
+        // Permanently persist sanitized cleanup, newly synced bookings, OR automatic 12pm checkouts
+        if ((sanitized.changed || merged.changed || autoOut.changed) && finalData) {
+          stateUpdatedAt = Math.max(
+            merged.updatedAt || 0,
+            Date.now(),
+            bookingDb.lastUpdatedAt + 1
+          );
           await db
             .collection<HotelStateDoc>(COLLECTION_NAME)
             .updateOne(
               { _id: DOC_ID },
-              { $set: { updatedAt: stateUpdatedAt, data: merged.data } },
+              { $set: { updatedAt: stateUpdatedAt, data: finalData } },
               { upsert: true }
             );
         }
@@ -562,7 +859,7 @@ export async function GET(request: Request) {
           {
             updatedAt: Math.max(stateUpdatedAt, merged.updatedAt),
             authenticated: Boolean(staffActor),
-            data: staffActor ? merged.data : filterPublicRoomsOnly(merged.data),
+            data: staffActor ? finalData : filterPublicRoomsOnly(finalData),
             storage: 'mongodb',
           },
           { headers: { 'Cache-Control': 'no-store, max-age=0' } }
@@ -577,15 +874,30 @@ export async function GET(request: Request) {
   const sanitized = sanitizeHotelStateData(current.data);
   let stateUpdatedAt = current.updatedAt;
   const merged = mergeBookingDbIntoHotelState(sanitized.data, stateUpdatedAt);
-  if ((sanitized.changed || merged.changed) && merged.data) {
-    stateUpdatedAt = merged.updatedAt || Date.now();
-    writeLocalState({ updatedAt: stateUpdatedAt, data: merged.data });
+  const autoOut = applyAutomaticTimeCheckouts(merged.data);
+  const finalData = autoOut.data;
+
+  if (autoOut.changed) {
+    await finalizeAutoCheckoutsSideEffects(
+      autoOut.autoCheckedOut,
+      finalData.rooms,
+      finalData.reservations
+    );
+  }
+
+  if ((sanitized.changed || merged.changed || autoOut.changed) && finalData) {
+    stateUpdatedAt = Math.max(
+      merged.updatedAt || 0,
+      Date.now(),
+      bookingDb.lastUpdatedAt + 1
+    );
+    writeLocalState({ updatedAt: stateUpdatedAt, data: finalData });
   }
   return NextResponse.json(
     {
       updatedAt: Math.max(stateUpdatedAt, merged.updatedAt),
       authenticated: Boolean(staffActor),
-      data: staffActor ? merged.data : filterPublicRoomsOnly(merged.data),
+      data: staffActor ? finalData : filterPublicRoomsOnly(finalData),
       storage: 'local',
     },
     { headers: { 'Cache-Control': 'no-store, max-age=0' } }

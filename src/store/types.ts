@@ -108,6 +108,8 @@ export interface Reservation {
   roomCategory: RoomCategory;
   checkInDate: string; // YYYY-MM-DD
   checkOutDate: string; // YYYY-MM-DD
+  expectedCheckOutTime?: string; // HH:mm 24h (default '12:00' = 12:00 PM)
+  autoCheckedOut?: boolean;
   numberOfGuests: number;
   totalAmount: number;
   depositPaid: number;
@@ -133,10 +135,33 @@ export interface Stay {
   checkInTime: string;
   checkOutTime?: string;
   expectedCheckOutDate: string;
+  expectedCheckOutTime?: string; // HH:mm 24h (default '12:00' = 12:00 PM)
+  autoCheckedOut?: boolean;
   status: GuestStayStatus;
   accessCode: string;
   accessCodeStatus: 'GENERATED' | 'ACTIVE' | 'EXPIRED';
   folioId: string;
+}
+
+export interface ActiveStayUpdatePayload {
+  guestName?: string;
+  guestEmail?: string;
+  guestPhone?: string;
+  numberOfGuests?: number;
+  specialRequests?: string;
+  roomId?: string;
+  checkInDate?: string;
+  checkOutDate?: string;
+  expectedCheckOutTime?: string;
+  depositPaid?: number;
+  paymentStatus?: PaymentStatus;
+  paymentMethod?: PaymentMethod;
+  paymentTag?: string;
+  extraCharge?: {
+    description: string;
+    amount: number;
+    department?: 'front_desk' | 'restaurant' | 'lounge' | 'accommodation';
+  };
 }
 
 export interface GuestProfile {
@@ -440,6 +465,9 @@ export interface HotelState {
   acceptReservation: (reservationId: string) => void;
   declineReservation: (reservationId: string) => void;
   checkInGuest: (reservationId: string, assignedRoomId: string) => { stay: Stay; accessCode: string };
+  updateActiveStay: (stayId: string, updates: ActiveStayUpdatePayload) => { stay: Stay; reservation?: Reservation };
+  undoCheckIn: (stayId: string, mode: 'revert_confirmed' | 'cancel_booking') => void;
+  runAutoCheckoutOverdueStays: (nowMs?: number) => Array<{ stayId: string; guestName: string; roomNumber: string }>;
   checkOutGuest: (stayId: string, finalPaymentMethod: PaymentMethod) => { folio: GuestFolio; receiptId: string };
 
   // Orders (Restaurant & Lounge)

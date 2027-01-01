@@ -1,7 +1,13 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { getTodayDateString } from '@/lib/dateUtils';
+import {
+  DEFAULT_CHECKOUT_TIME,
+  calculateNights,
+  getCheckoutDeadlineMs,
+  getNextDayDateString,
+  getTodayDateString,
+} from '@/lib/dateUtils';
 import {
   UserCheck,
   Calendar,
@@ -66,29 +72,23 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
   const [idDocument, setIdDocument] = useState('');
   const [specialRequests, setSpecialRequests] = useState('');
 
-  // Dates & Guests
-  const [checkInDate, setCheckInDate] = useState(operationalDate);
-  const [checkOutDate, setCheckOutDate] = useState(() => {
-    try {
-      const d = new Date(operationalDate);
-      d.setDate(d.getDate() + 1);
-      return d.toISOString().slice(0, 10);
-    } catch {
-      return '2026-11-15';
-    }
+  // Dates & Guests (always computed with timezone-safe noon-UTC math so dates never slip backward)
+  const [checkInDate, setCheckInDate] = useState(() => {
+    const liveToday = getTodayDateString();
+    return operationalDate && operationalDate >= liveToday ? operationalDate : liveToday;
   });
+  const [checkOutDate, setCheckOutDate] = useState(() => {
+    const liveToday = getTodayDateString();
+    const cin = operationalDate && operationalDate >= liveToday ? operationalDate : liveToday;
+    return getNextDayDateString(cin);
+  });
+  const [checkOutTime, setCheckOutTime] = useState(DEFAULT_CHECKOUT_TIME);
   const [numberOfGuests, setNumberOfGuests] = useState(1);
 
   const handleCheckInDateChange = (val: string) => {
     setCheckInDate(val);
     if (val >= checkOutDate) {
-      try {
-        const d = new Date(val);
-        d.setDate(d.getDate() + 1);
-        setCheckOutDate(d.toISOString().slice(0, 10));
-      } catch {
-        // noop
-      }
+      setCheckOutDate(getNextDayDateString(val));
     }
   };
 
@@ -117,6 +117,9 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
   const [copiedCode, setCopiedCode] = useState(false);
 
   const resetForm = () => {
+    const liveToday = getTodayDateString();
+    const effectiveCheckIn =
+      operationalDate && operationalDate >= liveToday ? operationalDate : liveToday;
     setGuestName('');
     setGuestEmail('');
     setGuestPhone('');
@@ -132,14 +135,9 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
     setError('');
     setSuccessResult(null);
     setCopiedCode(false);
-    setCheckInDate(operationalDate);
-    try {
-      const d = new Date(operationalDate);
-      d.setDate(d.getDate() + 1);
-      setCheckOutDate(d.toISOString().slice(0, 10));
-    } catch {
-      setCheckOutDate('2026-11-15');
-    }
+    setCheckInDate(effectiveCheckIn);
+    setCheckOutDate(getNextDayDateString(effectiveCheckIn));
+    setCheckOutTime(DEFAULT_CHECKOUT_TIME);
   };
 
   // Reset every field cleanly whenever the modal opens
@@ -191,17 +189,11 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
     }
   }, [availableRooms, selectedRoomId]);
 
-  // Financial Calculations
-  const nights = useMemo(() => {
-    try {
-      const cin = new Date(checkInDate);
-      const cout = new Date(checkOutDate);
-      const diff = Math.round((cout.getTime() - cin.getTime()) / (1000 * 60 * 60 * 24));
-      return Math.max(1, diff);
-    } catch {
-      return 1;
-    }
-  }, [checkInDate, checkOutDate]);
+  // Financial Calculations (timezone-safe noon-UTC night count)
+  const nights = useMemo(
+    () => calculateNights(checkInDate, checkOutDate),
+    [checkInDate, checkOutDate]
+  );
 
   const totalAccommodationAmount = useMemo(() => {
     if (!selectedRoom) return 0;
@@ -223,6 +215,12 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
     }
     if (checkInDate >= checkOutDate) {
       setError('Check-out date must be strictly after check-in date.');
+      return;
+    }
+    if (checkInImmediately && getCheckoutDeadlineMs(checkOutDate, checkOutTime) <= Date.now()) {
+      setError(
+        `Check-out date & time (${checkOutDate}) has already passed. Set Check-Out to ${getNextDayDateString(getTodayDateString())} or later.`
+      );
       return;
     }
     if (!selectedRoom) {
@@ -260,6 +258,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
       roomCategory: selectedRoom.category,
       checkInDate,
       checkOutDate,
+      expectedCheckOutTime: checkOutTime,
       numberOfGuests,
       totalAmount: totalAccommodationAmount,
       depositPaid: paid,
@@ -427,11 +426,11 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                 Stay Dates &amp; Occupancy
               </h4>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <Input
                 label="Check-In Date *"
                 type="date"
-                min={operationalDate}
+                min={getTodayDateString()}
                 value={checkInDate}
                 onChange={(e) => handleCheckInDateChange(e.target.value)}
                 required
@@ -439,10 +438,23 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
               <Input
                 label="Check-Out Date *"
                 type="date"
-                min={checkInDate}
+                min={getNextDayDateString(checkInDate)}
                 value={checkOutDate}
                 onChange={(e) => setCheckOutDate(e.target.value)}
                 required
+              />
+              <Select
+                label="Auto Check-Out Time"
+                value={checkOutTime}
+                onChange={(e) => setCheckOutTime(e.target.value)}
+                options={[
+                  { value: '12:00', label: '12:00 PM (Standard)' },
+                  { value: '13:00', label: '1:00 PM (Late)' },
+                  { value: '14:00', label: '2:00 PM (Late)' },
+                  { value: '15:00', label: '3:00 PM (Late)' },
+                  { value: '16:00', label: '4:00 PM (Late)' },
+                  { value: '18:00', label: '6:00 PM (Evening)' },
+                ]}
               />
               <Select
                 label="Number of Guests"

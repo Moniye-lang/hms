@@ -20,6 +20,13 @@ import {
 } from '../helpers/testHarness';
 import { assertFolioSettled, assertFolioBalanceInvariant, assertPaymentRecorded } from '../helpers/ledgerAsserts';
 import { assertCodeLifecycle, assertValidAccessCodeFormat } from '../helpers/accessCodeAsserts';
+import {
+  addDays,
+  calculateNights,
+  getCheckoutDeadlineMs,
+  getNextDayDateString,
+  isStayDueForAutoCheckout,
+} from '@/lib/dateUtils';
 
 describe('Tier 3: T3-06 Checkout Settlement + Code Expiration + Room Turnaround', () => {
   beforeEach(() => {
@@ -173,5 +180,133 @@ describe('Tier 3: T3-06 Checkout Settlement + Code Expiration + Room Turnaround'
       (r) => r.occupancyStatus === 'AVAILABLE' && (r.housekeepingStatus === 'CLEAN' || r.housekeepingStatus === 'INSPECTED')
     );
     expect(availableRooms.some((r) => r.id === room.id)).toBe(true);
+  });
+
+  it('T3-06-5: Date utilities avoid +/-1 day setbacks across month/year boundaries', () => {
+    expect(getNextDayDateString('2026-12-31')).toBe('2027-01-01');
+    expect(getNextDayDateString('2027-01-01')).toBe('2027-01-02');
+    expect(addDays('2027-01-01', 3)).toBe('2027-01-04');
+    expect(calculateNights('2027-01-01', '2027-01-04')).toBe(3);
+  });
+
+  it('T3-06-6: Active checked-in stays can be extended, moved to another room, edited, and reverted', () => {
+    const store = getStore();
+    const roomA = findRoom('102')!; // Classic 40,500
+    const roomB = findRoom('208')!; // Deluxe 49,500
+    store.updateRoomStatus(roomA.id, 'AVAILABLE', 'CLEAN');
+    store.updateRoomStatus(roomB.id, 'AVAILABLE', 'CLEAN');
+
+    const res = createTestReservation({
+      roomId: roomA.id,
+      roomNumber: roomA.roomNumber,
+      roomCategory: roomA.category,
+      checkInDate: '2027-01-01',
+      checkOutDate: '2027-01-02', // 1 night = 40,500
+      totalAmount: 40500,
+      depositPaid: 40500,
+      paymentStatus: 'paid',
+    });
+    const { stay } = store.checkInGuest(res.id, roomA.id);
+
+    // Extend stay by +2 nights, set late checkout 15:00, move to Deluxe Room 208, add extra charge
+    store.updateActiveStay(stay.id, {
+      guestName: 'Chidi Updated',
+      checkInDate: '2027-01-01',
+      checkOutDate: '2027-01-04', // 3 nights
+      expectedCheckOutTime: '15:00',
+      roomId: roomB.id,
+      depositPaid: 100000,
+      paymentTag: 'Extended 2 nights',
+      extraCharge: { description: 'Extra Bed', amount: 10000, department: 'front_desk' },
+    });
+
+    const updatedStay = findStay(stay.id)!;
+    const updatedRes = findReservation(res.id)!;
+    expect(updatedStay.guestName).toBe('Chidi Updated');
+    expect(updatedStay.roomNumber).toBe('208');
+    expect(updatedStay.expectedCheckOutDate).toBe('2027-01-04');
+    expect(updatedStay.expectedCheckOutTime).toBe('15:00');
+    expect(updatedRes.totalAmount).toBe(49500 * 3);
+    expect(updatedRes.depositPaid).toBe(100000);
+    expect(updatedRes.paymentStatus).toBe('partially_paid');
+    expect(updatedRes.paymentTag).toBe('Extended 2 nights');
+    expect(findRoom(roomA.id)?.occupancyStatus).toBe('AVAILABLE');
+    expect(findRoom(roomA.id)?.housekeepingStatus).toBe('DIRTY');
+    expect(findRoom(roomB.id)?.occupancyStatus).toBe('OCCUPIED');
+
+    // Undo check-in reverts back to confirmed & RESERVED
+    store.undoCheckIn(stay.id, 'revert_confirmed');
+    expect(findStay(stay.id)?.status).toBe('cancelled');
+    expect(findStay(stay.id)?.accessCodeStatus).toBe('EXPIRED');
+    expect(findReservation(res.id)?.status).toBe('confirmed');
+    expect(findRoom(roomB.id)?.occupancyStatus).toBe('RESERVED');
+  });
+
+  it('T3-06-7: Automatic 12:00 PM checkout checks out overdue stays while respecting late checkout & safety guard', () => {
+    const store = getStore();
+    const roomDue = findRoom('103')!;
+    const roomLate = findRoom('104')!;
+    store.updateRoomStatus(roomDue.id, 'AVAILABLE', 'CLEAN');
+    store.updateRoomStatus(roomLate.id, 'AVAILABLE', 'CLEAN');
+
+    const resDue = createTestReservation({
+      roomId: roomDue.id,
+      roomNumber: roomDue.roomNumber,
+      checkInDate: '2026-12-31',
+      checkOutDate: '2027-01-01',
+      totalAmount: 40500,
+      depositPaid: 40500,
+      paymentStatus: 'paid',
+    });
+    const { stay: stayDue } = store.checkInGuest(resDue.id, roomDue.id);
+
+    const resLate = createTestReservation({
+      roomId: roomLate.id,
+      roomNumber: roomLate.roomNumber,
+      checkInDate: '2026-12-31',
+      checkOutDate: '2027-01-01',
+      expectedCheckOutTime: '16:00',
+      totalAmount: 40500,
+      depositPaid: 40500,
+      paymentStatus: 'paid',
+    });
+    const { stay: stayLate } = store.checkInGuest(resLate.id, roomLate.id);
+
+    // Force realistic check-in timestamps on Dec 31, 2026 at 14:00 WAT
+    const dec31CheckInIso = '2026-12-31T13:00:00.000Z';
+    getStore().activeStays.forEach((s) => {
+      if (s.id === stayDue.id || s.id === stayLate.id) {
+        s.checkInTime = dec31CheckInIso;
+      }
+    });
+
+    // At 12:30 PM WAT on Jan 1, 2027: stayDue (12:00 PM) must auto-checkout, stayLate (4:00 PM) stays active
+    const jan1Noon30Ms = new Date('2027-01-01T12:30:00+01:00').getTime();
+    const autoList = store.runAutoCheckoutOverdueStays(jan1Noon30Ms);
+    expect(autoList.map((x) => x.stayId)).toEqual([stayDue.id]);
+    expect(findStay(stayDue.id)?.status).toBe('completed');
+    expect(findStay(stayDue.id)?.accessCodeStatus).toBe('EXPIRED');
+    expect(findReservation(resDue.id)?.status).toBe('checked_out');
+    expect(findRoom(roomDue.id)?.occupancyStatus).toBe('AVAILABLE');
+    expect(findRoom(roomDue.id)?.housekeepingStatus).toBe('DIRTY');
+
+    expect(findStay(stayLate.id)?.status).toBe('active');
+    expect(findRoom(roomLate.id)?.occupancyStatus).toBe('OCCUPIED');
+
+    // Safety guard: guest checked in at 4:48 PM on Jan 1 with a legacy 2027-01-01 checkout date is NOT auto-checked out immediately
+    expect(
+      isStayDueForAutoCheckout(
+        {
+          status: 'active',
+          expectedCheckOutDate: '2027-01-01',
+          expectedCheckOutTime: '12:00',
+          checkInTime: '2027-01-01T16:48:00+01:00',
+        },
+        new Date('2027-01-01T22:00:00+01:00').getTime()
+      )
+    ).toBe(false);
+    expect(getCheckoutDeadlineMs('2027-01-01', '12:00')).toBe(
+      new Date('2027-01-01T12:00:00+01:00').getTime()
+    );
   });
 });

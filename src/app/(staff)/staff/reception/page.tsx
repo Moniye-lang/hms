@@ -24,6 +24,7 @@ import {
   Search,
   X,
   Tag,
+  Edit,
 } from 'lucide-react';
 import { useHotelStore, useHydratedHotelStore } from '@/store';
 import { logStaffActivity } from '@/lib/logStaffActivity';
@@ -35,6 +36,7 @@ import type {
   RoomOccupancyStatus,
   PaymentMethod,
   PaymentStatus,
+  ActiveStayUpdatePayload,
 } from '@/store/types';
 import {
   ReceptionKPIs,
@@ -43,6 +45,7 @@ import {
   WalkInModal,
   CheckInModal,
   CheckOutModal,
+  EditActiveStayModal,
   computeReceptionKPIs,
 } from '@/components/reception';
 import type { PaymentTagPayload } from '@/components/reception/ReservationsTable';
@@ -60,7 +63,7 @@ import {
   TableCell,
 } from '@/components/ui/Table';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
-import { getTodayDateString } from '@/lib/dateUtils';
+import { formatCheckoutTime12h, getTodayDateString } from '@/lib/dateUtils';
 import { calculateFolioSummary } from '@/lib/ledgerCalculations';
 
 export default function ReceptionPage() {
@@ -68,11 +71,41 @@ export default function ReceptionPage() {
   const store = useHotelStore();
   const hydrated = useHydratedHotelStore((state) => !!state.currentUser);
 
-  // Operational Date (always defaults to live local today)
+  // Operational Date (auto-tracks live hotel today across midnight/focus so dates never slip backward)
   const [operationalDate, setOperationalDate] = useState<string>(() => getTodayDateString());
+  const [manualOpsDate, setManualOpsDate] = useState<boolean>(false);
+
   useEffect(() => {
-    setOperationalDate(getTodayDateString());
-  }, []);
+    const syncLiveDateAndAutoCheckout = () => {
+      if (!manualOpsDate) {
+        const liveToday = getTodayDateString();
+        setOperationalDate((prev) => (prev !== liveToday ? liveToday : prev));
+      }
+      const checkedOut = useHotelStore.getState().runAutoCheckoutOverdueStays();
+      if (checkedOut.length > 0) {
+        const names = checkedOut.map((c) => `${c.guestName} (Rm ${c.roomNumber})`).join(', ');
+        showFeedback(
+          `Automatic checkout completed for ${checkedOut.length} stay${checkedOut.length > 1 ? 's' : ''}: ${names}.`,
+          'info'
+        );
+      }
+    };
+
+    syncLiveDateAndAutoCheckout();
+    const timer = setInterval(syncLiveDateAndAutoCheckout, 60_000);
+    const onFocusOrVis = () => {
+      if (document.visibilityState === 'visible') {
+        syncLiveDateAndAutoCheckout();
+      }
+    };
+    window.addEventListener('focus', onFocusOrVis);
+    document.addEventListener('visibilitychange', onFocusOrVis);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', onFocusOrVis);
+      document.removeEventListener('visibilitychange', onFocusOrVis);
+    };
+  }, [manualOpsDate]);
 
   // Active Main Tab: 'rooms' | 'reservations' | 'stays' | 'history'
   const [activeMainTab, setActiveMainTab] = useState<'rooms' | 'reservations' | 'stays' | 'history'>('rooms');
@@ -83,6 +116,7 @@ export default function ReceptionPage() {
   const [isWalkInOpen, setIsWalkInOpen] = useState(false);
   const [isCheckInOpen, setIsCheckInOpen] = useState(false);
   const [isCheckOutOpen, setIsCheckOutOpen] = useState(false);
+  const [editingStay, setEditingStay] = useState<Stay | null>(null);
 
   // Contextual targets for modals
   const [contextualRoom, setContextualRoom] = useState<Room | null>(null);
@@ -123,9 +157,10 @@ export default function ReceptionPage() {
   };
 
   // Exclude reservations whose check-out date has already passed from Reservations & Arrivals
+  // (never hide an actively checked-in guest)
   const currentReservations = useMemo(() => {
     return store.reservations.filter(
-      (r) => !r.checkOutDate || r.checkOutDate >= operationalDate
+      (r) => r.status === 'checked_in' || !r.checkOutDate || r.checkOutDate >= operationalDate
     );
   }, [store.reservations, operationalDate]);
 
@@ -262,6 +297,39 @@ export default function ReceptionPage() {
   const handleStartCheckOut = (stay?: Stay) => {
     setContextualStay(stay || null);
     setIsCheckOutOpen(true);
+  };
+
+  const handleOpenEditStay = (stay: Stay) => {
+    setEditingStay(stay);
+  };
+
+  const handleOpenEditStayFromReservation = (res: Reservation) => {
+    const activeStay = store.activeStays.find(
+      (s) => s.reservationId === res.id && s.status === 'active'
+    );
+    if (activeStay) {
+      setEditingStay(activeStay);
+    } else {
+      showFeedback(`No active stay found for ${res.reference}.`, 'error');
+    }
+  };
+
+  const handleSaveActiveStay = (stayId: string, updates: ActiveStayUpdatePayload) => {
+    const { stay } = store.updateActiveStay(stayId, updates);
+    showFeedback(
+      `Updated stay for ${stay.guestName} (Room ${stay.roomNumber}) — checkout ${stay.expectedCheckOutDate} at ${formatCheckoutTime12h(stay.expectedCheckOutTime)}.`
+    );
+  };
+
+  const handleUndoCheckIn = (stayId: string, mode: 'revert_confirmed' | 'cancel_booking') => {
+    const stay = store.activeStays.find((s) => s.id === stayId);
+    store.undoCheckIn(stayId, mode);
+    showFeedback(
+      mode === 'revert_confirmed'
+        ? `Reverted ${stay?.guestName || 'guest'} (Room ${stay?.roomNumber || ''}) back to Confirmed.`
+        : `Cancelled stay for ${stay?.guestName || 'guest'} and released Room ${stay?.roomNumber || ''}.`,
+      'info'
+    );
   };
 
   const handleConfirmCheckOut = (stayId: string, finalPaymentMethod: PaymentMethod) => {
@@ -532,9 +600,26 @@ export default function ReceptionPage() {
                 <input
                   type="date"
                   value={operationalDate}
-                  onChange={(e) => setOperationalDate(e.target.value)}
+                  onChange={(e) => {
+                    const nextVal = e.target.value;
+                    setOperationalDate(nextVal);
+                    setManualOpsDate(nextVal !== getTodayDateString());
+                  }}
                   className="!w-auto bg-transparent border-none text-xs font-bold text-[#1E293B] focus:outline-none cursor-pointer"
                 />
+                {manualOpsDate && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOperationalDate(getTodayDateString());
+                      setManualOpsDate(false);
+                    }}
+                    className="text-[10px] font-bold text-gold-700 hover:underline cursor-pointer"
+                    title="Reset Ops Date to today"
+                  >
+                    Today
+                  </button>
+                )}
               </div>
 
               {/* Gold Walk-In CTA */}
@@ -709,6 +794,7 @@ export default function ReceptionPage() {
             onUpdateOccupancy={handleUpdateOccupancy}
             onInitiateCheckIn={handleStartCheckIn}
             onInitiateCheckOut={handleStartCheckOut}
+            onEditStay={handleOpenEditStay}
             onInitiateWalkIn={handleStartWalkIn}
           />
         )}
@@ -725,6 +811,7 @@ export default function ReceptionPage() {
             onUpdatePayment={handleUpdatePayment}
             onReassignRoom={handleReassignRoom}
             onInitiateCheckIn={handleStartCheckIn}
+            onEditActiveStay={handleOpenEditStayFromReservation}
           />
         )}
 
@@ -778,11 +865,17 @@ export default function ReceptionPage() {
             {/* Quick Action Top Bar */}
             <div className="p-4 sm:p-5 rounded-2xl border border-[#E5D8B0] bg-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="font-serif text-lg font-bold text-[#1E293B]">
-                  In-House Guest Stays &amp; Digital Access Codes
-                </h3>
-                <p className="text-xs text-[#475569]">
-                  Live folios tracking accommodation, restaurant dining, and lounge tabs with dynamic key status.
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-serif text-lg font-bold text-[#1E293B]">
+                    In-House Guest Stays &amp; Digital Access Codes
+                  </h3>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">
+                    <Clock className="w-3 h-3" />
+                    Auto Check-Out Active (12:00 PM)
+                  </span>
+                </div>
+                <p className="text-xs text-[#475569] mt-0.5">
+                  Edit dates, extend stays, switch rooms, adjust checkout time, or settle folios. Stays check out automatically at 12:00 PM on their checkout date unless extended.
                 </p>
               </div>
               <Button
@@ -796,8 +889,128 @@ export default function ReceptionPage() {
               </Button>
             </div>
 
-            {/* In-House Stays Table */}
-            <div className="rounded-2xl border border-[#E5D8B0] bg-white shadow-sm overflow-hidden">
+            {/* Mobile Active Stays Cards (< 768px — zero horizontal clipping) */}
+            <div className="md:hidden space-y-3">
+              {activeStaysList.length === 0 ? (
+                <div className="p-8 text-center rounded-2xl border border-[#E5D8B0] bg-white text-xs text-[#334155]">
+                  No active in-house guests currently checked in.
+                </div>
+              ) : (
+                activeStaysList.map((stay) => {
+                  const folio = store.folios[stay.id];
+                  const summary = calculateFolioSummary(folio);
+                  const linkedRes = store.reservations.find((r) => r.id === stay.reservationId);
+                  const isDueToday = stay.expectedCheckOutDate === operationalDate;
+                  const isOverdue = stay.expectedCheckOutDate < operationalDate;
+                  const outTimeLabel = formatCheckoutTime12h(stay.expectedCheckOutTime);
+
+                  return (
+                    <div
+                      key={stay.id}
+                      className="rounded-2xl border border-[#E5D8B0] bg-white p-4 shadow-sm space-y-3 text-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2 pb-2 border-b border-[#E5D8B0]/60">
+                        <div>
+                          <span className="font-serif font-bold text-base text-[#1E293B] block">
+                            Room {stay.roomNumber} · {stay.guestName}
+                          </span>
+                          <span className="font-mono text-[11px] text-[#475569]">
+                            {linkedRes?.reference || stay.id}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyAccessCode(stay.accessCode)}
+                          className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#9E7D22] bg-[#D4AF37]/20 px-2 py-1 rounded-lg border border-[#D4AF37]/40 cursor-pointer shrink-0"
+                        >
+                          <KeyRound className="w-3 h-3" />
+                          <span>{stay.accessCode}</span>
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-[#FBF5DF]">
+                        <div>
+                          <span className="text-[10px] text-[#475569] block">Checked In</span>
+                          <span className="font-semibold text-[#1E293B] block">
+                            {formatDateTime(stay.checkInTime)}
+                          </span>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-[10px] text-[#475569] block">Auto Check-Out</span>
+                          <span
+                            className={`font-bold block ${
+                              isOverdue
+                                ? 'text-rose-700'
+                                : isDueToday
+                                ? 'text-amber-800'
+                                : 'text-[#1E293B]'
+                            }`}
+                          >
+                            {stay.expectedCheckOutDate} · {outTimeLabel}
+                          </span>
+                          {(isDueToday || isOverdue) && (
+                            <span className={`text-[10px] font-bold ${isOverdue ? 'text-rose-700' : 'text-amber-700'}`}>
+                              {isOverdue ? 'PAST CHECKOUT DATE' : 'DEPARTING TODAY'}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[#475569]">Balance:</span>
+                          <strong
+                            className={`font-mono ${
+                              summary.outstandingBalance > 0 ? 'text-amber-800' : 'text-emerald-700'
+                            }`}
+                          >
+                            {formatCurrency(summary.outstandingBalance)}
+                          </strong>
+                        </div>
+                        {linkedRes?.paymentTag && (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-gold-50 border border-gold-300 text-[10px] font-semibold text-[#1E293B]">
+                            <Tag className="w-2.5 h-2.5 text-gold-700" />
+                            {linkedRes.paymentTag}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E5D8B0]/60">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEditStay(stay)}
+                          className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-[#1E293B] text-[#E5C158] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Edit className="w-3.5 h-3.5" />
+                          <span>Edit / Extend</span>
+                        </button>
+                        {linkedRes && (
+                          <button
+                            type="button"
+                            onClick={() => openQuickPaymentEditor(linkedRes)}
+                            className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#FBF5DF] border border-[#E5D8B0] text-[#1E293B] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Tag className="w-3.5 h-3.5 text-gold-700" />
+                            <span>Payment</span>
+                          </button>
+                        )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleStartCheckOut(stay)}
+                          className="min-h-[38px] px-3 text-xs font-semibold"
+                        >
+                          Check-Out
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Desktop In-House Stays Table (>= 768px) */}
+            <div className="hidden md:block rounded-2xl border border-[#E5D8B0] bg-white shadow-sm overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -805,7 +1018,7 @@ export default function ReceptionPage() {
                     <TableHead>Guest Name</TableHead>
                     <TableHead>Stay Reference</TableHead>
                     <TableHead>Checked In</TableHead>
-                    <TableHead>Expected Out</TableHead>
+                    <TableHead>Auto Check-Out</TableHead>
                     <TableHead>Digital Access Key</TableHead>
                     <TableHead>Outstanding Balance</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -824,6 +1037,8 @@ export default function ReceptionPage() {
                       const summary = calculateFolioSummary(folio);
                       const linkedRes = store.reservations.find((r) => r.id === stay.reservationId);
                       const isDueToday = stay.expectedCheckOutDate === operationalDate;
+                      const isOverdue = stay.expectedCheckOutDate < operationalDate;
+                      const outTimeLabel = formatCheckoutTime12h(stay.expectedCheckOutTime);
 
                       return (
                         <TableRow key={stay.id} className="hover:bg-gold-50/30 transition-colors">
@@ -840,18 +1055,33 @@ export default function ReceptionPage() {
                             )}
                           </TableCell>
                           <TableCell className="font-mono text-xs text-[#475569]">
-                            {stay.id}
+                            {linkedRes?.reference || stay.id}
                           </TableCell>
                           <TableCell className="text-xs text-[#334155]">
                             {formatDateTime(stay.checkInTime)}
                           </TableCell>
                           <TableCell className="text-xs">
-                            <span className={`font-semibold ${isDueToday ? 'text-amber-800' : 'text-charcoal-800'}`}>
+                            <span
+                              className={`font-semibold ${
+                                isOverdue
+                                  ? 'text-rose-700'
+                                  : isDueToday
+                                  ? 'text-amber-800'
+                                  : 'text-charcoal-800'
+                              }`}
+                            >
                               {stay.expectedCheckOutDate}
                             </span>
-                            {isDueToday && (
-                              <span className="block text-[10px] text-amber-700 font-bold">
-                                DEPARTING TODAY
+                            <span className="block text-[10px] text-[#475569] font-medium">
+                              Auto: {outTimeLabel}
+                            </span>
+                            {(isDueToday || isOverdue) && (
+                              <span
+                                className={`block text-[10px] font-bold ${
+                                  isOverdue ? 'text-rose-700' : 'text-amber-700'
+                                }`}
+                              >
+                                {isOverdue ? 'PAST CHECKOUT' : 'DEPARTING TODAY'}
                               </span>
                             )}
                           </TableCell>
@@ -883,6 +1113,15 @@ export default function ReceptionPage() {
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleOpenEditStay(stay)}
+                                className="h-8 px-2.5 rounded-lg bg-[#1E293B] hover:bg-[#334155] text-[#E5C158] text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                                title="Edit dates, extend stay, move room, or update payment"
+                              >
+                                <Edit className="w-3 h-3" />
+                                <span>Edit / Extend</span>
+                              </button>
                               {linkedRes && (
                                 <button
                                   type="button"
@@ -1128,7 +1367,24 @@ export default function ReceptionPage() {
         activeStays={store.activeStays}
         operationalDate={operationalDate}
         onConfirmCheckIn={handleConfirmCheckIn}
+        onUpdateReservation={handleUpdateReservation}
         onUpdateHousekeeping={handleUpdateHousekeeping}
+      />
+
+      <EditActiveStayModal
+        isOpen={!!editingStay}
+        onClose={() => setEditingStay(null)}
+        stay={editingStay}
+        reservation={
+          editingStay
+            ? store.reservations.find((r) => r.id === editingStay.reservationId) || null
+            : null
+        }
+        rooms={store.rooms}
+        reservations={store.reservations}
+        activeStays={store.activeStays}
+        onSaveStay={handleSaveActiveStay}
+        onUndoCheckIn={handleUndoCheckIn}
       />
 
       <CheckOutModal
